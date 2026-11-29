@@ -107,6 +107,27 @@ class TestTerrain(unittest.TestCase):
         self.assertEqual(e["format"], maj.FORMAT_EQUILIBRE)
         self.assertEqual(maj.verifier(e), [])
 
+    def test_tout_garde_la_date_d_un_fichier_deja_importe(self):
+        dossier = tempfile.mkdtemp()
+        sortie = tempfile.mkdtemp()
+        ancien, maj.DOSSIER = maj.DOSSIER, sortie
+        try:
+            tournoi = {"format": 1, "type": "tournoi", "regles": 3, "graine": 1, "parties_par_paire": 2, "plateau": 11,
+                       "ia": [{"nom": "a", "elo": 1000, "points_pct": 50, "parties": 2}], "face_a_face": []}
+            for nom, d in [("t.json", tournoi), ("galerie.json", {"format": 1, "type": "galerie"})]:
+                with open(os.path.join(dossier, nom), "w", encoding="utf-8") as f:
+                    json.dump(d, f)
+            with open(os.path.join(sortie, "2026-01-05-t.json"), "w", encoding="utf-8") as f:
+                json.dump({"format": maj.FORMAT, "date": "2026-01-05"}, f)
+            self.assertEqual(maj.tout(dossier), (0, 1))
+            self.assertEqual(sorted(os.listdir(sortie)), ["2026-01-05-t.json"])
+            with open(os.path.join(sortie, "2026-01-05-t.json"), encoding="utf-8") as f:
+                self.assertEqual(json.load(f)["ia"][0]["nom"], "a")
+        finally:
+            maj.DOSSIER = ancien
+            shutil.rmtree(dossier)
+            shutil.rmtree(sortie)
+
     def test_format_inconnu(self):
         with self.assertRaises(maj.ErreurRapport):
             maj.depuis_terrain({"format": 2, "type": "tournoi"}, "2026-12-01", "x.json")

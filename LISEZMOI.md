@@ -46,7 +46,17 @@ que d'un sens : la page déduit l'autre.
 Repris tel quel du type « equilibre » du terrain d'essai, plus la date :
 `{"format": "jeu4x-equilibre 1", "date": "…", "regles": 3, "ia": "nom", "formats": [{"joueurs": 2, "parties": 200, "tours_moyenne": 31.4, "clans": [{"clan": 0, "jouees": 100, "victoires_pct": 54}], …}]}`.
 
-## Ajouter un tournoi
+## Remettre la page à jour en une commande
+
+```sh
+python3 outils/tableau-ia/maj.py tout            # lit docs/ia/resultats/ (JSON de S3)
+python3 outils/tableau-ia/maj.py tout <dossier>  # ou un autre dossier
+```
+
+Importe tous les fichiers `tournoi` et `equilibre`, garde la date d'un fichier déjà importé, date
+les nouveaux du jour, puis vérifie tout et régénère l'index. Les fichiers `galerie` sont ignorés.
+
+## Ajouter un tournoi à la main
 
 1. Le terrain d'essai de S3 écrit son propre JSON (`tournoi --json`, `duree --json`, rangés
    dans `docs/ia/resultats/` sur `s3-ia`, sans date). On le convertit au format de la page, en
