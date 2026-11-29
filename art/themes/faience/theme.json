@@ -4,61 +4,184 @@
   "source": "DB-008 (S6.2), thème au choix du joueur (D-41)",
   "unite": "dp ; les mesures en px des aperçus (1080 de large) sont divisées par 2,625",
   "police": {
-    "texte": { "famille": "Playfair Display", "graisses": [600, 800], "licence": "SIL Open Font License 1.1", "origine": "https://fonts.google.com/specimen/Playfair+Display" },
-    "petites_capitales": { "famille": "Playfair Display SC", "graisses": [700], "licence": "SIL Open Font License 1.1", "origine": "https://fonts.google.com/specimen/Playfair+Display+SC" },
+    "texte": {
+      "famille": "Playfair Display",
+      "graisses": [
+        600,
+        800
+      ],
+      "licence": "SIL Open Font License 1.1",
+      "origine": "https://fonts.google.com/specimen/Playfair+Display"
+    },
+    "petites_capitales": {
+      "famille": "Playfair Display SC",
+      "graisses": [
+        700
+      ],
+      "licence": "SIL Open Font License 1.1",
+      "origine": "https://fonts.google.com/specimen/Playfair+Display+SC"
+    },
     "repli": "serif",
-    "petites_capitales_pour": ["tour_libelle", "bouton", "fin_du_tour"],
-    "italique_pour": ["consigne"],
-    "tailles_sp": { "consigne": 19, "bouton": 14, "fin_du_tour": 28, "tour_libelle": 14, "tour_numero": 32, "ressource": 24, "ressource_gain": 13, "puce": 13 }
+    "petites_capitales_pour": [
+      "tour_libelle",
+      "bouton",
+      "fin_du_tour"
+    ],
+    "italique_pour": [
+      "consigne"
+    ],
+    "tailles_sp": {
+      "consigne": 19,
+      "bouton": 14,
+      "fin_du_tour": 28,
+      "tour_libelle": 14,
+      "tour_numero": 32,
+      "ressource": 24,
+      "ressource_gain": 13,
+      "puce": 13
+    }
   },
   "couleurs": {
     "jour": {
-      "fond": "#F4F1E8", "motif_de_fond": "#2A4FA8", "motif_opacite": 0.16, "vignettage": "#D6DBE8",
-      "email_haut": "#FFFFFF", "email_bas": "#EEF0F4", "bord": "#2A4FA8", "or": "#C9A24A",
-      "texte": "#1F3A8A", "texte_sur_fond": "#1F3A8A", "gain": "#7A5A10", "icone": "#2A4FA8",
-      "bouton_inactif_bord": "#AAB6D6", "texte_inactif": "#9AA8C8",
-      "fin_du_tour_centre": "#4A72D8", "fin_du_tour_bord": "#1F3A8A", "texte_fin_du_tour": "#FBF8F0",
-      "embleme_haut": "#E8584A", "embleme_bas": "#A8241A"
+      "fond": "#F4F1E8",
+      "motif_de_fond": "#2A4FA8",
+      "motif_opacite": 0.16,
+      "vignettage": "#D6DBE8",
+      "email_haut": "#FFFFFF",
+      "email_bas": "#EEF0F4",
+      "bord": "#2A4FA8",
+      "or": "#C9A24A",
+      "texte": "#1F3A8A",
+      "texte_sur_fond": "#1F3A8A",
+      "gain": "#7A5A10",
+      "icone": "#2A4FA8",
+      "bouton_inactif_bord": "#AAB6D6",
+      "texte_inactif": "#9AA8C8",
+      "fin_du_tour_centre": "#4A72D8",
+      "fin_du_tour_bord": "#1F3A8A",
+      "texte_fin_du_tour": "#FBF8F0",
+      "embleme_haut": "#E8584A",
+      "embleme_bas": "#A8241A"
     },
     "nuit": {
-      "fond": "#16224A", "motif_de_fond": "#2A3C7A", "motif_opacite": 0.35, "vignettage": "#0A1230",
-      "email_haut": "#24346E", "email_bas": "#18245A", "bord": "#2A4FA8", "or": "#E6B84A",
-      "texte": "#F4F1E8", "texte_sur_fond": "#F4F1E8", "gain": "#E6B84A", "icone": "#E6B84A",
-      "bouton_inactif_bord": "#4A5890", "texte_inactif": "#5A6898",
-      "fin_du_tour_centre": "#4A72D8", "fin_du_tour_bord": "#1F3A8A", "texte_fin_du_tour": "#FBF8F0",
-      "embleme_haut": "#E8584A", "embleme_bas": "#A8241A"
+      "fond": "#16224A",
+      "motif_de_fond": "#2A3C7A",
+      "motif_opacite": 0.35,
+      "vignettage": "#0A1230",
+      "email_haut": "#24346E",
+      "email_bas": "#18245A",
+      "bord": "#2A4FA8",
+      "or": "#E6B84A",
+      "texte": "#F4F1E8",
+      "texte_sur_fond": "#F4F1E8",
+      "gain": "#E6B84A",
+      "icone": "#E6B84A",
+      "bouton_inactif_bord": "#4A5890",
+      "texte_inactif": "#5A6898",
+      "fin_du_tour_centre": "#4A72D8",
+      "fin_du_tour_bord": "#1F3A8A",
+      "texte_fin_du_tour": "#FBF8F0",
+      "embleme_haut": "#E8584A",
+      "embleme_bas": "#A8241A"
     },
     "clans": {
-      "crocs": { "jour": "#C8342A", "nuit": "#F05040", "sombre": "#8A1A14", "forme": "cornes" },
-      "mur":   { "jour": "#F0B42A", "nuit": "#FFD040", "sombre": "#B07A10", "forme": "créneaux" },
-      "veil":  { "jour": "#1F3AA0", "nuit": "#5A78F0", "sombre": "#14246A", "forme": "pointe étoilée" },
-      "vents": { "jour": "#FBF8F0", "nuit": "#E6E8F0", "sombre": "#3A9A8A", "forme": "plume" }
+      "crocs": {
+        "jour": "#C8342A",
+        "nuit": "#F05040",
+        "sombre": "#8A1A14",
+        "forme": "cornes"
+      },
+      "mur": {
+        "jour": "#F0B42A",
+        "nuit": "#FFD040",
+        "sombre": "#B07A10",
+        "forme": "créneaux"
+      },
+      "veil": {
+        "jour": "#1F3AA0",
+        "nuit": "#5A78F0",
+        "sombre": "#14246A",
+        "forme": "pointe étoilée"
+      },
+      "vents": {
+        "jour": "#FBF8F0",
+        "nuit": "#E6E8F0",
+        "sombre": "#3A9A8A",
+        "forme": "plume"
+      }
     }
   },
   "contrastes_wcag": {
-    "texte_jour": 10.34, "texte_jour_bas_du_degrade": 9.06, "texte_nuit": 10.38, "libelle_nuit_1_2": 10.38,
-    "gain_jour": 6.4, "gain_nuit": 6.32, "fin_du_tour": 9.75, "texte_inactif": 2.38,
+    "texte_jour": 10.34,
+    "texte_jour_bas_du_degrade": 9.06,
+    "texte_nuit": 10.38,
+    "libelle_nuit_1_2": 10.38,
+    "gain_jour": 6.4,
+    "gain_nuit": 6.32,
+    "fin_du_tour": 9.75,
+    "texte_inactif": 2.38,
     "note": "Le gain du tour passe de l'or clair de l'aperçu DB-008 (2,4:1) à un or foncé (6,4:1) de jour. « Annuler » inactif est volontairement pâle."
   },
   "formes": {
-    "rayon_coins": { "panneau": 15, "puce": 18, "bouton": 15, "fin_du_tour": 23, "panneau_du_bas": 19 },
-    "bord": { "epaisseur": 2, "couleur": "bord" },
-    "filet_or": { "epaisseur": 1, "retrait": 5, "note": "filet d'or à l'intérieur du bord de la barre du haut et en haut du panneau du bas" },
+    "rayon_coins": {
+      "panneau": 15,
+      "puce": 18,
+      "bouton": 15,
+      "fin_du_tour": 23,
+      "panneau_du_bas": 19
+    },
+    "bord": {
+      "epaisseur": 2,
+      "couleur": "bord"
+    },
+    "filet_or": {
+      "epaisseur": 1,
+      "retrait": 5,
+      "note": "filet d'or à l'intérieur du bord de la barre du haut et en haut du panneau du bas"
+    },
     "glacure": "reflet clair de 1 dp en haut, ombre douce de 4 dp à l'intérieur en bas, ombre portée de 4 dp",
     "fond": "carreaux de 69 dp, motif de quatre pétales et d'un losange, dessin original"
   },
   "elements": {
-    "barre_du_haut": { "hauteur": 76, "fond": "email", "embleme": { "taille": 46, "forme": "cercle", "liseré": "or" } },
-    "puces_des_clans": { "hauteur": 35, "fond": "email", "pastille_cerclee_or": true },
-    "panneau_du_bas": { "fond": "email", "bord_haut": 3 },
-    "bouton": { "hauteur": 75, "icone": 27 },
-    "fin_du_tour": { "hauteur": 82, "fond": "dégradé radial du centre vers le bord", "liseré": "or" }
+    "barre_du_haut": {
+      "hauteur": 76,
+      "fond": "email",
+      "embleme": {
+        "taille": 46,
+        "forme": "cercle",
+        "liseré": "or"
+      }
+    },
+    "puces_des_clans": {
+      "hauteur": 35,
+      "fond": "email",
+      "pastille_cerclee_or": true
+    },
+    "panneau_du_bas": {
+      "fond": "email",
+      "bord_haut": 3
+    },
+    "bouton": {
+      "hauteur": 75,
+      "icone": 27
+    },
+    "fin_du_tour": {
+      "hauteur": 82,
+      "fond": "dégradé radial du centre vers le bord",
+      "liseré": "or"
+    }
   },
   "icones": {
-    "style": "traits fins (2 sur une grille de 24), bouts arrondis",
-    "couleur": "icone",
-    "emblemes_des_clans": { "crocs": "deux cornes", "mur": "créneaux", "veil": "étoile", "vents": "plume" },
-    "note": "En attendant un jeu d'icônes propre au thème, l'interface garde art/icones/, recolorées en cobalt (jour) ou en or (nuit)."
+    "dossier": "icones/96",
+    "format": "WebP sans perte, 96 × 96, 55 icônes, mêmes noms qu'art/icones/ (icones.json)",
+    "style": "les modèles des icônes du jeu en émail verni, arêtes adoucies, or métallique ; liseré cobalt compris",
+    "emblemes_des_clans": {
+      "crocs": "deux cornes",
+      "mur": "créneaux",
+      "veil": "étoile",
+      "vents": "plume"
+    },
+    "script": "art/themes/art-deco/scripts/icones_lisses.py --theme faience (--taille pour 64 ou 128)"
   },
   "plateau": {
     "sprites": "sprites/jour/192 et sprites/nuit/192 (WebP sans perte, 192 × 240, ancre (96 ; 163,2))",

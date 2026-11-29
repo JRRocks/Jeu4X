@@ -2,6 +2,19 @@
 
 > Entrée la plus récente en haut. Gabarit de `docs/JOURNAL.md`.
 
+## 2026-11-29 · Icônes des trois thèmes
+
+- **Agent** : Claude, session S6.2.
+- **Demande** : de la session maître, faire les icônes de l'interface dans la matière de chaque thème, avec les mêmes noms qu'`art/icones/`. Prévenir S1 dès que les icônes Voxel sont poussées.
+- **Réalisé** :
+  - 55 icônes par thème, en WebP sans perte de 96 px (la taille que S1 emploie), avec leur `icones.json`.
+  - Voxel : les modèles d'`art/blender/icones.py` sont passés en voxels de 20 cubes de large (`icones_voxel.py`). Poussées au commit 2c7e5ae ; S1 prévenue directement.
+  - Art déco et Faïence : les mêmes modèles, habillés de la matière du thème (`icones_lisses.py`). Liseré bleu nuit pour Art déco, cobalt pour Faïence.
+  - Poids : 0,4 Mo par thème, soit 1,2 Mo pour les trois.
+  - Planches : `themes/<thème>-icones.png`.
+- **Vérifié** : planches relues sur fond clair et sur fond sombre.
+- **Non vérifié** : intégration et téléphone.
+
 ## 2026-11-29 · Thème Faïence produit : mission 2 terminée (D-41)
 
 - **Agent** : Claude, session S6.2.
