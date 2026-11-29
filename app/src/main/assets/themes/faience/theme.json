@@ -1,0 +1,264 @@
+{
+  "theme": "faience",
+  "nom": "Faïence",
+  "source": "DB-008 (S6.2), thème au choix du joueur (D-41)",
+  "unite": "dp ; les mesures en px des aperçus (1080 de large) sont divisées par 2,625",
+  "police": {
+    "famille": "Playfair Display",
+    "fichiers": [
+      "PlayfairDisplay-SemiBold.ttf",
+      "PlayfairDisplay-Bold.ttf"
+    ],
+    "majuscules": [
+      "tour_libelle",
+      "bouton",
+      "fin_du_tour"
+    ],
+    "licence": "SIL Open Font License 1.1, texte dans polices/OFL.txt",
+    "petites_capitales": {
+      "famille": "Playfair Display SC",
+      "fichiers": [
+        "petites-capitales/PlayfairDisplaySC-Bold.ttf"
+      ],
+      "note": "à part : non lue automatiquement"
+    },
+    "detail": {
+      "texte": {
+        "famille": "Playfair Display",
+        "graisses": [
+          600,
+          800
+        ],
+        "licence": "SIL Open Font License 1.1",
+        "origine": "https://fonts.google.com/specimen/Playfair+Display"
+      },
+      "petites_capitales": {
+        "famille": "Playfair Display SC",
+        "graisses": [
+          700
+        ],
+        "licence": "SIL Open Font License 1.1",
+        "origine": "https://fonts.google.com/specimen/Playfair+Display+SC"
+      },
+      "repli": "serif",
+      "petites_capitales_pour": [
+        "tour_libelle",
+        "bouton",
+        "fin_du_tour"
+      ],
+      "italique_pour": [
+        "consigne"
+      ],
+      "tailles_sp": {
+        "consigne": 19,
+        "bouton": 14,
+        "fin_du_tour": 28,
+        "tour_libelle": 14,
+        "tour_numero": 32,
+        "ressource": 24,
+        "ressource_gain": 13,
+        "puce": 13
+      }
+    }
+  },
+  "couleurs": {
+    "jour": {
+      "fond_haut": "#F4F1E8",
+      "fond_bas": "#E4E8F2",
+      "texte_sur_fond": "#1F3A8A",
+      "panneau": "#FFFFFF",
+      "panneau_clair": "#FFFFFF",
+      "panneau_sombre": "#D6DBE8",
+      "texte": "#1F3A8A",
+      "texte_secondaire": "#4A5A8A",
+      "gain": "#7A5A10",
+      "vivres": "#1F3A8A",
+      "bouton": "#F4F6FA",
+      "bouton_clair": "#FFFFFF",
+      "bouton_sombre": "#C8D0E4",
+      "bouton_inactif": "#EEF0F4",
+      "texte_inactif": "#7A88AA",
+      "fin_du_tour": "#1F3A8A",
+      "fin_du_tour_clair": "#4A72D8",
+      "fin_du_tour_sombre": "#14286A",
+      "texte_fin_du_tour": "#FBF8F0",
+      "attaque": "#A8241A",
+      "texte_attaque": "#FBF8F0",
+      "_decor": {
+        "fond": "#F4F1E8",
+        "motif_de_fond": "#2A4FA8",
+        "motif_opacite": 0.16,
+        "vignettage": "#D6DBE8",
+        "email_haut": "#FFFFFF",
+        "email_bas": "#EEF0F4",
+        "bord": "#2A4FA8",
+        "or": "#C9A24A",
+        "icone": "#2A4FA8",
+        "bouton_inactif_bord": "#AAB6D6",
+        "fin_du_tour_centre": "#4A72D8",
+        "fin_du_tour_bord": "#1F3A8A",
+        "embleme_haut": "#E8584A",
+        "embleme_bas": "#A8241A"
+      }
+    },
+    "nuit": {
+      "fond_haut": "#16224A",
+      "fond_bas": "#0A1230",
+      "texte_sur_fond": "#F4F1E8",
+      "panneau": "#24346E",
+      "panneau_clair": "#2E4284",
+      "panneau_sombre": "#18245A",
+      "texte": "#F4F1E8",
+      "texte_secondaire": "#B8C4E8",
+      "gain": "#E6B84A",
+      "vivres": "#F4F1E8",
+      "bouton": "#2E4284",
+      "bouton_clair": "#3E54A0",
+      "bouton_sombre": "#1E2C66",
+      "bouton_inactif": "#1E2A5E",
+      "texte_inactif": "#7A88C0",
+      "fin_du_tour": "#4A72D8",
+      "fin_du_tour_clair": "#7A9AF0",
+      "fin_du_tour_sombre": "#1F3A8A",
+      "texte_fin_du_tour": "#0A1230",
+      "attaque": "#C8342A",
+      "texte_attaque": "#FBF8F0",
+      "_decor": {
+        "fond": "#16224A",
+        "motif_de_fond": "#2A3C7A",
+        "motif_opacite": 0.35,
+        "vignettage": "#0A1230",
+        "email_haut": "#24346E",
+        "email_bas": "#18245A",
+        "bord": "#2A4FA8",
+        "or": "#E6B84A",
+        "icone": "#E6B84A",
+        "bouton_inactif_bord": "#4A5890",
+        "fin_du_tour_centre": "#4A72D8",
+        "fin_du_tour_bord": "#1F3A8A",
+        "embleme_haut": "#E8584A",
+        "embleme_bas": "#A8241A"
+      }
+    },
+    "clans": {
+      "crocs": {
+        "jour": "#C8342A",
+        "nuit": "#F05040",
+        "sombre": "#8A1A14",
+        "forme": "cornes"
+      },
+      "mur": {
+        "jour": "#F0B42A",
+        "nuit": "#FFD040",
+        "sombre": "#B07A10",
+        "forme": "créneaux"
+      },
+      "veil": {
+        "jour": "#1F3AA0",
+        "nuit": "#5A78F0",
+        "sombre": "#14246A",
+        "forme": "pointe étoilée"
+      },
+      "vents": {
+        "jour": "#FBF8F0",
+        "nuit": "#E6E8F0",
+        "sombre": "#3A9A8A",
+        "forme": "plume"
+      }
+    }
+  },
+  "contrastes_wcag": {
+    "texte_jour": 10.34,
+    "texte_jour_bas_du_degrade": 9.06,
+    "texte_nuit": 10.38,
+    "libelle_nuit_1_2": 10.38,
+    "gain_jour": 6.4,
+    "gain_nuit": 6.32,
+    "fin_du_tour": 9.75,
+    "texte_inactif": 2.38,
+    "note": "Calculés pour chaque clé : texte ≥ 4,5:1, boutons ≥ 3:1, de jour comme de nuit.",
+    "jour": {
+      "texte/panneau": 10.34,
+      "secondaire/panneau": 6.73,
+      "gain/panneau": 6.37,
+      "texte_sur_fond haut": 9.16,
+      "texte_sur_fond bas": 8.43,
+      "texte/bouton": 9.56,
+      "fin": 9.75,
+      "attaque": 6.75,
+      "inactif": 3.1
+    },
+    "nuit": {
+      "texte/panneau": 10.38,
+      "secondaire/panneau": 6.75,
+      "gain/panneau": 6.32,
+      "texte_sur_fond haut": 13.65,
+      "texte_sur_fond bas": 16.28,
+      "texte/bouton": 8.34,
+      "fin": 4.11,
+      "attaque": 4.97,
+      "inactif": 3.95
+    }
+  },
+  "formes": {
+    "rayon_coins": 15,
+    "_detail": {
+      "bord": {
+        "epaisseur": 2,
+        "couleur": "bord"
+      },
+      "filet_or": {
+        "epaisseur": 1,
+        "retrait": 5,
+        "note": "filet d'or à l'intérieur du bord de la barre du haut et en haut du panneau du bas"
+      },
+      "glacure": "reflet clair de 1 dp en haut, ombre douce de 4 dp à l'intérieur en bas, ombre portée de 4 dp",
+      "fond": "carreaux de 69 dp, motif de quatre pétales et d'un losange, dessin original"
+    }
+  },
+  "elements": {
+    "barre_du_haut": {
+      "hauteur": 76,
+      "fond": "email",
+      "embleme": {
+        "taille": 46,
+        "forme": "cercle",
+        "liseré": "or"
+      }
+    },
+    "puces_des_clans": {
+      "hauteur": 35,
+      "fond": "email",
+      "pastille_cerclee_or": true
+    },
+    "panneau_du_bas": {
+      "fond": "email",
+      "bord_haut": 3
+    },
+    "bouton": {
+      "hauteur": 75,
+      "icone": 27
+    },
+    "fin_du_tour": {
+      "hauteur": 82,
+      "fond": "dégradé radial du centre vers le bord",
+      "liseré": "or"
+    }
+  },
+  "icones": {
+    "dossier": "icones/96",
+    "format": "WebP sans perte, 96 × 96, 55 icônes, mêmes noms qu'art/icones/ (icones.json)",
+    "style": "les modèles des icônes du jeu en émail verni, arêtes adoucies, or métallique ; liseré cobalt compris",
+    "emblemes_des_clans": {
+      "crocs": "deux cornes",
+      "mur": "créneaux",
+      "veil": "étoile",
+      "vents": "plume"
+    },
+    "script": "art/themes/art-deco/scripts/icones_lisses.py --theme faience (--taille pour 64 ou 128)"
+  },
+  "plateau": {
+    "sprites": "sprites/jour/192 et sprites/nuit/192 (WebP sans perte, 192 × 240, ancre (96 ; 163,2))",
+    "note": "Socle blanc à bande de cobalt, dessus en émail coloré ; reflets brillants (vernis)."
+  }
+}

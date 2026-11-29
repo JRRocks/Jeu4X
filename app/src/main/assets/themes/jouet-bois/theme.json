@@ -1,0 +1,134 @@
+{
+ "id": "jouet-bois",
+ "nom": "Jouet de bois",
+ "version": 1,
+ "source": "DA-039 (docs/direction-artistique/styles/), D-41",
+ "sprites": {
+  "dossier": "sprites/<moment>",
+  "moments": [
+   "jour",
+   "nuit"
+  ],
+  "format": "webp sans perte",
+  "taille": [
+   192,
+   240
+  ],
+  "ancre_px": [
+   96,
+   163.2
+  ],
+  "contrat": "art/README.md (caméra, ancre, ordre de dessin) ; liste dans sprites/<moment>/sprites.json",
+  "aube_soir": "teinte posée à l’affichage sur les sprites de jour (PE-04)"
+ },
+ "plateau": {
+  "fond": {
+   "jour": "#B48A5E",
+   "nuit": "#2E2A3E"
+  },
+  "cases_par_largeur": 4.4,
+  "note": "Cadrage resserré (S6.6) : 4,4 cases sur la largeur de l’écran au départ, au lieu de 5,6."
+ },
+ "couleurs": {
+  "jour": {
+   "surface": "#F3E2C4",
+   "surface_2": "#F7EBD3",
+   "texte": "#3A2716",
+   "texte_2": "#6A5038",
+   "ligne": "#C9AD84",
+   "bord": "#9C7650",
+   "ombre_bord": "#7A5A3A",
+   "bouton": "#2E6E4E",
+   "bouton_texte": "#FFF8EA",
+   "bouton_bord": "#1E4B34",
+   "bouton_2": "#F7EBD3",
+   "desactive": "#8E7A62"
+  },
+  "nuit": {
+   "surface": "#3A2B1E",
+   "surface_2": "#46352A",
+   "texte": "#FBEBD2",
+   "texte_2": "#E3CDAE",
+   "ligne": "#5A4636",
+   "bord": "#1E150E",
+   "ombre_bord": "#140E09",
+   "bouton": "#E9B23A",
+   "bouton_texte": "#2A1C10",
+   "bouton_bord": "#B5841E",
+   "bouton_2": "#46352A",
+   "desactive": "#9C8670"
+  }
+ },
+ "clans": {
+  "jour": {
+   "crocs": "#BA1A0A",
+   "mur": "#F3B01D",
+   "veil": "#4A45D1",
+   "vents": "#5CCBFA"
+  },
+  "nuit": {
+   "crocs": "#FF5C4D",
+   "mur": "#FFE14A",
+   "veil": "#8C7BFF",
+   "vents": "#62D8F0"
+  }
+ },
+ "polices": {
+  "texte": {
+   "famille": "Rubik",
+   "licence": "SIL OFL 1.1",
+   "fichiers": {
+    "500": "polices/rubik-500.ttf",
+    "800": "polices/rubik-800.ttf"
+   }
+  },
+  "titres": {
+   "famille": "Rubik",
+   "licence": "SIL OFL 1.1",
+   "fichiers": {
+    "800": "polices/rubik-800.ttf"
+   }
+  },
+  "chiffres": {
+   "famille": "Rubik",
+   "licence": "SIL OFL 1.1",
+   "fichiers": {
+    "800": "polices/rubik-800.ttf"
+   }
+  }
+ },
+ "formes": {
+  "rayon_panneau_dp": 18,
+  "rayon_feuille_dp": 22,
+  "rayon_bouton_dp": 14,
+  "rayon_fin_tour_dp": 18,
+  "bord_dp": 2,
+  "ombre": "portée pleine de 5 dp sous les panneaux, couleur ombre_bord, comme l’épaisseur d’une planchette",
+  "bouton": "planchette : bord 2 dp, ombre pleine 4 dp dessous, reflet clair de 2 dp en haut",
+  "texture_panneau": "interface/panneau_bois_jour.webp et panneau_bois_nuit.webp, en mosaïque (veine du bois)"
+ },
+ "icones": {
+  "dossier": "icones",
+  "taille": 96,
+  "format": "webp sans perte",
+  "liste": "icones/icones.json",
+  "note": "Mêmes noms que art/icones (D-38), rendues dans la matière du thème ; une seule série pour le jour et la nuit."
+ },
+ "contrastes": {
+  "regle": "WCAG 4,5:1 au moins pour tout texte, « Nuit 1/2 » (texte_2 sur surface) compris",
+  "mesures": {
+   "jour : texte sur surface": 11.13,
+   "jour : texte_2 sur surface": 5.85,
+   "jour : texte sur surface_2": 12.0,
+   "jour : texte_2 sur surface_2": 6.31,
+   "jour : bouton_texte sur bouton": 5.75,
+   "jour : texte sur bouton_2": 12.0,
+   "nuit : texte sur surface": 11.6,
+   "nuit : texte_2 sur surface": 8.81,
+   "nuit : texte sur surface_2": 9.94,
+   "nuit : texte_2 sur surface_2": 7.55,
+   "nuit : bouton_texte sur bouton": 8.56,
+   "nuit : texte sur bouton_2": 9.94
+  }
+ }
+}

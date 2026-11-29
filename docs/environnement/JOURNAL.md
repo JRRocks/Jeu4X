@@ -2,6 +2,36 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-11-29 · D-42 : cinq thèmes et rubrique « Thème » des Réglages
+
+Claude, session S1.
+
+- Fusions :
+  - `s6-2-styles` 3d74074 : Art déco et Faïence au format du Voxel, icônes f3d9294 ;
+  - `s6-direction-artistique` 1b9fe6a.
+- Dans `assets/themes/`, cinq thèmes : voxel, art-deco, faience, jouet-bois, miniature-doree. Chacun a :
+  - 86 sprites de jour et 86 de nuit (les `*_flou` de Miniature dorée sont laissés de côté) ;
+  - 55 icônes, 2 polices, `theme.json`, et `vignette.webp`, tirée des maquettes de l'aperçu.
+- « facettes » sort de l'APK. Le thème de secours des sprites devient le Voxel. `Habillage.FACETTES` reste dans le code, comme valeurs par défaut.
+- Assets : 16 Mio en tout.
+- Habillage :
+  - lit aussi le format de S6 (`surface`, `texte_2`, `bouton` principal, `bouton_2`, `plateau.fond`, `formes.rayon_bouton_dp`) ;
+  - pour ce format, le texte sur le fond prend celui de `texte` ou de `surface` qui tranche le plus (Miniature dorée : 1,70:1 sinon) ;
+  - `formes.biseau` n'est actif que s'il vaut un objet ou `true` ;
+  - poids des polices lus dans le nom du fichier (500, 600, 700, 800).
+- Réglages (variante A, D-42) :
+  - rubrique « Thème », grille de deux vignettes par ligne, la vignette choisie cochée ;
+  - un toucher change le thème tout de suite, et le choix est gardé dans les préférences ;
+  - un seul thème est chargé à la fois : `rememberSprites` et `rememberIcones` sont rattachés au thème, l'ancien cache est relâché.
+- Licences OFL ajoutées : Josefin Sans, Playfair Display, Rubik, Fraunces. Le texte « à propos » cite les six polices.
+- Tests :
+  - `ThemesTest` : les cinq thèmes, complets et dans l'ordre ;
+  - `ContrastesThemesTest` : les cinq thèmes passent ;
+  - `CapturesTest.themes` : plateau de jour et nuit du jeu pour chaque thème, puis choix d'Art déco dans les Réglages.
+  - Tout est vert.
+- Essai à l'émulateur : la rubrique « Thème » ; le choix de Faïence ; la relance, avec captures `reglages-theme`, `theme-garde` et `accueil-faience`.
+- Remarque : la puce choisie (« Normale ») garde le mauve par défaut de Material dans les thèmes autres que facettes. À reprendre, avec un aperçu.
+
 ## 2026-11-29 · Icônes du Voxel
 
 Claude, session S1.

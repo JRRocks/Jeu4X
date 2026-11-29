@@ -35,6 +35,22 @@ class ThemesTest {
     }
 
     @Test
+    fun `les cinq themes sont complets dans l'ordre des reglages`() {
+        val ids = Themes.disponibles(assets).map { it.id }
+        assertEquals(Themes.ORDRE, ids)
+        val reference = assets.list("themes/voxel/jour").orEmpty().map { it.substringAfterLast('/') }.toSet()
+        val icones = assets.list("icones").orEmpty().map { it.substringAfterLast('/').substringBefore('.') }.toSet()
+        for (id in ids) {
+            for (m in listOf("jour", "nuit")) assertEquals("$id/$m", reference, assets.list("themes/$id/$m").orEmpty().map { it.substringAfterLast('/') }.toSet())
+            assertEquals("$id/icones", icones, assets.list("themes/$id/icones").orEmpty().map { it.substringAfterLast('/').substringBefore('.') }.toSet())
+            assets.open("themes/$id/vignette.webp").close()
+            val h = Habillage.lire(assets, id)
+            assertEquals(id, h.id)
+            assertNotNull("$id : police", h.police)
+        }
+    }
+
+    @Test
     fun `le reglage du theme se garde`() {
         val p = Preferences(theme = "voxel")
         assertEquals("voxel", Preferences.depuisTexte(p.versTexte()).theme)

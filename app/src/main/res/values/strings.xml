@@ -229,7 +229,9 @@
         <item>Rapide</item>
     </string-array>
     <string name="reglages_apropos">Jeu4X, version %1$s. Jeu original : clans, noms et dessins faits pour ce jeu.</string>
-    <string name="reglages_licences">Police Fredoka (SIL Open Font License). Sons : voir la liste des sources dans le dépôt du jeu.</string>
+    <string name="reglages_theme">Thème</string>
+    <string name="reglages_theme_note">Le thème change l\'allure du plateau et de l\'interface. Les règles ne changent pas.</string>
+    <string name="reglages_licences">Polices Fredoka, Chakra Petch, Josefin Sans, Playfair Display, Rubik et Fraunces (SIL Open Font License). Sons : voir la liste des sources dans le dépôt du jeu.</string>
     <string name="accueil_reglages">Réglages</string>
     <string name="accueil_aide">Comment jouer</string>
     <string name="carnet_abandon">Abandon</string>

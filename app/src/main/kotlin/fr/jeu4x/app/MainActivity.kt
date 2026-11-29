@@ -118,7 +118,8 @@ fun Jeu(vm: PartieViewModel) {
     }
     // Thème visuel (D-41) : celui du réglage s'il est dans l'APK, sinon le thème par défaut.
     val contexteTheme = androidx.compose.ui.platform.LocalContext.current
-    val themes = androidx.compose.runtime.remember { fr.jeu4x.app.plateau.Themes.disponibles(contexteTheme.assets).map { it.id } }
+    val themesVisuels = androidx.compose.runtime.remember { fr.jeu4x.app.plateau.Themes.disponibles(contexteTheme.assets) }
+    val themes = themesVisuels.map { it.id }
     val theme = vm.preferences.theme.takeIf { it in themes } ?: fr.jeu4x.app.plateau.Themes.PAR_DEFAUT.takeIf { it in themes } ?: fr.jeu4x.app.plateau.Themes.SECOURS
     val habillage = androidx.compose.runtime.remember(theme) { fr.jeu4x.app.plateau.Habillage.lire(contexteTheme.assets, theme) }
     androidx.compose.runtime.CompositionLocalProvider(fr.jeu4x.app.plateau.LocalTheme provides theme, fr.jeu4x.app.plateau.LocalHabillage provides habillage) {
@@ -159,7 +160,7 @@ fun Jeu(vm: PartieViewModel) {
         }
         Ecran.REGLAGES -> {
             BackHandler { vm.retourAccueil() }
-            EcranReglages(vm.preferences, vm::changerPreferences, vm::retourAccueil)
+            EcranReglages(vm.preferences, vm::changerPreferences, vm::retourAccueil, themesVisuels, theme)
         }
         Ecran.AIDE -> {
             BackHandler { vm.retourAccueil() }

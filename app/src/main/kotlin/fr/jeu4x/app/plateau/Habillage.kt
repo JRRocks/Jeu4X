@@ -3,6 +3,7 @@ package fr.jeu4x.app.plateau
 import android.content.res.AssetManager
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -51,7 +52,7 @@ data class Habillage(
 
         /** Le style validé de l'essai 0.1.48 (D-37), thème de secours. */
         val FACETTES = Habillage(
-            id = Themes.SECOURS,
+            id = "facettes",
             jour = CouleursInterface(
                 fondHaut = c(0xE2C9A0), fondBas = c(0xE2C9A0), texteSurFond = c(0x1C1E24),
                 panneau = c(0xFFFFFF), panneauClair = c(0xFFFFFF), panneauSombre = c(0xD9D3C4),
@@ -95,9 +96,40 @@ data class Habillage(
             icone = if (o?.has("icone") == true) couleur(o, "icone", Color.White) else d.icone,
         )
 
+        private fun contraste(a: Color, b: Color): Float {
+            val la = a.luminance() + 0.05f
+            val lb = b.luminance() + 0.05f
+            return maxOf(la, lb) / minOf(la, lb)
+        }
+
+        /**
+         * Format des thèmes de S6 (Jouet de bois, Miniature dorée) : `surface`, `texte_2`, `bouton`
+         * (le bouton principal), `bouton_2` (les autres), fond du plateau dans `plateau.fond`.
+         */
+        private fun lireCouleursS6(o: JSONObject?, fond: String?, d: CouleursInterface): CouleursInterface {
+            val f = couleur(JSONObject().put("f", fond ?: ""), "f", d.fondBas)
+            val texte = couleur(o, "texte", d.texte)
+            val secondaire = couleur(o, "texte_2", d.secondaire)
+            val boutonPrincipal = couleur(o, "bouton", d.accent)
+            // Texte posé sur le fond du plateau : le texte ou la surface, celui qui tranche le mieux.
+            val surface = couleur(o, "surface", d.panneau)
+            val surFond = if (contraste(texte, f) >= contraste(surface, f)) texte else surface
+            return CouleursInterface(
+                fondHaut = f, fondBas = f, texteSurFond = surFond,
+                panneau = couleur(o, "surface", d.panneau), panneauClair = couleur(o, "surface_2", d.panneauClair),
+                panneauSombre = couleur(o, "bord", d.panneauSombre),
+                texte = texte, secondaire = secondaire, gain = secondaire, vivres = texte,
+                bouton = couleur(o, "bouton_2", d.bouton), boutonClair = couleur(o, "surface_2", d.boutonClair),
+                boutonSombre = couleur(o, "ligne", d.boutonSombre),
+                boutonInactif = couleur(o, "bouton_2", d.boutonInactif), texteInactif = couleur(o, "desactive", d.texteInactif),
+                accent = boutonPrincipal, accentClair = boutonPrincipal, accentSombre = couleur(o, "bouton_bord", boutonPrincipal),
+                surAccent = couleur(o, "bouton_texte", d.surAccent),
+                attaque = d.attaque, surAttaque = d.surAttaque, icone = null,
+            )
+        }
+
         /** Lit l'habillage d'un thème ; un thème sans `theme.json` lisible garde celui de « facettes ». */
         fun lire(assets: AssetManager, id: String): Habillage = runCatching {
-            if (id == Themes.SECOURS) return FACETTES
             val o = JSONObject(assets.open("themes/$id/theme.json").bufferedReader().use { it.readText() })
             val couleurs = o.optJSONObject("couleurs")
             val formes = o.optJSONObject("formes")
@@ -106,20 +138,26 @@ data class Habillage(
             val famille = if (polices.isEmpty()) null else FontFamily(
                 polices.map { f ->
                     val poids = when {
-                        f.contains("Bold") && !f.contains("Semi") -> FontWeight.Bold
                         f.contains("SemiBold") || f.contains("600") -> FontWeight.SemiBold
+                        f.contains("Bold") || f.contains("700") -> FontWeight.Bold
                         f.contains("800") -> FontWeight.ExtraBold
+                        f.contains("500") -> FontWeight.Medium
                         else -> FontWeight.Normal
                     }
                     Font("themes/$id/polices/$f", assets, poids)
                 },
             )
+            val formatS6 = couleurs?.optJSONObject("jour")?.has("surface") == true
+            val fondS6 = o.optJSONObject("plateau")?.optJSONObject("fond")
             Habillage(
                 id = id,
-                jour = lireCouleurs(couleurs?.optJSONObject("jour"), FACETTES.jour),
-                nuit = lireCouleurs(couleurs?.optJSONObject("nuit"), FACETTES.nuit),
-                rayon = (formes?.optDouble("rayon_coins", 16.0) ?: 16.0).toFloat().dp,
-                biseau = formes?.has("biseau") == true,
+                jour = if (formatS6) lireCouleursS6(couleurs?.optJSONObject("jour"), fondS6?.optString("jour"), FACETTES.jour)
+                else lireCouleurs(couleurs?.optJSONObject("jour"), FACETTES.jour),
+                nuit = if (formatS6) lireCouleursS6(couleurs?.optJSONObject("nuit"), fondS6?.optString("nuit"), FACETTES.nuit)
+                else lireCouleurs(couleurs?.optJSONObject("nuit"), FACETTES.nuit),
+                rayon = (formes?.optDouble(if (formatS6) "rayon_bouton_dp" else "rayon_coins", 16.0) ?: 16.0).toFloat().dp,
+                // « biseau » : un objet (épaisseur, côtés) ou `true` ; `false` ou absent, pas de biseau.
+                biseau = formes?.opt("biseau").let { it is JSONObject || it == true },
                 majuscules = (police?.optJSONArray("majuscules")?.length() ?: 0) > 0,
                 police = famille,
             )

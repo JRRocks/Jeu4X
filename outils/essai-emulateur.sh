@@ -161,6 +161,34 @@ if toucher "Fin du tour"; then
 else
   note "ÉCHEC bouton « Fin du tour » introuvable"; echec=1
 fi
+# Thème (D-42) : la rubrique des Réglages, le choix de Faïence, gardé après la fermeture de l'appli.
+# Les libellés de l'accueil sont en majuscules dans le Voxel et dans Faïence.
+ouvrir_reglages() {
+  adb shell am force-stop "$PAQUET"
+  adb shell am start -W -n "$PAQUET/fr.jeu4x.app.MainActivity" >/dev/null
+  ecran_contient "Nouvelle partie" || return 1
+  adb shell input swipe 160 560 160 120 300; sleep 1
+  toucher "RÉGLAGES" || return 1
+  ecran_contient "Bruitages" || return 1
+  adb shell input swipe 160 560 160 120 300; sleep 1
+  ecran_contient "Faïence"
+}
+if ouvrir_reglages; then
+  note "OK  rubrique « Thème » des Réglages"
+  adb exec-out screencap -p > "$SORTIE/capture-reglages-theme.png"
+  toucher "Faïence"; sleep 2
+  if ouvrir_reglages; then
+    note "INFO thème Faïence choisi puis appli relancée : voir la capture du thème gardé"
+    adb exec-out screencap -p > "$SORTIE/capture-theme-garde.png"
+    adb shell input keyevent KEYCODE_BACK; sleep 1
+    adb shell input swipe 160 120 160 560 300; sleep 1
+    adb exec-out screencap -p > "$SORTIE/capture-accueil-faience.png"
+  else
+    note "ÉCHEC Réglages après la relance"; montrer_ecran "réglages relancés"; echec=1
+  fi
+else
+  note "ÉCHEC rubrique « Thème » des Réglages absente"; montrer_ecran "réglages"; echec=1
+fi
 # Fluidité : temps de calcul du tour de l'ordinateur, le pire de la partie, au niveau difficile.
 pire=$(adb logcat -d -s Jeu4X:I | grep -oE "tourIa niveau=2 ms=[0-9]+" | grep -oE "[0-9]+$" | sort -n | tail -1)
 nb=$(adb logcat -d -s Jeu4X:I | grep -c "tourIa niveau=2")

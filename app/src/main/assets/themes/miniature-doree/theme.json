@@ -1,0 +1,149 @@
+{
+ "id": "miniature-doree",
+ "nom": "Miniature dorée",
+ "version": 1,
+ "source": "DA-034 (docs/direction-artistique/styles/), D-41",
+ "sprites": {
+  "dossier": "sprites/<moment>",
+  "moments": [
+   "jour",
+   "nuit"
+  ],
+  "format": "webp sans perte",
+  "taille": [
+   192,
+   240
+  ],
+  "ancre_px": [
+   96,
+   163.2
+  ],
+  "contrat": "art/README.md (caméra, ancre, ordre de dessin) ; liste dans sprites/<moment>/sprites.json",
+  "aube_soir": "teinte posée à l’affichage sur les sprites de jour (PE-04)"
+ },
+ "plateau": {
+  "fond": {
+   "jour": "#5A4030",
+   "nuit": "#1C1512"
+  },
+  "cases_par_largeur": 5.6,
+  "flou_bords": {
+   "bande_haute": [
+    0.0,
+    0.33
+   ],
+   "bande_basse": [
+    0.62,
+    1.0
+   ],
+   "fondu": 0.06,
+   "regle": "Dans ces bandes de l’écran (en fraction de sa hauteur), dessiner les pièces fixes avec leur copie « _flou » ; les unités et les monstres restent nets. Rien n’est calculé sur le téléphone."
+  },
+  "vignette": {
+   "jour": "interface/vignette_jour.webp",
+   "nuit": "interface/vignette_nuit.webp",
+   "regle": "Posée sur tout l’écran, au-dessus du plateau et sous l’interface (1080 × 2400, à étirer)."
+  }
+ },
+ "couleurs": {
+  "jour": {
+   "surface": "#FFF6E6",
+   "surface_2": "#FBEBD2",
+   "texte": "#2B1E14",
+   "texte_2": "#6B5644",
+   "ligne": "#E2CDAE",
+   "bord": "#E9D2AE",
+   "ombre_bord": "#2B1E1455",
+   "bouton": "#A94B22",
+   "bouton_texte": "#FFF6E6",
+   "bouton_bord": "#A94B22",
+   "bouton_2": "#FBEBD2",
+   "desactive": "#A8927A"
+  },
+  "nuit": {
+   "surface": "#2A211B",
+   "surface_2": "#3A2E25",
+   "texte": "#FFF1DE",
+   "texte_2": "#E0CCB2",
+   "ligne": "#54443A",
+   "bord": "#4A3B30",
+   "ombre_bord": "#00000066",
+   "bouton": "#F0A35E",
+   "bouton_texte": "#2B1E14",
+   "bouton_bord": "#F0A35E",
+   "bouton_2": "#3A2E25",
+   "desactive": "#8E7C6A"
+  }
+ },
+ "clans": {
+  "jour": {
+   "crocs": "#BA1A0A",
+   "mur": "#F3B01D",
+   "veil": "#4A45D1",
+   "vents": "#5CCBFA"
+  },
+  "nuit": {
+   "crocs": "#FF5C4D",
+   "mur": "#FFE14A",
+   "veil": "#8C7BFF",
+   "vents": "#62D8F0"
+  }
+ },
+ "polices": {
+  "texte": {
+   "famille": "Fraunces",
+   "licence": "SIL OFL 1.1",
+   "fichiers": {
+    "400": "polices/fraunces-400.ttf",
+    "700": "polices/fraunces-700.ttf"
+   }
+  },
+  "titres": {
+   "famille": "Fraunces",
+   "licence": "SIL OFL 1.1",
+   "fichiers": {
+    "700": "polices/fraunces-700.ttf"
+   }
+  },
+  "chiffres": {
+   "famille": "Fraunces",
+   "licence": "SIL OFL 1.1",
+   "fichiers": {
+    "700": "polices/fraunces-700.ttf"
+   }
+  }
+ },
+ "formes": {
+  "rayon_panneau_dp": 22,
+  "rayon_feuille_dp": 26,
+  "rayon_bouton_dp": 16,
+  "rayon_fin_tour_dp": 31,
+  "bord_dp": 1,
+  "ombre": "douce : 8 dp de flou, 3 dp de décalage, couleur ombre_bord",
+  "bouton": "bord fin 1 dp de la couleur ligne ; bouton principal plein, coins ronds"
+ },
+ "icones": {
+  "dossier": "icones",
+  "taille": 96,
+  "format": "webp sans perte",
+  "liste": "icones/icones.json",
+  "note": "Mêmes noms que art/icones (D-38), rendues dans la matière du thème ; une seule série pour le jour et la nuit."
+ },
+ "contrastes": {
+  "regle": "WCAG 4,5:1 au moins pour tout texte, « Nuit 1/2 » (texte_2 sur surface) compris",
+  "mesures": {
+   "jour : texte sur surface": 15.08,
+   "jour : texte_2 sur surface": 6.44,
+   "jour : texte sur surface_2": 13.8,
+   "jour : texte_2 sur surface_2": 5.89,
+   "jour : bouton_texte sur bouton": 5.27,
+   "jour : texte sur bouton_2": 13.8,
+   "nuit : texte sur surface": 14.18,
+   "nuit : texte_2 sur surface": 10.1,
+   "nuit : texte sur surface_2": 11.82,
+   "nuit : texte_2 sur surface_2": 8.42,
+   "nuit : bouton_texte sur bouton": 7.78,
+   "nuit : texte sur bouton_2": 11.82
+  }
+ }
+}

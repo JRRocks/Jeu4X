@@ -6,6 +6,9 @@ import androidx.activity.ComponentActivity
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.onNodeWithContentDescription
 import fr.jeu4x.app.EcranAccueil
 import fr.jeu4x.app.EtatAccueil
@@ -132,6 +135,30 @@ class CapturesTest {
         vm.pret()
         compose.waitForIdle()
         capturer("passation-apres")
+    }
+
+    /** Chaque thème (D-42) : le plateau au premier tour, puis pendant la nuit du jeu, et la rubrique des Réglages. */
+    @Test
+    fun themes() {
+        val vm = PartieViewModel({ 7L }, immediat = true)
+        compose.setContent { fr.jeu4x.app.Jeu(vm) }
+        for (id in fr.jeu4x.app.plateau.Themes.ORDRE) {
+            vm.changerPreferences(vm.preferences.copy(theme = id))
+            vm.choisirReglage(Reglage(3, Clan.MURAILLIERS))
+            vm.commencer()
+            compose.onNodeWithText("Fin du tour", ignoreCase = true).assertExists()
+            capturer("theme-$id-jour")
+            vm.avancerJusquALaNuit()
+            compose.waitForIdle()
+            kotlin.test.assertTrue(vm.affichage.etat.nuit, "$id : la nuit du jeu n'est pas venue")
+            capturer("theme-$id-nuit")
+            vm.retourAccueil()
+        }
+        vm.ouvrirEcran(fr.jeu4x.app.plateau.Ecran.REGLAGES)
+        compose.onNodeWithTag("theme-art-deco").performScrollTo().performClick()
+        compose.waitForIdle()
+        kotlin.test.assertEquals("art-deco", vm.preferences.theme)
+        capturer("reglages-theme")
     }
 
     /** Le plateau en mode sombre du téléphone : sprites de Nuit (D-33). */

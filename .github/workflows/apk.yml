@@ -166,6 +166,7 @@ jobs:
           [ -f "$e/capture-menu.png" ] && mv "$e/capture-menu.png" "$e/Jeu4X-essai.$nom.emulateur-accueil.png"
           [ -f "$e/capture-fin.png" ] && mv "$e/capture-fin.png" "$e/Jeu4X-essai.$nom.emulateur-fin.png"
           [ -f "$e/capture-carnet.png" ] && mv "$e/capture-carnet.png" "$e/Jeu4X-essai.$nom.emulateur-carnet.png"
+          for c in reglages-theme theme-garde accueil-faience; do [ -f "$e/capture-$c.png" ] && mv "$e/capture-$c.png" "$e/Jeu4X-essai.$nom.emulateur-$c.png"; done
           mv "$e/resume-emulateur.txt" "$e/Jeu4X-essai.$nom.emulateur-resume.txt"
           gh release create "$balise" "$apk" "$e"/Jeu4X-essai.$nom.emulateur-* \
             --repo "$GITHUB_REPOSITORY" \

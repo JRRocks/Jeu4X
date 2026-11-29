@@ -177,7 +177,7 @@ private fun teintesInterface(): Interface {
  * du jeu (#4A4A5E, #05070D, guide S6 § 7). Autres thèmes : ciel de jour, et ciel de nuit pendant la nuit du jeu.
  */
 private fun fondTable(nuitDuJeu: Boolean, nuitTelephone: Boolean, h: Habillage): Pair<Color, Color> = when {
-    h.id == Themes.SECOURS && nuitDuJeu -> (if (nuitTelephone) Color(0xFF05070D) else Color(0xFF4A4A5E)).let { it to it }
+    h.id == "facettes" && nuitDuJeu -> (if (nuitTelephone) Color(0xFF05070D) else Color(0xFF4A4A5E)).let { it to it }
     nuitDuJeu -> h.nuit.fondHaut to h.nuit.fondBas
     else -> h.couleurs(nuitTelephone).let { it.fondHaut to it.fondBas }
 }
