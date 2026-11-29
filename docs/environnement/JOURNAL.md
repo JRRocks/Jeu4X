@@ -1,0 +1,588 @@
+# Journal de la session 1 : environnement de jeu
+
+> Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
+
+## 2026-11-29 · Version complète livrée en essai : 0.1.48
+
+Claude, session S1.
+
+- CI n° 48 (409ff98) verte, pré-version `essai-0.1.48` : APK de 13,2 Mo.
+- Émulateur Android 14 tout vert :
+  1. accueil, nouvelle partie au niveau difficile, fin du tour, mode sombre ;
+  2. sortie et reprise ;
+  3. premier tour de nuit ;
+  4. partie jusqu'à l'écran de fin, accueil sans reprise, partie au carnet ;
+  5. rapport de plantage.
+- Tour de l'ordinateur au niveau difficile : 136 ms au pire sur 24 tours, à l'émulateur x86_64 de la CI.
+- Captures regardées : jour, nuit du jeu (voile de nuit au tour 7), sombre, fin (boutons « Revoir » et « Rejouer » sur une ligne), carnet, passation (Robolectric).
+- Tests verts :
+  - Rust : 41 tests de règles, 27 de l'IA, 200 parties automatiques avec nuits ;
+  - Kotlin : partie complète à deux humains, contrastes WCAG, sauvegarde, guide, carnet, animations, nuit, modes ;
+  - `:donnees:test`.
+- Reste à vérifier sur le téléphone : `docs/environnement/a-verifier-telephone.md`.
+
+## 2026-11-29 · « Solide » : nuit à l'émulateur, deux joueurs sur un téléphone, contrastes, fluidité
+
+Claude, session S1, à la demande de la maître.
+
+- Essai à l'émulateur :
+  - la partie se joue au niveau difficile ;
+  - après la reprise, « Avancer jusqu'à la nuit (essai) » laisse l'ordinateur jouer jusqu'au premier tour de nuit, pris en capture (`emulateur-nuit`) ; la capture du mode sombre s'appelle désormais `emulateur-sombre` ;
+  - en essai seulement, la durée du calcul de chaque tour de l'ordinateur est journalisée (`tourIa niveau=… ms=…`), et le script relève le pire au niveau difficile ;
+  - la barre du haut dit aussi « Nuit 1/2 · Tour 7 · … » pour le lecteur d'écran et le script.
+- Le menu en jeu défile si l'écran est petit.
+- Deux joueurs humains sur le même téléphone : `ModesTest` joue une partie entière, de la nouvelle partie à l'écran de fin, avec au moins 2 passations, et la range au carnet. Capture de la passation (`CapturesTest.deuxJoueursSurUnTelephone`). Le bouton dit « À moi de jouer » au lieu de « Je suis prêt », une tournure qui ne dépend pas du genre.
+- Contrastes : `ContrastesTest` calcule le rapport WCAG de chaque paire texte/fond de l'interface, de jour et en mode sombre. La nuit du jeu ne change pas les panneaux. Seuils : 4,5:1, et 3:1 pour les grands boutons. Deux échecs, corrigés sans toucher aux couleurs validées :
+  - avancée acquise (texte blanc sur #2E8B57, 4,25:1) : le fond passe à #1F7A4D (5,3:1). Cette couleur était de moi, pas du guide ;
+  - boutons à contour posés sur la table kraft (texte #1F5FBF, 3,8:1) : ils prennent le fond blanc des surfaces (6,0:1).
+  Les pastilles de clan, qui doublent toujours un nom écrit, et les icônes de S6, qui ont leur liseré intégré, ne sont pas mesurées.
+
+## 2026-11-29 · Version complète : essai 0.1.46 tout vert, finitions
+
+Claude, session S1.
+
+- CI n° 46 (bb5ac03) verte, et la pré-version `essai-0.1.46` est publiée. Le 403 des Releases a disparu : le réglage du dépôt a sans doute été changé entre-temps.
+- Essai à l'émulateur, tout vert :
+  1. installation ;
+  2. accueil, nouvelle partie, fin du tour, mode sombre ;
+  3. appli fermée puis rouverte et reprise au même tour ;
+  4. partie jouée jusqu'à l'écran de fin, retour à l'accueil sans reprise, partie au carnet ;
+  5. rapport de plantage.
+- APK : 13,2 Mo, sous les 25 Mo.
+- Script de l'émulateur : il écarte les fenêtres « … isn't responding » du système (CI n° 42, Pixel Launcher) et fait défiler l'accueil jusqu'au carnet.
+- Captures de l'émulateur regardées. À la fin, « Rejouer » se coupait lettre par lettre sur le petit écran : les deux boutons se partagent maintenant la largeur, sur une ligne (« Revoir », « Rejouer »).
+- `docs/environnement/a-verifier-telephone.md` : la liste de ce qui reste à vérifier sur le téléphone.
+
+## 2026-11-29 · Fin de la nuit : IA de nuit de S3, équilibre avec la nuit de S2, règles version 6
+
+Claude, session S1.
+
+- `s3-ia` 836066e fusionnée : `utilite-r5-v8` lit les monstres, les antres et la phase. Le difficile prépare son tour, le normal est `utilite-r5-v1`, le facile ne change pas.
+- `s2-game-design` 38ba020 fusionnée : équilibre avec la nuit, mesuré par S2 sur 1 200 parties par format, environ 25,5 tours et 1 à 3 % de nulles.
+  - Seuils de points : 64, 63 et 65.
+  - La capitale des Vents-Errants rapporte un vivre de plus.
+  - Le texte d'aide des Vents-Errants suit le réglage.
+- `VERSION_REGLES` passe à 6. Les références « sans nuits » des tests de règles sont refaites (`REFERENCES_REGLES_6`, avec un générateur `imprimer_references_sans_nuits` ignoré par défaut), car l'équilibre change aussi les parties sans nuits.
+- La page « Gagner » de l'aide affiche 64 points à deux joueurs.
+- Essai à l'émulateur, CI n° 40 : tout vert jusqu'au retour à l'accueil après la fin. L'entrée « Carnet des parties » était sous le pli du petit écran de l'émulateur ; le script fait désormais défiler l'écran.
+- Choix non tranché : je n'ai pas reproduit l'équilibre avec la nuit côté APK. Il s'appuie sur la mesure de S2, et S3 doit confirmer.
+
+## 2026-11-29 · La nuit du jeu (D-32) : moteur, pont et écran ; correctif « ville tenue »
+
+Claude, session S1. La partie moteur a été écrite par un sous-agent de cette session, à qui je l'avais confiée ; je l'ai relue, testée et intégrée.
+
+- Moteur (`nuit.md` de S2), `VERSION_REGLES` 5, codage 4, replay 4 :
+  - cycle de 6 tours de jour et 2 de nuit à partir du tour 7 ; vision -1 la nuit, sauf pour les Vents-Errants ;
+  - antres placés après le choix de la carte, avec une graine dérivée : cartes et capitales sont inchangées ;
+  - monstres du camp `NUIT` (Rôdeur de brume, Hurle-marée, Mange-lueur), tour automatique après le dernier joueur, disparition à l'aube ;
+  - action « Combler » dans un nouveau bloc en fin de numérotation, de jour seulement : +8 vivres et 2 points ;
+  - réglage `Reglages.nuits`. Sans nuits, la partie est identique à avant : empreintes de 15 parties comparées.
+- Mesure du § 10 avec l'IA de S3, 100 parties par format :
+  - 19 à 23 tours, 0 % de nulles ;
+  - 0,18 à 0,23 unité perdue par nuit et par joueur ;
+  - 0,5 à 1,8 antre comblé par partie ;
+  - la durée reste sous les 25 tours visés, avec ou sans nuits.
+- Correctif de la CI n° 36 et 38 (panique « ville tenue » par le JNI) : la vue d'un joueur gardait en mémoire une ville redevenue village après une élimination. `etat` lit maintenant le vrai propriétaire, et `prix_croissance` et `revenu_ville` rendent 0 pour un village, avec un test.
+- Pont : `nouvellePartieNuits(…, nuits)`. Dans `etat`, les monstres arrivent dans la liste des unités (joueur -2, type 100 + id), puis en fin de bloc : phase, tours avant le changement, antres connus. Genre d'action 11 : Combler.
+- Application :
+  - `Etat.monstres`, `nuit`, `toursAvantChangement`, `antres` ;
+  - plateau d'après le guide S6 § 7 : table #4A4A5E ou #05070D en 0,5 s, `voile_nuit`, `lueur_ville`, `antre`, monstres avec barre de vie ;
+  - barre « Nuit 1/2 » avec `icone_soir` ; annonces « Le soir tombe » et « L'aube se lève » (2,5 s ou au toucher) ;
+  - bouton « Combler » (`icone_combler`) ; panneau de combat contre un monstre ;
+  - réglage « Nuits et monstres de nuit », activé par défaut. La partie guidée se joue sans nuits (§ 9.7).
+  - Le réglage est gardé dans la sauvegarde. Au carnet, une partie sans nuits porte le suffixe d'identifiant `_sn`, pour que la revue la rejoue à l'identique.
+- Écarts avec `nuit.md`, choisis au plus près :
+  - les distances des antres sont relâchées sur les cartes encombrées (4 joueurs : 27 % des cartes ont un antre voisin d'un village) ;
+  - l'équité tient par le placement des antres ;
+  - les monstres n'entrent pas sur une ruine ;
+  - à l'aube, les monstres s'effacent sans l'effet `detruit`.
+- S3 doit requalifier son IA pour les règles 5 ; d'ici là, son secours tourne.
+- Tests : 41 tests de règles, les 200 parties automatiques avec nuits, `NuitTest` côté Kotlin (cycle 7-8, 15-16, monstres et antres à l'écran, rien sans nuits). Capture de la revue au tour 7 regardée.
+
+## 2026-11-29 · Bloc 3 : trois niveaux de l'IA (S3), équilibre V1 (S2), règles version 4
+
+Claude, session S1.
+
+- Fusions :
+  - `s3-ia` cda6bd7 : trois niveaux sans triche (facile, normal, difficile), un caractère par clan, budget fixe de 2 500 états, reproductible ;
+  - `s2-game-design` 3253d51 : aide corrigée (« en haut de la colonne Terre »), graine 0 acceptée ;
+  - `s5-veille` 5df6ef8 : plus d'« étoiles » dans `audio/`.
+- Le niveau choisi dans « Nouvelle partie » va jusqu'au pont (`tourIa(h, niveau)`). Le tour de l'ordinateur se calcule hors du fil d'affichage (`Dispatchers.Default`).
+- Équilibre V1 de S2 (d7b7c63, confirmé par S3) appliqué dans les règles :
+  - Lecture du ciel : -1 sur le 4e étage seulement ;
+  - Porte-pavois et Guetteur-planeur à 4 ;
+  - Réserve des Vents-Errants à 16 ;
+  - seuil à 3 joueurs à 54.
+  `VERSION_REGLES` passe à 4 : les sauvegardes de la version 3 ne sont pas reprises, comme prévu.
+- Conséquence : la galerie de S3 marque `utilite-r3-v3` comme faite pour les règles 3. Deux tests de `ia` échouent et l'IA en service retomberait sur le hasard. J'ai demandé à S3 de la réadmettre pour les règles 4 ; je pousse avant sa réponse, les deux tests d'`ia` restent rouges en attendant.
+- Guide : l'étape 9 (cueillette) se saute aussi après deux tours, si elle est impossible. Les tests du guide et des animations tolèrent d'autres déroulés de partie.
+
+## 2026-11-29 · Essai à l'émulateur : parcours principal complet
+
+Claude, session S1.
+
+- Le script `outils/essai-emulateur.sh` suit maintenant le parcours de « solide » :
+  1. accueil, puis « Nouvelle partie » et « Commencer » ;
+  2. fin du tour, avec confirmation s'il reste des unités actives ;
+  3. mode sombre ;
+  4. appli fermée puis rouverte : « Continuer la partie » reprend au même tour ;
+  5. menu en jeu (bouton retour), puis « Finir à ma place (essai) » : l'écran de fin s'affiche ;
+  6. retour à l'accueil sans reprise possible, et la partie apparaît au carnet ;
+  7. rapport de plantage.
+- « Finir à ma place (essai) » n'existe que dans la version d'essai (`BuildConfig.PLANTAGE_DE_TEST`). L'ordinateur joue toutes les places au niveau normal au moins, sans pause.
+- Nouvelles captures publiées avec chaque essai : `emulateur-accueil`, `-fin`, `-carnet`.
+- APK de debug compilé en session : 14,8 Mo. L'essai, minifié, sera plus léger, sous les 25 Mo.
+
+## 2026-11-29 · Critère « solide » : 200 parties automatiques
+
+Claude, session S1.
+
+- `moteur/android/tests/parties_automatiques.rs` : 200 parties entre IA de S3, de 2 à 4 joueurs, niveaux 0 à 2 mêlés, clans tournants, coups appliqués par numéros comme dans l'appli.
+- Résultat : 200 parties sans erreur, 0 nulle, 18,8 tours en moyenne. Le niveau facile (au hasard tant que S3 n'a pas livré) raccourcit les parties.
+- Le test dure 40 s en release, 9 min en debug : la CI passe donc les tests Rust en `--release`.
+
+## 2026-11-29 · Bloc 4 : « Comment jouer », partie guidée, confirmation de fin de tour
+
+Claude, session S1.
+
+- Textes de S2 (344094c) repris tels quels dans `res/values/strings_aide.xml`.
+- « Comment jouer » : 12 pages, Précédent et Suivant, avec le seuil à deux joueurs (58) dans la page « Gagner ». Le bouton « Jouer la partie guidée » est en bas de chaque page. On y accède depuis l'accueil.
+- Partie guidée (`Guide.kt`, d'après `partie-guidee.json`) : Murailliers contre les Crocs-Rouges au niveau facile, joueur en premier.
+  - Une bulle à la fois, la plus petite étape d'abord, aucune pendant le tour de l'ordinateur.
+  - Les étapes 14 à 17 sont facultatives et expirent au tour 10. Annuler ne fait pas reculer le guide.
+  - Les étapes faites sont gardées dans la sauvegarde (clé `guide`). Boutons « Compris » et « Passer le guide », « À vous de jouer » à la fin.
+- Graine de la partie guidée : 0, trouvée par `moteur/regles/examples/graine_guidee.rs`.
+  - Critère 4 de S2 adapté : capitales à 6 et non 7, car le moteur les place à 6 à deux joueurs. Signalé à S2.
+- Choix non tranchés, au plus près du document de S2 :
+  - pas de mise en surbrillance des cases et des boutons, la bulle seule ;
+  - une étape bloquante ne bloque pas le reste du jeu ;
+  - une étape qu'on ne peut pas faire est sautée au bout de 1 ou 2 tours (rallier, grandir, produire, avancée), selon la règle « skip_blocking_step_if_impossible ».
+- « Fin du tour » avec des unités qui peuvent encore agir : le jeu demande confirmation (« 2 unités peuvent encore agir… »), comme l'annonce l'aide de S2. Le script de l'émulateur confirme.
+- Tests : `GuideTest` (étapes 1 à 5 sur le vrai moteur, sauvegarde du guide, fin du guide, confirmation de fin de tour). Captures de l'aide, du guide et des réglages regardées.
+
+## 2026-11-29 · Sons de S5, icônes, icône d'application, lancement et effets de S6
+
+Claude, session S1.
+
+- Sons (S5, d103dc7, tout fait par nous) : `assets/audio/`. Les bruitages passent par SoundPool, chargés au démarrage ; les musiques bouclent en MediaPlayer. Les volumes conseillés de `sons.json` sont repris, et les réglages du joueur s'appliquent (bruitages, musique).
+  - Bruitages joués depuis l'écran : choix d'une unité, attaque, fin du tour, recherche.
+  - Bruitages joués depuis les animations, pour les coups de l'ordinateur aussi : déplacement, dégâts, unité détruite, ville ou village pris, croissance, construction, ruine.
+  - Musique de l'accueil hors partie, de la partie en jeu. À la fin : la musique se coupe, victoire ou défaite, puis la musique de fin au bout de 4 s. Pause quand l'appli passe en arrière-plan.
+  - Signalé à S5 : « pas assez d'étoiles » dans `sons.json`, terme d'un autre jeu (D-03), à remplacer par « vivres ».
+- Icônes 3D de S6 (96 px, `assets/icones/`) partout :
+  - barre du haut (emblème du clan, vivres, points, menu) ;
+  - boutons carrés (prendre ou rallier, ville, renvoyer, évolution, annuler) ;
+  - « Fin du tour », combat, et les avancées de l'arbre (correspondance avec les identifiants de regles-v1 § 12.6).
+- Icône de l'application adaptative, avec monochrome et fond #E2C9A0. Écran de lancement Android 12+ (`Theme.Jeu4X`, icône 3D, table de jour ou de nuit). Décor 3D de l'accueil.
+- Effets de S6 (`assets/effets/`, 8 images à 16 images/s, ordre 9) : dégâts, détruit, capture, croissance, construction ; le chiffre des dégâts reste.
+
+## 2026-11-29 · Fusions des branches S2, S4, S5, S6 ; carnet sur le module de S4 ; écran Réglages
+
+Claude, session S1.
+
+- Fusionnées dans `s1-environnement`, sans conflit :
+  - `s4-donnees` : module `donnees/`, page `outils/tableau-ia/` ;
+  - `s5-veille` : `audio/` ;
+  - `s6-direction-artistique` : icônes, application, effets ;
+  - `s2-game-design` : textes d'aide et partie guidée.
+- Le carnet passe par le module `:donnees` de S4 (`include(":donnees")`, greffon Kotlin JVM 2.0.21, `implementation(project(":donnees"))`, `:donnees:test` en CI).
+  - Mon format de l'étape précédente est abandonné, à la demande de S4.
+  - Chaque partie finie ou abandonnée y est rangée : graine, joueurs (IA `utilite-r3-v3_n<niveau>`), actions, scores, fin (capitale, points, dernier debout, nulle, abandon), durée.
+  - Le carnet entier s'exporte et s'importe au format `.jeu4x` depuis l'écran Carnet.
+- La revue coup par coup ne change pas : elle rejoue les actions du carnet.
+- Choix non tranché : la cause de la fin se déduit de l'état final. Score au seuil : victoire aux points ; à 3 ou 4 joueurs : dernier debout ; sinon prise de la capitale. Le moteur ne l'expose pas.
+- Écran Réglages : bruitages, musique, animations du plateau, vitesse de l'ordinateur (posée, normale, rapide), à propos et licences. Fichier `reglages.txt`.
+
+## 2026-11-29 · Bloc 4 : carnet des parties, revoir coup par coup, export
+
+Claude, session S1.
+
+- Chaque partie finie, contre l'ordinateur, à plusieurs ou en défi, s'inscrit au carnet. Les parties en spectateur n'y vont pas.
+- Le carnet est un fichier texte par partie dans `carnet/`, et garde les 100 dernières. Un fichier contient la sauvegarde complète et le résultat : gagnant, tours, mode et date.
+- Écran Carnet : la partie la plus récente en haut, avec le résultat, les clans, la date et le code de carte.
+- Revoir une partie : plateau sans brouillard, coup par coup ou tour par tour, avec une barre pour aller à un coup précis. On rejoue le journal jusqu'au coup voulu, puisque le moteur est reproductible.
+- Exporter : l'utilisateur choisit où enregistrer le fichier texte (sélecteur de documents d'Android), lisible et rejouable.
+- S4 n'a pas encore répondu sur son module `donnees/`. Faute de réponse, j'ai pris un format texte « clé=valeur » minimal, que S4 pourra reprendre.
+- Tests : `CarnetTest` vérifie la partie finie au carnet, la relecture du fichier et la revue jusqu'à la fin avec le même gagnant. Captures du carnet et de la revue regardées.
+
+## 2026-11-29 · Bloc 2 : animations
+
+Claude, session S1.
+
+- `Animations.kt` compare deux états vus par le même joueur et en tire les animations : déplacements (même joueur et même type, la plus proche), dégâts, unité détruite, capture, croissance, construction. C'est un calcul pur, testé sur le vrai moteur (`AnimationsTest`).
+- Sur le plateau :
+  - l'unité glisse vers sa case en 220 ms, avec un petit saut ;
+  - les dégâts montrent un chiffre rouge qui monte et un éclair ;
+  - une unité détruite part en éclats gris ;
+  - une capture, une croissance ou une construction fait un anneau à la couleur du clan (▲ ou ✦), en 520 ms.
+- Changement de tour : un bandeau « Tour 7 · Votre tour » (ou le clan qui joue) apparaît 1,1 s sous la barre du haut.
+- Les effets de S6 (sprites d'animation) remplaceront ces dessins s'ils arrivent.
+
+## 2026-11-29 · Bloc 3 (ma part) : plusieurs joueurs sur un téléphone, spectateur, défi du jour, code de carte
+
+Claude, session S1.
+
+- Réglage : choix du nombre de joueurs humains sur le téléphone (1 au nombre de joueurs) ; ils prennent des places qui se suivent à partir de celle tirée de la graine. Entre deux joueurs humains, un écran caché « Je suis prêt » passe le téléphone.
+- Spectateur : l'ordinateur contre lui-même au niveau choisi, vue sans brouillard (nouvelle `Partie::vue_spectateur`, JNI `etat(h, -1)`), compteur des victoires par clan et des nulles, partie suivante seule après 4 s. Rien n'est sauvegardé, et la partie en cours du joueur reste intacte.
+- Défi du jour : la carte, les clans et la place viennent de la date (graine FNV de « jeu4x-defi-AAAA-MM-JJ »), à deux joueurs, ordinateur au niveau normal. Record (moins de tours pour gagner) gardé par jour dans `defis.txt`, affiché à l'accueil et à la fin.
+- Code de carte : graine et nombre de joueurs en 8 signes (alphabet sans 0/O/1/I), avec un signe de contrôle (« K7QM-4XPA »). Il est montré à la fin et dans le menu en jeu, et se tape dans le réglage pour rejouer la carte.
+- CI n° 21 rouge : le pot Robolectric n'a pas pu être téléchargé, panne réseau et pas de code. Parade (skill `depannage-ci`) : cache `actions/cache` et préchargement avec reprises.
+- Tests verts (nouveaux `ModesTest` et `CodeCarteTest`).
+- Choix non tranché : le défi du jour se joue à deux joueurs, ordinateur au niveau normal, clans tirés de la date. C'est le cadre le plus simple pour comparer les tours (D-30).
+
+## 2026-11-29 · Bloc 2 (début) : disposition « Pouce », police Fredoka, thème du guide
+
+Claude, session S1.
+
+- Disposition « Pouce » (D-27, guide S6 § 10 et image DA-028) : le plateau occupe tout l'écran. Par-dessus flottent :
+  - une barre du haut en carte de 62 dp (emblème du clan, tour, vivres et revenu, points et seuil, menu) et les scores des joueurs en pastilles ;
+  - un panneau du bas aux coins arrondis : poignée, carte de l'unité (portrait 3D recadré, nom, PV, attaque, défense, pas, barre de vie), trois boutons carrés, puis « Fin du tour » sur toute la largeur.
+- Les trois boutons carrés :
+  - le premier change selon le contexte : Prendre ou Rallier, Ville, Renvoyer, ou Capitale quand rien n'est choisi ;
+  - le deuxième ouvre l'évolution ;
+  - le troisième annule le dernier coup.
+- Panneau du combat (§ 11) : face-à-face des deux unités, « PV 10 ➜ 9 », barres vert et rose, « Annuler » sur un tiers et « Attaquer » sur deux tiers.
+- Cadrage dans la zone libre, entre la barre et le panneau.
+- Police Fredoka (SIL OFL, fichier variable de google/fonts via jsDelivr), licence dans `docs/environnement/licences/`. Thème `ThemeJeu` : couleurs Jour franc et Nuit du guide, police appliquée partout.
+- Accueil, réglage, arbre et fin repris aux couleurs du guide.
+- Choix non tranché : DA-028 montre « Fortifier / Soigner / Plus », absents des règles V1 ; on garde trois boutons, aux actions de nos règles. « Ton lancier » devient « Votre Lancier », pour rester au vouvoiement comme le reste de l'interface.
+- Icônes : symboles provisoires (●, ⚑, ✦, ↶, ⌂) en attendant les icônes 3D de S6.
+
+## 2026-11-29 · D-38, bloc 1 : accueil, menu en jeu, sauvegarde, annuler, recommencer
+
+Claude, session S1 (intégrateur de la version complète).
+
+- `main` fusionnée (plan `docs/VERSION-COMPLETE.md`). Demandes envoyées à S2 (aide, partie guidée), S3 (trois niveaux), S4 (format du carnet), S5 (sons), S6 (icônes, icône d'appli, effets).
+- Pont JNI : `tourIa(partie, niveau)` (0 facile, 1 normal, 2 difficile ; le niveau 2 vaut le normal tant que S3 n'a pas livré) et `appliquerSuite(partie, coups)` pour rejouer d'un appel.
+- `Partie` tient le journal des actions. `Sauvegarde` (texte « clé=valeur », format 1) garde graine, clans, niveaux par place (-1 humain), journal, recommencements, défi ; fichier `partie-en-cours.json` écrit après chaque coup humain et chaque tour de l'ordinateur (fichier temporaire puis renommage). Une sauvegarde d'une autre version des règles n'est pas reprise.
+- Annuler : le dernier coup du tour, tant qu'aucun coup du tour n'a révélé de case ni fouillé de ruine (on rejoue le journal moins un coup). Bouton « ↶ » dans le panneau et dans le menu.
+- Recommencer son tour : une fois par partie et par joueur humain.
+- Accueil (« Continuer la partie » si sauvegarde, « Nouvelle partie ») ; réglage avec le niveau de l'ordinateur ; menu en jeu (☰ ou bouton retour) : reprendre, annuler, recommencer mon tour, recommencer la partie (même carte), accueil, abandonner (avec confirmation).
+- Plusieurs joueurs sur un téléphone : passation prévue dans le modèle (écran « Je suis prêt »), réglage à venir au bloc 3.
+- Choix non tranché, pris au plus près des décisions : « annuler » ne traverse pas une découverte (VERSION-COMPLETE : « tant que rien de caché n'est révélé ») ; un combat, sans hasard et annoncé, reste annulable.
+- Essai à l'émulateur : passe maintenant par l'accueil, et vérifie la sortie puis la reprise (appli fermée, rouverte, « Continuer la partie » au même tour).
+- Tests Kotlin verts (nouveau `SauvegardeTest`) ; captures accueil, réglage et menu en jeu regardées.
+
+## 2026-11-28 · Noms de clan lisibles : texte à l'encre et pastille (pas encore publié)
+
+Claude, session S1.
+
+- Retour de S6 : de jour, sur la barre blanche, les noms écrits en jaune ou en bleu ciel atteignent environ 2:1. Choix de la maître : texte foncé et pastille à la couleur du clan.
+- Barre du haut : « Votre tour » ou « Tour de … », et chaque joueur, avec une pastille de couleur devant un texte à l'encre de l'interface (#1C1E24 de jour, #EEF1F5 de nuit). Vivres de jour en #8A5A00. L'annonce de victoire est à l'encre, en gras.
+- Tests Kotlin verts ; captures de la barre regardées, de jour et de nuit.
+- Poussé avec `[skip ci]` : la maître ne veut pas d'essai pour ce seul point. Il partira dans le prochain essai, avec les corrections qui suivront les retours de jeu de l'utilisateur.
+
+## 2026-11-28 · Essai 0.1.20 publié (couleurs du guide, cadrage)
+
+Claude, session S1.
+
+- CI n° 20 verte (commit e6efb54) ; pré-version `essai-0.1.20`.
+- Émulateur API 34 tout vert : installation, partie, fin du tour, mode sombre, rapport de plantage.
+- Captures de l'émulateur regardées : table kraft et barre blanche de jour, panneaux sombres de nuit. Les unités, au bord haut du plateau, restent dans le tiers central ; le vide est réduit.
+- APK : 9 670 059 octets (9,7 Mo).
+
+## 2026-11-28 · Couleurs du guide de S6 et cadrage (consigne de la maître, essai 0.1.20)
+
+Claude, session S1.
+
+- Table sous le plateau : kraft #E2C9A0 de jour, #0C1018 de nuit (guide S6 § 2).
+- Barre du haut et panneau du bas : blancs avec texte #1C1E24 de jour ; #1C212A avec texte #EEF1F5 de nuit. Boutons du panneau en jeu sombre Material de nuit. Encre de « Fin du tour » : brun #2B2118 sur Murailliers et Vents-Errants, blanc ailleurs.
+- Cadrage (D-20, D-21) : on part du centre des unités, puis la vue glisse d'au plus un sixième de l'écran pour que le plateau couvre mieux la vue. Les unités restent dans le tiers central. Tests de `CadrageTest` réécrits en conséquence.
+- Disposition « Pouce » (D-27) non touchée : elle attend les retours de jeu de l'utilisateur.
+- Tests Kotlin verts ; captures de jour et de nuit regardées.
+
+## 2026-11-28 · Essai 0.1.19 publié (sprites 3D, merveilles, anneau)
+
+Claude, session S1.
+
+- CI n° 19 verte (commit 700c507) ; pré-version `essai-0.1.19`.
+- Passage à l'émulateur API 34 tout vert : installation, partie, fin du tour, mode sombre (sprites de Nuit), rapport de plantage.
+- Captures de l'émulateur regardées, de jour et de nuit : plateau 3D, anneaux sous les unités, brouillard en nuages.
+- Poids de l'APK : 9 670 059 octets (9,7 Mo).
+- Non vérifié : merveilles à l'écran (aucune construite au tour 1-2), toucher sur un vrai téléphone.
+
+## 2026-11-28 · Merveilles par clan et anneau 3D (livraison S6 a0d53a4)
+
+Claude, session S1.
+
+- Sprites 192 px jour et nuit repris de `s6-direction-artistique` (a0d53a4) : 80 par jeu, 2,4 Mo d'assets.
+- Chaque merveille (arène, verger, tour) a son sprite propre, aux couleurs du clan qui tient la ville.
+- L'anneau 3D `anneau_<clan>` se dessine juste avant l'unité ; l'ovale 2D est retiré.
+- Tests Kotlin verts ; captures de jour et de nuit regardées (anneaux visibles sous les unités). Aucune merveille n'apparaît encore dans les captures.
+
+## 2026-11-28 · Sprites 3D low poly de S6 intégrés (D-37)
+
+*Claude, session S1.*
+- Sprites de S6 (`s6-direction-artistique`, 808edf9 et 846c60a), variante retenue « dalles épaisses, facettes, trapus » seulement, en 192 px, Jour et Nuit : `app/src/main/assets/sprites/{jour,nuit}/`, 2,0 Mo. Le 192 px couvre le zoom de départ (case d'environ 190 px sur un écran de 1080 px). 96 et 288 px ne sont pas embarqués.
+- `Sprites.kt` charge à la demande. Chaque sprite est posé par son ancre (96 ; 163,2) sur `Perspective.centre()`, à la largeur d'une case. Ordre par case, de l'arrière vers l'avant : terrain ou nuage, exploitation, remparts du fond, lieu, surcouches, voile « vue autrefois », puis l'unité.
+- Repères en 2D par-dessus : voile de territoire, pastilles, socle de couleur, barre de vie, anneaux de cible, niveau de ville.
+- Le toucher vise d'abord la silhouette de l'unité, celles de devant en premier, puis la case.
+- Mode sombre du téléphone : sprites de Nuit et fond plus sombre (D-33).
+- Cas tranché ici : les sprites portent la couleur du clan (rouge, jaune, indigo, turquoise). Chaque joueur prend donc la couleur de son clan, et l'écran nomme les joueurs par leur clan au lieu de « Bleu » ou « Rouge ».
+- Une seule merveille a un sprite (`merveille_veil`), il sert pour les trois.
+- Tests Kotlin verts ; captures jour et nuit regardées. L'émulateur passe aussi en mode sombre et en fait une capture.
+
+## 2026-11-27 · Essai jouable 0.1.17 vert à l'émulateur
+
+*Claude, session S1.* CI n° 17 (b0fa065) verte, pré-version `essai-0.1.17` publiée. Résumé de l'émulateur : installation, « Nouvelle partie » puis « Commencer », « Votre tour », « Fin du tour » (l'ordinateur joue, retour au tour 2), plantage provoqué, rapport et relance, tout vert. Les captures, regardées : le Rouge (le joueur humain) au tour 1, puis au tour 2, avec 7 puis 11 vivres. Contenu : règles V1 complètes, IA `utilite-r3-v3` de S3, réglage de durée de S2. Non vérifié : une partie entière sur un téléphone, les gestes, la lisibilité, l'installation par-dessus.
+
+## 2026-11-27 · CI n° 16 rouge : profil pixel_6 trop lent, retiré
+
+*Claude, session S1.* Avec le profil `pixel_6`, plus rien ne répond à temps à l'émulateur, même l'écran de plantage, qui passait avant. Le profil est retiré. Le bouton « Commencer » fixé en bas reste, et doit suffire sur le petit écran par défaut. Le script affiche désormais dans le journal de la CI les textes visibles à l'écran quand une étape échoue, pour voir au lieu de deviner.
+
+## 2026-11-27 · CI n° 12 à 15 rouges : « Commencer » hors de l'écran de l'émulateur
+
+*Claude, session S1.* Les quatre exécutions depuis la version jouable échouent au même endroit : l'émulateur (écran 320 × 640, mdpi) ne montre pas le bouton « Commencer », placé au bas d'une colonne qui défile, et uiautomator ne voit que l'écran visible. Les tests, la compilation et le plantage provoqué sont verts. Réparation durable : le bouton reste fixé en bas de l'écran « Nouvelle partie » ; l'émulateur prend le profil `pixel_6` (1080 × 2400), plus proche d'un vrai téléphone. Les essais 0.1.12 à 0.1.15 n'ont pas été publiés.
+
+## 2026-11-27 · Réglage de la durée des parties (S2)
+
+*Claude, session S1.* Valeurs de S2 (`reglage-duree.md` sur `s2-game-design`) reportées dans `donnees.rs` : coût de croissance [8, 14, 20, 26], revenu par niveau [2, 2, 3, 3, 4], points tenus [1, 2, 3, 4, 5], seuil 58 / 56 / 56, +2 vivres de départ par rang, +2 de défense dans sa propre capitale. Mesure avec l'adversaire simple (`examples/parties_ia.rs`) : 19 à 21 tours en moyenne (S3 mesure 30 à 34 avec son IA). Tests verts.
+
+## 2026-11-27 · IA de S3 fusionnée et branchée
+
+*Claude, session S1.* `s3-ia` ab33186 fusionnée (avance rapide, elle contenait 0fa9c01). Le pont `tourIa` appelle `ia::adversaire::jouer_tour_numeros(…, Niveau normal)` au lieu de `ia_simple` (gardé pour les tests et les mesures). `cargo test --workspace` vert (ia compris, 30 s), tests Kotlin verts.
+
+## 2026-11-27 · Version jouable de bout en bout (D-34) : règles V1 complètes, adversaire simple
+
+*Claude, session S1.* Consigne de la maître (D-34) : une version d'essai jouable de la nouvelle partie à la fin, sans aperçu à valider, graphismes provisoires, tests légers.
+
+- Moteur (VERSION_REGLES 3, codage 3, replay 3 avec les clans) :
+  - `donnees.rs` : tables du § 12 (9 unités, 4 clans, 15 avancées, exploitations, bâtiments, niveaux de ville, trésors).
+  - Carte : villages (deux par capitale à distance 2 à 4, plus proches d'elle), ruines à trésor tiré à la création.
+  - Villes et villages, rallier/prendre, territoire, revenu, entretien, croissance avec cadeau a/b, exploitations, remparts, marché, trois merveilles (une seule de chaque, détruite à l'élimination).
+  - Combat sans hasard (§ 6.3) avec annonce (`annonce_combat`), triangle, siège, Forge, Porte-pavois, riposte, Razzia ; repos et soins.
+  - Arbre en trois branches avec choix exclusifs ; prix des Veilleurs et des Écoles ; ruines (réserve, savoir, recrue, carte) ; lunette de l'Astronome.
+  - Victoire : capitale prise (élimination ; dernier debout), seuil annoncé à la fin du tour et gagné au début du suivant, nulle après le tour 80.
+  - Espace d'actions fixe en blocs (`B_DEPLACER` … `B_RECHERCHER`, 103 k numéros).
+  - `ia_simple.rs` : adversaire provisoire (prendre, attaquer si rentable, grandir, produire, exploiter, rechercher, avancer vers le but connu le plus proche). L'IA de S3 (`s3-ia`, 977f5f2) attend l'adaptation à ces règles : pas encore fusionnée.
+  - 30 tests Rust verts.
+- Cas non tranchés par les règles, décidés ici (à revoir avec S2) :
+  - pas de revenu au début du tour 1 (les vivres de départ suffisent) ;
+  - défense de ville seulement pour une unité dans une ville de son camp ;
+  - le Savoir d'une ruine donne la moins chère des avancées ouvertes ;
+  - la ruine et les exploitations se voient sur toute case connue, même vue autrefois ;
+  - une ville prise garde ses remparts gratuits (c'est un bâtiment) mais perd les autres cadeaux ;
+  - la place du joueur humain est tirée de la graine ; les autres clans vont à l'ordinateur dans l'ordre.
+- Mesure (`examples/parties_ia.rs`, 40 parties par nombre de joueurs, adversaires simples) : toutes gagnées au seuil, en 8 à 10 tours en moyenne, loin des 25 à 35 visés par S2. À signaler : l'économie et le seuil sont à régler.
+- Application : écran « Nouvelle partie » (2 à 4 joueurs, clan), partie contre l'ordinateur qui joue action par action, barre (tour, vivres et revenu, unités, scores et seuil, annonce), pastilles blanches et rouges, panneau d'annonce du combat (D-31), panneaux de ville et d'exploitation, arbre d'évolution plein écran, écran de fin (victoire, défaite, nulle, n° de carte). Toucher : la silhouette de l'unité d'abord, puis le losange (guide S6). Montagne grise froide, colline ocre (S6).
+- Pont JNI : `nouvellePartie(graine, nbJoueurs, clans)`, `etat(h, joueur)`, `permises`, `appliquer(numéro)`, `annonce`, `tourIa`.
+- Émulateur (`outils/essai-emulateur.sh`) : « Nouvelle partie » → « Commencer » → « Votre tour » → « Fin du tour » → retour à notre tour au tour suivant, puis plantage provoqué.
+- Tests Kotlin verts ; captures en session : réglage, plateau, unité choisie, ville, arbre, combat, fin.
+- Non fait : annuler un coup, recommencer son tour (coûteux), code de carte saisissable (seul le n° de carte s'affiche).
+
+## 2026-11-27 · Règles V1, étape a : 8 directions, 2 à 4 joueurs, collines, brouillard
+
+*Claude, session S1.* Consigne de la maître : coder les règles validées (D-30), étape a d'abord.
+
+- Moteur (`moteur/regles`, VERSION_REGLES 2, codage 2, format de replay 2) :
+  - `Reglages::pour(n)` : 2 joueurs 11×11, 3 joueurs 12×12, 4 joueurs 14×14 ; distance des capitales 6, 6, 7 ; limite 80 tours. `Default` = 2 joueurs.
+  - Terrain `Colline` (coût 2, vision +1 ; montagne vision +1 aussi). Voisines dans 8 directions, distance = plus grand écart.
+  - Carte (`carte.rs`) : deux champs lissés (altitude, humidité), classés pour des parts exactes (15 % eau, 8 % montagne, 12 % colline, 20 % forêt). Capitales tirées puis abords retouchés par échanges avec des cases lointaines (parts gardées) ; conditions du § 2.3 vérifiées (voisines, plaines à 2 près, chemin) ; sinon graine dérivée `graine + k·0x9E3779B97F4A7C15` (pas `graine + 1`, qui faisait retomber 42 sur 43). Mesure (`examples/essais_carte.rs`) : 1,0 essai en moyenne, 2 au plus, sur 2 000 graines à 2, 3 et 4 joueurs.
+  - Départ : capitale (vision 2), un Lancier (1 point, vision 2) et un Éclaireur (3 points, vision 3) sur deux voisines.
+  - Brouillard par joueur (inconnue, vue autrefois, visible) avec souvenir du dernier propriétaire des villes. Déplacements d'après ce que sait le joueur : cases connues seulement, zone de contrôle des adverses visibles, premier pas toujours permis, arrêt sur surprise case par case.
+  - `Partie::vue(joueur)` pour S3 ; `coder` lit la vue (14 canaux, retourné pour mettre sa capitale en bas à gauche). Scores et gagnant provisoires (cases découvertes) jusqu'à l'étape e.
+  - 32 tests verts. Vitesse : 973 parties/s à 2 joueurs (80 tours), 412 à 4 joueurs.
+- Pont JNI : `nouvellePartie(graine, nbJoueurs)`, `etat` rend la vue du joueur courant (terrain -1 si inconnu).
+- Application : brouillard du joueur dont c'est le tour, cases vues autrefois assombries, collines, capitale (maison), signe de l'Éclaireur. Graphismes provisoires. L'application reste à 2 joueurs : un choix du nombre de joueurs demanderait un aperçu.
+- Captures en session : `plateau`, `plateau-choix`, `plateau-souvenir` (nouvelle), `plateau-tour-rouge`. 33 tests Kotlin verts.
+
+## 2026-11-27 · Essai 0.1.10 vert à l'émulateur, glissement de début de tour (D-21)
+
+*Claude, session S1.*
+
+- CI n° 10 (commit 49bce61) verte ; pré-version `essai-0.1.10` publiée avec l'APK, le résumé et les captures.
+- Résumé de l'émulateur (API 34, x86_64) : installation, plateau, passage au Rouge, plantage provoqué, rapport et relance, tout vert.
+- Capture `emulateur-tour-rouge` regardée : 2 s après « Fin du tour », les trois unités rouges sont au centre de la vue, zoom ×2 gardé.
+- Non vérifié : douceur réelle de l'animation (une capture fixe ne la montre pas), gestes, téléphone ARM, installation par-dessus.
+
+## 2026-11-27 · Début de tour : la vue glisse vers les unités du joueur (D-21)
+
+- **Auteur** : Claude, session S1
+- **Branche et commit** : `s1-environnement`
+- **Objectif** : réponse a) de l'utilisateur (D-21).
+- **Réalisé** : `Perspective.decalagePour` (centre moyen des unités au milieu de la vue, à l'échelle donnée) ; `EcranPartie` : au changement de tour ou de joueur, animation de 500 ms du décalage seul, zoom gardé. Script d'émulateur : capture après « Fin du tour » (`capture-tour-rouge.png`), jointe à la pré-version. Capture haute définition : `docs/environnement/captures/plateau-tour-rouge.png` (les trois unités rouges au centre).
+- **Décisions** : aucune nouvelle.
+- **Vérifications** : `:app:testDebugUnitTest` 31 verts (dont le centrage au changement de tour) ; capture regardée.
+- **Non vérifié sur téléphone** : douceur de l'animation, confort.
+- **Problèmes et dette** : aucun.
+- **Prochaine étape** : essai à l'émulateur, rapport.
+
+## 2026-11-27 · Essai 0.1.9 vert à l'émulateur, cadrage zoomé
+
+- **Auteur** : Claude, session S1
+- **Branche et commit** : `s1-environnement`, `a44f0b0`, exécution CI n° 9
+- **Objectif** : livrer D-20 en essai.
+- **Réalisé** : pré-version `essai-0.1.9` (APK 7,1 Mo, capture du plateau au lancement, capture du rapport, résumé). Le miroir de Google a tenu.
+- **Décisions** : aucune.
+- **Vérifications** : Android 14 x86_64 : installation, plateau (« Tour 1 sur 30 », « Joueur Bleu »), « Fin du tour » → « Joueur Rouge », plantage provoqué et rapport, relance : tout vert. Capture retéléchargée et regardée : les unités bleues au centre, cases deux fois plus grandes.
+- **Non vérifié sur téléphone** : pincer pour dézoomer, confort du zoom, ARM réel.
+- **Problèmes et dette** : tour du Rouge, unités hors de l'écran (voir l'entrée du cadrage).
+- **Prochaine étape** : avis de l'utilisateur sur le changement de tour.
+
+## 2026-11-27 · CI n° 8 rouge : Maven Central 429, miroir de Google ajouté
+
+- **Auteur** : Claude, session S1
+- **Branche et commit** : `s1-environnement`
+- **Objectif** : réparer l'exécution n° 8 (commit `8e56a05`), rouge avant tout test.
+- **Réalisé** : cause lue dans le journal de la CI : « Could not GET …kotlin-reflect-2.0.21.pom … status code 429 Too Many Requests » sur `repo.maven.apache.org`, à la configuration de Gradle ; le code n'y est pour rien. Parade durable plutôt qu'une relance : `settings.gradle.kts` interroge d'abord le miroir de Maven Central chez Google (`maven-central.storage-download.googleapis.com`), Maven Central en repli.
+- **Décisions** (développeur) : miroir de Google en premier pour les deux listes de dépôts.
+- **Vérifications** : `./gradlew --refresh-dependencies help` en session : OK.
+- **Non vérifié sur téléphone** : sans objet.
+- **Problèmes et dette** : aucun essai 0.1.8 publié (l'exécution a échoué avant la compilation) ; le numéro 0.1.8 est sauté, le prochain essai sera 0.1.9.
+- **Prochaine étape** : CI verte, essai 0.1.9 à l'émulateur, rapport.
+
+## 2026-11-27 · Cadrage au lancement zoomé sur ses unités (D-20)
+
+- **Auteur** : Claude, session S1
+- **Branche et commit** : `s1-environnement`
+- **Objectif** : réponse de l'utilisateur sur le cadrage : b), zoomé sur ses unités (D-20).
+- **Réalisé** : `Perspective.cadrageSur` (échelle = 2 × la vue d'ensemble, centre = moyenne des unités du joueur qui commence) ; appliqué au lancement et à chaque « Nouvelle partie » (`Affichage.numeroPartie`). Changement de tour inchangé, comme demandé. Captures : `docs/environnement/captures/plateau.png` (lancement), `plateau-choix.png`, `plateau-tour-rouge.png`.
+- **Décisions** : aucune nouvelle.
+- **Vérifications** : `:app:testDebugUnitTest` 30 verts (dont `CadrageTest`) ; captures regardées : au lancement les trois unités bleues sont au centre, cases deux fois plus grandes.
+- **Non vérifié sur téléphone** : confort du zoom de départ, pincer pour dézoomer.
+- **Problèmes et dette** : au tour du Rouge, la vue reste sur les unités bleues ; les unités rouges sont hors de l'écran (en haut à droite) : il doit faire glisser la vue pour les trouver. Solution proposée, non codée : au début de chaque tour, faire glisser la vue en douceur vers les unités du joueur dont c'est le tour, sans changer le zoom.
+- **Prochaine étape** : essai à l'émulateur, rapport.
+
+## 2026-11-27 · Essai 0.1.7 : plateau vert à l'émulateur
+
+- **Auteur** : Claude, session S1
+- **Branche et commit** : `s1-environnement`, `3f15a9e`, exécution CI n° 7 (7 min 46)
+- **Objectif** : vérifier le plateau à l'émulateur avant tout envoi à l'utilisateur (D-19).
+- **Réalisé** : pré-version `essai-0.1.7` (APK, capture du plateau, capture du rapport, résumé).
+- **Décisions** : aucune.
+- **Vérifications** : Android 14 (API 34) x86_64 : installation, plateau affiché depuis le moteur (« Tour 1 sur 30 », « Joueur Bleu »), « Fin du tour » touché donne « Joueur Rouge », plantage provoqué et rapport, relance : tout vert. Capture retéléchargée et regardée.
+- **Non vérifié sur téléphone** : toucher une case précise, glisser, pincer ; lisibilité (plateau petit au premier cadrage) ; ARM réel.
+- **Problèmes et dette** : cadrage de départ trop petit sur un écran de téléphone.
+- **Prochaine étape** : avis de l'utilisateur sur l'essai, puis zoom de départ.
+
+## 2026-11-27 · Plateau en perspective jouable à deux sur le même téléphone
+
+- **Auteur** : Claude, session S1
+- **Branche et commit** : `s1-environnement`
+- **Objectif** : étape C, affichage du plateau choisi par l'utilisateur (D-16 : variante C, perspective, aucune adresse à l'écran).
+- **Réalisé** : pont JNI étendu (partie tenue côté Rust par une poignée ; état lu en un seul bloc ; cases atteignables ; déplacer ; fin du tour). Kotlin : `moteur/Partie.kt` (lecture du bloc), `plateau/Perspective.kt` (projection en losanges, case sous le doigt, ordre de dessin), `plateau/EcranPartie.kt` (barre « Tour n sur 30 · Joueur Bleu/Rouge », plateau dessiné dans un `Canvas`, glisser pour déplacer la vue, pincer pour zoomer, toucher une unité puis une case jaune, bouton « Fin du tour », « Nouvelle partie » à la fin), `plateau/PartieViewModel.kt`. Couleurs et dessins provisoires repris de l'aperçu C. L'écran de contrôle du moteur ne s'affiche plus que si la bibliothèque Rust est en défaut. Captures : `docs/environnement/captures/plateau.png` et `plateau-choix.png`.
+- **Décisions** (développeur) : deux joueurs humains sur le même téléphone (pas encore d'IA) ; graine de la carte tirée de l'horloge du téléphone (hors des règles, qui restent reproductibles) ; plateau 11 × 11 par défaut.
+- **Vérifications** : `cargo test` 21 verts ; `:app:testDebugUnitTest` 29 verts (dont 4 de géométrie, 4 de l'écran de partie branché sur le vrai moteur, 2 captures) ; captures regardées. Script d'émulateur mis à jour : plateau affiché (« Tour 1 sur 30 », « Joueur Bleu »), toucher « Fin du tour » donne « Joueur Rouge », plantage provoqué, relance.
+- **Non vérifié sur téléphone** : gestes (glisser, pincer, toucher une case précise), lisibilité des cases sur un petit écran, fluidité.
+- **Problèmes et dette** : au premier cadrage le plateau tient dans la largeur et paraît petit ; à revoir avec l'utilisateur (zoom de départ). Rotation de l'écran : l'état est gardé par le ViewModel, cadrage recalculé.
+- **Prochaine étape** : CI verte avec capture du plateau à l'émulateur, rapport à la session maître.
+
+## 2026-11-27 · Essai 0.1.6 vert à l'émulateur
+
+- **Auteur** : Claude, session S1
+- **Branche et commit** : `s1-environnement`, `1449b5d`, exécution CI n° 6 (7 min 20)
+- **Objectif** : premier passage de l'essai à l'émulateur (D-19).
+- **Réalisé** : pré-version `essai-0.1.6` publiée avec l'APK, deux captures et le résumé.
+- **Décisions** : aucune.
+- **Vérifications** : résumé de la CI, Android 14 (API 34) x86_64 : installation OK ; ouverture OK, « Moteur de règles 1 : contrôle réussi » à l'écran ; plantage provoqué : écran « Jeu4X s'est arrêté » avec la cause « Plantage de test demandé », commit et appareil dans le rapport ; relance normale OK. Captures retéléchargées depuis la pré-version et regardées.
+- **Non vérifié sur téléphone** : processeur ARM réel (bibliothèque `arm64-v8a`), gestes, lisibilité, installation par-dessus une version précédente, boutons Copier et Partager du rapport.
+- **Problèmes et dette** : captures de l'émulateur en 320 × 640 (définition par défaut de l'appareil virtuel).
+- **Prochaine étape** : affichage du plateau en perspective, sans adresses (D-16), avec le même essai à l'émulateur à chaque version.
+
+## 2026-11-27 · Essai vérifié à l'émulateur dans la CI (D-19)
+
+- **Auteur** : Claude, session S1
+- **Branche et commit** : `s1-environnement`
+- **Objectif** : consigne de l'utilisateur, « utilise l'émulateur Android Studio pour ce genre de test » : vérifications de base à l'émulateur avant de lui demander quoi que ce soit.
+- **Réalisé** : l'essai embarque aussi la bibliothèque Rust `x86_64` (le vrai jeu reste `arm64-v8a`, D-18) ; plantage provoqué possible dans l'essai seulement (`BuildConfig.PLANTAGE_DE_TEST`, extra `fr.jeu4x.app.PLANTAGE_DE_TEST`) ; script `outils/essai-emulateur.sh` (installation, ouverture, texte « Moteur de règles 1 : contrôle réussi » lu par `uiautomator`, plantage provoqué puis écran du rapport et cause, relance normale, deux captures, résumé) ; CI : KVM, `reactivecircus/android-emulator-runner@v2` (API 34, x86_64, google_apis), puis pré-version `essai-0.1.<n>` avec l'APK, les deux captures et le résumé. Durée bornée à 20 min (D-15). Une pré-version n'est publiée que si l'essai à l'émulateur est vert.
+- **Décisions** (développeur) : le logcat de l'appli reste dans le journal de la CI, pas dans la pré-version (dépôt public : pas de journal de test brut publié).
+- **Vérifications** : en session : `assembleEssai` contient `lib/arm64-v8a` et `lib/x86_64/libjeu4x_android.so`, l'APK de debug seulement `arm64-v8a` ; tests unitaires verts ; script vérifié par `bash -n`. L'émulateur lui-même ne tourne qu'en CI (pas de KVM en session).
+- **Non vérifié sur téléphone** : tout ; l'émulateur ne remplace ni les gestes, ni la lisibilité, ni un vrai processeur ARM.
+- **Problèmes et dette** : aucun pour l'instant.
+- **Prochaine étape** : CI verte avec captures, rapport à la session maître, puis affichage du plateau.
+
+## 2026-11-27 · Moteur Rust : plateau, terrains, déplacements, tours, interface d'actions
+
+- **Auteur** : Claude, session S1
+- **Branche et commit** : `s1-environnement`
+- **Objectif** : avancer sur le moteur seul, testé sans appareil, en attendant le retour du téléphone sur l'essai (consigne de la session maître).
+- **Réalisé** : `moteur/regles` : `plateau` (carré de 6 à 16 cases de côté, adresses internes A1…, jamais à l'écran, D-16 ; plaine coût 1, forêt coût 2, montagne et eau infranchissables), `partie` (réglages en paramètre : taille 11 par défaut, 3 unités par joueur, 3 points de mouvement, 30 tours ; deux joueurs au tour par tour ; actions numérotées dans un espace fixe de 1 + 256 × 256 numéros ; masque ; copie par `Clone` ; scores provisoires ; empreinte ; codage en 8 plans 16 × 16 du point de vue du joueur ; actions en texte « B2>C3 » et « FIN »), `replay` (format texte versionné, empreintes de contrôle toutes les 50 actions), `aleatoire` (joueur au hasard), exemple `vitesse`.
+- **Décisions** (développeur, provisoires jusqu'au tri de S2) : un déplacement = une action (départ, arrivée) dans la portée restante ; les points non dépensés restent à l'unité jusqu'à la fin du tour ; score provisoire = unités dans la moitié adverse ; pas de brouillard ni de combat.
+- **Vérifications** : `cargo test` : 21 tests verts (adresses, coûts, portée, refus sans effet, tours et fin, numéros aller-retour pour 6, 11, 14, 16, masque, codage des deux points de vue, replays rejoués et relus, replay altéré détecté). Vitesse (`cargo run --release --example vitesse`, un cœur du conteneur) : 11 × 11 : 2 622 parties/s de 196 actions, 1,95 µs par action (liste des actions permises comprise) ; 14 × 14 : 2 053 parties/s, 2,49 µs.
+- **Non vérifié sur téléphone** : sans objet (moteur seul).
+- **Problèmes et dette** : une partie de 1 000 actions reviendrait à environ 500 parties/s : au-dessus du minimum de S3 (200), sous sa cible (1 000) ; la liste des actions alloue à chaque appel, à optimiser si besoin. Pont JNI pas encore étendu à cette interface (attendre l'affichage).
+- **Prochaine étape** : retour du téléphone sur l'essai, puis affichage en perspective sans adresses.
+
+## 2026-11-27 · Version d'essai « Jeu4X essai » (D-16, D-17)
+
+- **Auteur** : Claude, session S1
+- **Branche et commit** : `s1-environnement`
+- **Objectif** : livrer tout de suite une version d'essai installable, en attendant la clé de l'utilisateur (D-17) ; noter le choix du plateau (D-16).
+- **Réalisé** : type de compilation `essai` : `fr.jeu4x.app.essai`, nom « Jeu4X essai » (`app/src/essai/res`), clé d'essai publique versionnée `app/essai/cle-essai.keystore` (mot de passe `essai-public`, expliqué dans `app/essai/LISEZMOI.md`). La CI publie à chaque push de code `Jeu4X-essai.0.1.<n>.apk` en pré-version `essai-0.1.<n>`. Le vrai `fr.jeu4x.app` ne change pas.
+- **Décisions** : D-16 (utilisateur) : plateau en perspective (variante C), aucune adresse à l'écran ; les adresses restent dans le moteur. D-17 (utilisateur) : essai maintenant, clé plus tard.
+- **Vérifications** : `assembleEssai` en session : `aapt2` lit `fr.jeu4x.app.essai`, « Jeu4X essai », `arm64-v8a` ; `apksigner` : certificat `CN=Jeu4X essai`. Tests `:app:testDebugUnitTest` verts. Contrôle `depot-public` : deux alertes attendues (mot de passe et clé d'essai publics), admises par D-17.
+- **Non vérifié sur téléphone** : installation, écran, mise à jour par-dessus.
+- **Problèmes et dette** : aucun.
+- **Prochaine étape** : lien de l'essai à la session maître, puis moteur Rust (plateau, terrains, déplacements, tours, interface d'actions).
+
+## 2026-11-27 · CI verte, compilation Rust pour Android vérifiée sur GitHub
+
+- **Auteur** : Claude, session S1
+- **Branche et commit** : `s1-environnement`, `aa332ab` puis `4810263`
+- **Objectif** : vérifier en CI ce qui ne l'était qu'en session : la compilation du moteur Rust pour le téléphone.
+- **Réalisé** : sans clé, la CI compile maintenant un APK de debug (jamais livré) et vérifie qu'il contient `lib/arm64-v8a/libjeu4x_android.so`. Panne révélée : « NDK is not installed » (le NDK 27.2.12479018 n'est pas sur le runner et AGP ne l'installe pas pour une tâche Exec). Parade : étape `sdkmanager --install "ndk;27.2.12479018"` avant Gradle.
+- **Décisions** : aucune.
+- **Vérifications** : exécution 1 (`19daecf`) verte, 3 min 24 ; exécution 2 (`aa332ab`) rouge sur la panne NDK ; exécution 3 (`4810263`) verte, 4 min, tests Rust + Kotlin + APK de debug avec la bibliothèque native.
+- **Non vérifié sur téléphone** : tout.
+- **Problèmes et dette** : actions GitHub en Node 20 dépréciées (avertissement), à monter de version plus tard.
+- **Prochaine étape** : clé de signature par l'utilisateur, choix de l'aperçu du plateau.
+
+## 2026-11-27 · Vérification des développeurs Android
+
+- **Auteur** : Claude, session S1
+- **Branche et commit** : `s1-environnement`
+- **Objectif** : vérifier à la source l'information de la veille (S5) transmise par la session maître.
+- **Réalisé** : section ajoutée à `signature.md`, avec les sources. Obligatoire depuis le 30/09/2026 dans quatre pays (boutiques participantes), partout en 2027 ; APK installé directement pas encore concerné ; compte à distribution limitée (20 appareils, sans pièce d'identité) suffisant pour un usage privé ; il faudra déclarer `fr.jeu4x.app` et l'empreinte SHA-256 de la clé release.
+- **Décisions** : aucune ; identifiant et clé déjà compatibles. Aucun compte créé.
+- **Vérifications** : pages officielles Google (blog, guide, FAQ, aide), consultées le 2026-11-27.
+- **Non vérifié sur téléphone** : sans objet.
+- **Problèmes et dette** : versions d'Android concernées (7 ou 8 et plus) différentes selon les pages.
+- **Prochaine étape** : résultat de la CI, rapport d'étape B.
+
+## 2026-11-27 · Étape B : application vide, pont Rust, CI, aperçus du plateau
+
+- **Auteur** : Claude, session S1
+- **Branche et commit** : `s1-environnement`
+- **Objectif** : étape B de la mission (application qui s'installe, CI, version, signature, rapport de plantage, aperçus du plateau).
+- **Réalisé** : moteur Rust (`moteur/regles` : version des règles, hasard PCG32 dans l'état, empreinte FNV-1a ; `moteur/android` : pont JNI) ; application Kotlin + Compose `fr.jeu4x.app` (écran provisoire : nom, version, contrôle du moteur) ; rapport de plantage repris de la Library (`rapport-plantage`) ; workflow `.github/workflows/apk.yml` (tests Rust, tests Kotlin, APK release signé en pré-version `apercu-0.1.<n>`) ; `signature.md`, `commandes.md` ; trois aperçus du plateau (`apercus/plateau-a|b|c.png`, maquettes HTML rendues par Playwright, rien dans l'application).
+- **Décisions** (développeur) : identifiant d'application `fr.jeu4x.app`, définitif ; version `0.1.<numéro d'exécution de la CI>` ; seule architecture `arm64-v8a` ; minSdk 26 ; release non réduite (R8 plus tard) ; pas de mise à jour intégrée à cette étape (elle demande une interface, donc un aperçu).
+- **Vérifications** : `cargo test` 4/4 ; `./gradlew :app:testDebugUnitTest` 20/20 (dont 3 tests du pont Kotlin ↔ Rust sur la bibliothèque compilée pour le PC, 9 tests du rapport de plantage sous Robolectric, 1 capture d'écran) ; `assembleDebug` : APK avec `lib/arm64-v8a/libjeu4x_android.so` ; `assembleRelease` signé avec une clé jetable dont le mot de passe contient `\` et une espace : `apksigner verify` OK, `versionCode 7` / `0.1.7` lus depuis l'environnement ; clé jetable effacée.
+- **Non vérifié sur téléphone** : installation, chargement de la bibliothèque native (« contrôle réussi » à l'écran), rapport de plantage, installation par-dessus.
+- **Problèmes et dette** : Robolectric a reçu des 429 de Maven Central en session (pot préchargé depuis le miroir de Google) ; `captureToImage()` bloque sous Robolectric (remplacé par un dessin de la vue, comme la Library). Aucun APK tant que les secrets de signature manquent.
+- **Prochaine étape** : CI verte, clé de signature par l'utilisateur, choix de l'aperçu du plateau, puis étape C.
+
+## 2026-11-27 · Décision : règles et IA en Rust, affichage en Kotlin + Compose
+
+- **Auteur** : Claude, session S1
+- **Branche et commit** : `s1-environnement`
+- **Objectif** : revoir le choix avec le facteur de l'utilisateur (entraînement sur PC en Rust, IA pré-entraînée sur le téléphone), et l'écrire : l'utilisateur m'a autorisé à suivre ma recommandation.
+- **Réalisé** : section « Décision retenue » en tête du comparatif (mélange par domaine).
+- **Décisions** : règles, IA du téléphone et entraînement en Rust ; affichage Kotlin + Compose ; pont JNI à la main ; CI cargo test → cargo ndk → Gradle. À reporter par la session maître dans `docs/DECISIONS.md`.
+- **Vérifications** : SDK 35, NDK 27.2 et `cargo-ndk` 4.1.2 installés dans le scratchpad ; bibliothèque Rust + crate `jni` compilée pour `arm64-v8a` (8 s).
+- **Non vérifié sur téléphone** : chargement de la bibliothèque native.
+- **Problèmes et dette** : InnovAdapt-CRM (antécédent) non relu, dépôt hors de la session.
+- **Prochaine étape** : étape B.
+
+## 2026-11-27 · Comparatif revu avec les besoins de la session 3
+
+- **Auteur** : Claude, session S1
+- **Branche et commit** : `s1-environnement`
+- **Objectif** : intégrer `docs/ia/besoins-moteur.md` (branche `s3-ia`, 825a0a4) au comparatif, à la demande de la session maître.
+- **Réalisé** : § 2 bis ajouté (mesure des règles appelées depuis Python, tableau besoins E1 à E11) ; avis contraire de la session 3 (Rust) écrit dans « En bref ». Recommandation inchangée : Kotlin + Compose.
+- **Décisions** : aucune.
+- **Vérifications** : essai jetable dans le scratchpad, même règles en Rust (PyO3, `maturin`) et en Kotlin (JPype), 180 actions par partie : pas à pas 0,7 µs/action (Rust) contre 3,8 µs (Kotlin) ; par lots 13 500 et 14 100 parties/s ; mêmes actions permises à chaque pas et même empreinte pour la graine 42.
+- **Non vérifié sur téléphone** : tout.
+- **Problèmes et dette** : JPype non essayé en plusieurs processus.
+- **Prochaine étape** : attendre le choix de l'utilisateur.
+
+## 2026-11-27 · Comparatif des technologies
+
+- **Auteur** : Claude, session S1
+- **Branche et commit** : `s1-environnement`
+- **Objectif** : étape A de la mission, comparer les technologies avant le choix de l'utilisateur (D-04).
+- **Réalisé** : `docs/environnement/comparatif-technologies.md` (cinq options, quatre écartées, mesure de vitesse). Recommandation : Kotlin + Compose, règles dans un module Kotlin pur.
+- **Décisions** : aucune ; le choix revient à l'utilisateur.
+- **Vérifications** : essai jetable dans le scratchpad (non versionné), même partie de 30 tours sur 12 × 12 : Rust 15 200 parties/s, Kotlin JVM 12 800, Node 7 400, Python 590 ; même résultat (891) pour la graine 42 dans les quatre langages. Godot 4.3 téléchargé, mais son exécution a été refusée par la session : GDScript non mesuré.
+- **Non vérifié sur téléphone** : tout (pas d'appareil).
+- **Problèmes et dette** : besoins de la session 3 (`docs/ia/besoins-moteur.md`) pas encore reçus.
+- **Prochaine étape** : attendre le choix de l'utilisateur transmis par la session maître, puis étape B.

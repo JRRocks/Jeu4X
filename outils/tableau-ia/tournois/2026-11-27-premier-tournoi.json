@@ -1,0 +1,127 @@
+{
+ "format": "jeu4x-tournoi 1",
+ "date": "2026-11-27",
+ "commande": "cargo run --release -p ia -- tournoi --ia hasard-v1,utilite-v1,utilite-v2,utilite-recul --parties 200 --graine 1 --taille 11",
+ "regles": 1,
+ "reglages": {
+  "joueurs": 2,
+  "taille": 11,
+  "limite_tours": 30
+ },
+ "parties_par_paire": 200,
+ "parties": 1200,
+ "forfaits": 0,
+ "ia": [
+  {
+   "nom": "utilite-v1",
+   "description": "utilité : mon score 100, score adverse -100, mon avancée 10, avancée adverse 0",
+   "elo": 1495,
+   "points": 0.811
+  },
+  {
+   "nom": "utilite-v2",
+   "description": "utilité : mon score 100, score adverse -100, mon avancée 10, avancée adverse -4",
+   "elo": 1495,
+   "points": 0.811
+  },
+  {
+   "nom": "hasard-v1",
+   "description": "au hasard",
+   "elo": 1000,
+   "points": 0.291
+  },
+  {
+   "nom": "utilite-recul",
+   "description": "utilité : mon score 100, score adverse -100, mon avancée -10, avancée adverse 0",
+   "elo": 794,
+   "points": 0.088
+  }
+ ],
+ "face_a_face": [
+  {
+   "a": "utilite-v1",
+   "b": "utilite-v2",
+   "victoires": 47,
+   "egalites": 106,
+   "defaites": 47
+  },
+  {
+   "a": "utilite-v1",
+   "b": "hasard-v1",
+   "victoires": 180,
+   "egalites": 17,
+   "defaites": 3
+  },
+  {
+   "a": "utilite-v1",
+   "b": "utilite-recul",
+   "victoires": 196,
+   "egalites": 4,
+   "defaites": 0
+  },
+  {
+   "a": "utilite-v2",
+   "b": "utilite-v1",
+   "victoires": 47,
+   "egalites": 106,
+   "defaites": 47
+  },
+  {
+   "a": "utilite-v2",
+   "b": "hasard-v1",
+   "victoires": 179,
+   "egalites": 19,
+   "defaites": 2
+  },
+  {
+   "a": "utilite-v2",
+   "b": "utilite-recul",
+   "victoires": 196,
+   "egalites": 4,
+   "defaites": 0
+  },
+  {
+   "a": "hasard-v1",
+   "b": "utilite-v1",
+   "victoires": 3,
+   "egalites": 17,
+   "defaites": 180
+  },
+  {
+   "a": "hasard-v1",
+   "b": "utilite-v2",
+   "victoires": 2,
+   "egalites": 19,
+   "defaites": 179
+  },
+  {
+   "a": "hasard-v1",
+   "b": "utilite-recul",
+   "victoires": 103,
+   "egalites": 97,
+   "defaites": 0
+  },
+  {
+   "a": "utilite-recul",
+   "b": "utilite-v1",
+   "victoires": 0,
+   "egalites": 4,
+   "defaites": 196
+  },
+  {
+   "a": "utilite-recul",
+   "b": "utilite-v2",
+   "victoires": 0,
+   "egalites": 4,
+   "defaites": 196
+  },
+  {
+   "a": "utilite-recul",
+   "b": "hasard-v1",
+   "victoires": 0,
+   "egalites": 97,
+   "defaites": 103
+  }
+ ],
+ "actions_par_partie": 105.1
+}

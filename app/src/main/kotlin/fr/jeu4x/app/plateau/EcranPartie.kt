@@ -1,0 +1,1276 @@
+package fr.jeu4x.app.plateau
+
+import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.Animatable
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.unit.IntOffset
+import fr.jeu4x.app.moteur.Annonce
+import fr.jeu4x.app.moteur.Unite
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringArrayResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import fr.jeu4x.app.R
+import fr.jeu4x.app.moteur.ActionPermise
+import fr.jeu4x.app.moteur.Avancee
+import fr.jeu4x.app.moteur.Batiment
+import fr.jeu4x.app.moteur.Clan
+import fr.jeu4x.app.moteur.COUT_UNITE
+import fr.jeu4x.app.moteur.Etat
+import fr.jeu4x.app.moteur.Exploitation
+import fr.jeu4x.app.moteur.Terrain
+import fr.jeu4x.app.moteur.TypeUnite
+import fr.jeu4x.app.moteur.Visibilite
+
+/**
+ * Couleurs provisoires, reprises de l'aperçu C et du guide de S6 quand ça ne coûte rien
+ * (montagne en gris froid, colline ocre). Le style définitif revient à la session 6.
+ */
+private object Teintes {
+    // Table sous le plateau (guide de S6, § 2) : papier kraft de jour, encre de nuit.
+    val fond = Color(0xFFE2C9A0)
+    val fondNuit = Color(0xFF0C1018)
+    val barre = Color(0xFF2B2B2B)
+    val plaine = Color(0xFFB9D98C)
+    val foret = Color(0xFF5F9A55)
+    val sapin = Color(0xFF3D6E3A)
+    val colline = Color(0xFFD7B878)
+    val collineBosse = Color(0xFFB8954F)
+    val montagne = Color(0xFFA3A8AE)
+    val montagneFlancG = Color(0xFF80868D)
+    val montagneFlancD = Color(0xFF6A7077)
+    val roche = Color(0xFF767C83)
+    val neige = Color(0xFFF2F4F6)
+    val eau = Color(0xFF6FA8D6)
+    val vague = Color(0xFFE8F3FB)
+    val bord = Color(0x22000000)
+    val portee = Color(0xEEFFFFFF)
+    val cible = Color(0xFFE53935)
+    val choix = Color(0xFFFFD34D)
+    val inconnue = Color(0xFF2A3A29)
+    val souvenir = Color(0x66000000)
+    val bleu = Color(0xFF2F6FD0)
+    val rouge = Color(0xFFD0482F)
+    val violet = Color(0xFF8E4FC0)
+    val jaune = Color(0xFFD9A21B)
+    val ombre = Color(0x33000000)
+    val creme = Color(0xFFF6F3EC)
+    val ruine = Color(0xFF8C8172)
+    val champ = Color(0xFFE6C55A)
+}
+
+/**
+ * Chaque joueur porte la couleur de son clan, celle de ses sprites (S6) : rouge, jaune,
+ * indigo, turquoise. Les clans sont tous différents dans une partie.
+ */
+fun couleurClan(clan: Clan) = when (clan) {
+    Clan.CROCS_ROUGES -> Color(0xFFE03A2A)
+    Clan.MURAILLIERS -> Color(0xFFE8B820)
+    Clan.VEILLEURS -> Color(0xFF5A5AF0)
+    Clan.VENTS_ERRANTS -> Color(0xFF2FB8D0)
+}
+
+/** Encre posée sur la couleur d'un clan (guide de S6, § 2) : blanc, ou brun très foncé sur les clans clairs. */
+private fun encreClan(clan: Clan?): Color = when (clan) {
+    Clan.MURAILLIERS, Clan.VENTS_ERRANTS -> Color(0xFF2B2118)
+    else -> Color.White
+}
+
+fun couleurJoueur(etat: Etat, joueur: Int): Color = etat.joueurs.getOrNull(joueur)?.let { couleurClan(it.clan) } ?: Color.White
+
+@Composable
+private fun nomJoueur(etat: Etat, joueur: Int): String =
+    etat.joueurs.getOrNull(joueur)?.let { stringArrayResource(R.array.noms_clans)[it.clan.ordinal] } ?: ""
+
+/** Codes des sprites de S6 (`art/README.md`). */
+private val CODE_CLAN = listOf("crocs", "mur", "veil", "vents")
+private val CODE_UNITE = listOf("eclaireur", "lancier", "archer", "cavalier", "catapulte", "coureur", "pavois", "astronome", "planeur")
+private val CODE_TERRAIN = listOf("P", "F", "C", "M", "E")
+private val CODE_EXPLOITATION = listOf("cueillette", "champ", "carriere")
+private val CODE_MONSTRE = listOf("mist_prowler", "tide_howler", "glow_eater")
+
+
+/** Couleurs des barres et panneaux (guide de S6, § 2, « Interface »), selon le mode du téléphone (D-33). */
+private class Interface(val panneau: Color, val texte: Color, val secondaire: Color, val or: Color)
+
+private val INTERFACE_JOUR = Interface(Color(0xFFFFFFFF), Color(0xFF1C1E24), Color(0xFF555B66), Color(0xFF8A5A00))
+private val INTERFACE_NUIT = Interface(Color(0xFF1C212A), Color(0xFFEEF1F5), Color(0xFFA9B1BD), Color(0xFFFFE14A))
+
+@Composable
+private fun teintesInterface() = if (isSystemInDarkTheme()) INTERFACE_NUIT else INTERFACE_JOUR
+
+@Composable
+fun EcranPartie(affichage: Affichage, vm: PartieViewModel) {
+    val etat = affichage.etat
+    val nuit = isSystemInDarkTheme()
+    val densite = LocalDensity.current
+    // Disposition « Pouce » (D-27, guide de S6 § 10) : le plateau occupe tout l'écran, l'interface flotte.
+    var haut by remember { mutableFloatStateOf(0f) }
+    var bas by remember { mutableFloatStateOf(0f) }
+    // La nuit du jeu (D-32, guide S6 § 7) assombrit la table en 0,5 s : #4A4A5E (Jour franc), #05070D (Nuit).
+    val table by androidx.compose.animation.animateColorAsState(
+        when {
+            etat.nuit && nuit -> Color(0xFF05070D)
+            etat.nuit -> Color(0xFF4A4A5E)
+            nuit -> Teintes.fondNuit
+            else -> Teintes.fond
+        },
+        animationSpec = tween(500), label = "table",
+    )
+    run {
+        Box(Modifier.fillMaxSize().background(table)) {
+            Plateau(affichage, vm::toucherCase, haut, bas, vm.preferences.animations)
+            Column(Modifier.align(Alignment.TopCenter).fillMaxWidth().onSizeChanged { haut = it.height.toFloat() }) {
+                BarreHaut(affichage, vm)
+                Scores(affichage)
+            }
+            Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
+                vm.guideEtape?.let { BulleGuide(it, affichage, vm) }
+                PanneauBas(affichage, vm, Modifier.onSizeChanged { if (bas == 0f || affichage.choisie == null) bas = it.height.toFloat() })
+            }
+            BandeauTour(affichage, Modifier.align(Alignment.TopCenter).padding(top = 124.dp))
+            AnnonceNuit(affichage, Modifier.align(Alignment.Center))
+            if (affichage.arbreOuvert) Arbre(affichage, vm)
+            if (etat.finie) Fin(affichage, vm)
+            else if (affichage.passation != null) Passation(affichage, vm)
+            else if (affichage.menuOuvert) MenuEnJeu(affichage, vm)
+            else affichage.confirmerFin?.let { n ->
+                Fenetre {
+                    Text(pluralStringResource(R.plurals.fin_unites_actives, n, n), fontSize = 16.sp, textAlign = TextAlign.Center)
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        OutlinedButton(onClick = vm::annulerFinDuTour) { Text(stringResource(R.string.fin_tour_retour)) }
+                        Button(onClick = vm::finDuTour, modifier = Modifier.testTag("finir-tour")) { Text(stringResource(R.string.fin_tour_finir)) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Revoir une partie du carnet : le plateau sans brouillard, coup par coup ou tour par tour,
+ * et l'export de la partie dans un fichier.
+ */
+@Composable
+fun EcranRevue(vm: PartieViewModel) {
+    val etat = vm.revueEtat ?: return
+    val fiche = vm.revueFiche ?: return
+    val ui = teintesInterface()
+    val nuit = isSystemInDarkTheme()
+    var haut by remember { mutableFloatStateOf(0f) }
+    var bas by remember { mutableFloatStateOf(0f) }
+    val a = Affichage(etat, numeroPartie = fiche.id.hashCode(), humain = -1)
+    val table = when {
+        etat.nuit && nuit -> Color(0xFF05070D)
+        etat.nuit -> Color(0xFF4A4A5E)
+        nuit -> Teintes.fondNuit
+        else -> Teintes.fond
+    }
+    Box(Modifier.fillMaxSize().background(table)) {
+        Plateau(a, {}, haut, bas)
+        Column(Modifier.align(Alignment.TopCenter).fillMaxWidth().onSizeChanged { haut = it.height.toFloat() }) {
+            val forme = RoundedCornerShape(20.dp)
+            Row(
+                Modifier.padding(start = 10.dp, end = 10.dp, top = 12.dp).fillMaxWidth().height(62.dp)
+                    .shadow(6.dp, forme).background(ui.panneau, forme).padding(horizontal = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(stringResource(R.string.revue_titre, etat.tour), fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = ui.texte, modifier = Modifier.weight(1f))
+                NomPastille(nomJoueur(etat, etat.joueurCourant), couleurJoueur(etat, etat.joueurCourant), ui.texte, 14.sp, FontWeight.Normal)
+            }
+            Scores(a)
+        }
+        val forme = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+        Column(
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth().onSizeChanged { bas = it.height.toFloat() }
+                .shadow(10.dp, forme).background(ui.panneau, forme).padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Text(stringResource(R.string.revue_coup, vm.revueIndex, vm.revueNbCoups()), fontSize = 14.sp, color = ui.texte)
+            androidx.compose.material3.Slider(
+                value = vm.revueIndex.toFloat(),
+                onValueChange = { vm.revueAller(it.toInt()) },
+                valueRange = 0f..maxOf(1, vm.revueNbCoups()).toFloat(),
+            )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                BoutonCarre("⏮", stringResource(R.string.revue_tour_prec), true, Modifier.weight(1f)) { vm.revueTour(-1) }
+                BoutonCarre("◀", stringResource(R.string.revue_coup_prec), true, Modifier.weight(1f)) { vm.revueCoup(-1) }
+                BoutonCarre("▶", stringResource(R.string.revue_coup_suiv), true, Modifier.weight(1f).testTag("revue-suivant")) { vm.revueCoup(1) }
+                BoutonCarre("⏭", stringResource(R.string.revue_tour_suiv), true, Modifier.weight(1f).testTag("revue-tour")) { vm.revueTour(1) }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Button(onClick = vm::fermerRevue, modifier = Modifier.weight(1f).height(52.dp)) { Text(stringResource(R.string.revue_retour)) }
+            }
+        }
+    }
+}
+
+/** Bulle de la partie guidée (S2) : une consigne à la fois, au-dessus du panneau du bas. */
+@Composable
+private fun BulleGuide(n: Int, a: Affichage, vm: PartieViewModel) {
+    val ui = teintesInterface()
+    val cs = MaterialTheme.colorScheme
+    val forme = RoundedCornerShape(20.dp)
+    Column(
+        Modifier.padding(horizontal = 14.dp, vertical = 8.dp).fillMaxWidth().shadow(8.dp, forme)
+            .background(ui.panneau, forme).border(2.dp, cs.primary, forme).padding(14.dp).testTag("guide-$n"),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(
+            if (n == 18) stringResource(vm.guideTexte(n), a.etat.seuil) else stringResource(vm.guideTexte(n)),
+            fontSize = 15.sp, color = ui.texte,
+        )
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
+            if (n < 19) TextButton(onClick = vm::guidePasser) { Text(stringResource(R.string.guide_passer)) }
+            if (vm.guideParAccuse(n)) Button(onClick = vm::guideCompris, modifier = Modifier.testTag("guide-compris")) {
+                Text(stringResource(if (n == 19) R.string.guide_fin_bouton else R.string.guide_compris))
+            }
+        }
+    }
+}
+
+/** Annonces de la nuit (guide S6 § 7) : « Le soir tombe » un tour avant, « L'aube se lève » au premier tour de jour. */
+@Composable
+private fun AnnonceNuit(a: Affichage, modifier: Modifier) {
+    val e = a.etat
+    // Soir : dernier tour de jour avant la nuit. Aube : premier tour de jour après une nuit.
+    val genre = when {
+        e.toursAvantChangement == 0 || e.finie -> null
+        !e.nuit && e.toursAvantChangement == 1 -> "soir"
+        !e.nuit && e.toursAvantChangement == 6 && e.tour > 6 -> "aube"
+        else -> null
+    }
+    var visible by remember { mutableStateOf(false) }
+    LaunchedEffect(a.numeroPartie, e.tour, genre) {
+        if (genre == null || !a.tourHumain) return@LaunchedEffect
+        visible = true
+        kotlinx.coroutines.delay(2500)
+        visible = false
+    }
+    androidx.compose.animation.AnimatedVisibility(visible = visible && genre != null, modifier = modifier, enter = androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.fadeOut()) {
+        val ui = teintesInterface()
+        Column(
+            Modifier.padding(32.dp).shadow(10.dp, RoundedCornerShape(24.dp)).background(ui.panneau, RoundedCornerShape(24.dp))
+                .clickable { visible = false }.padding(24.dp).testTag("annonce-nuit"),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Icone(if (genre == "soir") "icone_soir" else "icone_aube", 96.dp)
+            Text(stringResource(if (genre == "soir") R.string.nuit_soir_titre else R.string.nuit_aube_titre), fontSize = 22.sp, fontWeight = FontWeight.SemiBold, color = ui.texte)
+            Text(stringResource(if (genre == "soir") R.string.nuit_soir_texte else R.string.nuit_aube_texte), fontSize = 15.sp, color = ui.texte, textAlign = TextAlign.Center)
+        }
+    }
+}
+
+/** Changement de tour : un bandeau « Tour 7 · Votre tour » qui apparaît puis s'efface. */
+@Composable
+private fun BandeauTour(a: Affichage, modifier: Modifier) {
+    val e = a.etat
+    var visible by remember { mutableStateOf(false) }
+    val texte = if (e.joueurCourant == a.humain) stringResource(R.string.partie_votre_tour) else nomJoueur(e, e.joueurCourant)
+    LaunchedEffect(a.numeroPartie, e.tour, e.joueurCourant) {
+        if (e.finie) return@LaunchedEffect
+        visible = true
+        kotlinx.coroutines.delay(1100)
+        visible = false
+    }
+    androidx.compose.animation.AnimatedVisibility(
+        visible = visible && !e.finie, modifier = modifier,
+        enter = androidx.compose.animation.fadeIn() + androidx.compose.animation.scaleIn(initialScale = 0.85f),
+        exit = androidx.compose.animation.fadeOut(),
+    ) {
+        val ui = teintesInterface()
+        Row(
+            Modifier.shadow(8.dp, RoundedCornerShape(24.dp)).background(ui.panneau, RoundedCornerShape(24.dp)).padding(horizontal = 20.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(stringResource(R.string.partie_tour, e.tour) + " · ", fontSize = 18.sp, color = ui.secondaire)
+            NomPastille(texte, couleurJoueur(e, e.joueurCourant), ui.texte, 18.sp, FontWeight.SemiBold)
+        }
+    }
+}
+
+/** Barre du haut (guide § 10) : emblème du clan, tour, vivres et points, menu. */
+@Composable
+private fun BarreHaut(a: Affichage, vm: PartieViewModel) {
+    val e = a.etat
+    val ui = teintesInterface()
+    val info = e.joueurs.getOrNull(a.humain)
+    val forme = RoundedCornerShape(20.dp)
+    // Lu par l'essai à l'émulateur et par les lecteurs d'écran : « Tour 2 · Votre tour ».
+    val resume = (if (e.nuit) stringResource(R.string.nuit_barre, 3 - e.toursAvantChangement.coerceIn(1, 2)) + " · " else "") +
+        stringResource(R.string.partie_tour, e.tour) + " · " +
+        if (a.tourHumain) stringResource(R.string.partie_votre_tour) else stringResource(R.string.pouce_tour_de, nomJoueur(e, e.joueurCourant))
+    Row(
+        Modifier.padding(start = 10.dp, end = 10.dp, top = 12.dp).fillMaxWidth().height(62.dp)
+            .shadow(6.dp, forme).background(ui.panneau, forme)
+            .semantics { contentDescription = resume }.padding(horizontal = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            Modifier.size(34.dp).background(couleurJoueur(e, e.joueurCourant), CircleShape),
+            contentAlignment = Alignment.Center,
+        ) { e.joueurs.getOrNull(e.joueurCourant)?.clan?.let { Icone("clan_" + CODE_CLAN[it.ordinal], 28.dp) } }
+        Spacer(Modifier.width(10.dp))
+        if (e.nuit) {
+            Spacer(Modifier.width(6.dp))
+            Icone("icone_soir", 26.dp)
+        }
+        Column {
+            Text(
+                if (e.nuit) stringResource(R.string.nuit_barre, 3 - e.toursAvantChangement.coerceIn(1, 2)) else stringResource(R.string.pouce_tour),
+                fontSize = 11.sp, color = ui.secondaire, lineHeight = 12.sp,
+            )
+            Text(
+                if (e.tour >= 70) "${e.tour}/${e.limiteTours}" else "${e.tour}",
+                fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = ui.texte, lineHeight = 22.sp,
+            )
+        }
+        Spacer(Modifier.weight(1f))
+        if (!a.tourHumain && !e.finie && a.passation == null) {
+            Text(stringResource(R.string.pouce_tour_de, nomJoueur(e, e.joueurCourant)), fontSize = 13.sp, color = ui.texte, modifier = Modifier.padding(end = 8.dp))
+        } else {
+            Valeur("icone_vivres", "${e.vivres}", "+${e.revenu}", ui)
+            Spacer(Modifier.width(12.dp))
+            Valeur("icone_points", "${info?.score ?: 0}", "/${e.seuil}", ui)
+        }
+        Spacer(Modifier.width(4.dp))
+        Box(Modifier.size(48.dp).clickable { vm.ouvrirMenu(true) }.testTag("menu"), contentAlignment = Alignment.Center) {
+            Icone("icone_menu", 30.dp)
+        }
+    }
+}
+
+@Composable
+private fun Valeur(icone: String, valeur: String, detail: String, ui: Interface) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icone(icone, 22.dp)
+        Spacer(Modifier.width(3.dp))
+        Text(valeur, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = ui.texte)
+        Text(detail, fontSize = 12.sp, color = ui.secondaire, modifier = Modifier.padding(start = 2.dp))
+    }
+}
+
+/** Sous la barre : les joueurs et leurs points, et l'annonce d'une victoire aux points. */
+@Composable
+private fun Scores(a: Affichage) {
+    val e = a.etat
+    val ui = teintesInterface()
+    Row(
+        Modifier.padding(horizontal = 14.dp, vertical = 6.dp).horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        e.joueurs.forEachIndexed { j, info ->
+            val nom = nomJoueur(e, j) + if (j == a.humain) " (" + stringResource(R.string.partie_vous) + ")" else ""
+            Box(Modifier.background(ui.panneau.copy(alpha = 0.88f), RoundedCornerShape(12.dp)).padding(horizontal = 8.dp, vertical = 3.dp)) {
+                NomPastille(
+                    "$nom ${info.score}/${e.seuil}" + if (info.annonce) " !" else "",
+                    if (info.elimine) ui.secondaire else couleurJoueur(e, j),
+                    if (info.elimine) ui.secondaire else ui.texte,
+                    12.sp,
+                    if (j == e.joueurCourant) FontWeight.Bold else FontWeight.Normal,
+                )
+            }
+        }
+    }
+    e.joueurs.indexOfFirst { it.annonce }.takeIf { it >= 0 }?.let { j ->
+        Box(Modifier.padding(horizontal = 14.dp).background(ui.panneau.copy(alpha = 0.92f), RoundedCornerShape(12.dp)).padding(8.dp)) {
+            Text(stringResource(R.string.partie_annonce, nomJoueur(e, j)), color = ui.texte, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+/**
+ * Nom à la couleur d'un clan : texte à l'encre de l'interface, précédé d'une pastille de la couleur
+ * du clan, pour que le texte reste lisible (4,5:1) et que la couleur ne soit pas le seul repère.
+ */
+@Composable
+private fun NomPastille(texte: String, couleur: Color, encre: Color, taille: TextUnit, graisse: FontWeight) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(if (taille.value >= 14f) 12.dp else 10.dp).background(couleur, CircleShape))
+        Spacer(Modifier.width(4.dp))
+        Text(texte, color = encre, fontSize = taille, fontWeight = graisse)
+    }
+}
+
+/** Bouton carré du panneau (guide § 10) : 56 dp, rayon 16, une icône et un mot. */
+@Composable
+private fun BoutonCarre(icone: String, mot: String, actif: Boolean, modifier: Modifier = Modifier, surToucher: () -> Unit) {
+    val nuit = isSystemInDarkTheme()
+    val fond = if (nuit) Color(0xFF101318) else Color(0xFFF7F4EC)
+    val trait = if (nuit) Color(0xFF2C3440) else Color(0xFFD9D3C4)
+    val ui = teintesInterface()
+    val forme = RoundedCornerShape(16.dp)
+    Column(
+        modifier.height(56.dp).background(fond, forme).border(1.dp, trait, forme)
+            .clickable(enabled = actif, onClick = surToucher),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        val encre = if (actif) ui.texte else ui.secondaire.copy(alpha = 0.5f)
+        if ('_' in icone) Icone(icone, 26.dp, Modifier.alpha(if (actif) 1f else 0.4f))
+        else Text(icone, fontSize = 17.sp, color = encre, lineHeight = 18.sp)
+        Text(mot, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = encre, maxLines = 1)
+    }
+}
+
+/** Personnage d'une unité, à l'échelle de l'interface (sprite 3D de S6). */
+@Composable
+private fun Personnage(clan: Clan, type: TypeUnite, taille: androidx.compose.ui.unit.Dp) {
+    val s = rememberSprites(isSystemInDarkTheme())
+    val img = s.recadre("unite_${CODE_CLAN[clan.ordinal]}_${CODE_UNITE[type.ordinal]}")
+    if (img != null) androidx.compose.foundation.Image(img, contentDescription = null, modifier = Modifier.size(taille), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
+    else Box(Modifier.size(taille))
+}
+
+@Composable
+private fun BarreVie(pv: Int, perte: Int, pvMax: Int, largeur: androidx.compose.ui.unit.Dp) {
+    val reste = (pv - perte).coerceAtLeast(0)
+    Box(Modifier.width(largeur).height(7.dp).background(Color(0x22000000), RoundedCornerShape(4.dp))) {
+        Row(Modifier.fillMaxSize()) {
+            if (reste > 0) Box(Modifier.weight(reste.toFloat()).fillMaxHeight().background(Color(0xFF2E8B57), RoundedCornerShape(4.dp)))
+            if (pv - reste > 0) Box(Modifier.weight((pv - reste).toFloat()).fillMaxHeight().background(Color(0xFFF2B8B0)))
+            if (pvMax - pv > 0) Spacer(Modifier.weight((pvMax - pv).toFloat()))
+        }
+    }
+}
+
+/** Fiche d'une unité : personnage, nom, caractéristiques et barre de vie. */
+@Composable
+private fun CarteUnite(a: Affichage, u: Unite, consigne: String?) {
+    val e = a.etat
+    val ui = teintesInterface()
+    val noms = stringArrayResource(R.array.noms_unites)
+    val f = FICHES[u.type.ordinal]
+    val clan = e.joueurs.getOrNull(u.joueur)?.clan ?: Clan.CROCS_ROUGES
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Personnage(clan, u.type, 64.dp)
+        Spacer(Modifier.width(8.dp))
+        Column {
+            Text(noms[u.type.ordinal], fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = ui.texte)
+            Text(
+                stringResource(R.string.pouce_fiche, u.pv, u.pvMax, f.attaque, f.defense, u.pointsRestants),
+                fontSize = 13.sp, color = ui.secondaire,
+            )
+            Spacer(Modifier.height(3.dp))
+            BarreVie(u.pv, 0, u.pvMax, 130.dp)
+            if (consigne != null) Text(consigne, fontSize = 12.sp, color = ui.secondaire)
+        }
+    }
+}
+
+/** Panneau du combat (guide § 11) : face-à-face, PV avant et après, Annuler / Attaquer. */
+@Composable
+private fun PanneauCombat(a: Affichage, moi: Unite, cible: Int, an: Annonce, vm: PartieViewModel) {
+    val sonsActuels = LocalSons.current
+    val e = a.etat
+    val ui = teintesInterface()
+    val noms = stringArrayResource(R.array.noms_unites)
+    val adverse = e.uniteSur(cible)
+    val monstre = e.monstreSur(cible)
+    val nomsMonstres = stringArrayResource(R.array.noms_monstres)
+    val nuit = isSystemInDarkTheme()
+    Text(
+        stringResource(R.string.combat_titre, adverse?.let { noms[it.type.ordinal] } ?: monstre?.let { nomsMonstres[it.id] } ?: stringResource(R.string.pouce_ville)),
+        fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = ui.texte, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
+    )
+    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Combattant(e, moi, an.riposte, an.attaquantDetruit, stringResource(R.string.pouce_ton, noms[moi.type.ordinal]), Modifier.weight(1f))
+        Icone("icone_attaquer", 28.dp)
+        if (adverse != null) Combattant(e, adverse, an.degats, an.cibleDetruite, noms[adverse.type.ordinal], Modifier.weight(1f))
+        else if (monstre != null) Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+            val img = rememberSprites(isSystemInDarkTheme()).recadre("monstre_" + CODE_MONSTRE[monstre.id])
+            if (img != null) androidx.compose.foundation.Image(img, contentDescription = null, modifier = Modifier.size(56.dp))
+            Text(nomsMonstres[monstre.id], fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = teintesInterface().texte, maxLines = 1)
+            Text(stringResource(R.string.pouce_pv, monstre.pv, (monstre.pv - an.degats).coerceAtLeast(0)) + if (an.cibleDetruite) stringResource(R.string.pouce_detruit) else "", fontSize = 13.sp, color = teintesInterface().secondaire)
+            BarreVie(monstre.pv, an.degats, monstre.pvMax, 110.dp)
+        }
+        else Spacer(Modifier.weight(1f))
+    }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+        BoutonCarre("icone_annuler", stringResource(R.string.combat_annuler), true, Modifier.weight(1f)) { vm.annulerAttaque() }
+        Button(
+            onClick = { sonsActuels.jouer("unite_attaque"); vm.confirmerAttaque() },
+            modifier = Modifier.weight(2f).height(58.dp).testTag("attaquer"),
+            shape = RoundedCornerShape(29.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = if (nuit) Color(0xFFFF8A80) else Color(0xFFB3261E),
+                contentColor = if (nuit) Color(0xFF0B1220) else Color.White,
+            ),
+        ) { Text(stringResource(R.string.combat_attaquer), fontSize = 21.sp, fontWeight = FontWeight.SemiBold) }
+    }
+}
+
+@Composable
+private fun Combattant(e: Etat, u: Unite, perte: Int, detruit: Boolean, nom: String, modifier: Modifier) {
+    val ui = teintesInterface()
+    val clan = e.joueurs.getOrNull(u.joueur)?.clan ?: Clan.CROCS_ROUGES
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Personnage(clan, u.type, 56.dp)
+        Text(nom, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = ui.texte, maxLines = 1)
+        val apres = (u.pv - perte).coerceAtLeast(0)
+        Text(
+            stringResource(R.string.pouce_pv, u.pv, apres) + if (detruit) stringResource(R.string.pouce_detruit) else "",
+            fontSize = 13.sp, color = ui.secondaire,
+        )
+        BarreVie(u.pv, perte, u.pvMax, 110.dp)
+    }
+}
+
+/**
+ * Panneau du bas (guide § 10) : poignée, carte de l'unité (ou de la ville, ou de la case),
+ * trois boutons carrés, puis « Fin du tour » sur toute la largeur.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PanneauBas(a: Affichage, vm: PartieViewModel, modifier: Modifier) {
+    val sonsActuels = LocalSons.current
+    val e = a.etat
+    val ui = teintesInterface()
+    val nuit = isSystemInDarkTheme()
+    val forme = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+    val attaque = a.attaque
+    val choisie = a.choisie?.let { e.uniteSur(it) }
+    val ville = a.villeChoisie?.let { e.villeSur(it) }
+    val nomsClans = stringArrayResource(R.array.noms_clans)
+    Column(
+        modifier.fillMaxWidth().shadow(10.dp, forme).background(ui.panneau, forme)
+            .padding(start = 14.dp, end = 14.dp, top = 8.dp, bottom = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Box(Modifier.align(Alignment.CenterHorizontally).width(40.dp).height(5.dp).background(ui.secondaire.copy(alpha = 0.35f), RoundedCornerShape(3.dp)))
+        if (attaque != null && choisie != null) {
+            PanneauCombat(a, choisie, attaque.first, attaque.second, vm)
+            return@Column
+        }
+        Column(Modifier.fillMaxWidth().heightIn(min = 64.dp)) {
+            when {
+                vm.spectateur -> {
+                    val c = vm.compteur
+                    Texte(stringResource(R.string.spectateur_titre))
+                    Texte(stringResource(R.string.spectateur_compteur, c.parties, Clan.entries.joinToString(" · ") { "${nomsClans[it.ordinal]} ${c.victoires[it] ?: 0}" }, c.nulles))
+                }
+                !a.tourHumain && !e.finie -> Texte(stringResource(R.string.partie_ia_joue))
+                choisie != null -> CarteUnite(
+                    a, choisie,
+                    when {
+                        !choisie.peutAgir -> stringResource(R.string.partie_unite_attend)
+                        a.portee.isEmpty() && a.cibles.isEmpty() -> stringResource(R.string.partie_unite_epuisee)
+                        else -> stringResource(R.string.partie_choisir_case)
+                    },
+                )
+                ville != null -> PanneauVille(a, ville.case, vm)
+                a.caseChoisie != null -> {
+                    val c = a.caseChoisie
+                    val ex = when (e.terrains[c]) {
+                        Terrain.FORET -> Exploitation.CUEILLETTE
+                        Terrain.PLAINE -> Exploitation.CHAMP
+                        else -> Exploitation.CARRIERE
+                    }
+                    val noms = stringArrayResource(R.array.noms_exploitations)
+                    Button(onClick = vm::exploiter) {
+                        Text(stringResource(R.string.case_exploiter, noms[ex.ordinal], listOf(2, 3, 5)[ex.ordinal], listOf(1, 1, 2)[ex.ordinal]))
+                    }
+                }
+                else -> Texte(stringResource(R.string.partie_choisir_unite))
+            }
+        }
+        if (vm.spectateur) {
+            Button(
+                onClick = vm::retourAccueil,
+                modifier = Modifier.fillMaxWidth().height(58.dp).testTag("spectateur-accueil"),
+                shape = RoundedCornerShape(29.dp),
+            ) { Text(stringResource(R.string.menu_accueil), fontSize = 21.sp, fontWeight = FontWeight.SemiBold) }
+            return@Column
+        }
+        // Trois boutons carrés : l'action de l'unité (ou la ville), l'évolution, annuler.
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            val rallier = choisie?.let { a.permise(ActionPermise.RALLIER, it.case) }
+            val villeSous = choisie?.let { e.villeSur(it.case) }
+            val combler = choisie?.let { a.permise(ActionPermise.COMBLER, it.case) }
+            when {
+                combler != null -> BoutonCarre("icone_combler", stringResource(R.string.unite_combler), true, Modifier.weight(1f).testTag("combler")) { vm.combler() }
+                rallier != null -> BoutonCarre(
+                    if (villeSous?.joueur == -1) "icone_rallier" else "icone_prendre", stringResource(if (villeSous?.joueur == -1) R.string.unite_rallier else R.string.unite_prendre), true,
+                    Modifier.weight(1f).testTag("rallier"),
+                ) { vm.rallier() }
+                choisie != null && villeSous?.joueur == a.humain -> BoutonCarre("icone_ville", stringResource(R.string.pouce_ville), true, Modifier.weight(1f)) { vm.toucherCase(choisie.case) }
+                choisie != null -> BoutonCarre("icone_renvoyer", stringResource(R.string.unite_renvoyer), a.tourHumain && a.permise(ActionPermise.RENVOYER, choisie.case) != null, Modifier.weight(1f)) { vm.renvoyer() }
+                else -> BoutonCarre("icone_ville", stringResource(R.string.pouce_capitale), a.tourHumain, Modifier.weight(1f)) {
+                    e.villes.firstOrNull { it.joueur == a.humain && it.capitale }?.let { vm.toucherCase(it.case) }
+                }
+            }
+            BoutonCarre("icone_evolution", stringResource(R.string.partie_evolution), a.tourHumain, Modifier.weight(1f).testTag("evolution")) { vm.ouvrirArbre(true) }
+            BoutonCarre("icone_annuler", stringResource(R.string.pouce_annuler), a.peutAnnuler, Modifier.weight(1f).testTag("annuler")) { vm.annuler() }
+        }
+        Button(
+            onClick = { sonsActuels.jouer("fin_tour"); vm.demanderFinDuTour() },
+            enabled = a.tourHumain,
+            modifier = Modifier.fillMaxWidth().height(58.dp).testTag("bouton-tour"),
+            shape = RoundedCornerShape(29.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = if (nuit) Color(0xFF7CC4FF) else Color(0xFF1F5FBF),
+                contentColor = if (nuit) Color(0xFF0B1220) else Color.White,
+            ),
+        ) {
+            Icone("icone_fin_tour", 26.dp)
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.partie_fin_du_tour), fontSize = 21.sp, fontWeight = FontWeight.SemiBold)
+        }
+    }
+}
+
+/** Icône de S6 de chaque avancée (identifiants de regles-v1 § 12.6), dans l'ordre de [Avancee]. */
+private val ICONE_AVANCEE = listOf(
+    "arcs", "dressage", "walls_tech", "forge", "arena", "fields", "quarries", "markets", "granaries", "great_orchard",
+    "trails", "mechanics", "cartographers", "schools", "mist_tower",
+)
+
+/** Attaque, défense et mouvement de chaque type d'unité (`regles::donnees`), pour la fiche affichée. */
+private data class Fiche(val attaque: Int, val defense: Int, val mouvement: Int)
+
+private val FICHES = listOf(
+    Fiche(1, 1, 3), Fiche(3, 3, 1), Fiche(3, 1, 1), Fiche(4, 2, 2), Fiche(5, 0, 1),
+    Fiche(3, 1, 2), Fiche(1, 4, 1), Fiche(0, 1, 2), Fiche(2, 1, 3),
+)
+
+@Composable
+private fun Texte(t: String) = Text(t, fontSize = 13.sp, color = teintesInterface().texte)
+
+/** Une tuile du panneau de la ville : image, nom, prix en vivres. */
+@Composable
+private fun Tuile(image: @Composable () -> Unit, nom: String, prix: Int?, etiquette: String, surToucher: () -> Unit) {
+    val nuit = isSystemInDarkTheme()
+    val ui = teintesInterface()
+    val forme = RoundedCornerShape(16.dp)
+    Column(
+        Modifier.width(92.dp).height(112.dp).background(if (nuit) Color(0xFF101318) else Color(0xFFF7F4EC), forme)
+            .border(1.dp, if (nuit) Color(0xFF2C3440) else Color(0xFFD9D3C4), forme)
+            .clickable(onClick = surToucher).padding(6.dp).testTag(etiquette),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Box(Modifier.height(46.dp), contentAlignment = Alignment.Center) { image() }
+        Text(nom, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = ui.texte, textAlign = TextAlign.Center, maxLines = 2, lineHeight = 13.sp)
+        if (prix != null) Row(verticalAlignment = Alignment.CenterVertically) {
+            Icone("icone_vivres", 14.dp)
+            Text(" $prix", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = ui.texte)
+        }
+    }
+}
+
+/** Panneau de la ville (D-38, panneaux soignés) : en-tête, puis produire, grandir et bâtir en tuiles. */
+@Composable
+private fun PanneauVille(a: Affichage, case: Int, vm: PartieViewModel) {
+    val e = a.etat
+    val v = e.villeSur(case) ?: return
+    val ui = teintesInterface()
+    val nomsUnites = stringArrayResource(R.array.noms_unites)
+    val nomsBat = stringArrayResource(R.array.noms_batiments)
+    val cadeauxA = stringArrayResource(R.array.cadeaux_a)
+    val cadeauxB = stringArrayResource(R.array.cadeaux_b)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icone("icone_ville", 28.dp)
+        Spacer(Modifier.width(8.dp))
+        Text(
+            when {
+                v.joueur == -1 -> stringResource(R.string.ville_village)
+                v.joueur != a.humain -> stringResource(R.string.ville_adverse, nomJoueur(e, v.joueur), v.niveau)
+                else -> stringResource(if (v.capitale) R.string.ville_capitale else R.string.ville_resume, v.niveau, v.revenu)
+            },
+            fontWeight = FontWeight.SemiBold, fontSize = 16.sp, color = ui.texte,
+        )
+    }
+    if (v.joueur != a.humain) return
+    val clan = e.joueurs.getOrNull(a.humain)?.clan ?: Clan.CROCS_ROUGES
+    val produire = a.permises.filter { it.genre == ActionPermise.PRODUIRE && it.a == case }
+    val grandir = listOf(false, true).filter { a.permise(ActionPermise.AGRANDIR, case, if (it) 1 else 0) != null }
+    val batir = a.permises.filter { it.genre == ActionPermise.BATIR && it.a == case }
+    if (produire.isEmpty() && grandir.isEmpty() && batir.isEmpty()) {
+        Texte(stringResource(R.string.ville_rien))
+        return
+    }
+    Spacer(Modifier.height(6.dp))
+    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        for (p in produire) {
+            val t = TypeUnite.entries[p.b]
+            Tuile({ Personnage(clan, t, 46.dp) }, nomsUnites[t.ordinal], COUT_UNITE[t] ?: 0, "produire-${t.name.lowercase()}") { vm.produire(p.b) }
+        }
+        for (b in grandir) {
+            val cadeau = (if (b) cadeauxB else cadeauxA)[(v.niveau - 1).coerceIn(0, 3)]
+            Tuile({ Icone("icone_agrandir", 40.dp) }, cadeau, v.prixCroissance, "grandir-$b") { vm.agrandir(b) }
+        }
+        for (p in batir) {
+            val bat = Batiment.entries[p.b]
+            val prix = when (bat) {
+                Batiment.REMPARTS -> if (clan == Clan.MURAILLIERS) 3 else 6
+                Batiment.MARCHE -> 6
+                else -> 15
+            }
+            val icone = when (bat) {
+                Batiment.REMPARTS -> "batiment_walls"; Batiment.MARCHE -> "batiment_market"
+                Batiment.ARENE -> "avancee_arena"; Batiment.VERGER -> "avancee_great_orchard"; Batiment.TOUR -> "avancee_mist_tower"
+            }
+            Tuile({ Icone(icone, 40.dp) }, nomsBat[p.b], prix, "batir-${bat.name.lowercase()}") { vm.batir(p.b) }
+        }
+    }
+}
+
+/** Arbre d'évolution : trois branches côte à côte, l'avancée choisie se recherche d'un toucher. */
+@Composable
+private fun Arbre(a: Affichage, vm: PartieViewModel) {
+    val sonsArbre = LocalSons.current
+    val e = a.etat
+    val noms = stringArrayResource(R.array.noms_avancees)
+    val effets = stringArrayResource(R.array.effets_avancees)
+    val branches = stringArrayResource(R.array.branches)
+    val info = e.joueurs.getOrNull(a.humain)
+    val ui = teintesInterface()
+    val cs = MaterialTheme.colorScheme
+    Column(Modifier.fillMaxSize().background(ui.panneau).clickable(enabled = false) {}.padding(12.dp)) {
+        Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(stringResource(R.string.arbre_titre, e.vivres), color = ui.texte, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
+            Button(onClick = { vm.ouvrirArbre(false) }) { Text(stringResource(R.string.arbre_fermer)) }
+        }
+        Row(Modifier.fillMaxSize().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            for (b in 0 until 3) {
+                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(branches[b], color = ui.texte, fontWeight = FontWeight.SemiBold, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+                    for (k in 0 until 5) {
+                        val av = Avancee.entries[b * 5 + k]
+                        val acquise = info?.possede(av) == true
+                        val permise = a.permise(ActionPermise.RECHERCHER, av.ordinal) != null
+                        val ouverte = e.avanceesOuvertes[av.ordinal]
+                        val fond = when {
+                            acquise -> Color(0xFF000000 or VERT_ACQUISE)
+                            permise -> cs.primary
+                            else -> cs.background.copy(alpha = if (ouverte) 0.55f else 0.25f)
+                        }
+                        val encre = when {
+                            acquise -> Color.White
+                            permise -> cs.onPrimary
+                            else -> ui.texte.copy(alpha = if (ouverte) 1f else 0.6f)
+                        }
+                        Column(
+                            Modifier.fillMaxWidth().background(fond, RoundedCornerShape(12.dp))
+                                .clickable(enabled = permise) { sonsArbre.jouer("recherche"); vm.rechercher(av.ordinal) }.padding(8.dp),
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icone("avancee_" + ICONE_AVANCEE[av.ordinal], 18.dp)
+                                Spacer(Modifier.width(4.dp))
+                                Text(noms[av.ordinal], color = encre, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, lineHeight = 14.sp)
+                            }
+                            Text(effets[av.ordinal], color = encre.copy(alpha = 0.85f), fontSize = 11.sp)
+                            Text(
+                                when {
+                                    acquise -> stringResource(R.string.arbre_acquise)
+                                    !ouverte -> stringResource(R.string.arbre_fermee)
+                                    else -> stringResource(R.string.arbre_prix, e.prixAvancees[av.ordinal])
+                                },
+                                color = encre, fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Fin(a: Affichage, vm: PartieViewModel) {
+    val e = a.etat
+    val sons = LocalSons.current
+    // Fin de partie (conseil de S5) : la musique se coupe, victoire ou défaite, puis la musique de fin.
+    LaunchedEffect(a.numeroPartie) {
+        sons.musique(null)
+        sons.jouer(if (!vm.spectateur && e.gagnant >= 0 && e.gagnant == a.humain) "victoire" else "defaite")
+        kotlinx.coroutines.delay(4000)
+        sons.musique("musique_fin")
+    }
+    val ui = teintesInterface()
+    Box(Modifier.fillMaxSize().background(Color(0x99000000)).clickable(enabled = false) {}, contentAlignment = Alignment.Center) {
+        Column(
+            Modifier.padding(24.dp).background(ui.panneau, RoundedCornerShape(24.dp)).padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Text(
+                when {
+                    e.gagnant < 0 -> stringResource(R.string.fin_nulle)
+                    vm.spectateur || vm.plusieursHumains -> stringResource(R.string.fin_clan_gagne, nomJoueur(e, e.gagnant))
+                    e.gagnant == a.humain -> stringResource(R.string.fin_victoire)
+                    else -> stringResource(R.string.fin_defaite)
+                },
+                fontSize = 28.sp, fontWeight = FontWeight.SemiBold, color = ui.texte, textAlign = TextAlign.Center,
+            )
+            Text(
+                if (e.gagnant < 0) stringResource(R.string.fin_nulle_detail, e.limiteTours)
+                else stringResource(R.string.fin_gagnant, nomJoueur(e, e.gagnant), e.tour),
+                fontSize = 15.sp, color = ui.texte, textAlign = TextAlign.Center,
+            )
+            if (vm.defiEnCours != null) {
+                Text(
+                    when {
+                        vm.nouveauRecord -> stringResource(R.string.defi_record, e.tour)
+                        vm.recordDuJour != null -> stringResource(R.string.defi_meilleur, vm.recordDuJour ?: 0)
+                        else -> stringResource(R.string.defi_rate)
+                    },
+                    fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = ui.texte,
+                )
+            }
+            if (vm.spectateur) {
+                val c = vm.compteur
+                val noms = stringArrayResource(R.array.noms_clans)
+                Text(stringResource(R.string.spectateur_compteur, c.parties, Clan.entries.joinToString(" · ") { "${noms[it.ordinal]} ${c.victoires[it] ?: 0}" }, c.nulles), fontSize = 13.sp, color = ui.secondaire, textAlign = TextAlign.Center)
+            }
+            // Classement (guide de S6 § 3) : emblème, villes, avancées, points.
+            val tout = remember(a.numeroPartie, e.finie) { vm.etatFinal() } ?: e
+            val ordre = tout.joueurs.indices.sortedWith(compareByDescending<Int> { it == tout.gagnant }.thenByDescending { tout.joueurs[it].score })
+            Column(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                for (j in ordre) {
+                    val info = tout.joueurs[j]
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                        Box(Modifier.size(36.dp).background(couleurClan(info.clan), CircleShape), contentAlignment = Alignment.Center) {
+                            Icone("clan_" + CODE_CLAN[info.clan.ordinal], 30.dp)
+                        }
+                        Spacer(Modifier.width(8.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(nomJoueur(tout, j) + if (j == a.humain) " (" + stringResource(R.string.partie_vous) + ")" else "", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = ui.texte)
+                            Text(
+                                stringResource(R.string.fin_ligne, tout.villes.count { it.joueur == j }, Integer.bitCount(info.avancees)),
+                                fontSize = 12.sp, color = ui.secondaire,
+                            )
+                        }
+                        Text("${info.score}", fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = ui.texte)
+                        Icone("icone_points", 20.dp)
+                    }
+                }
+            }
+            Text(stringResource(R.string.fin_code, vm.codeCarte), fontSize = 13.sp, color = ui.secondaire)
+            Spacer(Modifier.height(10.dp))
+            if (!vm.spectateur) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = vm::revoirDerniere, modifier = Modifier.weight(1f).testTag("fin-revoir")) { Text(stringResource(R.string.fin_revoir), maxLines = 1, softWrap = false) }
+                OutlinedButton(onClick = vm::recommencerPartie, modifier = Modifier.weight(1f).testTag("fin-rejouer")) { Text(stringResource(R.string.fin_rejouer), maxLines = 1, softWrap = false) }
+            }
+            if (vm.spectateur) Button(onClick = vm::partieSuivante, modifier = Modifier.testTag("partie-suivante")) { Text(stringResource(R.string.spectateur_suivante)) }
+            else if (vm.defiEnCours == null) Button(onClick = vm::nouvellePartie) { Text(stringResource(R.string.partie_nouvelle)) }
+            TextButton(onClick = vm::retourAccueil, modifier = Modifier.testTag("fin-accueil")) { Text(stringResource(R.string.menu_accueil)) }
+        }
+    }
+}
+
+/** Fenêtre au milieu de l'écran, sur un voile sombre. */
+@Composable
+private fun Fenetre(contenu: @Composable ColumnScope.() -> Unit) {
+    val ui = teintesInterface()
+    Box(Modifier.fillMaxSize().background(Color(0x99000000)).clickable(enabled = false) {}, contentAlignment = Alignment.Center) {
+        Column(
+            Modifier.padding(24.dp).fillMaxWidth().background(ui.panneau, RoundedCornerShape(16.dp)).verticalScroll(rememberScrollState()).padding(20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            CompositionLocalProvider(LocalContentColor provides ui.texte) { contenu() }
+        }
+    }
+}
+
+/** Menu en jeu : reprendre, annuler, recommencer son tour, recommencer la partie, abandonner. */
+@Composable
+private fun MenuEnJeu(a: Affichage, vm: PartieViewModel) {
+    var confirmer by remember { mutableStateOf<String?>(null) }
+    Fenetre {
+        val c = confirmer
+        if (c == null) {
+            Text(stringResource(R.string.menu_titre), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Button(onClick = { vm.ouvrirMenu(false) }, modifier = Modifier.fillMaxWidth().testTag("menu-reprendre")) { Text(stringResource(R.string.menu_reprendre)) }
+            if (vm.spectateur) {
+                OutlinedButton(onClick = vm::retourAccueil, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.menu_accueil)) }
+                return@Fenetre
+            }
+            Text(stringResource(R.string.fin_code, vm.codeCarte), fontSize = 13.sp)
+            OutlinedButton(onClick = vm::annuler, enabled = a.peutAnnuler, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.menu_annuler)) }
+            OutlinedButton(onClick = vm::recommencerTour, enabled = a.peutRecommencer, modifier = Modifier.fillMaxWidth().testTag("menu-recommencer-tour")) {
+                Text(stringResource(R.string.menu_recommencer_tour))
+            }
+            OutlinedButton(onClick = { confirmer = "partie" }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.menu_recommencer_partie)) }
+            OutlinedButton(onClick = vm::retourAccueil, modifier = Modifier.fillMaxWidth().testTag("menu-accueil")) { Text(stringResource(R.string.menu_accueil)) }
+            TextButton(onClick = { confirmer = "abandon" }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.menu_abandonner)) }
+            // Version d'essai seulement : l'essai à l'émulateur va jusqu'à l'écran de fin.
+            if (fr.jeu4x.app.BuildConfig.PLANTAGE_DE_TEST) {
+                TextButton(onClick = vm::avancerJusquALaNuit, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.menu_nuit_essai)) }
+                TextButton(onClick = vm::finirAMaPlace, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.menu_finir_essai)) }
+            }
+        } else {
+            Text(stringResource(if (c == "partie") R.string.menu_confirmer_recommencer else R.string.menu_confirmer_abandon), fontSize = 15.sp)
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedButton(onClick = { confirmer = null }) { Text(stringResource(R.string.menu_non)) }
+                Button(onClick = { confirmer = null; if (c == "partie") vm.recommencerPartie() else vm.abandonner() }) { Text(stringResource(R.string.menu_oui)) }
+            }
+        }
+    }
+}
+
+/** Plusieurs joueurs sur un téléphone : écran caché qui attend le joueur suivant. */
+@Composable
+private fun Passation(a: Affichage, vm: PartieViewModel) {
+    val j = a.passation ?: return
+    Box(Modifier.fillMaxSize().background(teintesInterface().panneau).clickable(enabled = false) {}, contentAlignment = Alignment.Center) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.padding(24.dp)) {
+            NomPastille(nomJoueur(a.etat, j), couleurJoueur(a.etat, j), teintesInterface().texte, 22.sp, FontWeight.Bold)
+            Text(stringResource(R.string.passation_texte), color = teintesInterface().texte, fontSize = 15.sp)
+            Button(onClick = vm::pret, modifier = Modifier.testTag("pret")) { Text(stringResource(R.string.passation_pret)) }
+        }
+    }
+}
+
+@Composable
+private fun Plateau(affichage: Affichage, surToucherCase: (Int) -> Unit, margeHaut: Float = 0f, margeBas: Float = 0f, animer: Boolean = true) {
+    val etat = affichage.etat
+    // Mode sombre du téléphone : jeu de sprites de Nuit (D-33).
+    val nuit = isSystemInDarkTheme()
+    val sprites = rememberSprites(nuit)
+    val perspective = remember(etat.taille) { Perspective(etat.taille, demiLargeur = 44f) }
+    // Remis à zéro à chaque nouvelle partie : le cadrage de lancement se refait.
+    var echelle by remember(affichage.numeroPartie) { mutableFloatStateOf(0f) } // 0 : pas encore cadré
+    var decalage by remember(affichage.numeroPartie) { mutableStateOf(Offset.Zero) }
+    var tailleVue by remember { mutableStateOf(IntSize.Zero) }
+    val miennes = { etat.unites.filter { it.joueur == affichage.humain }.map { etat.colonne(it.case) to etat.rangee(it.case) } }
+
+    // Lancement d'une partie (D-20) : vue zoomée sur les unités du joueur humain.
+    // Zone libre du plateau (guide § 10) : entre la barre du haut et le panneau du bas.
+    val libre = { (tailleVue.height - margeHaut - margeBas).coerceAtLeast(tailleVue.height * 0.4f) }
+    val pretACadrer = tailleVue.width > 0 && tailleVue.height > 0 && margeHaut > 0f && margeBas > 0f
+    LaunchedEffect(affichage.numeroPartie, pretACadrer) {
+        if (echelle == 0f && pretACadrer) {
+            val (e, dx, dy) = perspective.cadrageSur(miennes(), tailleVue.width.toFloat(), libre())
+            echelle = e
+            decalage = Offset(dx, dy + margeHaut)
+        }
+    }
+
+    // Début de son tour (D-21) : la vue glisse en une demi-seconde vers ses unités, au zoom choisi.
+    val sonTour = etat.joueurCourant == affichage.humain && !affichage.iaJoue
+    LaunchedEffect(affichage.numeroPartie, etat.tour, sonTour) {
+        if (!sonTour || echelle == 0f || tailleVue.width == 0) return@LaunchedEffect
+        val (cx, cy0) = perspective.decalagePour(miennes(), tailleVue.width.toFloat(), libre(), echelle)
+        val cy = cy0 + margeHaut
+        val depart = decalage
+        animate(0f, 1f, animationSpec = tween(durationMillis = 500)) { t, _ ->
+            decalage = Offset(depart.x + (cx - depart.x) * t, depart.y + (cy - depart.y) * t)
+        }
+    }
+
+    // Animations (VERSION-COMPLETE) : déplacement, attaque et dégâts, capture, croissance, construction.
+    val sons = LocalSons.current
+    LaunchedEffect(affichage.choisie) { if (affichage.choisie != null) sons.jouer("unite_selection") }
+    var precedent by remember(affichage.numeroPartie) { mutableStateOf<Etat?>(null) }
+    var evenementsVus by remember { mutableStateOf(Evenements()) }
+    val progres = remember { Animatable(1f) }
+    LaunchedEffect(etat) {
+        val avant = precedent
+        precedent = etat
+        if (!animer || avant == null || avant.joueur != etat.joueur) return@LaunchedEffect
+        val ev = evenements(avant, etat)
+        if (ev.vide) return@LaunchedEffect
+        // Bruitages de S5, aussi pour les coups de l'ordinateur.
+        val genres = ev.effets.map { it.genre }.toSet()
+        when {
+            GenreEffet.DETRUITE in genres -> sons.jouer("unite_detruite")
+            GenreEffet.CAPTURE in genres -> sons.jouer(if (ev.effets.any { f -> f.genre == GenreEffet.CAPTURE && avant.villeSur(f.case)?.joueur == -1 }) "village_pris" else "ville_prise")
+            GenreEffet.DEGATS in genres -> sons.jouer("unite_degats")
+            GenreEffet.CROISSANCE in genres -> sons.jouer("ville_grandit")
+            GenreEffet.CONSTRUCTION in genres -> sons.jouer("construction")
+            GenreEffet.RUINE in genres -> sons.jouer("ruine_decouverte")
+            ev.mouvements.isNotEmpty() -> sons.jouer("unite_deplacement")
+        }
+        evenementsVus = ev
+        progres.snapTo(0f)
+        progres.animateTo(1f, tween(durationMillis = if (ev.effets.isEmpty()) 220 else 520))
+    }
+
+    Canvas(
+        Modifier.fillMaxSize().testTag("plateau")
+            .onSizeChanged { tailleVue = it }
+            .pointerInput(perspective) {
+                detectTransformGestures { centroide, deplacement, zoom, _ ->
+                    val nouvelle = (echelle * zoom).coerceIn(0.4f, 4f)
+                    // Le point sous les doigts reste sous les doigts.
+                    decalage = centroide - (centroide - decalage) * (nouvelle / echelle) + deplacement
+                    echelle = nouvelle
+                }
+            }
+            .pointerInput(perspective, etat) {
+                detectTapGestures { point ->
+                    if (echelle == 0f) return@detectTapGestures
+                    val p = (point - decalage) / echelle
+                    // Guide S6 : le toucher vise d'abord la silhouette d'une unité, puis le losange.
+                    // Les unités de devant d'abord : ce sont elles qu'on voit par-dessus.
+                    val surUnite = etat.unites.sortedByDescending { etat.colonne(it.case) + (etat.taille - 1 - etat.rangee(it.case)) }.firstOrNull { u ->
+                        val (cx, cy) = perspective.centre(etat.colonne(u.case), etat.rangee(u.case))
+                        val dx = p.x - cx
+                        val dy = p.y - (cy - SILHOUETTE_Y)
+                        dx * dx + dy * dy <= SILHOUETTE_R * SILHOUETTE_R
+                    }
+                    if (surUnite != null) surToucherCase(surUnite.case)
+                    else perspective.caseSous(p.x, p.y)?.let { (x, y) -> surToucherCase(y * etat.taille + x) }
+                }
+            },
+    ) {
+        if (echelle == 0f) return@Canvas
+        withTransform({
+            translate(decalage.x, decalage.y)
+            scale(echelle, echelle, Offset.Zero)
+        }) {
+            dessinerPlateau(perspective, affichage, sprites, evenementsVus, progres.value)
+        }
+    }
+}
+
+private fun losange(cx: Float, haut: Float, dl: Float, dh: Float, retrait: Float = 0f) = Path().apply {
+    moveTo(cx, haut + retrait)
+    lineTo(cx + dl - 2 * retrait, haut + dh)
+    lineTo(cx, haut + 2 * dh - retrait)
+    lineTo(cx - dl + 2 * retrait, haut + dh)
+    close()
+}
+
+/** Silhouette d'une unité pour le toucher : un disque au-dessus du centre de la case (repère plateau). */
+private const val SILHOUETTE_Y = 24f
+private const val SILHOUETTE_R = 26f
+
+/** Dessine un sprite de S6, son ancre sur le point (cx, cy), à la largeur d'une case (2 × demi-largeur). */
+private fun DrawScope.sprite(s: Sprites, nom: String, cx: Float, cy: Float, dl: Float, alpha: Float = 1f) {
+    val img = s[nom] ?: return
+    val k = 2 * dl / Sprites.LARGEUR
+    withTransform({
+        translate(cx - Sprites.ANCRE_X * k, cy - Sprites.ANCRE_Y * k)
+        scale(k, k, Offset.Zero)
+    }) {
+        drawImage(img, dstSize = IntSize(img.width, img.height), alpha = alpha, filterQuality = FilterQuality.Medium)
+    }
+}
+
+/**
+ * Plateau en sprites 3D (D-37), de l'arrière vers l'avant, chaque case dans l'ordre de
+ * `art/README.md` : terrain (ou nuage), exploitation, remparts du fond, lieu, surcouches,
+ * voile « vue autrefois », unité. Les repères de jeu (territoire, pastilles, points de vie)
+ * restent dessinés en 2D par-dessus.
+ */
+private fun DrawScope.dessinerPlateau(p: Perspective, a: Affichage, s: Sprites, ev: Evenements = Evenements(), t: Float = 1f) {
+    val etat = a.etat
+    val dl = p.demiLargeur
+    val dh = p.demiHauteur
+    for ((x, y) in p.ordreDeDessin()) {
+        val case = y * etat.taille + x
+        val (sx, sy) = p.sommet(x, y)
+        val (cx, cy) = p.centre(x, y)
+        val terrain = etat.terrains[case]
+        if (terrain == null || etat.visibilite[case] == Visibilite.INCONNUE) {
+            sprite(s, "nuage", cx, cy, dl)
+            if (etat.nuit) { sprite(s, "voile_nuit", cx, cy, dl); sprite(s, "voile_nuit", cx, cy, dl) }
+            continue
+        }
+        val souvenir = etat.visibilite[case] == Visibilite.VUE_AUTREFOIS
+        sprite(s, "terrain_" + CODE_TERRAIN[terrain.ordinal], cx, cy, dl)
+        // Territoire : un voile léger à la couleur du propriétaire, sur le dessus de la case.
+        val proprio = etat.territoire[case]
+        if (proprio >= 0) drawPath(losange(sx, sy, dl, dh, retrait = 3f), couleurJoueur(etat, proprio).copy(alpha = 0.18f))
+        etat.exploitations[case]?.let { sprite(s, CODE_EXPLOITATION[it.ordinal], cx, cy, dl) }
+        val ville = etat.villeSur(case)
+        val clanVille = ville?.joueur?.takeIf { it >= 0 }?.let { etat.joueurs.getOrNull(it)?.clan }
+        if (etat.nuit && ville != null) sprite(s, "lueur_ville", cx, cy, dl)
+        if (ville != null && ville.a(Batiment.REMPARTS)) sprite(s, "remparts_arriere", cx, cy, dl)
+        when {
+            ville != null && clanVille != null -> sprite(s, "ville_${CODE_CLAN[clanVille.ordinal]}_${ville.niveau.coerceIn(1, 5)}", cx, cy, dl)
+            ville != null -> sprite(s, "village", cx, cy, dl)
+            etat.ruines[case] -> sprite(s, "ruine", cx, cy, dl)
+        }
+        if (case in etat.antres) sprite(s, "antre", cx, cy, dl)
+        if (ville != null) {
+            if (ville.a(Batiment.REMPARTS)) sprite(s, "remparts_avant", cx, cy, dl)
+            if (ville.a(Batiment.MARCHE)) sprite(s, "marche", cx, cy, dl)
+            // Chaque merveille a son sprite, aux couleurs du clan qui la tient.
+            if (clanVille != null) {
+                val c = CODE_CLAN[clanVille.ordinal]
+                if (ville.a(Batiment.ARENE)) sprite(s, "merveille_arene_$c", cx, cy, dl)
+                if (ville.a(Batiment.VERGER)) sprite(s, "merveille_verger_$c", cx, cy, dl)
+                if (ville.a(Batiment.TOUR)) sprite(s, "merveille_tour_$c", cx, cy, dl)
+            }
+            if (ville.capitale && clanVille != null) sprite(s, "capitale_${CODE_CLAN[clanVille.ordinal]}", cx, cy, dl)
+            if (clanVille != null) badgeNiveau(cx + dl * 0.55f, cy + dh * 0.35f, couleurClan(clanVille), ville.niveau)
+        }
+        // La nuit du jeu : voile bleu sur chaque case, deux fois hors de vue (à la place du calque).
+        if (etat.nuit) {
+            sprite(s, "voile_nuit", cx, cy, dl)
+            if (souvenir) sprite(s, "voile_nuit", cx, cy, dl)
+        } else if (souvenir) sprite(s, "calque", cx, cy, dl)
+        if (case == a.villeChoisie || case == a.caseChoisie) drawPath(losange(sx, sy, dl, dh, retrait = 2f), Teintes.choix, style = Stroke(3f))
+        // Pastilles (D-31) : blanches pour aller.
+        if (case in a.portee) drawCircle(Teintes.portee, radius = 6f, center = Offset(cx, cy))
+        etat.monstreSur(case)?.let { m ->
+            // Monstre de nuit (ordre 8, sans anneau, contour clair compris).
+            sprite(s, "monstre_" + CODE_MONSTRE[m.id], cx, cy, dl)
+            barreVie(cx, cy + dh * 0.45f, m.pv, m.pvMax)
+            if (case in a.cibles) drawCircle(Teintes.cible, radius = SILHOUETTE_R, center = Offset(cx, cy - SILHOUETTE_Y), style = Stroke(3.5f))
+            if (a.attaque?.first == case) drawCircle(Teintes.cible, radius = SILHOUETTE_R + 4f, center = Offset(cx, cy - SILHOUETTE_Y), style = Stroke(5f))
+        }
+        val u = etat.uniteSur(case) ?: continue
+        // Déplacement animé : l'unité glisse de sa case de départ vers celle-ci.
+        val (ux, uy) = ev.mouvements[case]?.takeIf { t < 1f }?.let { de ->
+            val (x0, y0) = p.centre(etat.colonne(de), etat.rangee(de))
+            val k = 1f - (1f - t) * (1f - t)
+            (x0 + (cx - x0) * k) to (y0 + (cy - y0) * k) - (kotlin.math.sin(k * Math.PI).toFloat() * 8f)
+        } ?: (cx to cy)
+        val epuisee = u.joueur == a.humain && (u.pointsRestants == 0 || !u.peutAgir)
+        if (a.choisie == case) drawOval(Teintes.choix, topLeft = Offset(ux - dl * 0.5f, uy - dh * 0.4f), size = Size(dl, dh * 0.8f), style = Stroke(3.5f))
+        val clanU = etat.joueurs.getOrNull(u.joueur)?.clan ?: Clan.CROCS_ROUGES
+        // Anneau 3D à la couleur du clan, sous les pieds, juste avant l'unité.
+        sprite(s, "anneau_${CODE_CLAN[clanU.ordinal]}", ux, uy, dl)
+        sprite(s, "unite_${CODE_CLAN[clanU.ordinal]}_${CODE_UNITE[u.type.ordinal]}", ux, uy, dl, alpha = if (epuisee) 0.6f else 1f)
+        barreVie(ux, uy + dh * 0.45f, u.pv, u.pvMax)
+        // Cibles : un anneau rouge autour de la silhouette.
+        if (case in a.cibles) drawCircle(Teintes.cible, radius = SILHOUETTE_R, center = Offset(ux, uy - SILHOUETTE_Y), style = Stroke(3.5f))
+        if (a.attaque?.first == case) drawCircle(Teintes.cible, radius = SILHOUETTE_R + 4f, center = Offset(ux, uy - SILHOUETTE_Y), style = Stroke(5f))
+    }
+    if (t < 1f) for (f in ev.effets) {
+        val (cx, cy) = p.centre(etat.colonne(f.case), etat.rangee(f.case))
+        val alpha = (1f - t).coerceIn(0f, 1f)
+        // Effet de S6 : bande de 8 images, jouée une fois au-dessus de l'unité (ordre 9).
+        val nomEffet = when (f.genre) {
+            GenreEffet.DEGATS -> "degats"; GenreEffet.DETRUITE -> "detruit"; GenreEffet.CAPTURE -> "capture"
+            GenreEffet.CROISSANCE -> "croissance"; GenreEffet.CONSTRUCTION -> "construction"; GenreEffet.RUINE -> null
+        }
+        val bande = nomEffet?.let { s.effet(it) }
+        if (bande != null) {
+            val image = (t * 8).toInt().coerceIn(0, 7)
+            val k = 2 * dl / Sprites.LARGEUR
+            withTransform({ translate(cx - Sprites.ANCRE_X * k, cy - Sprites.ANCRE_Y * k); scale(k, k, Offset.Zero) }) {
+                drawImage(bande, srcOffset = IntOffset(image * 192, 0), srcSize = IntSize(192, 240), dstSize = IntSize(192, 240), filterQuality = FilterQuality.Medium)
+            }
+            if (f.genre == GenreEffet.DEGATS) texte("-${f.valeur}", cx, cy - SILHOUETTE_Y - 26f - 22f * t, 18f, Teintes.cible.copy(alpha = alpha))
+            continue
+        }
+        when (f.genre) {
+            GenreEffet.DEGATS -> {
+                // Chiffre des dégâts qui monte et s'efface, et un éclair rouge sur l'unité.
+                drawCircle(Teintes.cible.copy(alpha = 0.35f * alpha), radius = SILHOUETTE_R * (0.8f + 0.6f * t), center = Offset(cx, cy - SILHOUETTE_Y))
+                texte("-${f.valeur}", cx, cy - SILHOUETTE_Y - 26f - 22f * t, 18f, Teintes.cible.copy(alpha = alpha))
+            }
+            GenreEffet.DETRUITE -> {
+                for (k in 0 until 6) {
+                    val ang = k * Math.PI / 3
+                    val r = 8f + 26f * t
+                    drawCircle(Color(0xFF8C8A99).copy(alpha = alpha), radius = 6f * (1f - t) + 2f, center = Offset(cx + (kotlin.math.cos(ang) * r).toFloat(), cy - 14f + (kotlin.math.sin(ang) * r * 0.6f).toFloat()))
+                }
+            }
+            GenreEffet.RUINE -> {}
+            GenreEffet.CAPTURE, GenreEffet.CROISSANCE, GenreEffet.CONSTRUCTION -> {
+                val c = if (f.valeur >= 0) couleurJoueur(etat, f.valeur) else Color.White
+                drawOval(c.copy(alpha = alpha), topLeft = Offset(cx - dl * (0.5f + 0.5f * t), cy - dh * (0.5f + 0.5f * t)), size = Size(dl * (1f + t), dh * (1f + t)), style = Stroke(4f))
+                if (f.genre != GenreEffet.CAPTURE) texte(if (f.genre == GenreEffet.CROISSANCE) "▲" else "✦", cx, cy - 40f - 18f * t, 16f, c.copy(alpha = alpha))
+            }
+        }
+    }
+}
+
+private fun DrawScope.badgeNiveau(x: Float, y: Float, couleur: Color, niveau: Int) {
+    drawCircle(Color.White, radius = 7f, center = Offset(x, y))
+    drawCircle(couleur, radius = 7f, center = Offset(x, y), style = Stroke(2f))
+    texte("$niveau", x, y + 3.5f, 10f, Color.Black)
+}
+
+private fun DrawScope.barreVie(cx: Float, y: Float, pv: Int, pvMax: Int) {
+    val largeur = 24f
+    drawRoundRect(Color(0xAA000000), topLeft = Offset(cx - largeur / 2, y), size = Size(largeur, 4f), cornerRadius = CornerRadius(2f, 2f))
+    val part = (pv.toFloat() / pvMax.coerceAtLeast(1)).coerceIn(0f, 1f)
+    drawRoundRect(
+        if (part > 0.5f) Color(0xFF6BD26B) else if (part > 0.25f) Color(0xFFF2C14E) else Color(0xFFE5533D),
+        topLeft = Offset(cx - largeur / 2, y), size = Size(largeur * part, 4f), cornerRadius = CornerRadius(2f, 2f),
+    )
+}
+
+
+
+
+
+
+private fun DrawScope.texte(t: String, x: Float, y: Float, taille: Float, couleur: Color) {
+    val peinture = android.graphics.Paint().apply {
+        isAntiAlias = true
+        textSize = taille
+        color = android.graphics.Color.argb((couleur.alpha * 255).toInt(), (couleur.red * 255).toInt(), (couleur.green * 255).toInt(), (couleur.blue * 255).toInt())
+        textAlign = android.graphics.Paint.Align.CENTER
+        isFakeBoldText = true
+    }
+    drawContext.canvas.nativeCanvas.drawText(t, x, y, peinture)
+}

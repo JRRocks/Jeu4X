@@ -1,0 +1,296 @@
+{
+  "version": 1,
+  "setup": {
+    "players": 2,
+    "human_first": true,
+    "human_clan": "wallers",
+    "ai_clan": "red_fangs",
+    "ai_level": "easy",
+    "seed": 0
+  },
+  "rules": {
+    "one_bubble_at_a_time": true,
+    "priority": "lowest_step_first",
+    "no_bubble_during_ai_turn": true,
+    "optional_steps": [
+      14,
+      15,
+      16,
+      17
+    ],
+    "optional_steps_expire_turn": 10,
+    "skip_blocking_step_if_impossible": true,
+    "undo_does_not_rewind_guide": true,
+    "save_current_step": true
+  },
+  "steps": [
+    {
+      "step": 1,
+      "text": "guide_01_bienvenue",
+      "trigger": "game_start",
+      "trigger_params": {
+        "turn": 1
+      },
+      "highlight": [
+        "own_capital",
+        "own_units"
+      ],
+      "done_when": "acknowledge",
+      "blocking": false
+    },
+    {
+      "step": 2,
+      "text": "guide_02_choisir_unite",
+      "trigger": "step_done",
+      "trigger_params": {
+        "step": 1
+      },
+      "highlight": [
+        "unit:scout"
+      ],
+      "done_when": "unit_selected:scout",
+      "blocking": true
+    },
+    {
+      "step": 3,
+      "text": "guide_03_deplacer",
+      "trigger": "unit_selected",
+      "trigger_params": {
+        "unit": "scout"
+      },
+      "highlight": [
+        "tile:path_to_village"
+      ],
+      "done_when": "unit_moved:scout",
+      "blocking": true
+    },
+    {
+      "step": 4,
+      "text": "guide_04_brume",
+      "trigger": "tiles_revealed",
+      "trigger_params": {
+        "after_step": 3
+      },
+      "highlight": [],
+      "done_when": "acknowledge",
+      "blocking": false
+    },
+    {
+      "step": 5,
+      "text": "guide_05_fin_tour",
+      "trigger": "step_done",
+      "trigger_params": {
+        "step": 3,
+        "turn": 1
+      },
+      "highlight": [
+        "button:end_turn"
+      ],
+      "done_when": "turn_ended",
+      "blocking": true
+    },
+    {
+      "step": 6,
+      "text": "guide_06_rallier",
+      "trigger": "action_available",
+      "trigger_params": {
+        "action": "rally",
+        "unit": "scout"
+      },
+      "highlight": [
+        "unit:scout",
+        "button:rally"
+      ],
+      "done_when": "village_rallied",
+      "blocking": true
+    },
+    {
+      "step": 7,
+      "text": "guide_07_ville_neuve",
+      "trigger": "village_rallied",
+      "trigger_params": {},
+      "highlight": [
+        "city:new"
+      ],
+      "done_when": "acknowledge",
+      "blocking": false
+    },
+    {
+      "step": 8,
+      "text": "guide_08_vivres",
+      "trigger": "step_done",
+      "trigger_params": {
+        "step": 7
+      },
+      "highlight": [
+        "hud:food"
+      ],
+      "done_when": "acknowledge",
+      "blocking": false
+    },
+    {
+      "step": 9,
+      "text": "guide_09_exploiter",
+      "trigger": "condition",
+      "trigger_params": {
+        "food_at_least": 2,
+        "free_forest_in_capital_territory": true
+      },
+      "highlight": [
+        "tile:forest_in_capital_territory"
+      ],
+      "done_when": "improvement_built:gathering",
+      "blocking": true
+    },
+    {
+      "step": 10,
+      "text": "guide_10_evolution",
+      "trigger": "condition",
+      "trigger_params": {
+        "food_at_least": 5,
+        "after_step": 9
+      },
+      "highlight": [
+        "button:tech_tree"
+      ],
+      "done_when": "tech_tree_opened",
+      "blocking": true
+    },
+    {
+      "step": 11,
+      "text": "guide_11_avancee",
+      "trigger": "tech_tree_opened",
+      "trigger_params": {
+        "during_step": 10
+      },
+      "highlight": [
+        "tech:fields"
+      ],
+      "done_when": "tech_acquired:fields",
+      "blocking": true
+    },
+    {
+      "step": 12,
+      "text": "guide_12_grandir",
+      "trigger": "condition",
+      "trigger_params": {
+        "food_at_least": "grow_cost:capital:2"
+      },
+      "highlight": [
+        "city:capital",
+        "button:grow"
+      ],
+      "done_when": "city_level:capital:2",
+      "blocking": false
+    },
+    {
+      "step": 13,
+      "text": "guide_13_produire",
+      "trigger": "condition",
+      "trigger_params": {
+        "capital_tile_free": true,
+        "food_at_least": "unit_cost:spearman",
+        "unit_capacity_left": true
+      },
+      "highlight": [
+        "city:capital",
+        "button:produce:spearman"
+      ],
+      "done_when": "unit_produced:spearman",
+      "blocking": false
+    },
+    {
+      "step": 14,
+      "text": "guide_14_ruine",
+      "trigger": "first_seen",
+      "trigger_params": {
+        "kind": "ruin"
+      },
+      "highlight": [
+        "tile:ruin"
+      ],
+      "done_when": "ruin_searched_or_turns:3",
+      "blocking": false
+    },
+    {
+      "step": 15,
+      "text": "guide_15_ennemi",
+      "trigger": "first_seen",
+      "trigger_params": {
+        "kind": "enemy_unit"
+      },
+      "highlight": [
+        "unit:enemy_seen"
+      ],
+      "done_when": "enemy_touched_or_acknowledge",
+      "blocking": false
+    },
+    {
+      "step": 16,
+      "text": "guide_16_annonce",
+      "trigger": "combat_preview_opened",
+      "trigger_params": {
+        "first": true
+      },
+      "highlight": [
+        "panel:combat_preview"
+      ],
+      "done_when": "attack_or_cancel",
+      "blocking": false
+    },
+    {
+      "step": 17,
+      "text": "guide_17_soin",
+      "trigger": "turn_start",
+      "trigger_params": {
+        "own_unit_wounded": true,
+        "after_step": 16
+      },
+      "highlight": [
+        "unit:wounded"
+      ],
+      "done_when": "acknowledge",
+      "blocking": false
+    },
+    {
+      "step": 18,
+      "text": "guide_18_score",
+      "trigger": "turn_start",
+      "trigger_params": {
+        "turn": 6,
+        "or_steps_done": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ]
+      },
+      "highlight": [
+        "hud:score"
+      ],
+      "done_when": "acknowledge",
+      "blocking": false
+    },
+    {
+      "step": 19,
+      "text": "guide_19_fin",
+      "trigger": "step_done",
+      "trigger_params": {
+        "step": 18,
+        "steps_14_17_seen_or_turn": 10
+      },
+      "highlight": [],
+      "done_when": "button:guide_end",
+      "blocking": false
+    }
+  ]
+}

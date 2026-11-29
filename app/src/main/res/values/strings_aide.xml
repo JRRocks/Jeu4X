@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Textes de l'aide : « Comment jouer » et première partie guidée.
+  Écrits par la session 2 (game design), à reprendre tels quels par la session 1 dans
+  app/src/main/res/values/. Déroulé, déclencheurs et ordre des étapes : partie-guidee.md.
+  Les nombres qui dépendent des réglages (seuil de points) arrivent en paramètre (%1$d),
+  lus dans le moteur : les textes restent justes si un chiffre change.
+  Apostrophe typographique (’) : pas d'échappement nécessaire.
+-->
+<resources>
+
+    <!-- Comment jouer : une page par écran, titre puis texte. -->
+    <string name="aide_titre">Comment jouer</string>
+    <string name="aide_suivant">Suivant</string>
+    <string name="aide_precedent">Précédent</string>
+    <string name="aide_fermer">Fermer</string>
+    <string name="aide_lancer_guidee">Jouer la partie guidée</string>
+
+    <string name="aide_but_titre">Le but</string>
+    <string name="aide_but_texte">Les Terres Levées sortent de la brume. Votre clan débarque avec une capitale et deux unités. Explorez, ralliez des villages, faites grandir vos villes et défendez-les. Pour gagner, prenez la capitale adverse ou atteignez le seuil de points.</string>
+
+    <string name="aide_tour_titre">Votre tour</string>
+    <string name="aide_tour_texte">Touchez une unité : les points blancs montrent où elle peut aller, les points rouges ce qu’elle peut attaquer. Touchez une ville pour produire, grandir ou bâtir. Quand vous avez fini, touchez « Fin du tour ». Le jeu vous prévient s’il reste des unités qui n’ont rien fait.</string>
+
+    <string name="aide_vivres_titre">Les vivres</string>
+    <string name="aide_vivres_texte">Les vivres sont votre seule monnaie : elles paient les unités, les bâtiments, la croissance des villes et les avancées. Vous les recevez au début de chaque tour. En haut de l’écran, le chiffre entre parenthèses annonce ce que vous recevrez au prochain tour.</string>
+
+    <string name="aide_villes_titre">Les villes</string>
+    <string name="aide_villes_texte">Chaque ville rapporte des vivres et entretient quelques unités. Payez pour la faire grandir, jusqu’au niveau 5 : à chaque niveau, choisissez un cadeau parmi deux. Autour d’une ville, posez une cueillette en forêt, un champ en plaine ou une carrière sur colline pour gagner davantage.</string>
+
+    <string name="aide_villages_titre">Rallier des villages</string>
+    <string name="aide_villages_texte">Des villages neutres attendent sur la carte. Amenez une unité dessus et laissez-la jusqu’à votre tour suivant : vous pourrez alors le rallier, et il devient une de vos villes. Une ville ennemie se prend de la même façon, une fois ses défenseurs chassés.</string>
+
+    <string name="aide_brume_titre">La brume</string>
+    <string name="aide_brume_texte">Au début, vous ne voyez que les alentours de vos villes et de vos unités. Ce que vous avez vu une fois reste sur la carte, mais les ennemis n’y apparaissent que s’ils sont à portée de vue. Les ruines cachent un trésor : des vivres, une avancée, une recrue ou un morceau de carte. Il suffit d’y entrer.</string>
+
+    <string name="aide_combat_titre">Combattre</string>
+    <string name="aide_combat_texte">Il n’y a aucune part de chance : avant d’attaquer, vous voyez exactement les dégâts que vous infligez et ceux que la riposte vous coûtera. Les lances battent les cavaliers, les cavaliers battent les archers, les archers battent les lances. Collines, forêts, villes et remparts protègent ceux qui s’y trouvent. La catapulte frappe de loin et abat les défenses.</string>
+
+    <string name="aide_soin_titre">Se soigner</string>
+    <string name="aide_soin_texte">Une unité qui ne bouge pas et n’attaque pas pendant un tour reprend des forces au tour suivant, et deux fois plus vite dans une de vos villes.</string>
+
+    <string name="aide_evolution_titre">L’évolution</string>
+    <string name="aide_evolution_texte">Touchez « Évolution » pour voir l’arbre en trois colonnes : Fer pour la force, Terre pour la croissance, Souffle pour le savoir et les déplacements. Chaque avancée débloque une unité, un bâtiment ou un savoir-faire. Au troisième étage, choisissez bien : prendre une avancée ferme l’autre. Au quatrième, une merveille unique attend le premier qui la bâtit.</string>
+
+    <string name="aide_clans_titre">Les clans</string>
+    <string name="aide_clans_texte">Crocs-Rouges : chaque ennemi abattu leur rapporte des vivres, et leur Coureur de crête frappe puis se replie.\nMurailliers : leur capitale commence avec des remparts, et leur Porte-pavois protège ses voisins.\nVeilleurs d’Astres : les avancées du dernier étage leur coûtent moins cher, et leur Astronome observe au loin.\nVents-Errants : ils voient plus loin, même la nuit, tirent plus des ruines et leur capitale rapporte un vivre de plus ; leur Guetteur-planeur franchit les montagnes.</string>
+
+    <string name="aide_gagner_titre">Gagner</string>
+    <string name="aide_gagner_texte">Deux chemins. Prenez la capitale adverse ; à trois ou quatre joueurs, celui qui perd sa capitale est éliminé, et le dernier debout gagne. Ou atteignez %1$d points : villes et leur taille, merveilles, avancées, ennemis abattus et ruines fouillées. Celui qui atteint le seuil est annoncé à tous et gagne au début de son tour suivant s’il le garde : les autres ont un tour pour lui prendre des villes. Si personne n’a gagné au tour 80, la partie est nulle.</string>
+
+    <string name="aide_astuces_titre">Astuces</string>
+    <string name="aide_astuces_texte">Vous pouvez annuler un coup tant qu’il n’a rien révélé de caché. Une fois par partie, vous pouvez aussi recommencer votre tour depuis le début. Gardez toujours un défenseur dans votre capitale, et surveillez le score des autres en haut de l’écran.</string>
+
+    <!-- Première partie guidée : bulles, dans l'ordre de partie-guidee.md. -->
+    <string name="guide_passer">Passer le guide</string>
+    <string name="guide_compris">Compris</string>
+    <string name="guide_fin_bouton">À vous de jouer</string>
+
+    <string name="guide_01_bienvenue">Bienvenue sur les Terres Levées ! Voici votre capitale et vos deux premières unités. Cette partie va vous montrer l’essentiel, pas à pas.</string>
+    <string name="guide_02_choisir_unite">Touchez votre éclaireur pour le sélectionner.</string>
+    <string name="guide_03_deplacer">Les points blancs montrent où il peut aller. Touchez le point qui mène vers le village, en surbrillance.</string>
+    <string name="guide_04_brume">La brume se lève sur votre passage. Ce que vous avez vu reste sur la carte.</string>
+    <string name="guide_05_fin_tour">Vos unités ont bougé. Touchez « Fin du tour » : l’adversaire joue, puis vient votre tour suivant.</string>
+    <string name="guide_06_rallier">Votre éclaireur est resté sur le village depuis votre dernier tour : touchez-le, puis « Rallier le village ».</string>
+    <string name="guide_07_ville_neuve">Bravo, c’est votre deuxième ville ! Elle rapporte des vivres à chaque tour et vous permet d’entretenir plus d’unités.</string>
+    <string name="guide_08_vivres">En haut, vos vivres : le chiffre entre parenthèses est ce que vous recevrez au prochain tour.</string>
+    <string name="guide_09_exploiter">Touchez la forêt en surbrillance, à côté de votre capitale, puis « Cueillette » : elle rapportera 1 vivre de plus par tour.</string>
+    <string name="guide_10_evolution">Touchez « Évolution » pour voir l’arbre des avancées.</string>
+    <string name="guide_11_avancee">Chaque colonne a son style. Prenez « Champs », en haut de la colonne Terre : vous pourrez cultiver les plaines.</string>
+    <string name="guide_12_grandir">Vous avez assez de vivres pour faire grandir votre capitale. Touchez-la, puis « Grandir », et choisissez un des deux cadeaux.</string>
+    <string name="guide_13_produire">Touchez votre capitale et produisez un lancier : il gardera la ville pendant que les autres explorent.</string>
+    <string name="guide_14_ruine">Une ruine ! Entrez-y avec une unité pour découvrir son trésor.</string>
+    <string name="guide_15_ennemi">Une unité ennemie est en vue. Touchez-la pour voir sa force.</string>
+    <string name="guide_16_annonce">Avant d’attaquer, le jeu annonce le résultat exact : vos dégâts et la riposte. Rien n’est laissé au hasard. Attaquez si l’échange vous est favorable, sinon touchez « Annuler ».</string>
+    <string name="guide_17_soin">Une unité blessée qui se repose un tour reprend des forces, deux fois plus vite dans une de vos villes.</string>
+    <string name="guide_18_score">En haut, votre score et le seuil : %1$d points pour gagner. Prendre la capitale adverse fait aussi gagner.</string>
+    <string name="guide_19_fin">Vous savez l’essentiel. La partie continue : à vous de jouer ! Retrouvez tout dans « Comment jouer ».</string>
+
+</resources>

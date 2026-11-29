@@ -1,0 +1,189 @@
+{
+ "format": "jeu4x-tournoi 1",
+ "date": "2026-11-27",
+ "commande": "cargo run --release -p ia -- tournoi --ia hasard-r3,simple-r3,utilite-r3-v1,utilite-r3-v3,utilite-r3-v2 --parties 200 --graine 1 --taille 11",
+ "regles": 3,
+ "reglages": {
+  "joueurs": 2,
+  "taille": 11,
+  "limite_tours": 80
+ },
+ "parties_par_paire": 200,
+ "parties": 2000,
+ "forfaits": 0,
+ "ia": [
+  {
+   "nom": "utilite-r3-v3",
+   "description": "utilité : issue 57899, mon score 113, meilleur score adverse -55, vivres 4, revenu 19, mon armée 13, armée adverse vue -4, mes villes 185, approche 6, exploration 1, prêtes à rallier 138",
+   "elo": 1747,
+   "points": 0.756
+  },
+  {
+   "nom": "utilite-r3-v1",
+   "description": "utilité : issue 100000, mon score 100, meilleur score adverse -60, vivres 2, revenu 15, mon armée 8, armée adverse vue -8, mes villes 150, approche 6, exploration 3, prêtes à rallier 120",
+   "elo": 1682,
+   "points": 0.668
+  },
+  {
+   "nom": "simple-r3",
+   "description": "adversaire provisoire des règles (S1)",
+   "elo": 1621,
+   "points": 0.581
+  },
+  {
+   "nom": "utilite-r3-v2",
+   "description": "utilité : issue 148951, mon score 113, meilleur score adverse -59, vivres 3, revenu 15, mon armée 11, armée adverse vue -2, mes villes 91, approche 7, exploration 3, prêtes à rallier 201",
+   "elo": 1543,
+   "points": 0.473
+  },
+  {
+   "nom": "hasard-r3",
+   "description": "au hasard",
+   "elo": 1000,
+   "points": 0.023
+  }
+ ],
+ "face_a_face": [
+  {
+   "a": "utilite-r3-v3",
+   "b": "utilite-r3-v1",
+   "victoires": 121,
+   "egalites": 15,
+   "defaites": 64
+  },
+  {
+   "a": "utilite-r3-v3",
+   "b": "simple-r3",
+   "victoires": 133,
+   "egalites": 1,
+   "defaites": 66
+  },
+  {
+   "a": "utilite-r3-v3",
+   "b": "utilite-r3-v2",
+   "victoires": 119,
+   "egalites": 50,
+   "defaites": 31
+  },
+  {
+   "a": "utilite-r3-v3",
+   "b": "hasard-r3",
+   "victoires": 197,
+   "egalites": 3,
+   "defaites": 0
+  },
+  {
+   "a": "utilite-r3-v1",
+   "b": "utilite-r3-v3",
+   "victoires": 64,
+   "egalites": 15,
+   "defaites": 121
+  },
+  {
+   "a": "utilite-r3-v1",
+   "b": "simple-r3",
+   "victoires": 123,
+   "egalites": 0,
+   "defaites": 77
+  },
+  {
+   "a": "utilite-r3-v1",
+   "b": "utilite-r3-v2",
+   "victoires": 117,
+   "egalites": 47,
+   "defaites": 36
+  },
+  {
+   "a": "utilite-r3-v1",
+   "b": "hasard-r3",
+   "victoires": 198,
+   "egalites": 2,
+   "defaites": 0
+  },
+  {
+   "a": "simple-r3",
+   "b": "utilite-r3-v3",
+   "victoires": 66,
+   "egalites": 1,
+   "defaites": 133
+  },
+  {
+   "a": "simple-r3",
+   "b": "utilite-r3-v1",
+   "victoires": 77,
+   "egalites": 0,
+   "defaites": 123
+  },
+  {
+   "a": "simple-r3",
+   "b": "utilite-r3-v2",
+   "victoires": 121,
+   "egalites": 0,
+   "defaites": 79
+  },
+  {
+   "a": "simple-r3",
+   "b": "hasard-r3",
+   "victoires": 200,
+   "egalites": 0,
+   "defaites": 0
+  },
+  {
+   "a": "utilite-r3-v2",
+   "b": "utilite-r3-v3",
+   "victoires": 31,
+   "egalites": 50,
+   "defaites": 119
+  },
+  {
+   "a": "utilite-r3-v2",
+   "b": "utilite-r3-v1",
+   "victoires": 36,
+   "egalites": 47,
+   "defaites": 117
+  },
+  {
+   "a": "utilite-r3-v2",
+   "b": "simple-r3",
+   "victoires": 79,
+   "egalites": 0,
+   "defaites": 121
+  },
+  {
+   "a": "utilite-r3-v2",
+   "b": "hasard-r3",
+   "victoires": 168,
+   "egalites": 32,
+   "defaites": 0
+  },
+  {
+   "a": "hasard-r3",
+   "b": "utilite-r3-v3",
+   "victoires": 0,
+   "egalites": 3,
+   "defaites": 197
+  },
+  {
+   "a": "hasard-r3",
+   "b": "utilite-r3-v1",
+   "victoires": 0,
+   "egalites": 2,
+   "defaites": 198
+  },
+  {
+   "a": "hasard-r3",
+   "b": "simple-r3",
+   "victoires": 0,
+   "egalites": 0,
+   "defaites": 200
+  },
+  {
+   "a": "hasard-r3",
+   "b": "utilite-r3-v2",
+   "victoires": 0,
+   "egalites": 32,
+   "defaites": 168
+  }
+ ],
+ "actions_par_partie": 239.0
+}
