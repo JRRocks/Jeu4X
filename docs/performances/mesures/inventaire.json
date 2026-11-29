@@ -1,0 +1,176 @@
+{
+ "mesure": "PC de la session cloud (Pillow 13.0.0)",
+ "actuel": {
+  "jour/96": {
+   "images": 86,
+   "png": 431000,
+   "webp_sans_perte": 290412,
+   "webp_q85": 148476,
+   "decode_octets": 3962880,
+   "decode_ms_png": 18.8814049999678,
+   "decode_ms_webp": 17.550596800009544,
+   "zip_png": 436080,
+   "par_image": {
+    "png": 5011.63,
+    "webp_sans_perte": 3376.88,
+    "webp_q85": 1726.47,
+    "decode_octets": 46080.0,
+    "decode_ms_png": 0.22,
+    "decode_ms_webp": 0.2,
+    "zip_png": 5070.7
+   }
+  },
+  "jour/192": {
+   "images": 86,
+   "png": 1158988,
+   "webp_sans_perte": 732316,
+   "webp_q85": 314252,
+   "decode_octets": 15851520,
+   "decode_ms_png": 48.79253840002775,
+   "decode_ms_webp": 40.61597819999179,
+   "zip_png": 1143827,
+   "par_image": {
+    "png": 13476.6,
+    "webp_sans_perte": 8515.3,
+    "webp_q85": 3654.09,
+    "decode_octets": 184320.0,
+    "decode_ms_png": 0.57,
+    "decode_ms_webp": 0.47,
+    "zip_png": 13300.31
+   }
+  },
+  "jour/288": {
+   "images": 86,
+   "png": 2128611,
+   "webp_sans_perte": 1269164,
+   "webp_q85": 493262,
+   "decode_octets": 35665920,
+   "decode_ms_png": 88.85285780000913,
+   "decode_ms_webp": 74.4174644000168,
+   "zip_png": 2084597,
+   "par_image": {
+    "png": 24751.29,
+    "webp_sans_perte": 14757.72,
+    "webp_q85": 5735.6,
+    "decode_octets": 414720.0,
+    "decode_ms_png": 1.03,
+    "decode_ms_webp": 0.87,
+    "zip_png": 24239.5
+   }
+  },
+  "nuit/96": {
+   "images": 86,
+   "png": 439882,
+   "webp_sans_perte": 292996,
+   "webp_q85": 147556,
+   "decode_octets": 3962880,
+   "decode_ms_png": 20.0484021999614,
+   "decode_ms_webp": 18.72784360004971,
+   "zip_png": 444937,
+   "par_image": {
+    "png": 5114.91,
+    "webp_sans_perte": 3406.93,
+    "webp_q85": 1715.77,
+    "decode_octets": 46080.0,
+    "decode_ms_png": 0.23,
+    "decode_ms_webp": 0.22,
+    "zip_png": 5173.69
+   }
+  },
+  "nuit/192": {
+   "images": 86,
+   "png": 1184880,
+   "webp_sans_perte": 737028,
+   "webp_q85": 313330,
+   "decode_octets": 15851520,
+   "decode_ms_png": 50.67965340001592,
+   "decode_ms_webp": 42.91486939991955,
+   "zip_png": 1169633,
+   "par_image": {
+    "png": 13777.67,
+    "webp_sans_perte": 8570.09,
+    "webp_q85": 3643.37,
+    "decode_octets": 184320.0,
+    "decode_ms_png": 0.59,
+    "decode_ms_webp": 0.5,
+    "zip_png": 13600.38
+   }
+  },
+  "nuit/288": {
+   "images": 86,
+   "png": 2185173,
+   "webp_sans_perte": 1285570,
+   "webp_q85": 492102,
+   "decode_octets": 35665920,
+   "decode_ms_png": 93.14010239993422,
+   "decode_ms_webp": 79.22776060001979,
+   "zip_png": 2141397,
+   "par_image": {
+    "png": 25408.99,
+    "webp_sans_perte": 14948.49,
+    "webp_q85": 5722.12,
+    "decode_octets": 414720.0,
+    "decode_ms_png": 1.08,
+    "decode_ms_webp": 0.92,
+    "zip_png": 24899.97
+   }
+  },
+  "icones/96": {
+   "images": 55,
+   "png": 355290,
+   "webp_sans_perte": 249756,
+   "webp_q85": 103524,
+   "decode_octets": 2027520,
+   "decode_ms_png": 12.675354400016658,
+   "decode_ms_webp": 12.611752599900683,
+   "zip_png": 359909,
+   "par_image": {
+    "png": 6459.82,
+    "webp_sans_perte": 4541.02,
+    "webp_q85": 1882.25,
+    "decode_octets": 36864.0,
+    "decode_ms_png": 0.23,
+    "decode_ms_webp": 0.23,
+    "zip_png": 6543.8
+   }
+  },
+  "effets/192": {
+   "images": 6,
+   "png": 191147,
+   "webp_sans_perte": 126176,
+   "webp_q85": 66652,
+   "decode_octets": 8847360,
+   "decode_ms_png": 13.538858000015352,
+   "decode_ms_webp": 10.821233799970287,
+   "zip_png": 181991,
+   "par_image": {
+    "png": 31857.83,
+    "webp_sans_perte": 21029.33,
+    "webp_q85": 11108.67,
+    "decode_octets": 1474560.0,
+    "decode_ms_png": 2.26,
+    "decode_ms_webp": 1.8,
+    "zip_png": 30331.83
+   }
+  }
+ },
+ "echantillons_matrice": {
+  "images": 48,
+  "png": 1511989,
+  "webp_sans_perte": 575576,
+  "webp_q85": 219198,
+  "decode_octets": 8847360,
+  "decode_ms_png": 40.24915879999753,
+  "decode_ms_webp": 28.427448000024924,
+  "zip_png": 1508702,
+  "par_image": {
+   "png": 31499.77,
+   "webp_sans_perte": 11991.17,
+   "webp_q85": 4566.62,
+   "decode_octets": 184320.0,
+   "decode_ms_png": 0.84,
+   "decode_ms_webp": 0.59,
+   "zip_png": 31431.29
+  }
+ }
+}

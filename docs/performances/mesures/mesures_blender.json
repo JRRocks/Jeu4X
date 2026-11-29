@@ -1,0 +1,331 @@
+{
+ "mesure": "PC de la session cloud, Cycles CPU, 48 échantillons, 192 px",
+ "processeurs": 4,
+ "triangles": {
+  "terrain_P": 86,
+  "terrain_F": 216,
+  "terrain_C": 88,
+  "terrain_M": 156,
+  "terrain_E": 110,
+  "nuage": 516,
+  "unite_crocs_eclaireur": 204,
+  "unite_crocs_lancier": 186,
+  "unite_crocs_archer": 260,
+  "unite_crocs_cavalier": 294,
+  "unite_crocs_catapulte": 288,
+  "unite_crocs_coureur": 204,
+  "anneau_crocs": 576,
+  "unite_mur_eclaireur": 148,
+  "unite_mur_lancier": 130,
+  "unite_mur_archer": 204,
+  "unite_mur_cavalier": 238,
+  "unite_mur_catapulte": 240,
+  "unite_mur_pavois": 136,
+  "anneau_mur": 576,
+  "unite_veil_eclaireur": 170,
+  "unite_veil_lancier": 152,
+  "unite_veil_archer": 226,
+  "unite_veil_cavalier": 260,
+  "unite_veil_catapulte": 256,
+  "unite_veil_astronome": 154,
+  "anneau_veil": 576,
+  "unite_vents_eclaireur": 216,
+  "unite_vents_lancier": 198,
+  "unite_vents_archer": 272,
+  "unite_vents_cavalier": 306,
+  "unite_vents_catapulte": 272,
+  "unite_vents_planeur": 208,
+  "anneau_vents": 576,
+  "village": 84,
+  "ville_crocs_1": 88,
+  "ville_crocs_2": 120,
+  "ville_crocs_3": 152,
+  "ville_crocs_4": 184,
+  "ville_crocs_5": 246,
+  "capitale_crocs": 86,
+  "ville_mur_1": 88,
+  "ville_mur_2": 120,
+  "ville_mur_3": 152,
+  "ville_mur_4": 184,
+  "ville_mur_5": 246,
+  "capitale_mur": 86,
+  "ville_veil_1": 88,
+  "ville_veil_2": 120,
+  "ville_veil_3": 152,
+  "ville_veil_4": 184,
+  "ville_veil_5": 246,
+  "capitale_veil": 86,
+  "ville_vents_1": 88,
+  "ville_vents_2": 120,
+  "ville_vents_3": 152,
+  "ville_vents_4": 184,
+  "ville_vents_5": 246,
+  "capitale_vents": 86,
+  "remparts_arriere": 164,
+  "remparts_avant": 204,
+  "marche": 132,
+  "champ": 168,
+  "cueillette": 204,
+  "carriere": 48,
+  "ruine": 80,
+  "merveille_veil": 242,
+  "merveille_tour_crocs": 242,
+  "merveille_arene_crocs": 636,
+  "merveille_verger_crocs": 664,
+  "merveille_tour_mur": 242,
+  "merveille_arene_mur": 636,
+  "merveille_verger_mur": 664,
+  "merveille_tour_veil": 242,
+  "merveille_arene_veil": 636,
+  "merveille_verger_veil": 664,
+  "merveille_tour_vents": 242,
+  "merveille_arene_vents": 636,
+  "merveille_verger_vents": 664,
+  "monstre_mist_prowler": 246,
+  "monstre_tide_howler": 268,
+  "monstre_glow_eater": 280,
+  "antre": 264
+ },
+ "rendus": [
+  {
+   "image": "terrain_F_a0_aube.png",
+   "secondes": 0.59,
+   "octets": 34505
+  },
+  {
+   "image": "terrain_F_a0_jour.png",
+   "secondes": 0.47,
+   "octets": 36620
+  },
+  {
+   "image": "terrain_F_a0_soir.png",
+   "secondes": 0.56,
+   "octets": 35366
+  },
+  {
+   "image": "terrain_F_a0_nuit.png",
+   "secondes": 0.55,
+   "octets": 32883
+  },
+  {
+   "image": "terrain_F_a1_aube.png",
+   "secondes": 0.51,
+   "octets": 34411
+  },
+  {
+   "image": "terrain_F_a1_jour.png",
+   "secondes": 0.53,
+   "octets": 36155
+  },
+  {
+   "image": "terrain_F_a1_soir.png",
+   "secondes": 0.62,
+   "octets": 35028
+  },
+  {
+   "image": "terrain_F_a1_nuit.png",
+   "secondes": 0.58,
+   "octets": 32720
+  },
+  {
+   "image": "terrain_F_a2_aube.png",
+   "secondes": 0.54,
+   "octets": 34143
+  },
+  {
+   "image": "terrain_F_a2_jour.png",
+   "secondes": 0.51,
+   "octets": 35907
+  },
+  {
+   "image": "terrain_F_a2_soir.png",
+   "secondes": 0.58,
+   "octets": 34675
+  },
+  {
+   "image": "terrain_F_a2_nuit.png",
+   "secondes": 0.64,
+   "octets": 32266
+  },
+  {
+   "image": "terrain_F_a3_aube.png",
+   "secondes": 0.58,
+   "octets": 34443
+  },
+  {
+   "image": "terrain_F_a3_jour.png",
+   "secondes": 0.54,
+   "octets": 36246
+  },
+  {
+   "image": "terrain_F_a3_soir.png",
+   "secondes": 0.62,
+   "octets": 35136
+  },
+  {
+   "image": "terrain_F_a3_nuit.png",
+   "secondes": 0.63,
+   "octets": 32517
+  },
+  {
+   "image": "unite_crocs_lancier_a0_aube.png",
+   "secondes": 0.75,
+   "octets": 30942
+  },
+  {
+   "image": "unite_crocs_lancier_a0_jour.png",
+   "secondes": 0.71,
+   "octets": 31846
+  },
+  {
+   "image": "unite_crocs_lancier_a0_soir.png",
+   "secondes": 0.73,
+   "octets": 31303
+  },
+  {
+   "image": "unite_crocs_lancier_a0_nuit.png",
+   "secondes": 0.77,
+   "octets": 29998
+  },
+  {
+   "image": "unite_crocs_lancier_a1_aube.png",
+   "secondes": 0.72,
+   "octets": 30094
+  },
+  {
+   "image": "unite_crocs_lancier_a1_jour.png",
+   "secondes": 0.68,
+   "octets": 30511
+  },
+  {
+   "image": "unite_crocs_lancier_a1_soir.png",
+   "secondes": 0.69,
+   "octets": 30328
+  },
+  {
+   "image": "unite_crocs_lancier_a1_nuit.png",
+   "secondes": 0.69,
+   "octets": 29150
+  },
+  {
+   "image": "unite_crocs_lancier_a2_aube.png",
+   "secondes": 0.73,
+   "octets": 31169
+  },
+  {
+   "image": "unite_crocs_lancier_a2_jour.png",
+   "secondes": 0.69,
+   "octets": 31649
+  },
+  {
+   "image": "unite_crocs_lancier_a2_soir.png",
+   "secondes": 0.71,
+   "octets": 31193
+  },
+  {
+   "image": "unite_crocs_lancier_a2_nuit.png",
+   "secondes": 0.67,
+   "octets": 30005
+  },
+  {
+   "image": "unite_crocs_lancier_a3_aube.png",
+   "secondes": 0.69,
+   "octets": 30453
+  },
+  {
+   "image": "unite_crocs_lancier_a3_jour.png",
+   "secondes": 0.63,
+   "octets": 30984
+  },
+  {
+   "image": "unite_crocs_lancier_a3_soir.png",
+   "secondes": 0.69,
+   "octets": 30695
+  },
+  {
+   "image": "unite_crocs_lancier_a3_nuit.png",
+   "secondes": 0.67,
+   "octets": 29529
+  },
+  {
+   "image": "ville_mur_3_a0_aube.png",
+   "secondes": 0.66,
+   "octets": 30815
+  },
+  {
+   "image": "ville_mur_3_a0_jour.png",
+   "secondes": 0.67,
+   "octets": 28512
+  },
+  {
+   "image": "ville_mur_3_a0_soir.png",
+   "secondes": 0.77,
+   "octets": 29904
+  },
+  {
+   "image": "ville_mur_3_a0_nuit.png",
+   "secondes": 0.75,
+   "octets": 30565
+  },
+  {
+   "image": "ville_mur_3_a1_aube.png",
+   "secondes": 0.61,
+   "octets": 28748
+  },
+  {
+   "image": "ville_mur_3_a1_jour.png",
+   "secondes": 0.67,
+   "octets": 27573
+  },
+  {
+   "image": "ville_mur_3_a1_soir.png",
+   "secondes": 0.7,
+   "octets": 29045
+  },
+  {
+   "image": "ville_mur_3_a1_nuit.png",
+   "secondes": 0.59,
+   "octets": 28945
+  },
+  {
+   "image": "ville_mur_3_a2_aube.png",
+   "secondes": 0.6,
+   "octets": 30037
+  },
+  {
+   "image": "ville_mur_3_a2_jour.png",
+   "secondes": 0.62,
+   "octets": 27499
+  },
+  {
+   "image": "ville_mur_3_a2_soir.png",
+   "secondes": 0.61,
+   "octets": 29200
+  },
+  {
+   "image": "ville_mur_3_a2_nuit.png",
+   "secondes": 0.62,
+   "octets": 29623
+  },
+  {
+   "image": "ville_mur_3_a3_aube.png",
+   "secondes": 0.72,
+   "octets": 30450
+  },
+  {
+   "image": "ville_mur_3_a3_jour.png",
+   "secondes": 0.65,
+   "octets": 28379
+  },
+  {
+   "image": "ville_mur_3_a3_soir.png",
+   "secondes": 0.61,
+   "octets": 29970
+  },
+  {
+   "image": "ville_mur_3_a3_nuit.png",
+   "secondes": 0.64,
+   "octets": 29854
+  }
+ ]
+}
