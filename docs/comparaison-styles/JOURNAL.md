@@ -4,6 +4,18 @@
 
 ---
 
+## 2026-11-29 · Comparaison faite : huit styles retenus, Art déco recommandé
+
+- **Auteur** : Claude, session S6.6
+- **Branche et commit** : `s6-6-comparaison`
+- **Objectif** : mission, points 6 à 9, sur message de la session maître (deux séries livrées ; S7 a ses chiffres).
+- **Réalisé** : vingt styles notés avec la grille (`comparaison.md`) ; planches contact jour, nuit et sélection (`planches/`) ; huit styles retenus : DB-007, DB-003, DB-002, DB-008, DB-006, DB-004, DB-009, DA-039 ; recommandation DB-007 Art déco ; cinq croisements.
+- **Décisions** : aucune décision de projet. Huit et non dix : les autres ne dépassent pas l'étalon (66,6) ou doublent un style mieux noté.
+- **Vérifications** : planches et vues rapprochées des vingt styles regardées ; vues à 6 pouces des huit retenus ; simulation des daltonismes de nuit sur six styles ; écarts CIEDE2000 des clans des dix styles DB ; 80 mesures de contraste de texte par zone.
+- **Non vérifié sur téléphone** : finesse des hachures de DB-003, lisibilité des nuits, rendu réel des couleurs.
+- **Problèmes et dette** : S6 ne donne pas les codes de couleur de ses clans par style ; contrastes estimés par zone ; libellé « Nuit 1/2 » sous 4,5:1 dans plusieurs styles.
+- **Prochaine étape** : rapport à la session maître, puis attendre.
+
 ## 2026-11-29 · Consigne reçue : s'appuyer sur S7 pour le poids
 
 - **Auteur** : Claude, session S6.6
