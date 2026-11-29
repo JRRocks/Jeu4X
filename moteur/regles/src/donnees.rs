@@ -333,9 +333,9 @@ impl Tresor {
 /// Réglages qui dépendent du nombre de joueurs (§ 12.1) : villages, ruines, seuil.
 pub fn villages_ruines_seuil(nb_joueurs: u8) -> (usize, usize, i32) {
     match nb_joueurs {
-        2 => (8, 4, 58),
-        3 => (10, 5, 54), // équilibre V1 de S2 : 54 au lieu de 56
-        _ => (14, 7, 56),
+        2 => (8, 4, 64), // équilibre avec la nuit (S2, 38ba020) : 64, 63, 65
+        3 => (10, 5, 63),
+        _ => (14, 7, 65),
     }
 }
 

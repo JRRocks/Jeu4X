@@ -2,6 +2,20 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-11-29 · Fin de la nuit : IA de nuit de S3, équilibre avec la nuit de S2, règles version 6
+
+Claude, session S1.
+
+- `s3-ia` 836066e fusionnée : `utilite-r5-v8` lit les monstres, les antres et la phase. Le difficile prépare son tour, le normal est `utilite-r5-v1`, le facile ne change pas.
+- `s2-game-design` 38ba020 fusionnée : équilibre avec la nuit, mesuré par S2 sur 1 200 parties par format, environ 25,5 tours et 1 à 3 % de nulles.
+  - Seuils de points : 64, 63 et 65.
+  - La capitale des Vents-Errants rapporte un vivre de plus.
+  - Le texte d'aide des Vents-Errants suit le réglage.
+- `VERSION_REGLES` passe à 6. Les références « sans nuits » des tests de règles sont refaites (`REFERENCES_REGLES_6`, avec un générateur `imprimer_references_sans_nuits` ignoré par défaut), car l'équilibre change aussi les parties sans nuits.
+- La page « Gagner » de l'aide affiche 64 points à deux joueurs.
+- Essai à l'émulateur, CI n° 40 : tout vert jusqu'au retour à l'accueil après la fin. L'entrée « Carnet des parties » était sous le pli du petit écran de l'émulateur ; le script fait désormais défiler l'écran.
+- Choix non tranché : je n'ai pas reproduit l'équilibre avec la nuit côté APK. Il s'appuie sur la mesure de S2, et S3 doit confirmer.
+
 ## 2026-11-29 · La nuit du jeu (D-32) : moteur, pont et écran ; correctif « ville tenue »
 
 Claude, session S1. La partie moteur a été écrite par un sous-agent de cette session, à qui je l'avais confiée ; je l'ai relue, testée et intégrée.

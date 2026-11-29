@@ -817,7 +817,9 @@ impl Partie {
         }
         let mut r = REVENU_NIVEAU[v.niveau as usize - 1] + v.bonus_revenu;
         if v.capitale() {
-            r += BONUS_REVENU_CAPITALE;
+            // Équilibre avec la nuit (S2, 38ba020) : la capitale des Vents-Errants rapporte 1 de plus.
+            let vents = v.joueur.map_or(false, |j| self.joueurs[j as usize].clan == Clan::VentsErrants);
+            r += BONUS_REVENU_CAPITALE + vents as i32;
         }
         if v.a(Batiment::Marche) {
             r += 2;

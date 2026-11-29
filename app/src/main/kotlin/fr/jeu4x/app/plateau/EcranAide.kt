@@ -47,7 +47,7 @@ private val PAGES = listOf(
 )
 
 /** Seuil de points à deux joueurs (`regles::partie`, D-35), pour la page « Gagner ». */
-private const val SEUIL_DEUX = 58
+private const val SEUIL_DEUX = 64
 
 /** « Comment jouer » : une page à la fois, puis la partie guidée. */
 @Composable

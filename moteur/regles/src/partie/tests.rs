@@ -173,7 +173,7 @@ fn rallier_un_village() {
 #[test]
 fn victoire_au_seuil_au_debut_du_tour_suivant() {
     let mut p = Partie::nouvelle(Reglages::default(), 4);
-    p.joueurs[0].points_acquis = 60;
+    p.joueurs[0].points_acquis = 70;
     p.appliquer(Action::FinDuTour).unwrap();
     assert!(p.joueurs[0].annonce);
     assert!(!p.est_finie());
@@ -265,22 +265,24 @@ fn codage_du_point_de_vue_de_chaque_joueur() {
 /// Références calculées avec le moteur des règles 4, AVANT l'ajout de la nuit : (joueurs,
 /// graine, empreinte finale IA simple, dernier tour, empreinte finale au hasard (graine
 /// joueur = graine + 3), nombre d'actions au hasard). Clans (graine + k) mod 4.
-const REFERENCES_REGLES_4: [(u8, u64, u64, u16, u64, usize); 15] = [
+// Références sans nuits, refaites pour les règles 6 (équilibre avec la nuit, S2 38ba020) : seuils et
+// capitale des Vents-Errants changent ces parties. Elles figent le jeu sans nuits d'une version à l'autre.
+const REFERENCES_REGLES_6: [(u8, u64, u64, u16, u64, usize); 15] = [
     (2, 0, 6500894072349994306, 16, 16272009031456536522, 696),
     (2, 1, 16788850152100046825, 24, 489447067846378119, 608),
-    (2, 5, 7040813588228840827, 23, 3572950684797489518, 606),
+    (2, 5, 5385186389575487064, 23, 3572950684797489518, 606),
     (2, 17, 6626036702283887447, 20, 4476298525832143607, 586),
-    (2, 42, 7059770783185706664, 21, 6466651672863245520, 583),
-    (3, 0, 15743353425145136708, 23, 15999313514289744277, 1035),
-    (3, 1, 5666474886617761295, 21, 10647396099984465984, 928),
-    (3, 5, 11889235237219919930, 21, 7754215977670612186, 895),
-    (3, 17, 10550280300219946797, 20, 17769785376385142570, 905),
-    (3, 42, 10400158275490115453, 15, 2879638345776321049, 909),
-    (4, 0, 4989266930940530836, 18, 2811352436975076279, 1270),
-    (4, 1, 1369672116330617239, 20, 14259055275997532507, 1275),
-    (4, 5, 16859768821521123502, 21, 6388472476151785883, 1221),
-    (4, 17, 3231921921042389218, 19, 9122022875101600675, 1238),
-    (4, 42, 3204576238030153701, 18, 10503645224855305230, 1183),
+    (2, 42, 6521849752550974436, 21, 16470840891878744709, 583),
+    (3, 0, 12581053015271513789, 24, 15999313514289744277, 1035),
+    (3, 1, 5808836670136218372, 21, 7145044573392220035, 929),
+    (3, 5, 6285693430502740456, 22, 8221357569901969188, 886),
+    (3, 17, 14519689631982983322, 25, 2998897304046077036, 904),
+    (3, 42, 3023804935840868786, 15, 15225653015640703921, 911),
+    (4, 0, 10939008712914101568, 19, 14375897773134949726, 1319),
+    (4, 1, 10427992052608336951, 22, 11339571398081070754, 1240),
+    (4, 5, 3651571512295986591, 23, 8375327944290170085, 1211),
+    (4, 17, 16939427916019600182, 23, 9009869897556403709, 1238),
+    (4, 42, 10154260544835746935, 19, 17447465427550816267, 1183),
 ];
 
 fn reglages_essai(nb: u8, g: u64, nuits: bool) -> Reglages {
@@ -303,8 +305,19 @@ fn jouer_ia_simple(r: Reglages, g: u64) -> Partie {
 }
 
 #[test]
-fn sans_nuits_la_partie_est_celle_des_regles_4() {
-    for &(nb, g, e_ia, tour_ia, e_hasard, nb_hasard) in &REFERENCES_REGLES_4 {
+#[ignore]
+fn imprimer_references_sans_nuits() {
+    for &(nb, g, ..) in &REFERENCES_REGLES_6 {
+        let r = reglages_essai(nb, g, false);
+        let p = jouer_ia_simple(r, g);
+        let (q, actions) = crate::aleatoire::jouer_au_hasard(r, g, g + 3);
+        println!("    ({nb}, {g}, {}, {}, {}, {}),", p.empreinte(), p.tour(), q.empreinte(), actions.len());
+    }
+}
+
+#[test]
+fn sans_nuits_la_partie_reste_celle_des_references() {
+    for &(nb, g, e_ia, tour_ia, e_hasard, nb_hasard) in &REFERENCES_REGLES_6 {
         let r = reglages_essai(nb, g, false);
         let p = jouer_ia_simple(r, g);
         assert_eq!((p.empreinte(), p.tour()), (e_ia, tour_ia), "IA simple, {nb} joueurs, graine {g}");
