@@ -202,6 +202,7 @@
   },
   "formes": {
     "rayon_coins": 15,
+    "biseau": false,
     "_detail": {
       "bord": {
         "epaisseur": 2,
