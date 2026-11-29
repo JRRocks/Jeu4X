@@ -2,6 +2,12 @@
 
 > Entrée la plus récente en haut. On ne modifie pas une entrée passée.
 
+## 2026-11-29 · Avis à S1 sur les thèmes : mémoire et chargement
+
+- **Auteur** : Claude, session S7
+- **Réalisé** : réponse à S1, qui prépare cinq thèmes. (1) garder ARGB_8888, puisque RGB_565 n'a pas de transparence ; Bitmap.Config.HARDWARE possible dès l'API 26. (2) pas de LruCache : 15,8 Mio par jeu de sprites, 31,6 Mio pour le jour et la nuit (calcul) ; vider le cache au changement de thème. (3) précharger hors du fil d'affichage : 30 à 70 ms pour 26 sprites à l'émulateur, estimés à 100 à 250 ms pour 90 sprites.
+- **Prochaine étape** : texte du banc 0.4, attendu.
+
 ## 2026-11-29 · Réponse de l'utilisateur : plateau sans rotation, cinq thèmes
 
 - **Auteur** : Claude, session S7
