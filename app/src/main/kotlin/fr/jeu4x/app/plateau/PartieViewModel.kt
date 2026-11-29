@@ -213,6 +213,15 @@ class PartieViewModel(
         fiches = carnet.fiches()
     }
 
+    /** Fin de partie : toute la carte, pour le classement (villes de chacun). */
+    fun etatFinal(): Etat? = partie?.takeIf { affichage.etat.finie }?.etat(-1)
+
+    /** Fin de partie : revoir celle qui vient de finir (la plus récente du carnet). */
+    fun revoirDerniere() {
+        val f = carnet.fiches().firstOrNull() ?: return
+        revoir(f)
+    }
+
     fun ouvrirEcran(e: Ecran) {
         ecran = e
     }

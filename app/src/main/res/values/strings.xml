@@ -244,4 +244,7 @@
     <string name="fin_tour_finir">Finir le tour</string>
     <string name="fin_tour_retour">Retour</string>
     <string name="menu_finir_essai">Finir à ma place (essai)</string>
+    <string name="fin_ligne">%1$d villes · %2$d avancées</string>
+    <string name="fin_revoir">Revoir la partie</string>
+    <string name="fin_rejouer">Rejouer</string>
 </resources>

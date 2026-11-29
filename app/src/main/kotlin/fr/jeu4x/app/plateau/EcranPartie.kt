@@ -788,8 +788,35 @@ private fun Fin(a: Affichage, vm: PartieViewModel) {
                 val noms = stringArrayResource(R.array.noms_clans)
                 Text(stringResource(R.string.spectateur_compteur, c.parties, Clan.entries.joinToString(" · ") { "${noms[it.ordinal]} ${c.victoires[it] ?: 0}" }, c.nulles), fontSize = 13.sp, color = ui.secondaire, textAlign = TextAlign.Center)
             }
+            // Classement (guide de S6 § 3) : emblème, villes, avancées, points.
+            val tout = remember(a.numeroPartie, e.finie) { vm.etatFinal() } ?: e
+            val ordre = tout.joueurs.indices.sortedWith(compareByDescending<Int> { it == tout.gagnant }.thenByDescending { tout.joueurs[it].score })
+            Column(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                for (j in ordre) {
+                    val info = tout.joueurs[j]
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                        Box(Modifier.size(36.dp).background(couleurClan(info.clan), CircleShape), contentAlignment = Alignment.Center) {
+                            Icone("clan_" + CODE_CLAN[info.clan.ordinal], 30.dp)
+                        }
+                        Spacer(Modifier.width(8.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(nomJoueur(tout, j) + if (j == a.humain) " (" + stringResource(R.string.partie_vous) + ")" else "", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = ui.texte)
+                            Text(
+                                stringResource(R.string.fin_ligne, tout.villes.count { it.joueur == j }, Integer.bitCount(info.avancees)),
+                                fontSize = 12.sp, color = ui.secondaire,
+                            )
+                        }
+                        Text("${info.score}", fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = ui.texte)
+                        Icone("icone_points", 20.dp)
+                    }
+                }
+            }
             Text(stringResource(R.string.fin_code, vm.codeCarte), fontSize = 13.sp, color = ui.secondaire)
             Spacer(Modifier.height(10.dp))
+            if (!vm.spectateur) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = vm::revoirDerniere, modifier = Modifier.testTag("fin-revoir")) { Text(stringResource(R.string.fin_revoir)) }
+                OutlinedButton(onClick = vm::recommencerPartie, modifier = Modifier.testTag("fin-rejouer")) { Text(stringResource(R.string.fin_rejouer)) }
+            }
             if (vm.spectateur) Button(onClick = vm::partieSuivante, modifier = Modifier.testTag("partie-suivante")) { Text(stringResource(R.string.spectateur_suivante)) }
             else if (vm.defiEnCours == null) Button(onClick = vm::nouvellePartie) { Text(stringResource(R.string.partie_nouvelle)) }
             TextButton(onClick = vm::retourAccueil, modifier = Modifier.testTag("fin-accueil")) { Text(stringResource(R.string.menu_accueil)) }
