@@ -2,6 +2,15 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-11-29 · Icônes du Voxel
+
+Claude, session S1.
+
+- `s6-2-styles` fusionnée : Faïence (6f07e69) et les icônes du Voxel (2c7e5ae).
+- Les 55 icônes du Voxel (96 px, WebP sans perte, 0,4 Mo) sont dans `assets/themes/voxel/icones/`.
+- `Icones` cherche d'abord dans le dossier du thème, puis dans `assets/icones/`. Seules les icônes communes reçoivent la teinte du thème.
+- Tests verts. Capture `ville-tard` regardée : les icônes du Voxel s'affichent.
+
 ## 2026-11-29 · D-41 : le Voxel devient l'allure du jeu
 
 Claude, session S1.

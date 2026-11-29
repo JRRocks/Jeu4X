@@ -99,31 +99,39 @@ fun rememberSprites(nuit: Boolean): Sprites {
 }
 
 /** Icônes 3D de l'interface (S6, `assets/icones/<nom>.png`, 96 px), une seule série pour le jour et la nuit. */
-class Icones(private val assets: AssetManager) {
-    private val cache = HashMap<String, ImageBitmap?>()
+class Icones(private val assets: AssetManager, private val theme: String) {
+    /** Image et origine : vrai si elle vient du thème (déjà dans sa matière, jamais teintée). */
+    private val cache = HashMap<String, Pair<ImageBitmap, Boolean>?>()
 
-    operator fun get(nom: String): ImageBitmap? = cache.getOrPut(nom) {
-        try {
-            assets.open("icones/$nom.png").use { BitmapFactory.decodeStream(it)?.asImageBitmap() }
-        } catch (e: IOException) {
-            null
-        }
+    private fun decoder(chemin: String): ImageBitmap? = try {
+        assets.open(chemin).use { BitmapFactory.decodeStream(it)?.asImageBitmap() }
+    } catch (e: IOException) {
+        null
     }
+
+    fun avecOrigine(nom: String): Pair<ImageBitmap, Boolean>? = cache.getOrPut(nom) {
+        decoder("themes/$theme/icones/$nom.webp")?.let { it to true }
+            ?: decoder("icones/$nom.png")?.let { it to false }
+    }
+
+    operator fun get(nom: String): ImageBitmap? = avecOrigine(nom)?.first
 }
 
 @Composable
 fun rememberIcones(): Icones {
     val contexte = LocalContext.current
-    return remember { Icones(contexte.assets) }
+    val theme = LocalTheme.current
+    return remember(theme) { Icones(contexte.assets, theme) }
 }
 
 /** Une icône de S6 à la taille voulue ; rien si elle manque. */
 @Composable
 fun Icone(nom: String, taille: androidx.compose.ui.unit.Dp, modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier) {
-    val img = rememberIcones()[nom]
-    // Un thème peut teinter les icônes d'une seule couleur (Voxel : jaune), sauf les emblèmes et les avancées.
+    val trouvee = rememberIcones().avecOrigine(nom)
+    val img = trouvee?.first
+    // Les icônes communes peuvent être teintées d'une couleur du thème ; celles du thème restent telles quelles.
     val teinte = LocalHabillage.current.couleurs(androidx.compose.foundation.isSystemInDarkTheme()).icone
-        ?.takeIf { nom.startsWith("icone_") }
+        ?.takeIf { nom.startsWith("icone_") && trouvee?.second == false }
     if (img != null) androidx.compose.foundation.Image(
         img, contentDescription = null, modifier = modifier.then(androidx.compose.ui.Modifier.size(taille)),
         colorFilter = teinte?.let { androidx.compose.ui.graphics.ColorFilter.tint(it) },
