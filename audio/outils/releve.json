@@ -1,0 +1,129 @@
+{
+ "sons": [
+  {
+   "nom": "bouton",
+   "duree_s": 0.12,
+   "lufs": -20.1,
+   "crete_dbfs": -1.0
+  },
+  {
+   "nom": "bouton_retour",
+   "duree_s": 0.12,
+   "lufs": -19.9,
+   "crete_dbfs": -1.0
+  },
+  {
+   "nom": "bouton_refus",
+   "duree_s": 0.2,
+   "lufs": -18.0,
+   "crete_dbfs": -4.0
+  },
+  {
+   "nom": "unite_selection",
+   "duree_s": 0.31,
+   "lufs": -18.0,
+   "crete_dbfs": -2.9
+  },
+  {
+   "nom": "unite_deplacement",
+   "duree_s": 0.48,
+   "lufs": -18.3,
+   "crete_dbfs": -1.0
+  },
+  {
+   "nom": "unite_attaque",
+   "duree_s": 0.41,
+   "lufs": -18.5,
+   "crete_dbfs": -1.0
+  },
+  {
+   "nom": "unite_degats",
+   "duree_s": 0.23,
+   "lufs": -18.6,
+   "crete_dbfs": -1.0
+  },
+  {
+   "nom": "unite_detruite",
+   "duree_s": 1.456,
+   "lufs": -18.0,
+   "crete_dbfs": -1.7
+  },
+  {
+   "nom": "ville_prise",
+   "duree_s": 2.113,
+   "lufs": -18.0,
+   "crete_dbfs": -3.3
+  },
+  {
+   "nom": "village_pris",
+   "duree_s": 1.398,
+   "lufs": -18.3,
+   "crete_dbfs": -1.0
+  },
+  {
+   "nom": "construction",
+   "duree_s": 1.995,
+   "lufs": -18.0,
+   "crete_dbfs": -5.4
+  },
+  {
+   "nom": "ville_grandit",
+   "duree_s": 1.816,
+   "lufs": -18.0,
+   "crete_dbfs": -4.2
+  },
+  {
+   "nom": "ruine_decouverte",
+   "duree_s": 2.917,
+   "lufs": -18.0,
+   "crete_dbfs": -6.0
+  },
+  {
+   "nom": "recherche",
+   "duree_s": 1.877,
+   "lufs": -18.0,
+   "crete_dbfs": -5.4
+  },
+  {
+   "nom": "fin_tour",
+   "duree_s": 1.995,
+   "lufs": -18.0,
+   "crete_dbfs": -4.5
+  },
+  {
+   "nom": "victoire",
+   "duree_s": 4.346,
+   "lufs": -18.0,
+   "crete_dbfs": -2.4
+  },
+  {
+   "nom": "defaite",
+   "duree_s": 4.11,
+   "lufs": -18.0,
+   "crete_dbfs": -3.3
+  }
+ ],
+ "musique": [
+  {
+   "nom": "musique_accueil",
+   "duree_s": 45.714,
+   "lufs": -23.0,
+   "crete_dbfs": -9.0,
+   "saut_a_la_couture": 0.0048
+  },
+  {
+   "nom": "musique_partie",
+   "duree_s": 80.0,
+   "lufs": -23.0,
+   "crete_dbfs": -6.5,
+   "saut_a_la_couture": 0.0024
+  },
+  {
+   "nom": "musique_fin",
+   "duree_s": 26.667,
+   "lufs": -23.0,
+   "crete_dbfs": -7.5,
+   "saut_a_la_couture": 0.0061
+  }
+ ]
+}
