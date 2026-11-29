@@ -31,7 +31,7 @@ pub const BUDGET_DIFFICILE: u64 = 2_500;
 pub enum Niveau {
     /// L'IA en service, distraite une décision sur trois.
     Facile,
-    /// L'IA en service de la galerie (`moteur/ia/galerie.txt`).
+    /// L'IA admise juste avant l'IA en service (voir [`ia_du_niveau`]), avec son caractère.
     Normal,
     /// L'IA en service, qui prépare son tour en entier (IA-005).
     Difficile,
@@ -50,6 +50,22 @@ impl Niveau {
 
 /// L'IA en service : la dernière de la galerie faite pour les règles en cours.
 /// La galerie est incluse dans la bibliothèque à la compilation.
+/// L'IA qu'utilise un niveau. Facile et difficile partent de l'IA en service ; le normal part
+/// de l'IA admise juste avant elle (la galerie garantit qu'elle est nettement plus faible),
+/// pour que les trois niveaux restent bien espacés. S'il n'y en a pas encore pour ces
+/// règles, le normal prend l'IA en service.
+pub fn ia_du_niveau(niveau: Niveau) -> Profil {
+    if niveau != Niveau::Normal {
+        return ia_en_service();
+    }
+    let galerie = lire_liste(include_str!("../galerie.txt")).unwrap_or_default();
+    let a_jour: Vec<&Profil> = galerie.iter().filter(|p| p.a_jour() && matches!(p.sorte, Sorte::Utilite { .. })).collect();
+    match a_jour.len() {
+        0 | 1 => ia_en_service(),
+        n => a_jour[n - 2].clone(),
+    }
+}
+
 pub fn ia_en_service() -> Profil {
     let galerie = lire_liste(include_str!("../galerie.txt")).unwrap_or_default();
     if let Some(p) = galerie.iter().rev().find(|p| p.a_jour() && matches!(p.sorte, Sorte::Utilite { .. })) {
@@ -96,7 +112,7 @@ pub fn fabriquer(base: &Profil, niveau: Niveau, partie: &Partie, avec_caractere:
 pub fn jouer_tour(partie: &Partie, niveau: Niveau) -> Vec<Action> {
     // Graine du joueur tirée de l'état : reproductible, et différente à chaque tour.
     let graine = partie.empreinte();
-    let mut ia = fabriquer(&ia_en_service(), niveau, partie, true, graine);
+    let mut ia = fabriquer(&ia_du_niveau(niveau), niveau, partie, true, graine);
     let mut copie = partie.clone();
     let joueur = copie.joueur_courant();
     let mut actions = Vec::new();
