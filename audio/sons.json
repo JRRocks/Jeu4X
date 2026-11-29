@@ -108,6 +108,14 @@
    "boucle": false
   },
   {
+   "nom": "recherche",
+   "fichier": "audio/sons/recherche.ogg",
+   "type": "bruitage",
+   "usage": "Une évolution (recherche) est apprise",
+   "volume": 0.75,
+   "boucle": false
+  },
+  {
    "nom": "fin_tour",
    "fichier": "audio/sons/fin_tour.ogg",
    "type": "bruitage",

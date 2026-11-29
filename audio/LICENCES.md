@@ -4,7 +4,7 @@ Tous les fichiers de `audio/sons/` et `audio/musique/` sont **faits par nous** :
 
 | Fichiers | Origine | Licence |
 |---|---|---|
-| `audio/sons/*.ogg` (16 bruitages) | Synthèse par `fabrique_sons.py`, graine 4242 | Œuvre originale du projet, sans licence tierce |
+| `audio/sons/*.ogg` (17 bruitages) | Synthèse par `fabrique_sons.py`, graine 4242 | Œuvre originale du projet, sans licence tierce |
 | `audio/musique/*.ogg` (3 boucles) | Synthèse et composition par `fabrique_sons.py`, graine 4242 | Œuvre originale du projet, sans licence tierce |
 | `audio/outils/fabrique_sons.py` | Écrit pour le projet | Code du projet |
 

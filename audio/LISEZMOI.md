@@ -4,7 +4,7 @@ Tenu par la session 5. Bruitages et musique originaux, synthétisés par code (v
 
 ## Contenu
 
-- `sons/` : 16 bruitages, OGG Vorbis mono, 44,1 kHz, de 0,1 à 4,4 s, 280 Ko en tout.
+- `sons/` : 17 bruitages, OGG Vorbis mono, 44,1 kHz, de 0,1 à 4,4 s, 284 Ko en tout.
 - `musique/` : 3 boucles sans couture, OGG Vorbis stéréo, 44,1 kHz, 1,9 Mo en tout :
   - `musique_accueil` : 45,7 s, ré majeur, 84 temps par minute, calme ;
   - `musique_partie` : 80 s, ré dorien, 96 temps par minute, discrète, avec percussions légères ;

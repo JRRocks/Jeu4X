@@ -79,6 +79,12 @@
    "crete_dbfs": -6.0
   },
   {
+   "nom": "recherche",
+   "duree_s": 1.877,
+   "lufs": -18.0,
+   "crete_dbfs": -5.4
+  },
+  {
    "nom": "fin_tour",
    "duree_s": 1.995,
    "lufs": -18.0,
@@ -86,15 +92,15 @@
   },
   {
    "nom": "victoire",
-   "duree_s": 4.358,
+   "duree_s": 4.346,
    "lufs": -18.0,
-   "crete_dbfs": -2.2
+   "crete_dbfs": -2.4
   },
   {
    "nom": "defaite",
-   "duree_s": 4.097,
+   "duree_s": 4.11,
    "lufs": -18.0,
-   "crete_dbfs": -3.2
+   "crete_dbfs": -3.3
   }
  ],
  "musique": [

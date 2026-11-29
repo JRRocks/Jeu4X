@@ -366,6 +366,16 @@ def sfx_ruine_decouverte(rng):
     return add_reverb_mono(x, 0.35, 1.6, 0.5)
 
 
+def sfx_recherche(rng):
+    """Une évolution est apprise : petite montée en cloches et cordes, plus claire que la croissance."""
+    x = np.zeros(1)
+    for i, m in enumerate((A4, D5, Fs5, A5)):
+        x = place(x, bell(midi_hz(m + 12), 0.9, 0.3, ratio=3.0, index=1.1), i * 0.06, 0.3)
+        x = place(x, pluck(midi_hz(m), 0.7, 0.994, rng, 0.5), i * 0.06, 0.3)
+    x = place(x, wood(midi_hz(D6), 0.5, 0.12), 0.3, 0.5)
+    return add_reverb_mono(x, 0.25)
+
+
 def sfx_fin_tour(rng):
     x = np.zeros(1)
     x = place(x, bell(midi_hz(A5), 0.9, 0.3, ratio=2.0, index=0.9), 0, 0.5)
@@ -415,6 +425,7 @@ SFX = {
     "construction": (sfx_construction, "Construire (bâtiment, amélioration de case, unité formée)", 0.7),
     "ville_grandit": (sfx_ville_grandit, "Une ville grandit d'un niveau", 0.8),
     "ruine_decouverte": (sfx_ruine_decouverte, "Découvrir une ruine", 0.8),
+    "recherche": (sfx_recherche, "Une évolution (recherche) est apprise", 0.75),
     "fin_tour": (sfx_fin_tour, "Fin du tour (on passe la main)", 0.7),
     "victoire": (sfx_victoire, "Victoire, à l'ouverture du résumé de fin", 1.0),
     "defaite": (sfx_defaite, "Défaite, à l'ouverture du résumé de fin", 1.0),

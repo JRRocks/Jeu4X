@@ -4,6 +4,15 @@
 
 ---
 
+## 2026-11-29 · Son « recherche » ajouté à la demande de S1
+
+- **Auteur** : Claude, session S5
+- **Réalisé** : S1 a demandé un son pour l'apprentissage d'une évolution : `recherche` ajouté (1,9 s, -18 LUFS). `victoire` et `defaite` sont refabriqués avec une graine décalée par l'ajout. Total 2,2 Mo, sous les 3 Mo demandés par S1.
+- **Vérifications** : refabrication, `sons.json` valide, contrôle `depot-public`.
+- **Non vérifié** : écoute.
+
+---
+
 ## 2026-11-29 · Les sons du jeu : 16 bruitages et 3 musiques, faits par nous
 
 - **Auteur** : Claude, session S5
