@@ -1105,15 +1105,19 @@ private fun Fin(a: Affichage, vm: PartieViewModel) {
                         Icone("clan_" + CODE_CLAN[info.clan.ordinal], 30.dp)
                     }
                     Spacer(Modifier.width(8.dp))
-                    Text(
-                        nomJoueur(tout, j) + if (j == a.humain) " (" + stringResource(R.string.partie_vous) + ")" else "",
-                        fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = ui.texte, modifier = Modifier.weight(1f), maxLines = 2,
-                    )
-                    ValeurIcone("${tout.villes.count { it.joueur == j }}", "icone_ville", ui.texte)
-                    Spacer(Modifier.width(8.dp))
-                    ValeurIcone("${Integer.bitCount(info.avancees)}", "icone_savoir", ui.texte)
-                    Spacer(Modifier.width(8.dp))
-                    ValeurIcone("${info.score}", "icone_points", ui.texte, police = 17.sp)
+                    // Le nom au-dessus, les valeurs dessous : rien ne se coupe sur un petit écran.
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            nomJoueur(tout, j) + if (j == a.humain) " (" + stringResource(R.string.partie_vous) + ")" else "",
+                            fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = ui.texte, maxLines = 1,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                            ValeurIcone("${tout.villes.count { it.joueur == j }}", "icone_ville", ui.texte)
+                            ValeurIcone("${Integer.bitCount(info.avancees)}", "icone_savoir", ui.texte)
+                        }
+                    }
+                    ValeurIcone("${info.score}", "icone_points", ui.texte, police = 18.sp)
                 }
             }
         }

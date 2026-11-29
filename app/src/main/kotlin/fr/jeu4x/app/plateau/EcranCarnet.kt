@@ -40,17 +40,17 @@ fun EcranCarnet(fiches: List<FichePartie>, surRevoir: (FichePartie) -> Unit, sur
     val cs = MaterialTheme.colorScheme
     val noms = stringArrayResource(R.array.noms_clans)
     Column(Modifier.fillMaxSize().background(cs.background).windowInsetsPadding(WindowInsets.safeDrawing).padding(16.dp)) {
-        EnTete(stringResource(R.string.carnet_titre), surRetour) {
-            BoutonPicto("icone_exporter", stringResource(R.string.carnet_exporter_court), actif = fiches.isNotEmpty(), etiquette = "carnet-exporter", surToucher = surExporter)
-            BoutonPicto("icone_importer", stringResource(R.string.carnet_importer_court), etiquette = "carnet-importer", surToucher = surImporter)
-        }
+        EnTete(stringResource(R.string.carnet_titre), surRetour)
         Spacer(Modifier.height(8.dp))
-        // Bilan du carnet en icônes (D-43) : victoires, défaites, nulles.
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        // Bilan du carnet en icônes (D-43) : victoires, défaites, nulles ; puis exporter et importer.
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
             val humainGagne = { f: FichePartie -> f.gagnant >= 0 && f.sauvegarde.niveaux.getOrElse(f.gagnant) { 0 } < 0 }
             ValeurIcone("${fiches.count(humainGagne)}", "icone_victoire", cs.onBackground)
             ValeurIcone("${fiches.count { it.gagnant >= 0 && !humainGagne(it) || it.gagnant == -2 }}", "icone_defaite", cs.onBackground)
             ValeurIcone("${fiches.count { it.gagnant == -1 }}", "icone_nulle", cs.onBackground)
+            Spacer(Modifier.weight(1f))
+            BoutonPicto("icone_exporter", stringResource(R.string.carnet_exporter_court), actif = fiches.isNotEmpty(), etiquette = "carnet-exporter", surToucher = surExporter)
+            BoutonPicto("icone_importer", stringResource(R.string.carnet_importer_court), etiquette = "carnet-importer", surToucher = surImporter)
         }
         Spacer(Modifier.height(12.dp))
         if (fiches.isEmpty()) Text(stringResource(R.string.carnet_vide), fontSize = 15.sp, color = cs.onBackground)
@@ -83,9 +83,10 @@ fun EcranCarnet(fiches: List<FichePartie>, surRevoir: (FichePartie) -> Unit, sur
                         ValeurIcone("${f.tours}", "icone_tour", cs.onSurface)
                     }
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        // Les clans de la partie en emblèmes (D-43) ; le vôtre suivi de « vous ».
                         s.clans.forEachIndexed { j, c ->
-                            Box(Modifier.size(10.dp).background(couleurClan(c), CircleShape))
-                            Text(noms[c.ordinal] + if (j == humain) " (" + stringResource(R.string.partie_vous) + ")" else "", fontSize = 12.sp, color = cs.onSurface)
+                            IconeNommee("clan_" + listOf("crocs", "mur", "veil", "vents")[c.ordinal], 24.dp)
+                            if (j == humain) Text(stringResource(R.string.partie_vous), fontSize = 12.sp, color = cs.onSurface)
                         }
                     }
                     Text(

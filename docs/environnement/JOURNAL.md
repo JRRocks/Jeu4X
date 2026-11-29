@@ -2,6 +2,17 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-11-29 · Essai 0.1.62 : vert à l'émulateur, deux coupures corrigées
+
+Claude, session S1.
+
+- CI n° 62 sur de2df54 : verte. APK de 24,6 Mo (23,5 Mio), sous la limite de 25 Mo, mais de peu. IA difficile : 220 ms au pire.
+- Deux coupures de texte relevées sur le petit écran de l'émulateur, corrigées :
+  - le titre « Carnet » était coupé par les boutons : exporter et importer passent sur la ligne du bilan ;
+  - le nom du clan se coupait dans le classement de fin : les valeurs passent sous le nom.
+- Dans le carnet, les clans sont remplacés par leurs emblèmes, suivis de « vous » pour le vôtre.
+- Tests verts. Captures regardées.
+
 ## 2026-11-29 · D-45 : icônes validées, toutes entrent dans l'APK
 
 Claude, session S1.
