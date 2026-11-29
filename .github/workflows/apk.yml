@@ -160,7 +160,9 @@ jobs:
           mv "$e/capture-accueil.png" "$e/Jeu4X-essai.$nom.emulateur-plateau.png"
           mv "$e/capture-tour-rouge.png" "$e/Jeu4X-essai.$nom.emulateur-tour-rouge.png"
           mv "$e/capture-plantage.png" "$e/Jeu4X-essai.$nom.emulateur-plantage.png"
-          [ -f "$e/capture-nuit.png" ] && mv "$e/capture-nuit.png" "$e/Jeu4X-essai.$nom.emulateur-nuit.png"
+          # « sombre » : le mode sombre du téléphone ; « nuit » : un vrai tour de nuit du jeu (D-32).
+          [ -f "$e/capture-nuit.png" ] && mv "$e/capture-nuit.png" "$e/Jeu4X-essai.$nom.emulateur-sombre.png"
+          [ -f "$e/capture-nuit-jeu.png" ] && mv "$e/capture-nuit-jeu.png" "$e/Jeu4X-essai.$nom.emulateur-nuit.png"
           [ -f "$e/capture-menu.png" ] && mv "$e/capture-menu.png" "$e/Jeu4X-essai.$nom.emulateur-accueil.png"
           [ -f "$e/capture-fin.png" ] && mv "$e/capture-fin.png" "$e/Jeu4X-essai.$nom.emulateur-fin.png"
           [ -f "$e/capture-carnet.png" ] && mv "$e/capture-carnet.png" "$e/Jeu4X-essai.$nom.emulateur-carnet.png"

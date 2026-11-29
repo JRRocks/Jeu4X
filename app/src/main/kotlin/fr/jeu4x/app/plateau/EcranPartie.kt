@@ -367,7 +367,8 @@ private fun BarreHaut(a: Affichage, vm: PartieViewModel) {
     val info = e.joueurs.getOrNull(a.humain)
     val forme = RoundedCornerShape(20.dp)
     // Lu par l'essai à l'émulateur et par les lecteurs d'écran : « Tour 2 · Votre tour ».
-    val resume = stringResource(R.string.partie_tour, e.tour) + " · " +
+    val resume = (if (e.nuit) stringResource(R.string.nuit_barre, 3 - e.toursAvantChangement.coerceIn(1, 2)) + " · " else "") +
+        stringResource(R.string.partie_tour, e.tour) + " · " +
         if (a.tourHumain) stringResource(R.string.partie_votre_tour) else stringResource(R.string.pouce_tour_de, nomJoueur(e, e.joueurCourant))
     Row(
         Modifier.padding(start = 10.dp, end = 10.dp, top = 12.dp).fillMaxWidth().height(62.dp)
@@ -810,7 +811,7 @@ private fun Arbre(a: Affichage, vm: PartieViewModel) {
                         val permise = a.permise(ActionPermise.RECHERCHER, av.ordinal) != null
                         val ouverte = e.avanceesOuvertes[av.ordinal]
                         val fond = when {
-                            acquise -> Color(0xFF2E8B57)
+                            acquise -> Color(0xFF000000 or VERT_ACQUISE)
                             permise -> cs.primary
                             else -> cs.background.copy(alpha = if (ouverte) 0.55f else 0.25f)
                         }
@@ -934,7 +935,7 @@ private fun Fenetre(contenu: @Composable ColumnScope.() -> Unit) {
     val ui = teintesInterface()
     Box(Modifier.fillMaxSize().background(Color(0x99000000)).clickable(enabled = false) {}, contentAlignment = Alignment.Center) {
         Column(
-            Modifier.padding(24.dp).fillMaxWidth().background(ui.panneau, RoundedCornerShape(16.dp)).padding(20.dp),
+            Modifier.padding(24.dp).fillMaxWidth().background(ui.panneau, RoundedCornerShape(16.dp)).verticalScroll(rememberScrollState()).padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
@@ -965,7 +966,10 @@ private fun MenuEnJeu(a: Affichage, vm: PartieViewModel) {
             OutlinedButton(onClick = vm::retourAccueil, modifier = Modifier.fillMaxWidth().testTag("menu-accueil")) { Text(stringResource(R.string.menu_accueil)) }
             TextButton(onClick = { confirmer = "abandon" }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.menu_abandonner)) }
             // Version d'essai seulement : l'essai à l'émulateur va jusqu'à l'écran de fin.
-            if (fr.jeu4x.app.BuildConfig.PLANTAGE_DE_TEST) TextButton(onClick = vm::finirAMaPlace, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.menu_finir_essai)) }
+            if (fr.jeu4x.app.BuildConfig.PLANTAGE_DE_TEST) {
+                TextButton(onClick = vm::avancerJusquALaNuit, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.menu_nuit_essai)) }
+                TextButton(onClick = vm::finirAMaPlace, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.menu_finir_essai)) }
+            }
         } else {
             Text(stringResource(if (c == "partie") R.string.menu_confirmer_recommencer else R.string.menu_confirmer_abandon), fontSize = 15.sp)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {

@@ -2,6 +2,22 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-11-29 · « Solide » : nuit à l'émulateur, deux joueurs sur un téléphone, contrastes, fluidité
+
+Claude, session S1, à la demande de la maître.
+
+- Essai à l'émulateur :
+  - la partie se joue au niveau difficile ;
+  - après la reprise, « Avancer jusqu'à la nuit (essai) » laisse l'ordinateur jouer jusqu'au premier tour de nuit, pris en capture (`emulateur-nuit`) ; la capture du mode sombre s'appelle désormais `emulateur-sombre` ;
+  - en essai seulement, la durée du calcul de chaque tour de l'ordinateur est journalisée (`tourIa niveau=… ms=…`), et le script relève le pire au niveau difficile ;
+  - la barre du haut dit aussi « Nuit 1/2 · Tour 7 · … » pour le lecteur d'écran et le script.
+- Le menu en jeu défile si l'écran est petit.
+- Deux joueurs humains sur le même téléphone : `ModesTest` joue une partie entière, de la nouvelle partie à l'écran de fin, avec au moins 2 passations, et la range au carnet. Capture de la passation (`CapturesTest.deuxJoueursSurUnTelephone`). Le bouton dit « À moi de jouer » au lieu de « Je suis prêt », une tournure qui ne dépend pas du genre.
+- Contrastes : `ContrastesTest` calcule le rapport WCAG de chaque paire texte/fond de l'interface, de jour et en mode sombre. La nuit du jeu ne change pas les panneaux. Seuils : 4,5:1, et 3:1 pour les grands boutons. Deux échecs, corrigés sans toucher aux couleurs validées :
+  - avancée acquise (texte blanc sur #2E8B57, 4,25:1) : le fond passe à #1F7A4D (5,3:1). Cette couleur était de moi, pas du guide ;
+  - boutons à contour posés sur la table kraft (texte #1F5FBF, 3,8:1) : ils prennent le fond blanc des surfaces (6,0:1).
+  Les pastilles de clan, qui doublent toujours un nom écrit, et les icônes de S6, qui ont leur liseré intégré, ne sont pas mesurées.
+
 ## 2026-11-29 · Version complète : essai 0.1.46 tout vert, finitions
 
 Claude, session S1.

@@ -47,3 +47,6 @@ fun ThemeJeu(contenu: @Composable () -> Unit) {
     )
     MaterialTheme(colorScheme = couleurs, typography = Typography().enFredoka(), content = contenu)
 }
+
+/** Fond d'une avancée acquise dans l'arbre (texte blanc dessus : 4,5:1 au moins, `ContrastesTest`). */
+internal const val VERT_ACQUISE: Long = 0x1F7A4D

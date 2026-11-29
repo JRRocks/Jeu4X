@@ -70,6 +70,8 @@ if ecran_contient "Nouvelle partie"; then
   adb exec-out screencap -p > "$SORTIE/capture-menu.png"
   toucher "Nouvelle partie"; sleep 1
 fi
+# Niveau difficile : c'est lui dont on mesure le temps de réflexion (fluidité).
+ecran_contient "Difficile" && toucher "Difficile"; sleep 1
 if ecran_contient "Commencer" && toucher "Commencer"; then
   note "OK  accueil, « Nouvelle partie » puis « Commencer » touchés"
 else
@@ -113,6 +115,20 @@ if toucher "Fin du tour"; then
   else
     note "ÉCHEC reprise de la partie sauvegardée"; montrer_ecran "reprise"; echec=1
   fi
+  # Un vrai tour de nuit (D-32) : l'ordinateur joue à notre place jusqu'au premier tour de nuit.
+  adb shell input keyevent KEYCODE_BACK; sleep 1
+  if toucher "Avancer jusqu'à la nuit (essai)"; then
+    nuit=1
+    for _ in $(seq 1 8); do ecran_contient "Nuit 1/2" && { nuit=0; break; }; done
+    if [ $nuit -eq 0 ]; then
+      sleep 3; adb exec-out screencap -p > "$SORTIE/capture-nuit-jeu.png"
+      note "OK  premier tour de nuit atteint (voile de nuit à l'écran)"
+    else
+      note "ÉCHEC la nuit n'arrive pas"; montrer_ecran "nuit du jeu"; echec=1
+    fi
+  else
+    note "ÉCHEC menu en jeu : « Avancer jusqu'à la nuit (essai) » absent"; montrer_ecran "menu nuit"; echec=1
+  fi
   # Fin de partie : menu (bouton retour), « Finir à ma place (essai) », jusqu'à l'écran de fin.
   adb shell input keyevent KEYCODE_BACK; sleep 1
   if toucher "Finir à ma place (essai)"; then
@@ -144,6 +160,10 @@ if toucher "Fin du tour"; then
 else
   note "ÉCHEC bouton « Fin du tour » introuvable"; echec=1
 fi
+# Fluidité : temps de calcul du tour de l'ordinateur, le pire de la partie, au niveau difficile.
+pire=$(adb logcat -d -s Jeu4X:I | grep -oE "tourIa niveau=2 ms=[0-9]+" | grep -oE "[0-9]+$" | sort -n | tail -1)
+nb=$(adb logcat -d -s Jeu4X:I | grep -c "tourIa niveau=2")
+[ -n "$pire" ] && note "INFO tour de l'ordinateur au niveau difficile : ${pire} ms au pire sur $nb tours" || note "INFO temps de l'IA difficile non relevé"
 echo "--- logcat de l'appli (ouverture) ---"; adb logcat -d | grep -E "jeu4x|Jeu4X|AndroidRuntime" | tail -40
 
 adb shell am force-stop "$PAQUET"

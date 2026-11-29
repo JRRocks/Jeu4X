@@ -36,7 +36,7 @@ fun EcranReglages(p: Preferences, surChanger: (Preferences) -> Unit, surRetour: 
     Column(Modifier.fillMaxSize().background(cs.background).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.reglages_titre), fontSize = 26.sp, fontWeight = FontWeight.SemiBold, color = cs.onBackground, modifier = Modifier.weight(1f))
-            OutlinedButton(onClick = surRetour) { Text(stringResource(R.string.menu_accueil)) }
+            OutlinedButton(colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface), onClick = surRetour) { Text(stringResource(R.string.menu_accueil)) }
         }
         Column(Modifier.fillMaxWidth().background(cs.surface, RoundedCornerShape(16.dp)).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Interrupteur(stringResource(R.string.reglages_bruitages), p.bruitages, "bruitages") { surChanger(p.copy(bruitages = it)) }

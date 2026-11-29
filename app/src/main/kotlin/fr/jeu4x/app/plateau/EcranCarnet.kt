@@ -39,12 +39,12 @@ fun EcranCarnet(fiches: List<FichePartie>, surRevoir: (FichePartie) -> Unit, sur
     Column(Modifier.fillMaxSize().background(cs.background).padding(16.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.carnet_titre), fontSize = 26.sp, fontWeight = FontWeight.SemiBold, color = cs.onBackground, modifier = Modifier.weight(1f))
-            OutlinedButton(onClick = surRetour) { Text(stringResource(R.string.menu_accueil)) }
+            OutlinedButton(colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface), onClick = surRetour) { Text(stringResource(R.string.menu_accueil)) }
         }
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = surExporter, enabled = fiches.isNotEmpty(), modifier = Modifier.testTag("carnet-exporter")) { Text(stringResource(R.string.carnet_exporter)) }
-            OutlinedButton(onClick = surImporter, modifier = Modifier.testTag("carnet-importer")) { Text(stringResource(R.string.carnet_importer)) }
+            OutlinedButton(colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface), onClick = surExporter, enabled = fiches.isNotEmpty(), modifier = Modifier.testTag("carnet-exporter")) { Text(stringResource(R.string.carnet_exporter)) }
+            OutlinedButton(colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface), onClick = surImporter, modifier = Modifier.testTag("carnet-importer")) { Text(stringResource(R.string.carnet_importer)) }
         }
         Spacer(Modifier.height(12.dp))
         if (fiches.isEmpty()) Text(stringResource(R.string.carnet_vide), fontSize = 15.sp, color = cs.onBackground)

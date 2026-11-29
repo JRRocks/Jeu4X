@@ -84,4 +84,22 @@ class ModesTest {
         assertFalse(v.reprisePossible)
         assertEquals(1, carnet.fiches().size)
     }
+
+    @Test
+    fun `deux joueurs humains jouent une partie entiere sur le meme telephone`() {
+        val carnet = Carnet(File(dossier.root, "carnet2"))
+        val v = PartieViewModel({ 12L }, immediat = true, stockage = Stockage(File(dossier.root, "h.txt")), versionRegles = { 6 }, carnet = carnet)
+        v.choisirReglage(Reglage(2, Clan.VEILLEURS, 1, humains = 2)); v.commencer()
+        var passations = 0
+        var n = 0
+        while (!v.affichage.etat.finie && n++ < 400) {
+            if (v.affichage.passation != null) { passations++; v.pret() }
+            else v.jouerAMaPlace()
+        }
+        assertTrue(v.affichage.etat.finie)
+        assertTrue(passations >= 2)
+        assertTrue(v.plusieursHumains)
+        assertEquals(1, carnet.fiches().size)
+        assertEquals(2, carnet.fiches()[0].sauvegarde.niveaux.count { it < 0 })
+    }
 }

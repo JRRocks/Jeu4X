@@ -344,6 +344,7 @@ class PartieViewModel(
         numero++
         nouveauRecord = false
         finAutomatique = false
+        jusquALaNuit = false
         if (coups.isEmpty()) debutPartie = horloge()
         val courant = p.etat(0).joueurCourant
         val premierHumain = niv.indexOfFirst { it < 0 }
@@ -365,6 +366,18 @@ class PartieViewModel(
     private var finAutomatique = false
 
     private fun humain(j: Int) = !finAutomatique && niveaux.getOrElse(j) { 0 } < 0
+
+    /** Essai à l'émulateur : l'ordinateur joue jusqu'au premier tour de nuit, puis rend la main. */
+    private var jusquALaNuit = false
+
+    /** Version d'essai seulement (menu en jeu) : l'ordinateur joue à ma place jusqu'à la nuit. */
+    fun avancerJusquALaNuit() {
+        if (affichage.etat.finie || affichage.etat.nuit) return
+        finAutomatique = true
+        jusquALaNuit = true
+        affichage = affichage.copy(menuOuvert = false)
+        jouerIa()
+    }
 
     /** Version d'essai seulement (menu en jeu) : l'ordinateur joue toutes les places jusqu'à la fin. */
     fun finirAMaPlace() {
@@ -665,7 +678,15 @@ class PartieViewModel(
     /** Fait jouer l'ordinateur tant que ce n'est pas à un joueur humain, action par action. */
     private fun jouerIa() {
         val p = partie ?: return
-        fun courantIa() = !affichage.etat.finie && !humain(p.etat(affichage.humain).joueurCourant)
+        fun courantIa(): Boolean {
+            val e = p.etat(affichage.humain)
+            // Essai « jusqu'à la nuit » : on rend la main au joueur humain au premier tour de nuit.
+            if (jusquALaNuit && e.nuit && niveaux.getOrElse(e.joueurCourant) { 0 } < 0) {
+                jusquALaNuit = false
+                finAutomatique = false
+            }
+            return !e.finie && !humain(e.joueurCourant)
+        }
         if (!courantIa()) return
         if (immediat) {
             while (courantIa()) {
@@ -686,7 +707,10 @@ class PartieViewModel(
                 // Le niveau difficile prépare son tour en entier (S3 : 200 ms au pire sur téléphone) :
                 // le calcul se fait hors du fil d'affichage. Rien ne modifie la partie pendant ce temps.
                 val niveau = if (finAutomatique) niveaux[affichage.etat.joueurCourant].coerceAtLeast(1) else niveaux[affichage.etat.joueurCourant]
+                val debutCalcul = System.nanoTime()
                 val nums = withContext(Dispatchers.Default) { p.tourIa(niveau) }
+                // Fluidité (mesurée par l'essai à l'émulateur) : durée du calcul du tour de l'ordinateur.
+                if (fr.jeu4x.app.BuildConfig.PLANTAGE_DE_TEST) android.util.Log.i("Jeu4X", "tourIa niveau=$niveau ms=${(System.nanoTime() - debutCalcul) / 1_000_000}")
                 if (nums.isEmpty()) break
                 for (n in nums) {
                     if (numeroLance != numero) return@launch

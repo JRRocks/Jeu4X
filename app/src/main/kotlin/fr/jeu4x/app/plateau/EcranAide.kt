@@ -58,7 +58,7 @@ fun EcranAide(surGuidee: () -> Unit, surFermer: () -> Unit) {
     Column(Modifier.fillMaxSize().background(cs.background).padding(16.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.aide_titre), fontSize = 26.sp, fontWeight = FontWeight.SemiBold, color = cs.onBackground, modifier = Modifier.weight(1f))
-            OutlinedButton(onClick = surFermer) { Text(stringResource(R.string.aide_fermer)) }
+            OutlinedButton(colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface), onClick = surFermer) { Text(stringResource(R.string.aide_fermer)) }
         }
         Spacer(Modifier.height(12.dp))
         Column(
@@ -71,7 +71,7 @@ fun EcranAide(surGuidee: () -> Unit, surFermer: () -> Unit) {
         }
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            OutlinedButton(onClick = { page-- }, enabled = page > 0, modifier = Modifier.weight(1f).height(52.dp)) { Text(stringResource(R.string.aide_precedent)) }
+            OutlinedButton(colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface), onClick = { page-- }, enabled = page > 0, modifier = Modifier.weight(1f).height(52.dp)) { Text(stringResource(R.string.aide_precedent)) }
             Button(onClick = { page++ }, enabled = page < PAGES.size - 1, modifier = Modifier.weight(1f).height(52.dp).testTag("aide-suivant")) { Text(stringResource(R.string.aide_suivant)) }
         }
         Spacer(Modifier.height(8.dp))

@@ -120,6 +120,20 @@ class CapturesTest {
         capturer("reglages")
     }
 
+    @Test
+    fun deuxJoueursSurUnTelephone() {
+        val vm = PartieViewModel({ 12L }, immediat = true)
+        compose.setContent { fr.jeu4x.app.plateau.ThemeJeu { fr.jeu4x.app.Jeu(vm) } }
+        vm.choisirReglage(Reglage(2, Clan.VEILLEURS, 1, humains = 2))
+        vm.commencer()
+        vm.finDuTour()
+        compose.onNodeWithText("À moi de jouer").assertExists()
+        capturer("passation")
+        vm.pret()
+        compose.waitForIdle()
+        capturer("passation-apres")
+    }
+
     /** Le plateau en mode sombre du téléphone : sprites de Nuit (D-33). */
     @Test
     @Config(qualifiers = "+night")
