@@ -19,7 +19,20 @@ import java.io.IOException
  * du dessus de la case en (96 ; 163,2), losange de la case sur toute la largeur.
  */
 class Sprites(private val assets: AssetManager, val palette: String, val theme: String = Themes.SECOURS) {
-    private val cache = HashMap<String, ImageBitmap?>()
+    // Rempli aussi par le préchargement, hors du fil d'affichage : accès synchronisés.
+    private val cache = java.util.Collections.synchronizedMap(HashMap<String, ImageBitmap?>())
+
+    /**
+     * Préchargement (avis de S7) : décode d'avance tous les sprites du plateau, les terrains d'abord,
+     * pour éviter les à-coups au premier dessin. À lancer hors du fil d'affichage. ARGB_8888 gardé
+     * pour la transparence ; environ 16 Mio par palette, sans plafond de cache.
+     */
+    fun precharger() {
+        val noms = (listOf(theme, Themes.SECOURS).distinct().flatMap { t ->
+            assets.list("themes/$t/$palette").orEmpty().map { it.substringAfterLast('/').substringBeforeLast('.') }
+        }).distinct().sortedBy { if (it.startsWith("terrain_") || it == "nuage") 0 else 1 }
+        for (n in noms) get(n)
+    }
 
     /** Le fichier d'un sprite : dans le thème, sinon dans le thème de secours ; WebP, sinon PNG. */
     private fun ouvrir(nom: String): java.io.InputStream? {
@@ -29,8 +42,11 @@ class Sprites(private val assets: AssetManager, val palette: String, val theme: 
         return null
     }
 
-    operator fun get(nom: String): ImageBitmap? = cache.getOrPut(nom) {
-        ouvrir(nom)?.use { BitmapFactory.decodeStream(it)?.asImageBitmap() }
+    operator fun get(nom: String): ImageBitmap? {
+        if (cache.containsKey(nom)) return cache[nom]
+        val img = ouvrir(nom)?.use { BitmapFactory.decodeStream(it)?.asImageBitmap() }
+        cache[nom] = img
+        return img
     }
 
     private val effets = HashMap<String, ImageBitmap?>()
@@ -77,7 +93,9 @@ class Sprites(private val assets: AssetManager, val palette: String, val theme: 
 fun rememberSprites(nuit: Boolean): Sprites {
     val contexte = LocalContext.current
     val theme = LocalTheme.current
-    return remember(nuit, theme) { Sprites(contexte.assets, if (nuit) "nuit" else "jour", theme) }
+    val s = remember(nuit, theme) { Sprites(contexte.assets, if (nuit) "nuit" else "jour", theme) }
+    androidx.compose.runtime.LaunchedEffect(s) { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { runCatching { s.precharger() } } }
+    return s
 }
 
 /** Icônes 3D de l'interface (S6, `assets/icones/<nom>.png`, 96 px), une seule série pour le jour et la nuit. */

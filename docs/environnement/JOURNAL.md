@@ -2,6 +2,21 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-11-29 · Aperçu du choix du thème envoyé ; préchargement des sprites (avis de S7)
+
+Claude, session S1.
+
+- Aperçu du choix du thème, maquettes de test seulement (`ApercuThemesTest`, vignettes tirées des planches DB-006, DB-007, DB-008, DA-039, DA-034), dans `docs/environnement/apercus/choix-theme/` :
+  - avant : Réglages et accueil ;
+  - A : section « Thème » dans les Réglages (recommandée) ;
+  - B : bouton « Thème » sur l'accueil, puis défilé en grand ;
+  - C : choix à chaque nouvelle partie.
+  Envoyé à la maître ; rien de codé avant le « oui » de l'utilisateur.
+- Avis de S7 appliqué :
+  - ARGB_8888 gardé, pour la transparence ;
+  - pas de plafond de cache, environ 16 Mio par palette ;
+  - préchargement de tous les sprites du thème hors du fil d'affichage, terrains d'abord, à chaque création du jeu de sprites (début de partie, changement de palette ou de thème). Cache synchronisé.
+
 ## 2026-11-29 · D-41 : l'application prête pour plusieurs thèmes (rien de visible)
 
 Claude, session S1.
