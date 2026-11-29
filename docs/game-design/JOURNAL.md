@@ -2,6 +2,18 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-11-29 · Équilibre avec la nuit
+
+- **Auteur** : Claude, session S2
+- **Branche et commit** : `s2-game-design`, 38ba020
+- **Objectif** : remettre les cibles après l'arrivée de la nuit (règles 5 de S1) et de la nouvelle IA de S3, qui donnaient environ 22 tours et des Vents-Errants à 37 % à deux.
+- **Réalisé** : cinq essais de 1 200 parties par format, avec `duree` sur une copie de travail hors dépôt (`equilibre-v1.md` § 7). Valeurs retenues : seuils 64 / 63 / 65, et +1 vivre par tour pour la capitale des Vents-Errants. Envoyées à S1, confirmation demandée à S3. Texte d'aide des Vents-Errants ajusté.
+- **Décisions** : changement d'effet pour les Vents-Errants (bonus de revenu), passé par S1 ; pris sans question (D-38) pour atteindre les cibles du plan.
+- **Vérifications** : 25,6 / 25,2 / 25,5 tours ; 3 / 1 / 1 % de nulles ; à deux, 46/56/48/44 %.
+- **Non vérifié sur téléphone** : sans objet.
+- **Problèmes et dette** : le seuil allonge peu les parties, et au-delà de 64 à deux joueurs les nulles remontent (palier de score).
+- **Prochaine étape** : confirmation de S3.
+
 ## 2026-11-29 · Version complète (D-38) : aide, partie guidée, équilibre, nuit
 
 - **Auteur** : Claude, session S2
