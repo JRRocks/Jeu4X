@@ -2,6 +2,77 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-11-28 · Noms de clan lisibles : texte à l'encre et pastille (pas encore publié)
+
+Claude, session S1.
+
+- Retour de S6 : de jour, sur la barre blanche, les noms écrits en jaune ou en bleu ciel atteignent environ 2:1. Choix de la maître : texte foncé et pastille à la couleur du clan.
+- Barre du haut : « Votre tour » ou « Tour de … », et chaque joueur, avec une pastille de couleur devant un texte à l'encre de l'interface (#1C1E24 de jour, #EEF1F5 de nuit). Vivres de jour en #8A5A00. L'annonce de victoire est à l'encre, en gras.
+- Tests Kotlin verts ; captures de la barre regardées, de jour et de nuit.
+- Poussé avec `[skip ci]` : la maître ne veut pas d'essai pour ce seul point. Il partira dans le prochain essai, avec les corrections qui suivront les retours de jeu de l'utilisateur.
+
+## 2026-11-28 · Essai 0.1.20 publié (couleurs du guide, cadrage)
+
+Claude, session S1.
+
+- CI n° 20 verte (commit e6efb54) ; pré-version `essai-0.1.20`.
+- Émulateur API 34 tout vert : installation, partie, fin du tour, mode sombre, rapport de plantage.
+- Captures de l'émulateur regardées : table kraft et barre blanche de jour, panneaux sombres de nuit. Les unités, au bord haut du plateau, restent dans le tiers central ; le vide est réduit.
+- APK : 9 670 059 octets (9,7 Mo).
+
+## 2026-11-28 · Couleurs du guide de S6 et cadrage (consigne de la maître, essai 0.1.20)
+
+Claude, session S1.
+
+- Table sous le plateau : kraft #E2C9A0 de jour, #0C1018 de nuit (guide S6 § 2).
+- Barre du haut et panneau du bas : blancs avec texte #1C1E24 de jour ; #1C212A avec texte #EEF1F5 de nuit. Boutons du panneau en jeu sombre Material de nuit. Encre de « Fin du tour » : brun #2B2118 sur Murailliers et Vents-Errants, blanc ailleurs.
+- Cadrage (D-20, D-21) : on part du centre des unités, puis la vue glisse d'au plus un sixième de l'écran pour que le plateau couvre mieux la vue. Les unités restent dans le tiers central. Tests de `CadrageTest` réécrits en conséquence.
+- Disposition « Pouce » (D-27) non touchée : elle attend les retours de jeu de l'utilisateur.
+- Tests Kotlin verts ; captures de jour et de nuit regardées.
+
+## 2026-11-28 · Essai 0.1.19 publié (sprites 3D, merveilles, anneau)
+
+Claude, session S1.
+
+- CI n° 19 verte (commit 700c507) ; pré-version `essai-0.1.19`.
+- Passage à l'émulateur API 34 tout vert : installation, partie, fin du tour, mode sombre (sprites de Nuit), rapport de plantage.
+- Captures de l'émulateur regardées, de jour et de nuit : plateau 3D, anneaux sous les unités, brouillard en nuages.
+- Poids de l'APK : 9 670 059 octets (9,7 Mo).
+- Non vérifié : merveilles à l'écran (aucune construite au tour 1-2), toucher sur un vrai téléphone.
+
+## 2026-11-28 · Merveilles par clan et anneau 3D (livraison S6 a0d53a4)
+
+Claude, session S1.
+
+- Sprites 192 px jour et nuit repris de `s6-direction-artistique` (a0d53a4) : 80 par jeu, 2,4 Mo d'assets.
+- Chaque merveille (arène, verger, tour) a son sprite propre, aux couleurs du clan qui tient la ville.
+- L'anneau 3D `anneau_<clan>` se dessine juste avant l'unité ; l'ovale 2D est retiré.
+- Tests Kotlin verts ; captures de jour et de nuit regardées (anneaux visibles sous les unités). Aucune merveille n'apparaît encore dans les captures.
+
+## 2026-11-28 · Sprites 3D low poly de S6 intégrés (D-37)
+
+*Claude, session S1.*
+- Sprites de S6 (`s6-direction-artistique`, 808edf9 et 846c60a), variante retenue « dalles épaisses, facettes, trapus » seulement, en 192 px, Jour et Nuit : `app/src/main/assets/sprites/{jour,nuit}/`, 2,0 Mo. Le 192 px couvre le zoom de départ (case d'environ 190 px sur un écran de 1080 px). 96 et 288 px ne sont pas embarqués.
+- `Sprites.kt` charge à la demande. Chaque sprite est posé par son ancre (96 ; 163,2) sur `Perspective.centre()`, à la largeur d'une case. Ordre par case, de l'arrière vers l'avant : terrain ou nuage, exploitation, remparts du fond, lieu, surcouches, voile « vue autrefois », puis l'unité.
+- Repères en 2D par-dessus : voile de territoire, pastilles, socle de couleur, barre de vie, anneaux de cible, niveau de ville.
+- Le toucher vise d'abord la silhouette de l'unité, celles de devant en premier, puis la case.
+- Mode sombre du téléphone : sprites de Nuit et fond plus sombre (D-33).
+- Cas tranché ici : les sprites portent la couleur du clan (rouge, jaune, indigo, turquoise). Chaque joueur prend donc la couleur de son clan, et l'écran nomme les joueurs par leur clan au lieu de « Bleu » ou « Rouge ».
+- Une seule merveille a un sprite (`merveille_veil`), il sert pour les trois.
+- Tests Kotlin verts ; captures jour et nuit regardées. L'émulateur passe aussi en mode sombre et en fait une capture.
+
+## 2026-11-27 · Essai jouable 0.1.17 vert à l'émulateur
+
+*Claude, session S1.* CI n° 17 (b0fa065) verte, pré-version `essai-0.1.17` publiée. Résumé de l'émulateur : installation, « Nouvelle partie » puis « Commencer », « Votre tour », « Fin du tour » (l'ordinateur joue, retour au tour 2), plantage provoqué, rapport et relance, tout vert. Les captures, regardées : le Rouge (le joueur humain) au tour 1, puis au tour 2, avec 7 puis 11 vivres. Contenu : règles V1 complètes, IA `utilite-r3-v3` de S3, réglage de durée de S2. Non vérifié : une partie entière sur un téléphone, les gestes, la lisibilité, l'installation par-dessus.
+
+## 2026-11-27 · CI n° 16 rouge : profil pixel_6 trop lent, retiré
+
+*Claude, session S1.* Avec le profil `pixel_6`, plus rien ne répond à temps à l'émulateur, même l'écran de plantage, qui passait avant. Le profil est retiré. Le bouton « Commencer » fixé en bas reste, et doit suffire sur le petit écran par défaut. Le script affiche désormais dans le journal de la CI les textes visibles à l'écran quand une étape échoue, pour voir au lieu de deviner.
+
+## 2026-11-27 · CI n° 12 à 15 rouges : « Commencer » hors de l'écran de l'émulateur
+
+*Claude, session S1.* Les quatre exécutions depuis la version jouable échouent au même endroit : l'émulateur (écran 320 × 640, mdpi) ne montre pas le bouton « Commencer », placé au bas d'une colonne qui défile, et uiautomator ne voit que l'écran visible. Les tests, la compilation et le plantage provoqué sont verts. Réparation durable : le bouton reste fixé en bas de l'écran « Nouvelle partie » ; l'émulateur prend le profil `pixel_6` (1080 × 2400), plus proche d'un vrai téléphone. Les essais 0.1.12 à 0.1.15 n'ont pas été publiés.
+
 ## 2026-11-27 · Réglage de la durée des parties (S2)
 
 *Claude, session S1.* Valeurs de S2 (`reglage-duree.md` sur `s2-game-design`) reportées dans `donnees.rs` : coût de croissance [8, 14, 20, 26], revenu par niveau [2, 2, 3, 3, 4], points tenus [1, 2, 3, 4, 5], seuil 58 / 56 / 56, +2 vivres de départ par rang, +2 de défense dans sa propre capitale. Mesure avec l'adversaire simple (`examples/parties_ia.rs`) : 19 à 21 tours en moyenne (S3 mesure 30 à 34 avec son IA). Tests verts.

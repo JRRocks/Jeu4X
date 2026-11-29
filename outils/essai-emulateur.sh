@@ -6,7 +6,7 @@
 #      toucher « Fin du tour » fait jouer l'ordinateur, puis rend la main au tour 2 ;
 #   3. un plantage provoqué ouvre l'écran « … s'est arrêté ».
 # Usage : outils/essai-emulateur.sh <apk> <dossier de sortie>
-# Sortie : capture-accueil.png (plateau), capture-tour-rouge.png (début du tour 2), capture-plantage.png, resume-emulateur.txt.
+# Sortie : capture-accueil.png (plateau), capture-tour-rouge.png (début du tour 2), capture-nuit.png (mode sombre), capture-plantage.png, resume-emulateur.txt.
 set -uo pipefail
 APK=$1; SORTIE=$2
 PAQUET=fr.jeu4x.app.essai
@@ -14,6 +14,12 @@ mkdir -p "$SORTIE"
 RESUME="$SORTIE/resume-emulateur.txt"
 echec=0
 note() { echo "$1" | tee -a "$RESUME"; }
+
+montrer_ecran() { # diagnostic : textes visibles à l'écran, dans le journal de la CI
+  echo "--- textes à l'écran ($1) ---"
+  adb shell uiautomator dump /sdcard/ecran.xml 2>&1 | tail -1
+  adb shell cat /sdcard/ecran.xml 2>/dev/null | grep -oE '(text|content-desc)="[^"]+"' | head -40
+}
 
 ecran_contient() { # attend jusqu'à 30 s qu'un texte soit à l'écran
   local texte=$1
@@ -49,13 +55,14 @@ if ecran_contient "Nouvelle partie" && toucher "Commencer"; then
   note "OK  écran « Nouvelle partie », « Commencer » touché"
 else
   note "ÉCHEC écran « Nouvelle partie » ou bouton « Commencer » absent"
+  montrer_ecran "nouvelle partie"
   if ecran_contient "Moteur de règles"; then note "      l'écran de contrôle du moteur s'affiche à la place : bibliothèque Rust en défaut"; fi
   echec=1
 fi
 if ecran_contient "Votre tour" && ecran_contient "Fin du tour"; then
   note "OK  partie lancée depuis le moteur Rust : « Votre tour », l'ordinateur a joué avant si besoin"
 else
-  note "ÉCHEC plateau absent (« Votre tour » introuvable)"; echec=1
+  note "ÉCHEC plateau absent (« Votre tour » introuvable)"; montrer_ecran "plateau"; echec=1
 fi
 sleep 2
 adb exec-out screencap -p > "$SORTIE/capture-accueil.png"
@@ -69,6 +76,13 @@ if toucher "Fin du tour"; then
   fi
   sleep 2  # la vue glisse vers nos unités (D-21) : laisser finir l'animation
   adb exec-out screencap -p > "$SORTIE/capture-tour-rouge.png"
+  # Mode sombre du téléphone : le plateau passe aux sprites de Nuit (D-33), la partie continue.
+  adb shell cmd uimode night yes >/dev/null 2>&1
+  sleep 4
+  if ecran_contient "Fin du tour"; then note "OK  mode sombre : la partie continue (sprites de Nuit)"; else note "ÉCHEC mode sombre : la partie a disparu"; montrer_ecran "nuit"; echec=1; fi
+  adb exec-out screencap -p > "$SORTIE/capture-nuit.png"
+  adb shell cmd uimode night no >/dev/null 2>&1
+  sleep 2
 else
   note "ÉCHEC bouton « Fin du tour » introuvable"; echec=1
 fi
