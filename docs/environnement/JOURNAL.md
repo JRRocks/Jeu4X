@@ -2,6 +2,17 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-11-29 · D-43 : icônes de S6 dans les aperçus
+
+Claude, session S1.
+
+- `s6-direction-artistique` dad97fc fusionnée : les 62 icônes nouvelles et les 7 redessinées pour Jouet de bois et Miniature dorée.
+- Seules les 62 nouvelles sont copiées dans les assets. Aucun écran ne les affiche encore, donc rien ne change dans l'application.
+- Les 7 redessinées attendent le « oui » de l'utilisateur, car elles changent des écrans existants.
+- Les aperçus D-43 sont refaits aussi en Jouet de bois (`jouet-bois-*.png`), avec les vraies icônes.
+- `ThemesTest` : un thème peut avoir plus d'icônes que la série commune.
+- Tous les tests sont verts.
+
 ## 2026-11-29 · D-43 : audit, inventaire, premiers aperçus
 
 Claude, session S1.

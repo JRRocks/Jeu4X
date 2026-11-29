@@ -42,7 +42,7 @@ class ThemesTest {
         val icones = assets.list("icones").orEmpty().map { it.substringAfterLast('/').substringBefore('.') }.toSet()
         for (id in ids) {
             for (m in listOf("jour", "nuit")) assertTrue("$id/$m", assets.list("themes/$id/$m").orEmpty().map { it.substringAfterLast('/') }.toSet().containsAll(reference))
-            assertEquals("$id/icones", icones, assets.list("themes/$id/icones").orEmpty().map { it.substringAfterLast('/').substringBefore('.') }.toSet())
+            assertTrue("$id/icones", assets.list("themes/$id/icones").orEmpty().map { it.substringAfterLast('/').substringBefore('.') }.toSet().containsAll(icones))
             assets.open("themes/$id/vignette.webp").close()
             val h = Habillage.lire(assets, id)
             assertEquals(id, h.id)

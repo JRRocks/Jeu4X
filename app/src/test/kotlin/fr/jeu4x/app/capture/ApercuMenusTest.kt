@@ -680,7 +680,7 @@ class ApercuMenusTest {
                 }
             }
         }
-        for (t in listOf("voxel", "art-deco")) {
+        for (t in listOf("voxel", "art-deco", "jouet-bois")) {
             theme = t
             for (e in listOf("accueil-A", "accueil-B", "accueil-C", "accueil-C-tiroir", "nouvelle-partie", "reglages", "carnet", "unite", "ville", "combat", "menu-en-jeu", "fin", "arbre-A", "arbre-B")) {
                 ecran = e
