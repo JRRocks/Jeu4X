@@ -19,6 +19,7 @@ Coût : S = quelques jours avec nos outils, M = une à deux semaines, L = plus, 
 
 Ce qui vaut pour tous :
 - Les couleurs des clans restent rouge, or, indigo et ciel, nuancées par style : rouge et or se distinguent aussi pour un daltonien (clarté très différente), comme dans D-22.
+- Les clans se distinguent aussi par la forme, dans tous les styles (modèles de D-37) : coiffe (casque à cornes des Crocs-Rouges, heaume carré des Murailliers, capuche pointue et étoile des Veilleurs, chapeau large et écharpe des Vents-Errants) et forme du socle (étoile, carré, étoile à quatre branches, aile). Voir les planches.
 - Les textes de l'interface sont à 4,5:1 au moins sur leur fond (texte sombre sur clair, ou l'inverse ; bouton principal vérifié par style).
 - La nuit garde la règle D-32 : vue réduite, feux des villes, un monstre et son antre avec un contour clair. Elle s'obtient ici par la lumière (lune, feux) plutôt que par un voile posé sur les cases.
 - Les modèles sont ceux de D-37 ; ce qui change d'un style à l'autre : la palette, la forme (arêtes, cubes, lissage), la matière, la lumière, le trait, la retouche, et toute l'interface.
