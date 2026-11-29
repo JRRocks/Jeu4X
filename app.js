@@ -192,18 +192,31 @@ function teinte(taux) {
 }
 
 // --- Clans : dernier fichier d'équilibre (terrain d'essai `duree`), sinon le tournoi --------
-function barresClans(zone, clans) {
+// Un clan peut arriver par son numéro (0 à 3) ou par son nom (terrain d'essai de S3).
+function indiceClan(c) {
+  if (typeof c === "number") return c;
+  const i = CLANS.indexOf(String(c));
+  return i >= 0 ? i : null;
+}
+function barresClans(zone, clans, equilibre) {
   const L = largeur(zone), ligne = 34, g = Math.min(150, Math.round(L * 0.4)), d = 56, H = clans.length * ligne + 8;
   const svg = el("svg", { viewBox: `0 0 ${L} ${H}`, width: L, height: H });
   clans.forEach((c, k) => {
     const yb = k * ligne + 6, hb = ligne - 12, w = Math.max(2, c.taux * (L - g - d));
-    const nom = CLANS[c.clan] || `Clan ${c.clan}`;
+    const i = indiceClan(c.clan);
+    const nom = i !== null ? CLANS[i] : String(c.clan);
+    c = { ...c, clan: i !== null ? i : 0 };
     el("text", { class: "etiquette", x: g - 8, y: yb + hb / 2 + 4, "text-anchor": "end" }, svg).textContent = nom;
     el("rect", { x: g, y: yb, width: w, height: hb, rx: 4, fill: `var(--clan${c.clan})` }, svg);
     el("text", { x: g + w + 6, y: yb + hb / 2 + 4 }, svg).textContent = pct(c.taux);
     const cible = el("rect", { class: "cible", x: 0, y: yb - 4, width: L, height: ligne }, svg);
     survol(cible, [nom, `${pct(c.taux)} de victoires sur ${nf.format(c.parties)} parties`]);
   });
+  if (equilibre > 0) {
+    // Repère : la part qu'aurait chaque clan si tous se valaient (1 sur le nombre de joueurs).
+    const x = g + equilibre * (L - g - d);
+    el("line", { x1: x, x2: x, y1: 0, y2: H, class: "repere" }, svg);
+  }
   zone.append(svg);
 }
 function clans(t, equilibres) {
@@ -214,19 +227,23 @@ function clans(t, equilibres) {
   const e = equilibres[equilibres.length - 1];
   if (e && Array.isArray(e.formats) && e.formats.length) {
     carte.hidden = false;
-    aide.textContent = `Parties de l'IA ${e.ia || "?"} contre elle-même, chaque clan tiré au sort (${dateFr(e.date)}, règles ${e.regles}). Un équilibre parfait donne la même part à tous les clans.`;
+    aide.textContent = `Parties de l'IA ${e.ia || "?"} contre elle-même, chaque clan tiré au sort (${dateFr(e.date)}, règles ${e.regles}). Un équilibre parfait donne la même part à tous les clans : une victoire sur deux à 2 joueurs, une sur trois à 3, une sur quatre à 4.`;
     for (const f of e.formats) {
       const titre = `À ${f.joueurs} joueurs` + (f.parties ? ` · ${nf.format(f.parties)} parties` : "") +
         (f.tours_moyenne ? ` · ${String(f.tours_moyenne).replace(".", ",")} tours en moyenne` : "");
       zone.append(h("h3", { class: "sous-graphe" }, titre));
-      barresClans(zone, (f.clans || []).map((c) => ({ clan: c.clan, parties: c.jouees || 0, taux: (c.victoires_pct || 0) / 100 })));
+      if (f.fins) {
+        const fr = (v) => String(v).replace(".", ",");
+        zone.append(h("p", { class: "aide" }, `Fins de partie : capitale prise ${fr(f.fins.capitale ?? 0)} %, seuil de points ${fr(f.fins.seuil ?? 0)} %, nulle ${fr(f.fins.nulle ?? 0)} %. Trait vertical : part égale pour tous (1 sur ${f.joueurs}).`));
+      }
+      barresClans(zone, (f.clans || []).map((c) => ({ clan: c.clan, parties: c.jouees || 0, taux: (c.victoires_pct || 0) / 100 })), f.joueurs ? 1 / f.joueurs : 0);
     }
     return;
   }
   if (Array.isArray(t.clans) && t.clans.length) {
     carte.hidden = false;
     aide.textContent = "Part des victoires de chaque clan dans le tournoi choisi. Un équilibre parfait donne la même part à tous.";
-    barresClans(zone, t.clans.map((c) => ({ clan: c.clan, parties: c.parties, taux: c.parties ? c.victoires / c.parties : 0 })));
+    barresClans(zone, t.clans.map((c) => ({ clan: c.clan, parties: c.parties, taux: c.parties ? c.victoires / c.parties : 0 })), (t.reglages && t.reglages.joueurs) ? 1 / t.reglages.joueurs : 0);
     return;
   }
   carte.hidden = true;

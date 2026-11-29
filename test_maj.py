@@ -92,7 +92,7 @@ class TestTerrain(unittest.TestCase):
                     {"nom": "hasard-r3", "elo": 1000, "points_pct": 25.0, "parties": 200, "description": "", "en_service": False}],
              "face_a_face": [{"a": "a", "b": "hasard-r3", "victoires": 150, "egalites": 0, "defaites": 50}]}
         sorte, nom, t = maj.depuis_terrain(d, "2026-12-01", "docs/ia/resultats/tournoi-r3.json")
-        self.assertEqual((sorte, nom), ("tournoi", "2026-12-01-tournoi-r3.json"))
+        self.assertEqual((sorte, nom), ("tournoi", "2026-12-01-tournoi-r3-r3.json"))
         self.assertEqual(t["ia"][0]["elo"], 1500)
         self.assertEqual(t["ia"][0]["points"], 0.75)
         self.assertEqual(t["parties"], 200)
@@ -120,17 +120,23 @@ class TestTerrain(unittest.TestCase):
             ecrire("galerie.json", {"format": 1, "type": "galerie"})
             # Import d'un jour passé, même contenu : rien ne change.
             _, _, ancien_t = maj.depuis_terrain(tournoi, "2026-01-05", "t.json")
-            json.dump(ancien_t, open(os.path.join(sortie, "2026-01-05-t.json"), "w", encoding="utf-8"))
+            json.dump(ancien_t, open(os.path.join(sortie, "2026-01-05-t-r3.json"), "w", encoding="utf-8"))
             self.assertEqual(maj.tout(dossier), (0, 0))
-            self.assertEqual(sorted(os.listdir(sortie)), ["2026-01-05-t.json"])
+            self.assertEqual(sorted(os.listdir(sortie)), ["2026-01-05-t-r3.json"])
             # S3 réécrit t.json avec une nouvelle IA : nouveau tournoi daté du jour.
             tournoi["ia"].append({"nom": "b", "elo": 1200, "points_pct": 60, "parties": 2})
             ecrire("t.json", tournoi)
             self.assertEqual(maj.tout(dossier), (1, 0))
             jour = datetime.date.today().isoformat()
-            self.assertEqual(sorted(os.listdir(sortie)), ["2026-01-05-t.json", f"{jour}-t.json"])
+            self.assertEqual(sorted(os.listdir(sortie)), ["2026-01-05-t-r3.json", f"{jour}-t-r3.json"])
             # Relancé sans changement : rien.
             self.assertEqual(maj.tout(dossier), (0, 0))
+            # Même nom, autres règles : une série à part, l'ancienne reste.
+            tournoi["regles"] = 4
+            ecrire("t.json", tournoi)
+            self.assertEqual(maj.tout(dossier), (1, 0))
+            self.assertIn(f"{jour}-t-r4.json", os.listdir(sortie))
+            self.assertIn(f"{jour}-t-r3.json", os.listdir(sortie))
         finally:
             maj.DOSSIER = ancien
             shutil.rmtree(dossier)
