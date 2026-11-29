@@ -4,6 +4,14 @@
 
 ---
 
+## 2026-11-29 · Règles 5 (la nuit) sur la page
+
+- **Auteur** : Claude, session S4
+- **Branche et commit** : `s4-donnees` (voir le dernier commit de la branche)
+- **Réalisé** : import de `docs/ia/resultats/` (`s3-ia`, 836066e) : tournoi en règles 5 (7 IA, `utilite-r5-v8` en tête à 2343, devant `difficile` à 2340) et équilibre en règles 5 (environ 22 tours, quasiment plus de nulles). Les séries en règles 3 et 4 restent.
+- **Vérifications** : `maj.py tout` : 2 nouveaux fichiers, 9 en tout, 0 en erreur ; page rendue sans erreur à 390 et 1000 px, jour et nuit.
+- **Prochaine étape** : réimporter au prochain fichier de S3.
+
 ## 2026-11-29 · Règles 4 et premier équilibre des clans sur la page
 
 - **Auteur** : Claude, session S4
