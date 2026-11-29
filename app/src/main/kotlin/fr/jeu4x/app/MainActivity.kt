@@ -25,6 +25,9 @@ import fr.jeu4x.app.plateau.EntreeAccueil
 import fr.jeu4x.app.plateau.Stockage
 import fr.jeu4x.app.plateau.Records
 import fr.jeu4x.app.plateau.Carnet
+import fr.jeu4x.app.plateau.LocalSons
+import fr.jeu4x.app.plateau.Sons
+import fr.jeu4x.app.plateau.SonsAndroid
 import fr.jeu4x.app.plateau.EcranReglages
 import fr.jeu4x.app.plateau.FichierPreferences
 import fr.jeu4x.app.plateau.EcranCarnet
@@ -40,6 +43,23 @@ import fr.jeu4x.app.plateau.EcranPartie
 import fr.jeu4x.app.plateau.PartieViewModel
 
 class MainActivity : ComponentActivity() {
+    private var sons: Sons? = null
+
+    override fun onStart() {
+        super.onStart()
+        sons?.reprise()
+    }
+
+    override fun onStop() {
+        sons?.pause()
+        super.onStop()
+    }
+
+    override fun onDestroy() {
+        sons?.liberer()
+        super.onDestroy()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (CrashReporter.hasPending(this)) {
@@ -52,8 +72,10 @@ class MainActivity : ComponentActivity() {
             throw IllegalStateException("Plantage de test demandé")
         }
         val moteur = lireMoteur()
+        val sons = SonsAndroid(this)
+        this.sons = sons
         setContent {
-            fr.jeu4x.app.plateau.ThemeJeu {
+            androidx.compose.runtime.CompositionLocalProvider(LocalSons provides sons) { fr.jeu4x.app.plateau.ThemeJeu {
                 if (moteur is EtatMoteur.Ok) {
                     val dossier = filesDir
                     val vm: PartieViewModel = viewModel {
@@ -67,7 +89,7 @@ class MainActivity : ComponentActivity() {
                     // Moteur absent ou faux : l'écran de contrôle dit pourquoi, plutôt qu'un plantage.
                     EcranAccueil(EtatAccueil(BuildConfig.VERSION_NAME, moteur))
                 }
-            }
+            } }
         }
     }
 
@@ -86,6 +108,13 @@ class MainActivity : ComponentActivity() {
 /** Aiguillage entre les écrans du jeu ; le bouton retour du téléphone remonte d'un écran. */
 @Composable
 fun Jeu(vm: PartieViewModel) {
+    val sons = LocalSons.current
+    androidx.compose.runtime.LaunchedEffect(vm.preferences) { sons.preferences(vm.preferences) }
+    // Musique de S5 : celle de l'accueil hors partie, celle de la partie en jeu (la fin a la sienne).
+    val enJeu = vm.ecran == Ecran.PARTIE
+    androidx.compose.runtime.LaunchedEffect(enJeu, vm.affichage.etat.finie) {
+        if (!vm.affichage.etat.finie || !enJeu) sons.musique(if (enJeu) "musique_partie" else "musique_accueil")
+    }
     when (vm.ecran) {
         Ecran.ACCUEIL -> EcranMenuPrincipal(
             vm.reprisePossible, vm::continuer,

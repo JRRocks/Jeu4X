@@ -11,7 +11,7 @@ data class Evenements(
     val vide get() = mouvements.isEmpty() && effets.isEmpty()
 }
 
-enum class GenreEffet { DEGATS, DETRUITE, CAPTURE, CROISSANCE, CONSTRUCTION }
+enum class GenreEffet { DEGATS, DETRUITE, CAPTURE, CROISSANCE, CONSTRUCTION, RUINE }
 
 /** Un effet sur une case ; [valeur] : les dégâts, ou le joueur concerné. */
 data class Effet(val case: Int, val genre: GenreEffet, val valeur: Int = 0)
@@ -48,5 +48,7 @@ fun evenements(avant: Etat, apres: Etat): Evenements {
             v.batiments != w.batiments -> effets.add(Effet(v.case, GenreEffet.CONSTRUCTION, v.joueur))
         }
     }
+    // Une ruine fouillée : elle disparaît d'une case vue.
+    for (c in avant.ruines.indices) if (avant.ruines[c] && !apres.ruines.getOrElse(c) { true }) effets.add(Effet(c, GenreEffet.RUINE))
     return Evenements(mouvements, effets)
 }

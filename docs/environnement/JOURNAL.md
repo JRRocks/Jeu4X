@@ -2,6 +2,22 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-11-29 · Sons de S5, icônes, icône d'application, lancement et effets de S6
+
+Claude, session S1.
+
+- Sons (S5, d103dc7, tout fait par nous) : `assets/audio/`. Les bruitages passent par SoundPool, chargés au démarrage ; les musiques bouclent en MediaPlayer. Les volumes conseillés de `sons.json` sont repris, et les réglages du joueur s'appliquent (bruitages, musique).
+  - Bruitages joués depuis l'écran : choix d'une unité, attaque, fin du tour, recherche.
+  - Bruitages joués depuis les animations, pour les coups de l'ordinateur aussi : déplacement, dégâts, unité détruite, ville ou village pris, croissance, construction, ruine.
+  - Musique de l'accueil hors partie, de la partie en jeu. À la fin : la musique se coupe, victoire ou défaite, puis la musique de fin au bout de 4 s. Pause quand l'appli passe en arrière-plan.
+  - Signalé à S5 : « pas assez d'étoiles » dans `sons.json`, terme d'un autre jeu (D-03), à remplacer par « vivres ».
+- Icônes 3D de S6 (96 px, `assets/icones/`) partout :
+  - barre du haut (emblème du clan, vivres, points, menu) ;
+  - boutons carrés (prendre ou rallier, ville, renvoyer, évolution, annuler) ;
+  - « Fin du tour », combat, et les avancées de l'arbre (correspondance avec les identifiants de regles-v1 § 12.6).
+- Icône de l'application adaptative, avec monochrome et fond #E2C9A0. Écran de lancement Android 12+ (`Theme.Jeu4X`, icône 3D, table de jour ou de nuit). Décor 3D de l'accueil.
+- Effets de S6 (`assets/effets/`, 8 images à 16 images/s, ordre 9) : dégâts, détruit, capture, croissance, construction ; le chiffre des dégâts reste.
+
 ## 2026-11-29 · Fusions des branches S2, S4, S5, S6 ; carnet sur le module de S4 ; écran Réglages
 
 Claude, session S1.

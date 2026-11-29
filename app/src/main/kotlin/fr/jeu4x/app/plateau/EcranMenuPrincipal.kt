@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -48,10 +49,22 @@ fun EcranMenuPrincipal(reprise: Boolean, surContinuer: () -> Unit, entrees: List
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Spacer(Modifier.height(32.dp))
-        Text(stringResource(R.string.app_name), fontSize = 40.sp, fontWeight = FontWeight.Bold, color = encre)
+        Spacer(Modifier.height(16.dp))
+        Text(stringResource(R.string.app_name), fontSize = 40.sp, fontWeight = FontWeight.SemiBold, color = encre)
         Text(stringResource(R.string.accueil_sous_titre), fontSize = 14.sp, color = encre)
-        Spacer(Modifier.height(24.dp))
+        // Décor de S6 (guide pouce-3d § 3), sur la couleur de table.
+        val contexte = androidx.compose.ui.platform.LocalContext.current
+        val decor = androidx.compose.runtime.remember(nuit) {
+            runCatching {
+                contexte.assets.open("decor/accueil_${if (nuit) "nuit" else "jour"}.webp").use { android.graphics.BitmapFactory.decodeStream(it)?.asImageBitmap() }
+            }.getOrNull()
+        }
+        if (decor != null) androidx.compose.foundation.Image(
+            decor, contentDescription = null,
+            modifier = Modifier.fillMaxWidth().height(260.dp),
+            contentScale = androidx.compose.ui.layout.ContentScale.Fit,
+        )
+        Spacer(Modifier.height(8.dp))
         if (reprise) {
             Button(
                 onClick = surContinuer,

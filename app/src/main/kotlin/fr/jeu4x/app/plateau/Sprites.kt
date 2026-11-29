@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.foundation.layout.size
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
@@ -22,6 +23,17 @@ class Sprites(private val assets: AssetManager, val palette: String) {
     operator fun get(nom: String): ImageBitmap? = cache.getOrPut(nom) {
         try {
             assets.open("sprites/$palette/$nom.png").use { BitmapFactory.decodeStream(it)?.asImageBitmap() }
+        } catch (e: IOException) {
+            null
+        }
+    }
+
+    private val effets = HashMap<String, ImageBitmap?>()
+
+    /** Bande de 8 images d'un effet de S6 (`assets/effets/effet_<nom>.png`, 192 × 240 chacune). */
+    fun effet(nom: String): ImageBitmap? = effets.getOrPut(nom) {
+        try {
+            assets.open("effets/effet_$nom.png").use { BitmapFactory.decodeStream(it)?.asImageBitmap() }
         } catch (e: IOException) {
             null
         }
@@ -60,4 +72,30 @@ class Sprites(private val assets: AssetManager, val palette: String) {
 fun rememberSprites(nuit: Boolean): Sprites {
     val contexte = LocalContext.current
     return remember(nuit) { Sprites(contexte.assets, if (nuit) "nuit" else "jour") }
+}
+
+/** Icônes 3D de l'interface (S6, `assets/icones/<nom>.png`, 96 px), une seule série pour le jour et la nuit. */
+class Icones(private val assets: AssetManager) {
+    private val cache = HashMap<String, ImageBitmap?>()
+
+    operator fun get(nom: String): ImageBitmap? = cache.getOrPut(nom) {
+        try {
+            assets.open("icones/$nom.png").use { BitmapFactory.decodeStream(it)?.asImageBitmap() }
+        } catch (e: IOException) {
+            null
+        }
+    }
+}
+
+@Composable
+fun rememberIcones(): Icones {
+    val contexte = LocalContext.current
+    return remember { Icones(contexte.assets) }
+}
+
+/** Une icône de S6 à la taille voulue ; rien si elle manque. */
+@Composable
+fun Icone(nom: String, taille: androidx.compose.ui.unit.Dp, modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier) {
+    val img = rememberIcones()[nom]
+    if (img != null) androidx.compose.foundation.Image(img, contentDescription = null, modifier = modifier.then(androidx.compose.ui.Modifier.size(taille)))
 }
