@@ -40,7 +40,8 @@ class CapturesTest {
 
     @Test
     fun partie() {
-        val vm = PartieViewModel({ 7L }, immediat = true)
+        val dossierCarnet = kotlin.io.path.createTempDirectory("carnet").toFile()
+        val vm = PartieViewModel({ 7L }, immediat = true, carnet = fr.jeu4x.app.plateau.Carnet(dossierCarnet), versionRegles = { 3 })
         compose.setContent { fr.jeu4x.app.plateau.ThemeJeu { fr.jeu4x.app.Jeu(vm) } }
         compose.waitForIdle()
         capturer("menu-principal")
@@ -83,6 +84,11 @@ class CapturesTest {
         n = 0
         while (!vm.affichage.etat.finie && n++ < 200) vm.jouerAMaPlace()
         capturer("fin")
+        vm.ouvrirCarnet()
+        capturer("carnet")
+        vm.revoir(vm.fiches.first())
+        vm.revueAller(vm.revueNbCoups() / 2)
+        capturer("revue")
     }
 
     /** Le plateau en mode sombre du téléphone : sprites de Nuit (D-33). */

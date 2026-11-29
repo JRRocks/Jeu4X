@@ -205,4 +205,17 @@
     <string name="reglage_code">Code de carte (facultatif)</string>
     <string name="reglage_code_faux">Code inconnu : une nouvelle carte sera tirée.</string>
     <string name="reglage_code_bon">Carte retrouvée : %1$d joueurs.</string>
+    <string name="carnet_titre">Carnet</string>
+    <string name="carnet_vide">Aucune partie finie pour l\'instant. Elles s\'inscrivent ici à la fin de chaque partie.</string>
+    <string name="carnet_tours">%1$d tours</string>
+    <string name="accueil_carnet">Carnet des parties</string>
+    <string name="revue_titre">Tour %1$d</string>
+    <string name="revue_coup">Coup %1$d sur %2$d</string>
+    <string name="revue_tour_prec">Tour</string>
+    <string name="revue_coup_prec">Coup</string>
+    <string name="revue_coup_suiv">Coup</string>
+    <string name="revue_tour_suiv">Tour</string>
+    <string name="revue_exporter">Exporter</string>
+    <string name="revue_retour">Carnet</string>
+    <string name="revue_exportee">Partie exportée.</string>
 </resources>

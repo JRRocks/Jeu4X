@@ -2,6 +2,18 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-11-29 · Bloc 4 : carnet des parties, revoir coup par coup, export
+
+Claude, session S1.
+
+- Chaque partie finie, contre l'ordinateur, à plusieurs ou en défi, s'inscrit au carnet. Les parties en spectateur n'y vont pas.
+- Le carnet est un fichier texte par partie dans `carnet/`, et garde les 100 dernières. Un fichier contient la sauvegarde complète et le résultat : gagnant, tours, mode et date.
+- Écran Carnet : la partie la plus récente en haut, avec le résultat, les clans, la date et le code de carte.
+- Revoir une partie : plateau sans brouillard, coup par coup ou tour par tour, avec une barre pour aller à un coup précis. On rejoue le journal jusqu'au coup voulu, puisque le moteur est reproductible.
+- Exporter : l'utilisateur choisit où enregistrer le fichier texte (sélecteur de documents d'Android), lisible et rejouable.
+- S4 n'a pas encore répondu sur son module `donnees/`. Faute de réponse, j'ai pris un format texte « clé=valeur » minimal, que S4 pourra reprendre.
+- Tests : `CarnetTest` vérifie la partie finie au carnet, la relecture du fichier et la revue jusqu'à la fin avec le même gagnant. Captures du carnet et de la revue regardées.
+
 ## 2026-11-29 · Bloc 2 : animations
 
 Claude, session S1.

@@ -187,6 +187,59 @@ fun EcranPartie(affichage: Affichage, vm: PartieViewModel) {
     }
 }
 
+/**
+ * Revoir une partie du carnet : le plateau sans brouillard, coup par coup ou tour par tour,
+ * et l'export de la partie dans un fichier.
+ */
+@Composable
+fun EcranRevue(vm: PartieViewModel, surExporter: () -> Unit) {
+    val etat = vm.revueEtat ?: return
+    val fiche = vm.revueFiche ?: return
+    val ui = teintesInterface()
+    val nuit = isSystemInDarkTheme()
+    var haut by remember { mutableFloatStateOf(0f) }
+    var bas by remember { mutableFloatStateOf(0f) }
+    val a = Affichage(etat, numeroPartie = fiche.id.hashCode(), humain = -1)
+    Box(Modifier.fillMaxSize().background(if (nuit) Teintes.fondNuit else Teintes.fond)) {
+        Plateau(a, {}, haut, bas)
+        Column(Modifier.align(Alignment.TopCenter).fillMaxWidth().onSizeChanged { haut = it.height.toFloat() }) {
+            val forme = RoundedCornerShape(20.dp)
+            Row(
+                Modifier.padding(start = 10.dp, end = 10.dp, top = 12.dp).fillMaxWidth().height(62.dp)
+                    .shadow(6.dp, forme).background(ui.panneau, forme).padding(horizontal = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(stringResource(R.string.revue_titre, etat.tour), fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = ui.texte, modifier = Modifier.weight(1f))
+                NomPastille(nomJoueur(etat, etat.joueurCourant), couleurJoueur(etat, etat.joueurCourant), ui.texte, 14.sp, FontWeight.Normal)
+            }
+            Scores(a)
+        }
+        val forme = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+        Column(
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth().onSizeChanged { bas = it.height.toFloat() }
+                .shadow(10.dp, forme).background(ui.panneau, forme).padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Text(stringResource(R.string.revue_coup, vm.revueIndex, vm.revueNbCoups()), fontSize = 14.sp, color = ui.texte)
+            androidx.compose.material3.Slider(
+                value = vm.revueIndex.toFloat(),
+                onValueChange = { vm.revueAller(it.toInt()) },
+                valueRange = 0f..maxOf(1, vm.revueNbCoups()).toFloat(),
+            )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                BoutonCarre("⏮", stringResource(R.string.revue_tour_prec), true, Modifier.weight(1f)) { vm.revueTour(-1) }
+                BoutonCarre("◀", stringResource(R.string.revue_coup_prec), true, Modifier.weight(1f)) { vm.revueCoup(-1) }
+                BoutonCarre("▶", stringResource(R.string.revue_coup_suiv), true, Modifier.weight(1f).testTag("revue-suivant")) { vm.revueCoup(1) }
+                BoutonCarre("⏭", stringResource(R.string.revue_tour_suiv), true, Modifier.weight(1f).testTag("revue-tour")) { vm.revueTour(1) }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedButton(onClick = surExporter, modifier = Modifier.weight(1f).height(52.dp)) { Text(stringResource(R.string.revue_exporter)) }
+                Button(onClick = vm::fermerRevue, modifier = Modifier.weight(1f).height(52.dp)) { Text(stringResource(R.string.revue_retour)) }
+            }
+        }
+    }
+}
+
 /** Changement de tour : un bandeau « Tour 7 · Votre tour » qui apparaît puis s'efface. */
 @Composable
 private fun BandeauTour(a: Affichage, modifier: Modifier) {

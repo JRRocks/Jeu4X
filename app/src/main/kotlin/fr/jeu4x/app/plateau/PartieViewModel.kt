@@ -16,7 +16,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /** Écrans de l'application. */
-enum class Ecran { ACCUEIL, REGLAGE, PARTIE }
+enum class Ecran { ACCUEIL, REGLAGE, PARTIE, CARNET, REVUE, AIDE, REGLAGES }
 
 /**
  * Choix d'une nouvelle partie : nombre de joueurs, clan du joueur humain et niveau de l'ordinateur
@@ -79,6 +79,8 @@ class PartieViewModel(
     private val versionRegles: () -> Int = { Moteur.versionRegles() },
     private val records: Records = Records(null),
     private val dateDuJour: () -> String = { DefiDuJour.aujourdhui() },
+    private val carnet: Carnet = Carnet(null),
+    private val horloge: () -> Long = { System.currentTimeMillis() },
 ) : ViewModel() {
     private var partie: Partie? = null
     private var numero = 0
@@ -123,6 +125,52 @@ class PartieViewModel(
     val codeCarte get() = partie?.let { CodeCarte.coder(it.graine, it.nbJoueurs) } ?: ""
 
     private fun lireSauvegarde(): Sauvegarde? = stockage.lire()?.takeIf { runCatching { it.regles == versionRegles() }.getOrDefault(false) }
+
+    // --- Carnet des parties ---
+    var fiches by mutableStateOf<List<FichePartie>>(emptyList())
+        private set
+    private var revue: Revue? = null
+    var revueEtat by mutableStateOf<Etat?>(null)
+        private set
+    var revueIndex by mutableStateOf(0)
+        private set
+    val revueFiche get() = revue?.fiche
+
+    fun ouvrirCarnet() {
+        fiches = carnet.fiches()
+        ecran = Ecran.CARNET
+    }
+
+    fun revoir(f: FichePartie) {
+        revue = Revue(f)
+        majRevue()
+        ecran = Ecran.REVUE
+    }
+
+    private fun majRevue() {
+        revueEtat = revue?.etat
+        revueIndex = revue?.index ?: 0
+    }
+
+    fun revueCoup(sens: Int) { revue?.let { if (sens > 0) it.coupSuivant() else it.coupPrecedent() }; majRevue() }
+    fun revueTour(sens: Int) { revue?.let { if (sens > 0) it.tourSuivant() else it.tourPrecedent() }; majRevue() }
+    fun revueAller(k: Int) { revue?.aller(k); majRevue() }
+    fun revueNbCoups() = revue?.nbCoups ?: 0
+
+    fun fermerRevue() {
+        revue = null
+        revueEtat = null
+        ouvrirCarnet()
+    }
+
+    fun effacerFiche(f: FichePartie) {
+        carnet.effacer(f.id)
+        fiches = carnet.fiches()
+    }
+
+    fun ouvrirEcran(e: Ecran) {
+        ecran = e
+    }
 
     fun choisirReglage(r: Reglage) {
         reglage = r
@@ -267,10 +315,17 @@ class PartieViewModel(
 
     private var terminee = -1
 
-    /** Une fois par partie finie : record du défi du jour. */
+    /** Une fois par partie finie : au carnet, et record du défi du jour. */
     private fun terminer(e: Etat) {
         if (terminee == numero) return
         terminee = numero
+        partie?.let { p ->
+            val t = horloge()
+            val id = String.format(java.util.Locale.ROOT, "%013d", t)
+            val date = java.time.Instant.ofEpochMilli(t).atZone(java.time.ZoneId.systemDefault()).toLocalDateTime().withNano(0).toString().replace('T', ' ')
+            val sv = Sauvegarde(p.graine, p.clans, niveaux, p.coups.toList(), runCatching { versionRegles() }.getOrDefault(0), recommencements.toSet(), defi)
+            carnet.ajouter(FichePartie(id, date, sv, e.gagnant, e.tour, if (defi != null) "defi" else "partie"))
+        }
         val d = defi
         if (d != null && e.gagnant >= 0 && humain(e.gagnant)) {
             nouveauRecord = records.noter(d, e.tour)

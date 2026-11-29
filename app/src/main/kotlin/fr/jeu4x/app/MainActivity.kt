@@ -24,6 +24,13 @@ import fr.jeu4x.app.plateau.Ecran
 import fr.jeu4x.app.plateau.EntreeAccueil
 import fr.jeu4x.app.plateau.Stockage
 import fr.jeu4x.app.plateau.Records
+import fr.jeu4x.app.plateau.Carnet
+import fr.jeu4x.app.plateau.EcranCarnet
+import fr.jeu4x.app.plateau.EcranRevue
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.lifecycle.viewmodel.compose.viewModel
 import java.io.File
@@ -48,7 +55,10 @@ class MainActivity : ComponentActivity() {
                 if (moteur is EtatMoteur.Ok) {
                     val dossier = filesDir
                     val vm: PartieViewModel = viewModel {
-                        PartieViewModel(stockage = Stockage(File(dossier, "partie-en-cours.json")), records = Records(File(dossier, "defis.txt")))
+                        PartieViewModel(
+                            stockage = Stockage(File(dossier, "partie-en-cours.json")), records = Records(File(dossier, "defis.txt")),
+                            carnet = Carnet(File(dossier, "carnet")),
+                        )
                     }
                     Jeu(vm)
                 } else {
@@ -81,8 +91,27 @@ fun Jeu(vm: PartieViewModel) {
                 EntreeAccueil(R.string.accueil_nouvelle, "nouvelle-partie", vm::ouvrirReglage),
                 EntreeAccueil(R.string.accueil_defi, "defi", vm::defiDuJour, vm.recordDuJour?.let { R.string.accueil_defi_record to it }),
                 EntreeAccueil(R.string.accueil_spectateur, "spectateur", vm::regarder),
+                EntreeAccueil(R.string.accueil_carnet, "carnet", vm::ouvrirCarnet),
             ),
         )
+        Ecran.CARNET -> {
+            BackHandler { vm.retourAccueil() }
+            EcranCarnet(vm.fiches, vm::revoir, vm::retourAccueil)
+        }
+        Ecran.REVUE -> {
+            BackHandler { vm.fermerRevue() }
+            val contexte = LocalContext.current
+            val fiche = vm.revueFiche
+            // Export : l'utilisateur choisit où enregistrer le fichier texte de la partie.
+            val exporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
+                if (uri != null && fiche != null) runCatching {
+                    contexte.contentResolver.openOutputStream(uri)?.use { it.write(fiche.versTexte().toByteArray()) }
+                    Toast.makeText(contexte, R.string.revue_exportee, Toast.LENGTH_SHORT).show()
+                }
+            }
+            EcranRevue(vm) { fiche?.let { exporter.launch("jeu4x-partie-${it.id}.txt") } }
+        }
+        Ecran.AIDE, Ecran.REGLAGES -> androidx.compose.runtime.LaunchedEffect(Unit) { vm.retourAccueil() }
         Ecran.REGLAGE -> {
             BackHandler { vm.retourAccueil() }
             EcranNouvellePartie(vm.reglage, vm::choisirReglage, vm::commencer)
