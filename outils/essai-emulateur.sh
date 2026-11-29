@@ -23,10 +23,22 @@ montrer_ecran() { # diagnostic : textes visibles à l'écran, dans le journal de
   adb shell cat /sdcard/ecran.xml 2>/dev/null | grep -oE '(text|content-desc)="[^"]+"' | head -40
 }
 
+# Un émulateur lent affiche parfois « … isn't responding » pour une appli du système (CI n° 42,
+# « Pixel Launcher ») : ce n'est pas notre jeu. On touche « Wait » pour l'écarter.
+ecarter_anr() {
+  if adb shell cat /sdcard/ecran.xml 2>/dev/null | grep -q "isn't responding"; then
+    local cadre
+    cadre=$(adb shell cat /sdcard/ecran.xml | tr '>' '\n' | grep -A2 'text="Wait"' | grep -o 'bounds="[^"]*"' | head -1)
+    read -r x1 y1 x2 y2 <<<"$(echo "$cadre" | grep -oE '[0-9]+' | tr '\n' ' ')"
+    [ -n "${y2:-}" ] && adb shell input tap $(( (x1 + x2) / 2 )) $(( (y1 + y2) / 2 )) && echo "(fenêtre « ne répond pas » du système écartée)"
+  fi
+}
+
 ecran_contient() { # attend jusqu'à 30 s qu'un texte soit à l'écran
   local texte=$1
   for _ in $(seq 1 15); do
     adb shell uiautomator dump /sdcard/ecran.xml >/dev/null 2>&1
+    ecarter_anr
     if adb shell cat /sdcard/ecran.xml 2>/dev/null | grep -qF "$texte"; then return 0; fi
     sleep 2
   done
@@ -46,6 +58,7 @@ adb logcat -c
 adb shell am start -W -n "$PAQUET/fr.jeu4x.app.MainActivity" >/dev/null
 toucher() { # touche le centre du premier nœud qui porte ce texte
   adb shell uiautomator dump /sdcard/ecran.xml >/dev/null 2>&1
+  ecarter_anr && adb shell uiautomator dump /sdcard/ecran.xml >/dev/null 2>&1
   local cadre
   cadre=$(adb shell cat /sdcard/ecran.xml | tr '>' '\n' | grep -A2 "text=\"$1\"" | grep -o 'bounds="[^"]*"' | head -1)
   read -r x1 y1 x2 y2 <<<"$(echo "$cadre" | grep -oE '[0-9]+' | tr '\n' ' ')"
