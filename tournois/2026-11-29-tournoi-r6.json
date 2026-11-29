@@ -1,0 +1,214 @@
+{
+ "format": "jeu4x-tournoi 1",
+ "date": "2026-11-29",
+ "regles": 6,
+ "commande": "terrain tournoi --graine 1 --parties 100",
+ "reglages": {
+  "joueurs": 2,
+  "taille": 11,
+  "limite_tours": null
+ },
+ "parties_par_paire": 100,
+ "parties": 2100,
+ "forfaits": 0,
+ "ia": [
+  {
+   "nom": "difficile",
+   "description": "adversaire de l'application, niveau 2 (difficile), avec caractère de clan",
+   "elo": 2370,
+   "points": 0.831,
+   "sorte": "candidate"
+  },
+  {
+   "nom": "utilite-r6-v2",
+   "description": "utilité : issue 73645, mon score 103, meilleur score adverse -59, vivres 6, revenu 23, mon armée 15, armée adverse vue -8, mes villes 281, approche 8, exploration 2, prêtes à rallier 128, danger de nuit -20, approche des antres 1",
+   "elo": 2366,
+   "points": 0.827,
+   "sorte": "en service"
+  },
+  {
+   "nom": "normal",
+   "description": "adversaire de l'application, niveau 1 (normal), avec caractère de clan",
+   "elo": 2169,
+   "points": 0.632,
+   "sorte": "candidate"
+  },
+  {
+   "nom": "utilite-r6-v1",
+   "description": "utilité : issue 57899, mon score 113, meilleur score adverse -55, vivres 4, revenu 19, mon armée 13, armée adverse vue -4, mes villes 185, approche 6, exploration 1, prêtes à rallier 138",
+   "elo": 2160,
+   "points": 0.623,
+   "sorte": "candidate"
+  },
+  {
+   "nom": "simple-r6",
+   "description": "adversaire provisoire des règles (S1)",
+   "elo": 1872,
+   "points": 0.36,
+   "sorte": "candidate"
+  },
+  {
+   "nom": "facile",
+   "description": "adversaire de l'application, niveau 0 (facile), avec caractère de clan",
+   "elo": 1677,
+   "points": 0.227,
+   "sorte": "candidate"
+  },
+  {
+   "nom": "hasard-r6",
+   "description": "au hasard",
+   "elo": 1000,
+   "points": 0.0,
+   "sorte": "candidate"
+  }
+ ],
+ "face_a_face": [
+  {
+   "a": "hasard-r6",
+   "b": "simple-r6",
+   "victoires": 0,
+   "egalites": 0,
+   "defaites": 100
+  },
+  {
+   "a": "hasard-r6",
+   "b": "utilite-r6-v1",
+   "victoires": 0,
+   "egalites": 0,
+   "defaites": 100
+  },
+  {
+   "a": "hasard-r6",
+   "b": "utilite-r6-v2",
+   "victoires": 0,
+   "egalites": 0,
+   "defaites": 100
+  },
+  {
+   "a": "hasard-r6",
+   "b": "facile",
+   "victoires": 0,
+   "egalites": 0,
+   "defaites": 100
+  },
+  {
+   "a": "hasard-r6",
+   "b": "normal",
+   "victoires": 0,
+   "egalites": 0,
+   "defaites": 100
+  },
+  {
+   "a": "hasard-r6",
+   "b": "difficile",
+   "victoires": 0,
+   "egalites": 0,
+   "defaites": 100
+  },
+  {
+   "a": "simple-r6",
+   "b": "utilite-r6-v1",
+   "victoires": 15,
+   "egalites": 0,
+   "defaites": 85
+  },
+  {
+   "a": "simple-r6",
+   "b": "utilite-r6-v2",
+   "victoires": 7,
+   "egalites": 0,
+   "defaites": 93
+  },
+  {
+   "a": "simple-r6",
+   "b": "facile",
+   "victoires": 77,
+   "egalites": 0,
+   "defaites": 23
+  },
+  {
+   "a": "simple-r6",
+   "b": "normal",
+   "victoires": 12,
+   "egalites": 0,
+   "defaites": 88
+  },
+  {
+   "a": "simple-r6",
+   "b": "difficile",
+   "victoires": 5,
+   "egalites": 0,
+   "defaites": 95
+  },
+  {
+   "a": "utilite-r6-v1",
+   "b": "utilite-r6-v2",
+   "victoires": 20,
+   "egalites": 2,
+   "defaites": 78
+  },
+  {
+   "a": "utilite-r6-v1",
+   "b": "facile",
+   "victoires": 96,
+   "egalites": 0,
+   "defaites": 4
+  },
+  {
+   "a": "utilite-r6-v1",
+   "b": "normal",
+   "victoires": 44,
+   "egalites": 8,
+   "defaites": 48
+  },
+  {
+   "a": "utilite-r6-v1",
+   "b": "difficile",
+   "victoires": 22,
+   "egalites": 4,
+   "defaites": 74
+  },
+  {
+   "a": "utilite-r6-v2",
+   "b": "facile",
+   "victoires": 97,
+   "egalites": 0,
+   "defaites": 3
+  },
+  {
+   "a": "utilite-r6-v2",
+   "b": "normal",
+   "victoires": 77,
+   "egalites": 3,
+   "defaites": 20
+  },
+  {
+   "a": "utilite-r6-v2",
+   "b": "difficile",
+   "victoires": 47,
+   "egalites": 3,
+   "defaites": 50
+  },
+  {
+   "a": "facile",
+   "b": "normal",
+   "victoires": 4,
+   "egalites": 0,
+   "defaites": 96
+  },
+  {
+   "a": "facile",
+   "b": "difficile",
+   "victoires": 2,
+   "egalites": 0,
+   "defaites": 98
+  },
+  {
+   "a": "normal",
+   "b": "difficile",
+   "victoires": 20,
+   "egalites": 4,
+   "defaites": 76
+  }
+ ]
+}
