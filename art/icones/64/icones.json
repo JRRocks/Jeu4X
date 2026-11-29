@@ -47,6 +47,11 @@
   "clan_crocs",
   "clan_mur",
   "clan_veil",
-  "clan_vents"
+  "clan_vents",
+  "icone_ville",
+  "icone_savoir",
+  "icone_defense",
+  "icone_menu",
+  "icone_recommencer"
  ]
 }

@@ -2,6 +2,12 @@
 
 > Entrée la plus récente en haut. Gabarit de `docs/JOURNAL.md`.
 
+## 2026-11-29 · Icônes : taille 96 et cinq ajouts pour S1
+
+- **Auteur** : Claude, session S6
+- **Réalisé** : à la demande de S1 (icônes en 96 px, ville, savoir, défense, menu, recommencer), les icônes sont aussi rendues en 96 px et cinq s'ajoutent : `icone_ville` (maisons et tour, sans couleur de clan), `icone_savoir` (rouleau et plume), `icone_defense` (même écu que `icone_fortifier`), `icone_menu` (trois dalles empilées), `icone_recommencer` (flèche en boucle). 52 icônes en tout ; une seule série sert de jour et de nuit, grâce au liseré. Rectificatif de l'entrée précédente : il y avait 47 icônes, pas 48.
+- **Prochaine étape** : intégration par S1.
+
 ## 2026-11-29 · D-38 : icônes 3D, icône de l'application, effets, guide Pouce 3D
 
 - **Auteur** : Claude, session S6

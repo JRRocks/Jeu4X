@@ -34,7 +34,7 @@ Repères sur le plateau (inchangés, en 2D par-dessus les sprites) : losange bla
 
 | Dossier | Contenu | Usage |
 |---|---|---|
-| `art/icones/<64|128>/` | 48 icônes PNG transparentes + `icones.json` | 64 px jusqu'à 32 dp affichés, 128 px au-delà. Le liseré sombre fait partie de l'image : pas de fond à ajouter, de jour comme de nuit |
+| `art/icones/<64|96|128>/` | 52 icônes PNG transparentes + `icones.json` | 96 px pour les icônes de 24 à 48 dp (demande de S1), 64 et 128 px au besoin. Ajoutées pour S1 : `icone_ville`, `icone_savoir`, `icone_defense` (le même écu que `icone_fortifier`), `icone_menu`, `icone_recommencer`. Le liseré sombre fait partie de l'image : pas de fond à ajouter, de jour comme de nuit |
 | `art/application/ic_launcher_foreground_<dpi>.png` | premier plan adaptatif, 108 dp | `mipmap-<dpi>/ic_launcher_foreground.png` ; fond = couleur `#E2C9A0` |
 | `art/application/ic_launcher_monochrome_<dpi>.png` | silhouette pour les icônes à thème (Android 13) | `mipmap-<dpi>/ic_launcher_monochrome.png` |
 | `art/application/ic_launcher_<dpi>.png` | icône classique 48 dp, carré arrondi | `mipmap-<dpi>/ic_launcher.png` (appareils sans icône adaptative) |
@@ -70,4 +70,4 @@ Chaque effet est une bande horizontale de 8 images de 192 × 240, de la même ta
 
 ## 6. Poids
 
-Icônes (64 et 128) 0,8 Mo, application 0,4 Mo, effets 0,2 Mo, soit 1,4 Mo de plus que les sprites. Si l'APK serre, ne garder que les icônes 128 (0,55 Mo) et laisser Android réduire.
+Icônes (64, 96 et 128) 1,3 Mo, application 0,4 Mo, effets 0,2 Mo, soit 1,9 Mo de plus que les sprites. Si l'APK serre, ne garder que les icônes 96 et laisser Android réduire.

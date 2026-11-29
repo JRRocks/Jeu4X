@@ -64,7 +64,7 @@ Guide d'usage pour S1 : `docs/direction-artistique/guide-pouce-3d.md`. Planche :
 
 | Dossier | Contenu | Script |
 |---|---|---|
-| `icones/<64|128>/` | 48 icônes d'interface (ressources, actions, avancées, bâtiments, exploitations, emblèmes de clan) + `icones.json` ; même angle que le plateau, liseré sombre compris | `python art/blender/rendu_icones.py --tailles 64,128` |
+| `icones/<64|96|128>/` | 52 icônes d'interface (ressources, actions, avancées, bâtiments, exploitations, emblèmes de clan) + `icones.json` ; même angle que le plateau, liseré sombre compris | `python art/blender/rendu_icones.py --tailles 64,96,128` |
 | `application/` | icône adaptative (premier plan, monochrome, classique par densité), `icone_512.png`, lancement et décor d'accueil, jour et nuit | `python art/blender/rendu_accueil.py` |
 | `effets/192/` | 6 effets en bandes de 8 images 192 × 240, même ancre que les sprites + `effets.json` | `python art/blender/rendu_effets.py --taille 192 --images 8` |
 

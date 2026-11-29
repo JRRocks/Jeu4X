@@ -312,3 +312,46 @@ ICONES = {
 }
 for _k in ['crocs', 'mur', 'veil', 'vents']:
     ICONES[f'clan_{_k}'] = (lambda k: lambda p: clan(p, k))(_k)
+
+
+# ---------- Ajouts pour S1 (ville, savoir, menu, recommencer) ----------
+def ville_icone(p):
+    """Trois maisons serrées autour d'une tour : la ville, sans couleur de clan."""
+    socle_rond(p['herbe'] if 'herbe' in p else '#7DBE4F', r=0.5)
+    for (x, y, f) in [(-0.16, 0.14, 1.5), (0.16, -0.16, 1.3), (0.2, 0.2, 1.1)]:
+        M.maison(p, x, y, f, 0.06, '#B5452E')
+    cylindre('tour', 0.09, 0.09, 0.42, p['pierre'], loc=(-0.14, -0.16, 0.06), cotes=6)
+    cylindre('toit_tour', 0.12, 0.0, 0.16, '#B5452E', loc=(-0.14, -0.16, 0.48), cotes=6)
+
+
+def savoir(p):
+    """Rouleau déplié et plume : le savoir."""
+    boite('feuille', 0.46, 0.34, 0.015, '#F3E2B5', loc=(0, 0, 0.1))
+    for s in (-1, 1):
+        cylindre('rouleau', 0.05, 0.05, 0.4, '#E3CB92', loc=(s * 0.23, -0.2, 0.12), rot=(-math.pi / 2, 0, 0), cotes=8)
+    for i in range(3):
+        boite('ligne', 0.012, 0.24, 0.017, '#8A7A60', loc=(-0.1 + i * 0.08, 0, 0.11))
+    prisme('plume', [(0, 0), (0.06, 0.2), (0, 0.45), (-0.03, 0.2)], 0.012, '#FFFFFF', loc=(0.12, 0.05, 0.12)).rotation_euler = (0.9, 0, -0.5)
+
+
+def menu(p):
+    """Trois dalles empilées : le menu."""
+    for i in range(3):
+        boite('dalle', 0.52, 0.52, 0.07, mix('#555B66', '#FFFFFF', 0.15 * i), loc=(0, 0, 0.05 + i * 0.13))
+        boite('dessus', 0.5, 0.5, 0.01, mix('#7A818C', '#FFFFFF', 0.15 * i), loc=(0, 0, 0.09 + i * 0.13))
+
+
+def recommencer(p):
+    """Flèche en boucle presque fermée : recommencer."""
+    pts = [(math.cos(a) * 0.3, math.sin(a) * 0.3) for a in [math.radians(60 + d * 27) for d in range(11)]]
+    pts += [(math.cos(a) * 0.2, math.sin(a) * 0.2) for a in [math.radians(330 - d * 27) for d in range(11)]]
+    arc = prisme('boucle', pts, 0.1, '#2E8B57', loc=(0, 0.05, 0.3))
+    arc.rotation_euler = (math.radians(90), 0, math.radians(45))
+    a = math.radians(60)
+    cx, cy = math.cos(a) * 0.25, math.sin(a) * 0.25
+    tete = prisme('pointe', [(cx + 0.14 * math.cos(a), cy + 0.14 * math.sin(a)), (cx - 0.14 * math.cos(a), cy - 0.14 * math.sin(a)), (cx + 0.18 * math.sin(a), cy - 0.18 * math.cos(a))], 0.1, '#2E8B57', loc=(0, 0.05, 0.3))
+    tete.rotation_euler = (math.radians(90), 0, math.radians(45))
+
+
+ICONES.update({'icone_ville': ville_icone, 'icone_savoir': savoir, 'icone_defense': fortifier,
+               'icone_menu': menu, 'icone_recommencer': recommencer})
