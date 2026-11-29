@@ -2,6 +2,16 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-11-29 · Essai 0.1.64 livré (D-44, D-45)
+
+Claude, session S1.
+
+- CI n° 64 sur 3141fa8 : verte, avec tests et émulateur.
+- APK de 24,6 Mo (23,5 Mio), sous la limite de 25 Mo mais tout près : à surveiller.
+- IA difficile : 103 ms au pire.
+- Capture du carnet regardée : « Exporter » et « Importer » sont entiers.
+- Rapport envoyé à la maître.
+
 ## 2026-11-29 · Essai 0.1.62 : vert à l'émulateur, deux coupures corrigées
 
 Claude, session S1.
