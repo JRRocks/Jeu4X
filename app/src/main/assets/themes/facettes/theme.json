@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "id": "facettes",
+  "nom": "Facettes",
+  "description": "Low poly à facettes nettes, dalles épaisses, personnages trapus (D-37).",
+  "sprites": { "taille": 192, "largeur": 192, "hauteur": 240, "ancre": [96, 163.2], "format": "webp sans perte" },
+  "palette": {
+    "jour": { "table": "#E2C9A0", "panneau": "#FFFFFF", "texte": "#1C1E24", "secondaire": "#555B66", "accent": "#1F5FBF", "sur_accent": "#FFFFFF" },
+    "nuit": { "table": "#0C1018", "panneau": "#1C212A", "texte": "#EEF1F5", "secondaire": "#A9B1BD", "accent": "#7CC4FF", "sur_accent": "#0B1220" },
+    "nuit_du_jeu": { "table_jour": "#4A4A5E", "table_nuit": "#05070D" }
+  },
+  "police": "fredoka",
+  "formes": { "rayon_carte": 20, "rayon_bouton": 16, "rayon_principal": 29 }
+}

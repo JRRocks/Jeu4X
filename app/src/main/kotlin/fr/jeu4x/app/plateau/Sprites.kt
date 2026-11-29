@@ -12,20 +12,25 @@ import androidx.compose.ui.platform.LocalContext
 import java.io.IOException
 
 /**
- * Sprites 3D low poly de S6 (D-36, D-37), variante « dalles épaisses, facettes, trapus »,
- * rangés dans `assets/sprites/<jour|nuit>/` en 192 px. Chargés à la demande, gardés en mémoire.
+ * Sprites du plateau d'un thème (D-41) : `assets/themes/<thème>/<jour|nuit>/<nom>.webp`, 192 px,
+ * WebP sans perte (PE-04 de S7). Un sprite absent du thème est pris dans le thème de secours.
+ * Chargés à la demande, gardés en mémoire ; seul le thème choisi est chargé.
  * Contrat (`art/README.md` sur `s6-direction-artistique`) : image 192 × 240, ancre au centre
  * du dessus de la case en (96 ; 163,2), losange de la case sur toute la largeur.
  */
-class Sprites(private val assets: AssetManager, val palette: String) {
+class Sprites(private val assets: AssetManager, val palette: String, val theme: String = Themes.SECOURS) {
     private val cache = HashMap<String, ImageBitmap?>()
 
-    operator fun get(nom: String): ImageBitmap? = cache.getOrPut(nom) {
-        try {
-            assets.open("sprites/$palette/$nom.png").use { BitmapFactory.decodeStream(it)?.asImageBitmap() }
-        } catch (e: IOException) {
-            null
+    /** Le fichier d'un sprite : dans le thème, sinon dans le thème de secours ; WebP, sinon PNG. */
+    private fun ouvrir(nom: String): java.io.InputStream? {
+        for (t in listOf(theme, Themes.SECOURS).distinct()) for (ext in listOf("webp", "png")) {
+            try { return assets.open("themes/$t/$palette/$nom.$ext") } catch (e: IOException) { /* suivant */ }
         }
+        return null
+    }
+
+    operator fun get(nom: String): ImageBitmap? = cache.getOrPut(nom) {
+        ouvrir(nom)?.use { BitmapFactory.decodeStream(it)?.asImageBitmap() }
     }
 
     private val effets = HashMap<String, ImageBitmap?>()
@@ -44,7 +49,7 @@ class Sprites(private val assets: AssetManager, val palette: String) {
     /** Le même sprite recadré sur ce qui est dessiné (portrait d'une unité dans les panneaux). */
     fun recadre(nom: String): ImageBitmap? = recadres.getOrPut(nom) {
         try {
-            assets.open("sprites/$palette/$nom.png").use { flux ->
+            (ouvrir(nom) ?: throw IOException(nom)).use { flux ->
                 val b = BitmapFactory.decodeStream(flux) ?: return@use null
                 val w = b.width; val h = b.height
                 val px = IntArray(w * h)
@@ -71,7 +76,8 @@ class Sprites(private val assets: AssetManager, val palette: String) {
 @Composable
 fun rememberSprites(nuit: Boolean): Sprites {
     val contexte = LocalContext.current
-    return remember(nuit) { Sprites(contexte.assets, if (nuit) "nuit" else "jour") }
+    val theme = LocalTheme.current
+    return remember(nuit, theme) { Sprites(contexte.assets, if (nuit) "nuit" else "jour", theme) }
 }
 
 /** Icônes 3D de l'interface (S6, `assets/icones/<nom>.png`, 96 px), une seule série pour le jour et la nuit. */

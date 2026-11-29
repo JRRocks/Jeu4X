@@ -9,11 +9,13 @@ data class Preferences(
     /** Vitesse de l'ordinateur : 0 posé, 1 normal, 2 rapide. */
     val vitesse: Int = 1,
     val animations: Boolean = true,
+    /** Thème visuel (D-41) ; vide : le thème par défaut de l'application. */
+    val theme: String = "",
 ) {
     /** Pause après une action visible de l'ordinateur, en millisecondes. */
     val pause get() = when (vitesse) { 0 -> 420L; 2 -> 90L; else -> 220L }
 
-    fun versTexte() = "bruitages=$bruitages\nmusique=$musique\nvitesse=$vitesse\nanimations=$animations\n"
+    fun versTexte() = "bruitages=$bruitages\nmusique=$musique\nvitesse=$vitesse\nanimations=$animations\ntheme=$theme\n"
 
     companion object {
         fun depuisTexte(t: String): Preferences {
@@ -24,6 +26,7 @@ data class Preferences(
                 musique = m["musique"]?.toBooleanStrictOrNull() ?: d.musique,
                 vitesse = m["vitesse"]?.toIntOrNull()?.coerceIn(0, 2) ?: d.vitesse,
                 animations = m["animations"]?.toBooleanStrictOrNull() ?: d.animations,
+                theme = m["theme"]?.filter { it.isLetterOrDigit() || it == '-' || it == '_' } ?: d.theme,
             )
         }
     }

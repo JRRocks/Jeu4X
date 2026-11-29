@@ -2,6 +2,19 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-11-29 · D-41 : l'application prête pour plusieurs thèmes (rien de visible)
+
+Claude, session S1.
+
+- `main` fusionnée (d2da1d5, mission D-41 en fin de `MISSION.md`).
+- Thèmes : `assets/themes/<id>/<jour|nuit>/<nom>.webp` et `theme.json` (palette jour et nuit, couleurs de la nuit du jeu, police, rayons). Les sprites suivent le contrat de `art/README.md` : 192 × 240, ancre en (96 ; 163,2).
+- Le style actuel (D-37) devient le thème `facettes`, thème de secours. Ses 172 PNG sont passés en WebP sans perte (PE-04 de S7, `exact=True` pour garder aussi les pixels transparents), vérifiés à l'octet près : 2,34 Mo → 1,50 Mo.
+- `Sprites(assets, palette, theme)` lit le thème choisi. Un sprite absent est pris dans `facettes`, pour qu'un thème incomplet reste jouable. Seul le thème choisi est chargé.
+- `Themes.disponibles` lit les `theme.json` de l'APK. Sous Robolectric, `list` rend les chemins complets ; on n'en garde que le premier segment.
+- Réglage `theme` dans `reglages.txt`, sans écran pour le choisir : l'aperçu d'abord. Thème par défaut : `voxel` dès qu'il sera dans l'APK, sinon `facettes`.
+- Tests : `ThemesTest` (thème de secours présent, décodage WebP 192 × 240 de jour et de nuit, repli d'un thème absent, réglage gardé). Captures inchangées : regardées, rendu identique.
+- Avis demandé à S7 sur la mémoire : format de décodage, plafond de cache, préchargement.
+
 ## 2026-11-29 · Version complète livrée en essai : 0.1.48
 
 Claude, session S1.

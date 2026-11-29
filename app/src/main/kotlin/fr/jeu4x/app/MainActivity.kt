@@ -116,6 +116,11 @@ fun Jeu(vm: PartieViewModel) {
     androidx.compose.runtime.LaunchedEffect(enJeu, vm.affichage.etat.finie) {
         if (!vm.affichage.etat.finie || !enJeu) sons.musique(if (enJeu) "musique_partie" else "musique_accueil")
     }
+    // Thème visuel (D-41) : celui du réglage s'il est dans l'APK, sinon le thème par défaut.
+    val contexteTheme = androidx.compose.ui.platform.LocalContext.current
+    val themes = androidx.compose.runtime.remember { fr.jeu4x.app.plateau.Themes.disponibles(contexteTheme.assets).map { it.id } }
+    val theme = vm.preferences.theme.takeIf { it in themes } ?: fr.jeu4x.app.plateau.Themes.PAR_DEFAUT.takeIf { it in themes } ?: fr.jeu4x.app.plateau.Themes.SECOURS
+    androidx.compose.runtime.CompositionLocalProvider(fr.jeu4x.app.plateau.LocalTheme provides theme) {
     when (vm.ecran) {
         Ecran.ACCUEIL -> EcranMenuPrincipal(
             vm.reprisePossible, vm::continuer,
@@ -168,6 +173,8 @@ fun Jeu(vm: PartieViewModel) {
         }
     }
 }
+}
+
 
 sealed interface EtatMoteur {
     data class Ok(val version: Int) : EtatMoteur
