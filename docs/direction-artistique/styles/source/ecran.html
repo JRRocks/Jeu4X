@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Styles D-39</title>
+<style id="polices"></style>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #E9E7E2; }
+  #ecran { width: 360px; height: 800px; position: relative; overflow: hidden; font-family: var(--police); color: var(--texte); }
+  #ecran > img.plateau { position: absolute; inset: 0; width: 360px; height: 800px; }
+  .etat { position: absolute; top: 0; left: 0; right: 0; height: 24px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between;
+          font: 600 13px/1 'Rubik', sans-serif; color: var(--etat); background: var(--etat-fond); z-index: 3; }
+  .haut { position: absolute; top: 34px; left: 10px; right: 10px; height: 64px; display: flex; align-items: center; gap: 8px; padding: 0 10px 0 8px;
+          background: var(--surf); border: var(--bord); border-radius: var(--rayon); box-shadow: var(--ombre); z-index: 2; }
+  .embleme { width: 46px; height: 46px; border-radius: var(--rayon-rond); background: var(--embleme); display: grid; place-items: center; border: var(--bord-fin); }
+  .embleme img { width: 38px; height: 38px; }
+  .tour { display: flex; flex-direction: column; line-height: 1; margin-left: 2px; white-space: nowrap; }
+  .tour small { font-size: 12px; color: var(--texte2); } .tour b { font: var(--chiffres); font-size: 22px; }
+  .res { margin-left: auto; display: flex; gap: 10px; align-items: center; }
+  .res span { display: flex; align-items: center; gap: 2px; } .res b { font: var(--chiffres); font-size: 20px; } .res small { font-size: 12px; color: var(--texte2); }
+  .ic { width: 26px; height: 26px; filter: var(--filtre-icone); image-rendering: var(--rendu-icone); }
+  .puces { position: absolute; top: 106px; left: 10px; right: 0; display: flex; gap: 8px; z-index: 2; white-space: nowrap; overflow: hidden; }
+  .puce { padding: 7px 12px; border-radius: var(--rayon-puce); background: var(--surf2); border: var(--bord-fin); box-shadow: var(--ombre-fine); font-size: 14px; display: flex; align-items: center; gap: 6px; }
+  .puce i { width: 11px; height: 11px; border-radius: 50%; display: inline-block; border: 1.5px solid var(--texte); }
+  .puce.moi { font-weight: 700; }
+  .feuille { position: absolute; left: 0; right: 0; bottom: 0; top: 506px; background: var(--surf); border-radius: var(--rayon-feuille) var(--rayon-feuille) 0 0;
+             border: var(--bord); border-bottom: 0; box-shadow: var(--ombre-feuille); padding: 10px 16px 18px; display: flex; flex-direction: column; gap: 14px; z-index: 2; }
+  .poignee { width: 40px; height: 5px; border-radius: 3px; background: var(--ligne); align-self: center; }
+  .consigne { font-size: 16px; line-height: 1.45; color: var(--texte); }
+  .boutons { display: flex; gap: 10px; margin-top: auto; }
+  .bouton { flex: 1; height: 72px; border-radius: var(--rayon-bouton); background: var(--bouton2); border: var(--bord-bouton); box-shadow: var(--ombre-bouton);
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font: var(--police-bouton); font-size: 15px; color: var(--texte); }
+  .bouton img { width: 32px; height: 32px; filter: var(--filtre-icone); image-rendering: var(--rendu-icone); }
+  .bouton.off { opacity: .45; }
+  .fin { height: 62px; border-radius: var(--rayon-fin); background: var(--btn); color: var(--btn-texte); border: var(--bord-fin-tour); box-shadow: var(--ombre-fin);
+         display: flex; align-items: center; justify-content: center; gap: 8px; font: var(--police-bouton); font-size: 23px; letter-spacing: var(--espace-titre); }
+  .fin img { width: 34px; height: 34px; filter: var(--filtre-icone); image-rendering: var(--rendu-icone); }
+  .grain::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: var(--grain); mix-blend-mode: multiply; }
+  /* planche */
+  #planche { width: 1600px; padding: 28px; background: var(--planche); font-family: var(--police); color: var(--planche-texte); display: flex; flex-direction: column; gap: 18px; }
+  #planche h1 { font: var(--police-bouton); font-size: 42px; } #planche h1 small { font-size: 20px; opacity: .7; margin-left: 12px; }
+  #planche .rendu { width: 1544px; border-radius: 14px; display: block; }
+  #planche .bas { display: flex; gap: 28px; align-items: flex-start; }
+  #planche .eti { font-size: 18px; opacity: .8; margin-bottom: 8px; }
+  #planche .nuancier { display: grid; grid-template-columns: repeat(6, 64px); gap: 8px; }
+  #planche .nuancier div { height: 64px; border-radius: 10px; border: 1px solid #0003; display: flex; align-items: flex-end; padding: 3px; font: 600 10px 'Rubik'; }
+  #planche .exemple { position: relative; width: 380px; height: 300px; overflow: hidden; border-radius: 18px; }
+  #planche .exemple .feuille { top: 0; }
+</style>
+<script src="themes.js"></script>
+</head>
+<body>
+<div id="racine"></div>
+<script>
+  const q = new URLSearchParams(location.search), id = q.get('style'), moment = q.get('moment') || 'jour', vue = q.get('vue') || 'ecran';
+  const th = THEMES[id], nuit = moment === 'nuit', v = Object.assign({}, th.vars, nuit ? th.nuit : {});
+  const IC = '../../../../art/icones/128/', RENDUS = q.get('rendus');
+  document.getElementById('polices').textContent = th.polices.map(([fam, poids, fichier]) => `@font-face{font-family:'${fam}';font-weight:${poids};src:url(fonts/${fichier}.woff2)}`).join('')
+    + "@font-face{font-family:'Rubik';font-weight:600;src:url(fonts/rubik-latin-600-normal.woff2)}";
+  const ic = n => `<img class="ic" src="${IC}${n}.png">`;
+  const D = nuit ? { tour: '7', vivres: '9', rev: '+9', pts: '10', mur: 16, moi: 10 } : { tour: '1', vivres: '7', rev: '+4', pts: '1', mur: 1, moi: 1 };
+  const feuille = `<div class="feuille ${th.grain ? 'grain' : ''}"><div class="poignee"></div>
+      <div class="consigne">Touchez une de vos unités ou une de vos villes.</div>
+      <div class="boutons"><div class="bouton"><img src="${IC}icone_ville.png">Capitale</div><div class="bouton"><img src="${IC}icone_evolution.png">Évolution</div><div class="bouton off"><img src="${IC}icone_annuler.png">Annuler</div></div>
+      <div class="fin"><img src="${IC}icone_fin_tour.png">Fin du tour</div></div>`;
+  const racine = document.getElementById('racine');
+  if (vue === 'ecran') {
+    racine.innerHTML = `<div id="ecran"><img class="plateau" src="${RENDUS}/${id}_${moment}.png">
+      <div class="etat"><span>10:1${nuit ? 7 : 6}</span><span>▾ ◢ ▮</span></div>
+      <div class="haut ${th.grain ? 'grain' : ''}"><div class="embleme"><img src="${IC}clan_crocs.png"></div>
+        ${nuit ? `<img class="ic" style="width:34px;height:34px" src="${IC}icone_soir.png"><div class="tour"><small>Nuit 1/2</small><b>${D.tour}</b></div>` : `<div class="tour"><small>Tour</small><b>${D.tour}</b></div>`}
+        <div class="res"><span>${ic('icone_vivres')}<b>${D.vivres}</b><small>${D.rev}</small></span><span>${ic('icone_points')}<b>${D.pts}</b><small>/64</small></span>${ic('icone_menu')}</div></div>
+      <div class="puces"><div class="puce"><i style="background:${v['--mur']}"></i>Murailliers ${D.mur}/64</div><div class="puce moi"><i style="background:${v['--crocs']}"></i>Crocs-Rouges (vous) ${D.moi}/64</div></div>
+      ${feuille}</div>`;
+  } else {
+    racine.innerHTML = `<div id="planche"><h1>${th.titre}<small>${th.idee}</small></h1><img class="rendu" src="${RENDUS}/${id}_planche.png">
+      <div class="bas"><div><div class="eti">Palette</div><div class="nuancier">${th.nuancier.map(([c, n]) => `<div style="background:${c};color:${luminance(c) > 0.45 ? '#1C1E24' : '#FFFFFF'}">${n}</div>`).join('')}</div></div>
+      <div><div class="eti">Panneau et boutons</div><div class="exemple" style="background:${v['--fond-exemple'] || '#888'}">${feuille}</div></div>
+      <div><div class="eti">Police</div><div style="font:var(--police-bouton);font-size:40px">Fin du tour</div><div style="font-size:22px;margin-top:6px">Touchez une de vos unités.</div><div style="font:var(--chiffres);font-size:34px;margin-top:6px">7 +4 · 1/64</div><div style="font-size:15px;opacity:.75;margin-top:10px">${th.police_nom}</div></div></div></div>`;
+  }
+  function luminance(h) { const n = parseInt(h.slice(1), 16); return (0.3 * (n >> 16) + 0.59 * ((n >> 8) & 255) + 0.11 * (n & 255)) / 255; }
+  const cible = document.getElementById(vue === 'ecran' ? 'ecran' : 'planche');
+  for (const [k, val] of Object.entries(v)) cible.style.setProperty(k, val);
+  Promise.all([...document.images].map(i => i.complete ? 1 : new Promise(r => { i.onload = i.onerror = r; }))).then(() => document.fonts.ready).then(() => setTimeout(() => document.body.dataset.pret = '1', 150));
+</script>
+</body>
+</html>

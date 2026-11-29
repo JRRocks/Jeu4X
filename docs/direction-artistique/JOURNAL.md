@@ -2,6 +2,15 @@
 
 > Entrée la plus récente en haut. Gabarit de `docs/JOURNAL.md`.
 
+## 2026-11-29 · Mission 4 (D-39) : dix nouveaux styles, DA-034 à DA-043
+
+- **Auteur** : Claude, session S6
+- **Réalisé** : main fusionnée (3b9af48). Dix styles nettement différents, chacun avec `jour.png` et `nuit.png` (1080 × 2400, interface comprise) et `planche.png`, dans `styles/DA-034/` à `styles/DA-043/` : Miniature dorée, Pâte à modeler, Cubes, Encre et lavis, Gouache, Jouet de bois, Papier découpé, Ligne claire, Pixel, Gravure d'atlas. Fiches dans `styles/catalogue.md`, sources dans `sources.md` (section Mission 4), outils dans `styles/source/` (scène relevée, styles, rendu Blender, retouches, interface HTML).
+- **Comment** : les modèles de D-37 (`art/blender`, non modifiés) rendus en une seule scène par style, avec palette, forme (biseau, cubes, lissage), matière, lumière, trait Freestyle et retouche propres ; interface en HTML par style (police OFL, panneaux, boutons). Nuit par la lumière (lune, feux des villes), un Hurle-marée et son antre ajoutés.
+- **Choix faits seul** : scène témoin relevée case par case sur les captures 0.1.48 (le moteur ne la rejoue pas d'une graine) ; icônes de D-38 gardées telles quelles ; images réduites à 256 couleurs pour le poids du dépôt. Sans consulter la série de S6.2.
+- **Vérifié** : chaque image regardée ; contrastes des boutons calculés (4,6:1 au moins). Non vérifié : l'allure sur un vrai téléphone.
+- **Prochaine étape** : rapport à la session maître, puis attendre la comparaison de S6.6 et le choix de l'utilisateur.
+
 ## 2026-11-29 · Monstres et nuit du jeu (D-38, point 5)
 
 - **Auteur** : Claude, session S6
