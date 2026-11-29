@@ -203,10 +203,13 @@ class PartieViewModel(
     fun revueAller(k: Int) { revue?.aller(k); majRevue() }
     fun revueNbCoups() = revue?.nbCoups ?: 0
 
+    /** Vrai si la revue a été ouverte depuis la fin de partie : elle y revient (D-44). */
+    private var revueDepuisFin = false
+
     fun fermerRevue() {
         revue = null
         revueEtat = null
-        ouvrirCarnet()
+        if (revueDepuisFin && partie != null) { revueDepuisFin = false; ecran = Ecran.PARTIE } else ouvrirCarnet()
     }
 
     fun exporterCarnet(sortie: java.io.OutputStream) = carnet.exporter(sortie)
@@ -226,10 +229,41 @@ class PartieViewModel(
     fun revoirDerniere() {
         val f = carnet.fiches().firstOrNull() ?: return
         revoir(f)
+        revueDepuisFin = true
     }
 
+    /** Écran d'où l'on a ouvert l'aide ou les réglages : la partie, ou l'accueil (D-44). */
+    private var retourVers = Ecran.ACCUEIL
+
     fun ouvrirEcran(e: Ecran) {
+        retourVers = if (ecran == Ecran.PARTIE) Ecran.PARTIE else Ecran.ACCUEIL
+        if (ecran == Ecran.PARTIE) { sauver(); affichage = affichage.copy(menuOuvert = false) }
         ecran = e
+    }
+
+    /** Retour d'un écran secondaire (aide, réglages, nouvelle partie, carnet) : vers la partie si on en vient. */
+    fun retour() {
+        if (retourVers == Ecran.PARTIE && partie != null && ecran in setOf(Ecran.AIDE, Ecran.REGLAGES)) {
+            retourVers = Ecran.ACCUEIL
+            ecran = Ecran.PARTIE
+        } else retourAccueil()
+    }
+
+    /**
+     * Bouton Retour du téléphone en partie (D-44) : il ferme d'abord le dernier calque ouvert
+     * (confirmation, combat, arbre, menu), quitte la fin de partie vers l'accueil, sinon ouvre le menu.
+     */
+    fun retourEnPartie() {
+        val a = affichage
+        when {
+            a.etat.finie -> retourAccueil()
+            a.confirmerFin != null -> annulerFinDuTour()
+            a.attaque != null -> annulerAttaque()
+            a.arbreOuvert -> ouvrirArbre(false)
+            a.menuOuvert -> ouvrirMenu(false)
+            a.passation != null -> Unit
+            else -> ouvrirMenu(true)
+        }
     }
 
     fun choisirReglage(r: Reglage) {

@@ -1,5 +1,6 @@
 package fr.jeu4x.app
 
+import androidx.activity.enableEdgeToEdge
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -63,6 +64,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Bord à bord (Android 15, D-44) : les écrans posent eux-mêmes les marges des barres du système.
+        enableEdgeToEdge()
         if (CrashReporter.hasPending(this)) {
             startActivity(CrashActivity.intent(this))
             finish()
@@ -128,12 +131,12 @@ fun Jeu(vm: PartieViewModel) {
         Ecran.ACCUEIL -> EcranMenuPrincipal(
             vm.reprisePossible, vm::continuer,
             listOf(
-                EntreeAccueil(R.string.accueil_nouvelle, "nouvelle-partie", vm::ouvrirReglage),
-                EntreeAccueil(R.string.accueil_defi, "defi", vm::defiDuJour, vm.recordDuJour?.let { R.string.accueil_defi_record to it }),
-                EntreeAccueil(R.string.accueil_spectateur, "spectateur", vm::regarder),
-                EntreeAccueil(R.string.accueil_carnet, "carnet", vm::ouvrirCarnet),
-                EntreeAccueil(R.string.accueil_reglages, "reglages", { vm.ouvrirEcran(Ecran.REGLAGES) }),
-                EntreeAccueil(R.string.accueil_aide, "aide", { vm.ouvrirEcran(Ecran.AIDE) }),
+                // Navigation A (D-44) : deux grandes entrées, puis la rangée carnet, aide, réglages.
+                EntreeAccueil(R.string.accueil_nouvelle, "nouvelle-partie", vm::ouvrirReglage, icone = "icone_nouvelle_partie"),
+                EntreeAccueil(R.string.accueil_defi, "defi", vm::defiDuJour, vm.recordDuJour?.let { R.string.accueil_defi_record to it }, icone = "icone_defi"),
+                EntreeAccueil(R.string.accueil_carnet_court, "carnet", vm::ouvrirCarnet, icone = "icone_carnet", rangee = true),
+                EntreeAccueil(R.string.accueil_aide_court, "aide", { vm.ouvrirEcran(Ecran.AIDE) }, icone = "icone_aide", rangee = true),
+                EntreeAccueil(R.string.accueil_reglages, "reglages", { vm.ouvrirEcran(Ecran.REGLAGES) }, icone = "icone_reglages", rangee = true),
             ),
         )
         Ecran.CARNET -> {
@@ -159,19 +162,19 @@ fun Jeu(vm: PartieViewModel) {
             EcranRevue(vm)
         }
         Ecran.REGLAGES -> {
-            BackHandler { vm.retourAccueil() }
-            EcranReglages(vm.preferences, vm::changerPreferences, vm::retourAccueil, themesVisuels, theme)
+            BackHandler { vm.retour() }
+            EcranReglages(vm.preferences, vm::changerPreferences, vm::retour, themesVisuels, theme)
         }
         Ecran.AIDE -> {
-            BackHandler { vm.retourAccueil() }
-            EcranAide(vm::partieGuidee, vm::retourAccueil)
+            BackHandler { vm.retour() }
+            EcranAide(vm::partieGuidee, vm::retour)
         }
         Ecran.REGLAGE -> {
             BackHandler { vm.retourAccueil() }
-            EcranNouvellePartie(vm.reglage, vm::choisirReglage, vm::commencer)
+            EcranNouvellePartie(vm.reglage, vm::choisirReglage, vm::commencer, vm::retourAccueil, vm::regarder)
         }
         Ecran.PARTIE -> {
-            BackHandler { if (vm.affichage.menuOuvert) vm.ouvrirMenu(false) else vm.ouvrirMenu(true) }
+            BackHandler { vm.retourEnPartie() }
             EcranPartie(vm.affichage, vm)
         }
     }

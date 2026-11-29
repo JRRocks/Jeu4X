@@ -146,7 +146,8 @@ if toucher "Fin du tour"; then
       fi
       # Petit écran de l'émulateur : l'entrée « Carnet des parties » est sous le pli, on fait défiler.
       adb shell input swipe 160 560 160 120 300; sleep 1
-      if toucher "Carnet des parties" && ecran_contient " tours"; then
+      # Accueil D-44 : « Carnet » est dans la rangée d'icônes ; chaque fiche porte « date · code ».
+      if toucher "Carnet" && ecran_contient " · "; then
         note "OK  la partie finie est au carnet"
         adb exec-out screencap -p > "$SORTIE/capture-carnet.png"
       else

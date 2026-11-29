@@ -2,6 +2,39 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-11-29 · D-44 : navigation A, arbre B, icônes et corrections de l'audit (code)
+
+Claude, session S1. Structure validée par l'utilisateur (D-44) : navigation A et arbre B.
+
+- **Navigation A**
+  - L'accueil a maintenant deux grandes entrées, « Nouvelle partie » et « Défi du jour », plus « Continuer » quand une partie est en cours. Dessous, une rangée de trois icônes : carnet, aide, réglages.
+  - Le mode spectateur passe dans Nouvelle partie, sous le nom « Regarder ».
+  - Le menu en jeu devient un tiroir du bas. En haut, quatre bascules d'un toucher : bruitages, musique, vitesse, aide. Puis Défaire, Recommencer, Réglages, Accueil, Abandonner, et « Reprendre » au pouce.
+  - Réglages et Aide, ouverts depuis une partie, y reviennent (`retour()`).
+  - La fin de partie passe en écran plein : classement en icônes, « Rejouer », « Nouvelle carte », puis Revoir, Code (copié dans le presse-papiers) et Accueil.
+  - Une revue ouverte depuis la fin revient à la fin.
+- **Arbre B** : tiroir à trois onglets, Fer, Terre et Souffle. Chaque avancée montre :
+  - son icône et son nom ;
+  - son effet en icônes (`EffetAvancee`), avec l'avancée qu'elle exclut ;
+  - à droite, une coche, un verrou ou son prix.
+  - TalkBack lit le texte complet de l'effet.
+- **Une seule règle de fermeture**
+  - Les tiroirs se ferment par Retour, par un toucher sur le voile ou par la croix.
+  - `retourEnPartie()` gère le bouton Retour : il ferme dans l'ordre la confirmation, le combat, l'arbre, puis le menu. Sur la fin de partie, il ramène à l'accueil. Sinon, il ouvre le menu.
+- **Icônes à la place des mots** (`Pictos.kt`)
+  - `ValeurIcone` (« +1 » suivi de l'icône), `AvantApres` (« 7 ❤ → 6 »), `IconeNommee`, `Repetee`, `BoutonPicto`, `EnTete`.
+  - Les noms TalkBack sont dans `res/values/icones.xml`, repris des `icones.json` de S6 et S6.2. Un appui long les montre dans une bulle.
+  - Écrans touchés : barre du haut, fiche d'unité, combat, ville et cadeaux de croissance, exploiter, arbre, fin, carnet, nouvelle partie, réglages, revue (les glyphes ⏮ ◀ ▶ ⏭ sont remplacés par des icônes), aide.
+- **Corrections de l'audit**
+  - Bord à bord (`enableEdgeToEdge`), avec les marges des barres du système sur chaque écran.
+  - « Défaire » (un coup) et « Renoncer » (une attaque) remplacent les deux « Annuler ».
+  - Les boutons à contour vert sur bleu nuit ont disparu : retour en icône, et boutons aux couleurs `bouton` et `texte` du thème.
+  - Zones de toucher de 48 dp au moins.
+- Les lignes d'essai du menu (nuit, finir à ma place) sont en tête du tiroir, pour rester visibles à l'émulateur.
+- Script de l'émulateur : le carnet se trouve par « Carnet » et par « · ».
+- Tests : Kotlin et Rust verts. Captures regardées : accueil, nouvelle partie, unité, ville, combat, arbre, menu, fin, carnet, réglages, aide, revue.
+- Les 7 icônes redessinées ne sont pas encore copiées. L'essai n'est pas présenté : il attend l'accord de l'utilisateur sur les icônes.
+
 ## 2026-11-29 · D-43 : icônes de S6.2, aperçus dans les cinq thèmes
 
 Claude, session S1.

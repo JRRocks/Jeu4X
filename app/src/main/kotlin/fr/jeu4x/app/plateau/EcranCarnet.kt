@@ -3,6 +3,9 @@ package fr.jeu4x.app.plateau
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -36,15 +39,18 @@ import fr.jeu4x.app.R
 fun EcranCarnet(fiches: List<FichePartie>, surRevoir: (FichePartie) -> Unit, surRetour: () -> Unit, surExporter: () -> Unit = {}, surImporter: () -> Unit = {}) {
     val cs = MaterialTheme.colorScheme
     val noms = stringArrayResource(R.array.noms_clans)
-    Column(Modifier.fillMaxSize().background(cs.background).padding(16.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.carnet_titre), fontSize = 26.sp, fontWeight = FontWeight.SemiBold, color = cs.onBackground, modifier = Modifier.weight(1f))
-            OutlinedButton(colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface), onClick = surRetour) { Text(stringResource(R.string.menu_accueil)) }
+    Column(Modifier.fillMaxSize().background(cs.background).windowInsetsPadding(WindowInsets.safeDrawing).padding(16.dp)) {
+        EnTete(stringResource(R.string.carnet_titre), surRetour) {
+            BoutonPicto("icone_exporter", stringResource(R.string.carnet_exporter_court), actif = fiches.isNotEmpty(), etiquette = "carnet-exporter", surToucher = surExporter)
+            BoutonPicto("icone_importer", stringResource(R.string.carnet_importer_court), etiquette = "carnet-importer", surToucher = surImporter)
         }
         Spacer(Modifier.height(8.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface), onClick = surExporter, enabled = fiches.isNotEmpty(), modifier = Modifier.testTag("carnet-exporter")) { Text(stringResource(R.string.carnet_exporter)) }
-            OutlinedButton(colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface), onClick = surImporter, modifier = Modifier.testTag("carnet-importer")) { Text(stringResource(R.string.carnet_importer)) }
+        // Bilan du carnet en icônes (D-43) : victoires, défaites, nulles.
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            val humainGagne = { f: FichePartie -> f.gagnant >= 0 && f.sauvegarde.niveaux.getOrElse(f.gagnant) { 0 } < 0 }
+            ValeurIcone("${fiches.count(humainGagne)}", "icone_victoire", cs.onBackground)
+            ValeurIcone("${fiches.count { it.gagnant >= 0 && !humainGagne(it) || it.gagnant == -2 }}", "icone_defaite", cs.onBackground)
+            ValeurIcone("${fiches.count { it.gagnant == -1 }}", "icone_nulle", cs.onBackground)
         }
         Spacer(Modifier.height(12.dp))
         if (fiches.isEmpty()) Text(stringResource(R.string.carnet_vide), fontSize = 15.sp, color = cs.onBackground)
@@ -63,9 +69,18 @@ fun EcranCarnet(fiches: List<FichePartie>, surRevoir: (FichePartie) -> Unit, sur
                     Modifier.fillMaxWidth().background(cs.surface, RoundedCornerShape(16.dp)).clickable { surRevoir(f) }
                         .padding(14.dp).testTag("fiche-${f.id}"),
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Icone(
+                            when {
+                                f.gagnant == -2 -> "icone_abandon"
+                                f.gagnant < 0 -> "icone_nulle"
+                                s.niveaux.getOrElse(f.gagnant) { 0 } < 0 -> "icone_victoire"
+                                else -> "icone_defaite"
+                            }, 30.dp,
+                        )
                         Text(resultat, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = cs.onSurface, modifier = Modifier.weight(1f))
-                        Text(stringResource(R.string.carnet_tours, f.tours), fontSize = 14.sp, color = cs.onSurface)
+                        if (f.mode == "defi") IconeNommee("icone_defi", 22.dp)
+                        ValeurIcone("${f.tours}", "icone_tour", cs.onSurface)
                     }
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         s.clans.forEachIndexed { j, c ->
@@ -74,7 +89,7 @@ fun EcranCarnet(fiches: List<FichePartie>, surRevoir: (FichePartie) -> Unit, sur
                         }
                     }
                     Text(
-                        f.date + " · " + (if (f.mode == "defi") stringResource(R.string.accueil_defi) + " · " else "") + CodeCarte.coder(s.graine, s.clans.size),
+                        f.date + " · " + CodeCarte.coder(s.graine, s.clans.size),
                         fontSize = 12.sp, color = cs.onSurface.copy(alpha = 0.7f),
                     )
                 }

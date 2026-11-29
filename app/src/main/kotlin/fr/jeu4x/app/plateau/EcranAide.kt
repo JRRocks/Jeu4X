@@ -2,6 +2,10 @@ package fr.jeu4x.app.plateau
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -55,11 +59,8 @@ fun EcranAide(surGuidee: () -> Unit, surFermer: () -> Unit) {
     val cs = MaterialTheme.colorScheme
     var page by remember { mutableIntStateOf(0) }
     val (titre, texte) = PAGES[page]
-    Column(Modifier.fillMaxSize().background(cs.background).padding(16.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.aide_titre), fontSize = 26.sp, fontWeight = FontWeight.SemiBold, color = cs.onBackground, modifier = Modifier.weight(1f))
-            OutlinedButton(colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface), onClick = surFermer) { Text(stringResource(R.string.aide_fermer)) }
-        }
+    Column(Modifier.fillMaxSize().background(cs.background).windowInsetsPadding(WindowInsets.safeDrawing).padding(16.dp)) {
+        EnTete(stringResource(R.string.aide_titre), surFermer)
         Spacer(Modifier.height(12.dp))
         Column(
             Modifier.weight(1f).fillMaxWidth().background(cs.surface, RoundedCornerShape(20.dp)).verticalScroll(rememberScrollState()).padding(20.dp),
@@ -71,12 +72,14 @@ fun EcranAide(surGuidee: () -> Unit, surFermer: () -> Unit) {
         }
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            OutlinedButton(colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface), onClick = { page-- }, enabled = page > 0, modifier = Modifier.weight(1f).height(52.dp)) { Text(stringResource(R.string.aide_precedent)) }
-            Button(onClick = { page++ }, enabled = page < PAGES.size - 1, modifier = Modifier.weight(1f).height(52.dp).testTag("aide-suivant")) { Text(stringResource(R.string.aide_suivant)) }
+            BoutonPicto("icone_coup_precedent", stringResource(R.string.aide_precedent), Modifier.weight(1f), actif = page > 0) { page-- }
+            BoutonPicto("icone_coup_suivant", stringResource(R.string.aide_suivant), Modifier.weight(1f), actif = page < PAGES.size - 1, etiquette = "aide-suivant") { page++ }
         }
         Spacer(Modifier.height(8.dp))
-        Button(onClick = surGuidee, modifier = Modifier.fillMaxWidth().height(56.dp).testTag("guidee"), shape = RoundedCornerShape(28.dp)) {
-            Text(stringResource(R.string.aide_lancer_guidee), fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+        Button(onClick = surGuidee, modifier = Modifier.fillMaxWidth().height(56.dp).testTag("guidee"), shape = forme(28.dp)) {
+            Icone("icone_jouer", 26.dp)
+            androidx.compose.foundation.layout.Spacer(Modifier.width(8.dp))
+            Text(libelle(stringResource(R.string.aide_lancer_guidee)), fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
         }
     }
 }

@@ -10,6 +10,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -44,23 +50,31 @@ fun EcranReglages(
     themes: List<ThemeVisuel> = emptyList(), themeActuel: String = "",
 ) {
     val cs = MaterialTheme.colorScheme
-    Column(Modifier.fillMaxSize().background(cs.background).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.reglages_titre), fontSize = 26.sp, fontWeight = FontWeight.SemiBold, color = cs.onBackground, modifier = Modifier.weight(1f))
-            OutlinedButton(colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface), onClick = surRetour) { Text(stringResource(R.string.menu_accueil)) }
-        }
+    Column(Modifier.fillMaxSize().background(cs.background).windowInsetsPadding(WindowInsets.safeDrawing).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        EnTete(stringResource(R.string.reglages_titre), surRetour)
         Column(Modifier.fillMaxWidth().background(cs.surface, RoundedCornerShape(16.dp)).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Interrupteur(stringResource(R.string.reglages_bruitages), p.bruitages, "bruitages") { surChanger(p.copy(bruitages = it)) }
-            Interrupteur(stringResource(R.string.reglages_musique), p.musique, "musique") { surChanger(p.copy(musique = it)) }
-            Interrupteur(stringResource(R.string.reglages_animations), p.animations, "animations") { surChanger(p.copy(animations = it)) }
-            Text(stringResource(R.string.reglages_vitesse), fontSize = 16.sp, color = cs.onSurface)
+            Interrupteur("icone_bruitages", stringResource(R.string.reglages_bruitages), p.bruitages, "bruitages") { surChanger(p.copy(bruitages = it)) }
+            Interrupteur("icone_musique", stringResource(R.string.reglages_musique), p.musique, "musique") { surChanger(p.copy(musique = it)) }
+            Interrupteur("icone_animations", stringResource(R.string.reglages_animations), p.animations, "animations") { surChanger(p.copy(animations = it)) }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Icone("icone_vitesse", 28.dp)
+                Text(stringResource(R.string.reglages_vitesse), fontSize = 16.sp, color = cs.onSurface)
+            }
+            // La vitesse en une, deux ou trois icônes (D-43) ; le mot se lit avec TalkBack.
             val vitesses = stringArrayResource(R.array.vitesses)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                for (v in 0..2) FilterChip(selected = p.vitesse == v, onClick = { surChanger(p.copy(vitesse = v)) }, label = { Text(vitesses[v]) }, modifier = Modifier.testTag("vitesse-$v"))
+                for (v in 0..2) FilterChip(
+                    selected = p.vitesse == v, onClick = { surChanger(p.copy(vitesse = v)) },
+                    label = { Repetee("icone_vitesse", v + 1) },
+                    modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = vitesses[v] }.testTag("vitesse-$v"),
+                )
             }
         }
         if (themes.size > 1) {
-            Text(stringResource(R.string.reglages_theme), fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = cs.onBackground)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Icone("icone_theme", 28.dp)
+                Text(stringResource(R.string.reglages_theme), fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = cs.onBackground)
+            }
             for (ligne in themes.chunked(2)) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 for (t in ligne) CarteTheme(t, t.id == themeActuel, Modifier.weight(1f)) { surChanger(p.copy(theme = t.id)) }
                 if (ligne.size == 1) Spacer(Modifier.weight(1f))
@@ -74,8 +88,9 @@ fun EcranReglages(
 }
 
 @Composable
-private fun Interrupteur(texte: String, valeur: Boolean, etiquette: String, surChanger: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+private fun Interrupteur(icone: String, texte: String, valeur: Boolean, etiquette: String, surChanger: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Icone(icone, 28.dp)
         Text(texte, fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
         Switch(checked = valeur, onCheckedChange = surChanger, modifier = Modifier.testTag(etiquette))
     }

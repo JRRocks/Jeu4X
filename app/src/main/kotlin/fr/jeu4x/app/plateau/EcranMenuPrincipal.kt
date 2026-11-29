@@ -28,34 +28,41 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.jeu4x.app.BuildConfig
 import fr.jeu4x.app.R
-
-/** Une entrée de l'accueil : texte, étiquette de test et action. */
-data class EntreeAccueil(val texte: Int, val etiquette: String, val action: () -> Unit, val variante: Pair<Int, Int>? = null)
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 
 /**
- * Accueil du jeu : « Continuer » si une partie est sauvegardée, puis les autres entrées.
- * Fond kraft de jour, encre de nuit (guide de S6, § 2).
+ * Une entrée de l'accueil : texte, étiquette de test, action, icône (D-43). `rangee` : petite entrée
+ * de la rangée du bas (carnet, aide, réglages), une icône et un mot.
+ */
+data class EntreeAccueil(
+    val texte: Int, val etiquette: String, val action: () -> Unit, val variante: Pair<Int, Int>? = null,
+    val icone: String = "icone_jouer", val rangee: Boolean = false,
+)
+
+/**
+ * Accueil du jeu (D-44, navigation A) : « Continuer » si une partie est sauvegardée, « Nouvelle partie »,
+ * « Défi du jour », puis une rangée d'icônes : carnet, aide, réglages.
  */
 @Composable
 fun EcranMenuPrincipal(reprise: Boolean, surContinuer: () -> Unit, entrees: List<EntreeAccueil>) {
     val nuit = isSystemInDarkTheme()
-    // Couleurs du thème en cours (D-41) : ciel ou table, encre sur le fond, bouton principal, cartes.
     val h = LocalHabillage.current
     val c = h.couleurs(nuit)
     val encre = c.texteSurFond
-    val principal = c.accent
-    val surPrincipal = c.surAccent
-    val carte = c.panneau
     Column(
         Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(c.fondHaut, c.fondBas)))
-            .verticalScroll(rememberScrollState()).padding(24.dp),
+            .windowInsetsPadding(WindowInsets.safeDrawing)
+            .verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Spacer(Modifier.height(16.dp))
-        Text(stringResource(R.string.app_name), fontSize = 40.sp, fontWeight = FontWeight.SemiBold, color = encre)
+        Spacer(Modifier.height(8.dp))
+        Text(stringResource(R.string.app_name), fontSize = 40.sp, fontWeight = FontWeight.SemiBold, color = encre, fontFamily = h.policeTitre)
         Text(stringResource(R.string.accueil_sous_titre), fontSize = 14.sp, color = encre)
-        // Décor de S6 (guide pouce-3d § 3), sur la couleur de table.
         val contexte = androidx.compose.ui.platform.LocalContext.current
         val decor = androidx.compose.runtime.remember(nuit) {
             runCatching {
@@ -64,36 +71,34 @@ fun EcranMenuPrincipal(reprise: Boolean, surContinuer: () -> Unit, entrees: List
         }
         if (decor != null) androidx.compose.foundation.Image(
             decor, contentDescription = null,
-            modifier = Modifier.fillMaxWidth().height(260.dp),
+            modifier = Modifier.fillMaxWidth().height(220.dp),
             contentScale = androidx.compose.ui.layout.ContentScale.Fit,
         )
+        val grandes = entrees.filter { !it.rangee }
+        if (reprise) Grand(stringResource(R.string.accueil_continuer), "icone_jouer", true, "continuer", surContinuer)
+        grandes.forEachIndexed { k, e ->
+            Grand(e.variante?.let { (r, n) -> stringResource(r, n) } ?: stringResource(e.texte), e.icone, k == 0 && !reprise, e.etiquette, e.action)
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            for (e in entrees.filter { it.rangee }) BoutonPicto(e.icone, stringResource(e.texte), Modifier.weight(1f).height(72.dp), etiquette = e.etiquette, surToucher = e.action)
+        }
         Spacer(Modifier.height(8.dp))
-        if (reprise) {
-            Button(
-                onClick = surContinuer,
-                modifier = Modifier.fillMaxWidth().height(56.dp).testTag("continuer"),
-                shape = forme(28.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = principal, contentColor = surPrincipal),
-            ) { Text(libelle(stringResource(R.string.accueil_continuer)), fontSize = 18.sp, fontWeight = FontWeight.Bold) }
-        }
-        entrees.forEachIndexed { k, e ->
-            if (k == 0 && !reprise) {
-                Button(
-                    onClick = e.action,
-                    modifier = Modifier.fillMaxWidth().height(56.dp).testTag(e.etiquette),
-                    shape = forme(28.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = principal, contentColor = surPrincipal),
-                ) { Text(libelle(stringResource(e.texte)), fontSize = 18.sp, fontWeight = FontWeight.Bold) }
-            } else {
-                OutlinedButton(
-                    onClick = e.action,
-                    modifier = Modifier.fillMaxWidth().height(52.dp).testTag(e.etiquette),
-                    shape = forme(26.dp),
-                    colors = ButtonDefaults.outlinedButtonColors(containerColor = carte, contentColor = c.texte),
-                ) { Text(e.variante?.let { (r, n) -> stringResource(r, n) } ?: stringResource(e.texte), fontSize = 16.sp) }
-            }
-        }
-        Spacer(Modifier.height(16.dp))
         Text(stringResource(R.string.accueil_version, BuildConfig.VERSION_NAME), fontSize = 12.sp, color = encre.copy(alpha = 0.7f))
+    }
+}
+
+/** Grande entrée de l'accueil : une icône et le mot ; la première est à la couleur d'accent. */
+@Composable
+private fun Grand(texte: String, icone: String, principal: Boolean, etiquette: String, action: () -> Unit) {
+    val c = LocalHabillage.current.couleurs(isSystemInDarkTheme())
+    Button(
+        onClick = action,
+        modifier = Modifier.fillMaxWidth().height(if (principal) 58.dp else 52.dp).testTag(etiquette),
+        shape = forme(28.dp),
+        colors = ButtonDefaults.buttonColors(containerColor = if (principal) c.accent else c.bouton, contentColor = if (principal) c.surAccent else c.texte),
+    ) {
+        Icone(icone, 26.dp)
+        Spacer(Modifier.width(10.dp))
+        Text(libelle(texte), fontSize = if (principal) 19.sp else 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
     }
 }
