@@ -4,6 +4,14 @@
 
 ---
 
+## 2026-11-29 · Mot « étoiles » retiré de la liste des sons (D-03)
+
+- **Auteur** : Claude, session S5
+- **Réalisé** : relevé par S1 : l'usage de `bouton_refus` parlait d'« étoiles », la monnaie d'un autre jeu ; remplacé par « vivres », la ressource de Jeu4X, dans `fabrique_sons.py` et `sons.json`. Aucun son n'a changé.
+- **Vérifications** : plus aucune « étoile » dans `audio/` ; contrôle `depot-public`.
+
+---
+
 ## 2026-11-29 · Son « recherche » ajouté à la demande de S1
 
 - **Auteur** : Claude, session S5

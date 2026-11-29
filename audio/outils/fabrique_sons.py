@@ -414,7 +414,7 @@ def sfx_defaite(rng):
 SFX = {
     "bouton": (sfx_bouton, "Toucher un bouton ou un élément de menu", 0.5),
     "bouton_retour": (sfx_bouton_retour, "Retour, fermer un panneau", 0.5),
-    "bouton_refus": (sfx_bouton_refus, "Action impossible (case hors de portée, pas assez d'étoiles…)", 0.6),
+    "bouton_refus": (sfx_bouton_refus, "Action impossible (case hors de portée, pas assez de vivres…)", 0.6),
     "unite_selection": (sfx_unite_selection, "Choisir une unité", 0.7),
     "unite_deplacement": (sfx_unite_deplacement, "Une unité se déplace", 0.6),
     "unite_attaque": (sfx_unite_attaque, "Une unité attaque", 0.8),
