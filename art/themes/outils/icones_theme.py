@@ -13,6 +13,8 @@ import bpy  # noqa: E402,F401
 import lib  # noqa: E402
 from icones import ICONES  # noqa: E402
 import habillage as H  # noqa: E402
+import icones_menus as IM  # noqa: E402
+from noms_icones import NOMS  # noqa: E402
 from PIL import Image, ImageFilter  # noqa: E402
 
 
@@ -32,6 +34,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--theme', required=True)
     ap.add_argument('--taille', type=int, default=96)
+    ap.add_argument('--seul', default='')
     o = ap.parse_args(argv)
     spec = importlib.util.spec_from_file_location('style', os.path.join(ICI, '..', o.theme, 'style.py'))
     mod = importlib.util.module_from_spec(spec)
@@ -41,12 +44,20 @@ def main():
     p.update(st.get('pal', {}))
     d = os.path.join(ICI, '..', o.theme, 'icones', str(o.taille))
     os.makedirs(d, exist_ok=True)
+    IM._PAL.clear()
+    IM._PAL.update(p)
+    toutes = dict(ICONES)
+    toutes.update(IM.ICONES_MENUS)   # nouvelles icônes des menus (D-43) et les sept redessinées
+    noms = dict(NOMS)
+    noms.update(IM.NOMS_MENUS)
     faits = []
-    for nom, fn in ICONES.items():
+    for nom, fn in toutes.items():
+        if o.seul and nom not in o.seul.split(','):
+            continue
         sc = lib.nouvelle_scene()
         cam = lib.regler(sc, o.taille, 'facettes', 32)
         sc.render.resolution_y = o.taille
-        fn(p)
+        fn() if nom in IM.ICONES_MENUS else fn(p)
         H.formes({'forme': {k: v for k, v in st.get('forme', {}).items() if k in ('biseau', 'segments')}})
         H.matieres(st, 'jour')
         H.lumiere(sc, cam, dict(st, lumiere=dict(st.get('lumiere', {}), dir=(-0.35, -1.0, 1.55))), 'jour')
@@ -57,8 +68,11 @@ def main():
         os.remove(png)
         faits.append(nom)
         print('ok', nom, flush=True)
+    if o.seul:
+        return
     with open(os.path.join(d, 'icones.json'), 'w', encoding='utf-8') as f:
-        json.dump({'theme': o.theme, 'taille': o.taille, 'format': 'webp sans perte', 'icones': faits}, f, ensure_ascii=False, indent=1)
+        json.dump({'theme': o.theme, 'taille': o.taille, 'format': 'webp sans perte', 'icones': faits,
+                   'noms': {n: noms[n] for n in faits}, 'note_noms': 'Nom lu par TalkBack et montré par appui long.'}, f, ensure_ascii=False, indent=1)
 
 
 main()

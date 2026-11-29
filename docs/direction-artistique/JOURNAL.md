@@ -2,6 +2,14 @@
 
 > Entrée la plus récente en haut. Gabarit de `docs/JOURNAL.md`.
 
+## 2026-11-29 · D-43 : icônes des menus pour Jouet de bois et Miniature dorée
+
+- **Auteur** : Claude, session S6
+- **Réalisé** : d'après l'inventaire de S1 (s1-environnement 070390d, `docs/environnement/d43/inventaire-icones.md`) : les 62 icônes nouvelles et les 7 redessinées (annuler, menu, renvoyer, prendre, défense, rechercher, produire), dans les deux thèmes, 96 px, WebP sans perte, dans `icones/96/` ; `icones.json` porte maintenant le nom TalkBack de chacune des 117 icônes. Pictogrammes en relief (traits épais et aplats extrudés, tournés vers la caméra), deux couleurs au plus, dans la matière du thème (veine du bois et biseau pour Jouet de bois, lumière dorée pour Miniature dorée) ; terrains, brume et ruine repris des modèles du plateau. Outils : `art/themes/outils/icones_menus.py`, `planche_icones.py`. Planches `planche-icones.png` (panneau clair puis sombre, 96 px et 24 dp).
+- **Choix faits seul** : la forme de chaque pictogramme (cadran pour le tour, cœur pour la vie, épée droite pour l'attaque, pointillés et cible pour la portée, fiole pour rechercher, pion et plus pour produire, tour crénelée pour prendre, pion qui s'en va pour renvoyer, trois barres pour le menu) ; « précédent » par miroir de « suivant », comme le prévoit l'inventaire.
+- **Vérifié** : planches regardées aux deux tailles et sur les deux panneaux. Non vérifié : à 24 dp sur un vrai téléphone.
+- **Prochaine étape** : intégration par S1 après les aperçus de Voxel et Art déco.
+
 ## 2026-11-29 · Thèmes intégrés par S1 (essai 0.1.56)
 
 - **Auteur** : Claude, session S6
