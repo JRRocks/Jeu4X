@@ -2,6 +2,17 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-11-29 · D-43 : début (Impeccable, PRODUCT.md, audit)
+
+Claude, session S1.
+
+- `main` fusionnée (de109ef) : la mission D-43 est arrivée.
+- Impeccable : dépôt `pbakaus/impeccable`, commit 89dd7ea1627fa5a68fc528212293fa9e46ee8972, skill 4.12.0, licence Apache-2.0.
+  - La copie dans `~/.claude/skills/` a été refusée par le garde-fou de la session. Je lis les fichiers du skill dans un dossier de travail hors du dépôt, comme la mission le prévoit dans ce cas.
+  - Son exécutable (`scripts/impeccable`) n'est pas lancé : il télécharge un binaire.
+- `PRODUCT.md` à la racine, avec `## Platform` à `android`. Il est écrit à partir des faits du projet (CLAUDE.md, décisions).
+- Audit et inventaire des textes à remplacer par des icônes : en cours.
+
 ## 2026-11-29 · Essai 0.1.57 : finitions des thèmes, tout vert
 
 Claude, session S1.
