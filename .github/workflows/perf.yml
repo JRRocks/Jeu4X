@@ -1,0 +1,81 @@
+name: Banc de mesure (S7)
+
+# APK de mesure fr.jeu4x.banc (outils/perf/banc) : compilé, essayé à l'émulateur, publié en pré-version
+# banc-0.<n> avec le résultat de l'émulateur et les captures. Déclenché seulement par la branche de S7.
+on:
+  push:
+    branches: [s7-performances]
+    paths:
+      - "outils/perf/**"
+      - ".github/workflows/perf.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: perf-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  banc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      BANC_VERSION_CODE: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Compiler l'APK de mesure
+        working-directory: outils/perf/banc
+        run: |
+          set -euo pipefail
+          ../../../gradlew --no-daemon -q assembleRelease
+          mv build/outputs/apk/release/Jeu4XBanc-release.apk "build/Jeu4X-banc.0.${BANC_VERSION_CODE}.apk"
+          ls -l build/*.apk
+
+      - name: Activer KVM pour l'émulateur
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Essai à l'émulateur
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: bash outils/perf/essai-banc.sh outils/perf/banc/build/Jeu4X-banc.0.${{ env.BANC_VERSION_CODE }}.apk outils/perf/banc/build/emulateur 12
+
+      - name: Garder l'APK et l'essai dans l'exécution
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Jeu4X-banc-0.${{ env.BANC_VERSION_CODE }}
+          path: |
+            outils/perf/banc/build/*.apk
+            outils/perf/banc/build/emulateur/
+          retention-days: 30
+          if-no-files-found: ignore
+
+      - name: Publier en pré-version
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          nom="0.${BANC_VERSION_CODE}"
+          d=outils/perf/banc/build
+          for i in 1 2 3 4 5 6; do mv "$d/emulateur/capture-$i.png" "$d/emulateur/Jeu4X-banc.$nom.emulateur-$i.png"; done
+          mv "$d/emulateur/resultats-emulateur.txt" "$d/emulateur/Jeu4X-banc.$nom.emulateur.txt"
+          gh release create "banc-$nom" "$d/Jeu4X-banc.$nom.apk" "$d"/emulateur/Jeu4X-banc.$nom.emulateur* \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title "Jeu4X banc $nom" \
+            --notes "APK de mesure (fr.jeu4x.banc), branche ${GITHUB_REF_NAME}, commit ${GITHUB_SHA::7}. S'installe à côté du jeu. 1. Débrancher le chargeur. 2. Lancer, poser le téléphone 3 minutes. 3. Copier les résultats. Les chiffres de l'émulateur (fichier .txt) n'ont pas de vraie carte graphique."
+          cat "$d/emulateur/Jeu4X-banc.$nom.emulateur.txt" >> "$GITHUB_STEP_SUMMARY"

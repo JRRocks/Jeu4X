@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nom">Jeu4X banc</string>
+    <string name="intro">Banc de mesure de Jeu4X (S7).\n\n1. Débranchez le chargeur.\n2. Touchez « Lancer » et posez le téléphone, écran allumé, pendant 3 minutes.\n3. Touchez « Copier » et collez le texte à la session maître.</string>
+    <string name="lancer">Lancer</string>
+    <string name="copier">Copier les résultats</string>
+    <string name="copie">Résultats copiés</string>
+    <string name="en_cours">Mesure %1$d sur %2$d : %3$s (%4$d s)</string>
+    <string name="fini">Terminé. Touchez « Copier les résultats ».</string>
+    <string name="secteur">Le chargeur est branché : la consommation ne sera pas mesurée. Débranchez-le si possible.</string>
+</resources>
