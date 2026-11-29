@@ -36,6 +36,8 @@ Poser les fondations d'un jeu de stratégie 4X original pour Android : un platea
 | P6.7 | Produire les thèmes Jouet de bois et Miniature dorée (D-41) | Une planche de toutes les pièces, de jour et de nuit, pour chaque thème | S6 | ✅ Jouet de bois et Miniature dorée, 1b9fe6a (`s6-direction-artistique`) |
 | P1.8 | Le jeu en Voxel, et une application prête pour plusieurs thèmes (D-41) | Sur l'essai : plateau, unités, villes et interface en Voxel, de jour, de nuit et en mode sombre | S1 | 📱 essai 0.1.57 (22,8 Mo) : Voxel par défaut et finitions des cinq thèmes, vert à l'émulateur ; à voir sur le téléphone (R19, R21, R22) |
 | P1.9 | Choisir son thème dans le jeu (D-41) | Des aperçus avec variantes, le « oui » de l'utilisateur, puis le choix du thème sur l'essai | S1 | 📱 essai 0.1.57 : rubrique « Thème » des Réglages, choix gardé après relance (émulateur) ; à toucher sur le téléphone (R20) |
+| P1.10 | Navigation des menus et menus en jeu, avec Impeccable ; des icônes à la place des mots (D-43) | Des aperçus avant et après, avec variantes ; le « oui » de l'utilisateur ; puis un essai | S1 | 🔄 audit et aperçus |
+| P6.8 | Les icônes des menus dans chacun des cinq thèmes (D-43) | Une planche des nouvelles icônes par thème, sur fond clair et sombre | S6, S6.2 | ⬜ attend l'inventaire de S1 |
 | P0.1 | Tri des idées avec l'utilisateur, sur une page à cocher (D-13) | Le retenu entre dans les décisions et le plan, le reste dans `docs/idees-futur.md` | maître | ✅ D-22, détail dans `docs/TRI.md` |
 
 ## À vérifier sur le téléphone

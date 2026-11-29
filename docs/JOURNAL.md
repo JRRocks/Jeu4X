@@ -22,6 +22,23 @@ Gabarit :
 
 ---
 
+## 2026-11-29 · Menus : navigation, menus en jeu et icônes, avec Impeccable
+
+- **Auteur** : Claude, session maître
+- **Branche et commit** : `main`
+- **Objectif** : lancer la demande de l'utilisateur sur les menus (D-43).
+- **Réalisé** :
+  - Impeccable vérifié sur son site et son dépôt : skills de conception d'interface pour agents, par Paul Bakaus, licence Apache-2.0 ; prise en charge d'Android (Material 3) par `## Platform` dans `PRODUCT.md` ; `audit` lit le code Compose ; le détecteur automatique et le mode en direct ne marchent que pour le web ;
+  - missions : S1 fait l'audit et les aperçus, avant et après, avec variantes ; S6.2 et S6 dessinent les icônes manquantes dans leurs thèmes, sur l'inventaire de S1 ;
+  - Impeccable est installé dans chaque session, pas dans le dépôt.
+- **Décisions** : D-43.
+- **Vérifications** : sans objet (organisation).
+- **Non vérifié sur téléphone** : rien de nouveau ; l'essai 0.1.57 attend les retours de l'utilisateur.
+- **Problèmes et dette** : rien de nouveau.
+- **Prochaine étape** : les aperçus de S1, présentés à l'utilisateur avant tout code.
+
+---
+
 ## 2026-11-29 · Essai 0.1.57 : finitions des thèmes
 
 - **Auteur** : Claude, session maître

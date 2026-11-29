@@ -49,3 +49,30 @@ L'utilisateur a validé l'essai 0.1.48 (16 points bons sur 16) et choisi un nouv
 2. **Aperçu d'abord** : le choix du thème est un nouvel élément visible. Fais deux ou trois variantes (par exemple dans les Réglages, sur l'accueil, au lancement d'une partie), en captures de l'application, avant et après, et envoie-les à la session maître. Ne code pas ce choix avant le « oui » de l'utilisateur.
 3. **Voxel** : dès que S6.2 livre `art/themes/voxel/`, fais-en l'allure du jeu, à la place des sprites actuels. Version d'essai comme d'habitude : tests, émulateur, captures de jour, de nuit et en mode sombre. Rapport à la session maître avec le lien.
 4. Les autres thèmes arriveront de S6 et S6.2 au fil de l'eau : ils entreront dans le choix du thème une fois celui-ci validé.
+
+## Mission : la navigation des menus et les menus en jeu, avec Impeccable (2026-11-29, D-43)
+
+L'utilisateur demande de retravailler :
+1. **la navigation entre les menus** : accueil, nouvelle partie, Réglages, carnet, défi du jour, spectateur, comment jouer, fin de partie ;
+2. **les menus en jeu** : arbre d'évolution, panneaux de ville, d'unité et de combat, barre du haut ;
+3. **partout, des icônes à la place des mots chaque fois que c'est possible** : « +1 de vision » devient « +1 » suivi de l'icône de la vision. L'icône est dessinée dans la matière de chaque thème : pas d'émoji.
+
+**Outil : les skills d'Impeccable** (https://impeccable.style, dépôt `pbakaus/impeccable`, licence Apache-2.0).
+- Installe-les pour ta session, pas dans le dépôt : copie `.claude/skills/impeccable` du dépôt d'Impeccable, à un commit fixé que tu notes au journal, dans `~/.claude/skills/`. Si la commande `/impeccable` n'apparaît pas sans redémarrage, lis directement les fichiers du skill et suis-les.
+- `/impeccable init` écrit `PRODUCT.md` : mets `## Platform` à `android` (Material 3, Compose). Tu peux créer `PRODUCT.md` et `DESIGN.md` à la racine du dépôt.
+- Commandes utiles : `shape` (l'expérience avant le code), `critique` et `audit` (leur version native lit le code Compose), `layout`, `distill`, `clarify`, `typeset`, `harden`, `adapt`, `polish`.
+
+**Étapes :**
+1. **Audit.** `critique` et `audit` de tous les écrans et menus actuels. Fais l'inventaire de tous les textes qui peuvent devenir une icône : vision, déplacement, attaque, défense, vie, vivres, production, savoir, etc. Envoie cet inventaire directement à S6.2 (Voxel, Art déco, Faïence) et à S6 (Jouet de bois, Miniature dorée) : elles dessinent les icônes manquantes dans chaque thème.
+2. **Aperçus d'abord.**
+   - La carte de la navigation, avant et après.
+   - Les écrans clés, avant et après, avec deux ou trois variantes là où un choix existe : accueil, nouvelle partie, Réglages, carnet, arbre d'évolution, panneau de ville, panneau d'unité, annonce de combat.
+   - Les icônes dans au moins deux thèmes : Voxel et Art déco.
+   - Ce sont des captures de l'application (Compose) ; aucun code n'est livré à ce stade. Envoie-les à la session maître et attends le « oui » de l'utilisateur.
+3. **Après le « oui »** : code, tests, version d'essai, captures de chaque thème.
+
+**Règles :**
+- Tout reste lisible sur un petit écran.
+- Une icône seule doit rester compréhensible : son nom s'entend avec TalkBack et s'affiche par un appui long.
+- Contrastes WCAG.
+- Rien ne change dans les règles du jeu.
