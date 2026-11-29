@@ -218,6 +218,7 @@
   },
   "formes": {
     "rayon_coins": 0,
+    "biseau": false,
     "_detail": {
       "pans_coupes": {
         "panneau": 11,
