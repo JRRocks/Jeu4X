@@ -22,6 +22,25 @@ Gabarit :
 
 ---
 
+## 2026-11-29 · Essai 0.1.64 : les nouveaux menus
+
+- **Auteur** : Claude, session maître
+- **Branche et commit** : `s1-environnement` 3141fa8 ; pré-version `essai-0.1.64`, exécution 64 de la CI
+- **Objectif** : vérifier et présenter l'essai des menus (D-43 à D-45).
+- **Réalisé** :
+  - navigation A : accueil réduit, le spectateur devient « Regarder » dans Nouvelle partie, menu en jeu en tiroir du bas (bruitages, musique, vitesse, aide d'un toucher), fin de partie en plein écran ;
+  - arbre à onglets Fer, Terre et Souffle, effets en icônes, avancées exclues, coche, verrou ou prix ;
+  - une seule règle de fermeture (Retour, voile, croix) ;
+  - icônes à la place des mots partout, nom lu par TalkBack et affiché par un appui long ;
+  - corrections de l'audit : bord à bord d'Android 15, « Défaire » et « Renoncer » au lieu des deux « Annuler », plus de vert sur bleu nuit, zones de toucher de 48 dp au moins.
+- **Décisions** : aucune nouvelle.
+- **Vérifications** : exécution 64 verte ; APK de 24 645 655 octets, même certificat que 0.1.48 ; résumé de l'émulateur tout vert (IA difficile : 103 ms au pire) ; trente captures regardées (cinq thèmes × accueil, ville, combat, arbre, menu, fin).
+- **Non vérifié sur téléphone** : R23 à R25 (gestes des tiroirs, appui long et TalkBack, bord à bord), avec R19 à R22 et R18 toujours en attente.
+- **Problèmes et dette** : l'APK est à 24,6 Mo pour 25 au plus : il faudra alléger avant d'ajouter des images.
+- **Prochaine étape** : les retours de l'utilisateur sur l'essai.
+
+---
+
 ## 2026-11-29 · Menus : les icônes des cinq thèmes validées
 
 - **Auteur** : Claude, session maître
