@@ -2,6 +2,32 @@
 
 > Entrée la plus récente en haut. Gabarit de `docs/JOURNAL.md`.
 
+## 2026-11-29 · Icônes des trois thèmes
+
+- **Agent** : Claude, session S6.2.
+- **Demande** : de la session maître, faire les icônes de l'interface dans la matière de chaque thème, avec les mêmes noms qu'`art/icones/`. Prévenir S1 dès que les icônes Voxel sont poussées.
+- **Réalisé** :
+  - 55 icônes par thème, en WebP sans perte de 96 px (la taille que S1 emploie), avec leur `icones.json`.
+  - Voxel : les modèles d'`art/blender/icones.py` sont passés en voxels de 20 cubes de large (`icones_voxel.py`). Poussées au commit 2c7e5ae ; S1 prévenue directement.
+  - Art déco et Faïence : les mêmes modèles, habillés de la matière du thème (`icones_lisses.py`). Liseré bleu nuit pour Art déco, cobalt pour Faïence.
+  - Poids : 0,4 Mo par thème, soit 1,2 Mo pour les trois.
+  - Planches : `themes/<thème>-icones.png`.
+- **Vérifié** : planches relues sur fond clair et sur fond sombre.
+- **Non vérifié** : intégration et téléphone.
+
+## 2026-11-29 · Thème Faïence produit : mission 2 terminée (D-41)
+
+- **Agent** : Claude, session S6.2.
+- **Réalisé** :
+  - `art/themes/faience/` : 86 sprites de jour et 86 de nuit en WebP sans perte de 192 px, avec `sprites.json`, `theme.json`, `README.md` et `scripts/faience.py`.
+  - Le thème réutilise les modèles et le rendu d'Art déco (`formes.py`, `rendu.py --theme faience`). Matière en émail verni ; socle blanc à bande de cobalt, dessus d'émail coloré ; fleurs peintes, arbres à bouton d'or.
+  - Retouche de contraste : le gain du tour passe de l'or clair de l'aperçu (2,4:1) à un or foncé (6,4:1) de jour.
+  - Poids : 1,5 Mo pour le jour et la nuit.
+  - Planche : `themes/faience-planche.png`.
+- **Vérifié** : planche de jour et de nuit relue, et petit plateau monté avec les sprites.
+- **Non vérifié** : intégration et téléphone.
+- **Reste** : aucun thème n'a encore de jeu d'icônes à lui ; les `theme.json` gardent `art/icones/`, recolorées.
+
 ## 2026-11-29 · Thème Art déco produit (D-41)
 
 - **Agent** : Claude, session S6.2.

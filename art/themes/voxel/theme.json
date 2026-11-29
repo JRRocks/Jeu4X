@@ -5,76 +5,198 @@
   "unite": "dp ; les mesures en px des aperçus (1080 de large) sont divisées par 2,625",
   "police": {
     "famille": "Chakra Petch",
-    "graisses": [600, 700],
+    "graisses": [
+      600,
+      700
+    ],
     "licence": "SIL Open Font License 1.1",
     "origine": "https://fonts.google.com/specimen/Chakra+Petch",
     "repli": "sans-serif",
-    "tailles_sp": { "consigne": 18, "bouton": 14, "fin_du_tour": 28, "tour_libelle": 12, "tour_numero": 32, "ressource": 24, "ressource_gain": 13, "puce": 13 },
-    "majuscules": ["tour_libelle", "bouton", "fin_du_tour"],
+    "tailles_sp": {
+      "consigne": 18,
+      "bouton": 14,
+      "fin_du_tour": 28,
+      "tour_libelle": 12,
+      "tour_numero": 32,
+      "ressource": 24,
+      "ressource_gain": 13,
+      "puce": 13
+    },
+    "majuscules": [
+      "tour_libelle",
+      "bouton",
+      "fin_du_tour"
+    ],
     "interlettrage_tour_libelle_em": 0.1
   },
   "couleurs": {
     "jour": {
-      "fond_haut": "#8FD0FF", "fond_bas": "#D8F0FF",
+      "fond_haut": "#8FD0FF",
+      "fond_bas": "#D8F0FF",
       "nuages_de_fond": "#FFFFFF",
       "texte_sur_fond": "#11152A",
-      "panneau": "#2E3550", "panneau_clair": "#4A5376", "panneau_sombre": "#1D2238", "ombre_dessous": "#11152A",
-      "texte": "#F2F4FA", "texte_secondaire": "#B7C0DA",
-      "bouton": "#3E4870", "bouton_clair": "#5A6694", "bouton_sombre": "#262D4C",
-      "bouton_inactif": "#2A304A", "bouton_inactif_clair": "#353C5A", "bouton_inactif_sombre": "#1F2438", "texte_inactif": "#5F678A",
-      "fin_du_tour": "#2F8A24", "fin_du_tour_clair": "#5FB84A", "fin_du_tour_sombre": "#1F5A14", "texte_fin_du_tour": "#FFFFFF",
-      "icone": "#FFCC33", "icone_menu": "#8FD0FF", "gain": "#8EE05A",
+      "panneau": "#2E3550",
+      "panneau_clair": "#4A5376",
+      "panneau_sombre": "#1D2238",
+      "ombre_dessous": "#11152A",
+      "texte": "#F2F4FA",
+      "texte_secondaire": "#B7C0DA",
+      "bouton": "#3E4870",
+      "bouton_clair": "#5A6694",
+      "bouton_sombre": "#262D4C",
+      "bouton_inactif": "#2A304A",
+      "bouton_inactif_clair": "#353C5A",
+      "bouton_inactif_sombre": "#1F2438",
+      "texte_inactif": "#5F678A",
+      "fin_du_tour": "#2F8A24",
+      "fin_du_tour_clair": "#5FB84A",
+      "fin_du_tour_sombre": "#1F5A14",
+      "texte_fin_du_tour": "#FFFFFF",
+      "icone": "#FFCC33",
+      "icone_menu": "#8FD0FF",
+      "gain": "#8EE05A",
       "poignee": "#5A6488"
     },
     "nuit": {
-      "fond_haut": "#0E1430", "fond_bas": "#2A2F63",
+      "fond_haut": "#0E1430",
+      "fond_bas": "#2A2F63",
       "etoiles": "#FFF6C0",
       "texte_sur_fond": "#F2F4FA",
-      "panneau": "#262B4E", "panneau_clair": "#4A5376", "panneau_sombre": "#1D2238", "ombre_dessous": "#11152A",
-      "texte": "#F2F4FA", "texte_secondaire": "#B7C0DA",
-      "bouton": "#3E4870", "bouton_clair": "#5A6694", "bouton_sombre": "#262D4C",
-      "bouton_inactif": "#2A304A", "bouton_inactif_clair": "#353C5A", "bouton_inactif_sombre": "#1F2438", "texte_inactif": "#5F678A",
-      "fin_du_tour": "#2F8A24", "fin_du_tour_clair": "#5FB84A", "fin_du_tour_sombre": "#1F5A14", "texte_fin_du_tour": "#FFFFFF",
-      "icone": "#FFCC33", "icone_menu": "#8FD0FF", "gain": "#8EE05A",
+      "panneau": "#262B4E",
+      "panneau_clair": "#4A5376",
+      "panneau_sombre": "#1D2238",
+      "ombre_dessous": "#11152A",
+      "texte": "#F2F4FA",
+      "texte_secondaire": "#B7C0DA",
+      "bouton": "#3E4870",
+      "bouton_clair": "#5A6694",
+      "bouton_sombre": "#262D4C",
+      "bouton_inactif": "#2A304A",
+      "bouton_inactif_clair": "#353C5A",
+      "bouton_inactif_sombre": "#1F2438",
+      "texte_inactif": "#5F678A",
+      "fin_du_tour": "#2F8A24",
+      "fin_du_tour_clair": "#5FB84A",
+      "fin_du_tour_sombre": "#1F5A14",
+      "texte_fin_du_tour": "#FFFFFF",
+      "icone": "#FFCC33",
+      "icone_menu": "#8FD0FF",
+      "gain": "#8EE05A",
       "poignee": "#5A6488"
     },
     "clans": {
-      "crocs": { "jour": "#E23A2A", "nuit": "#FF5040", "sombre": "#9A2218", "forme": "cornes" },
-      "mur":   { "jour": "#F6C21A", "nuit": "#FFD83A", "sombre": "#B88A00", "forme": "créneaux" },
-      "veil":  { "jour": "#3A4ED8", "nuit": "#6A7CFF", "sombre": "#22308A", "forme": "pointe étoilée" },
-      "vents": { "jour": "#EEF2F0", "nuit": "#E6F0EE", "sombre": "#3AC0A8", "forme": "plume" }
+      "crocs": {
+        "jour": "#E23A2A",
+        "nuit": "#FF5040",
+        "sombre": "#9A2218",
+        "forme": "cornes"
+      },
+      "mur": {
+        "jour": "#F6C21A",
+        "nuit": "#FFD83A",
+        "sombre": "#B88A00",
+        "forme": "créneaux"
+      },
+      "veil": {
+        "jour": "#3A4ED8",
+        "nuit": "#6A7CFF",
+        "sombre": "#22308A",
+        "forme": "pointe étoilée"
+      },
+      "vents": {
+        "jour": "#EEF2F0",
+        "nuit": "#E6F0EE",
+        "sombre": "#3AC0A8",
+        "forme": "plume"
+      }
     }
   },
   "contrastes_wcag": {
-    "texte_sur_panneau_jour": 10.97, "texte_sur_panneau_nuit": 12.42,
+    "texte_sur_panneau_jour": 10.97,
+    "texte_sur_panneau_nuit": 12.42,
     "libelle_nuit_1_2_sur_panneau": 12.42,
-    "texte_secondaire_sur_panneau": 6.64, "gain_sur_panneau": 7.44, "icone_sur_panneau": 8.0,
-    "texte_bouton": 8.07, "fin_du_tour_grand_texte": 4.39,
-    "texte_sur_fond_jour": 10.85, "texte_sur_fond_nuit": 16.44,
+    "texte_secondaire_sur_panneau": 6.64,
+    "gain_sur_panneau": 7.44,
+    "icone_sur_panneau": 8.0,
+    "texte_bouton": 8.07,
+    "fin_du_tour_grand_texte": 4.39,
+    "texte_sur_fond_jour": 10.85,
+    "texte_sur_fond_nuit": 16.44,
     "texte_inactif": 2.34,
     "note": "Texte courant ≥ 4,5:1 ; « Fin du tour » est un grand texte (≥ 3:1) ; « Annuler » inactif est volontairement pâle."
   },
   "formes": {
     "rayon_coins": 0,
-    "biseau": { "epaisseur": 3, "haut_gauche": "_clair", "bas_droite": "_sombre", "note": "bloc : liseré clair en haut à gauche, sombre en bas à droite, comme une face de cube éclairée par le soleil des sprites" },
-    "ombre_dessous": { "decalage_y": 3, "flou": 0 },
+    "biseau": {
+      "epaisseur": 3,
+      "haut_gauche": "_clair",
+      "bas_droite": "_sombre",
+      "note": "bloc : liseré clair en haut à gauche, sombre en bas à droite, comme une face de cube éclairée par le soleil des sprites"
+    },
+    "ombre_dessous": {
+      "decalage_y": 3,
+      "flou": 0
+    },
     "pas_de_degrade": true
   },
   "elements": {
-    "barre_du_haut": { "fond": "panneau", "hauteur": 76, "marges": 15, "embleme": { "taille": 46, "fond": "clan", "forme": "carre" } },
-    "puces_des_clans": { "fond": "panneau", "hauteur": 35, "pastille": { "forme": "carre", "taille": 11 }, "embleme_de_forme": true },
-    "panneau_du_bas": { "fond": "panneau", "poignee": { "largeur": 50, "hauteur": 5, "rayon": 0 } },
-    "bouton": { "fond": "bouton", "hauteur": 75, "icone": 27 },
-    "bouton_inactif": { "fond": "bouton_inactif", "texte": "texte_inactif" },
-    "fin_du_tour": { "fond": "fin_du_tour", "hauteur": 82, "ombre_texte": { "decalage_y": 2, "couleur": "fin_du_tour_sombre" } }
+    "barre_du_haut": {
+      "fond": "panneau",
+      "hauteur": 76,
+      "marges": 15,
+      "embleme": {
+        "taille": 46,
+        "fond": "clan",
+        "forme": "carre"
+      }
+    },
+    "puces_des_clans": {
+      "fond": "panneau",
+      "hauteur": 35,
+      "pastille": {
+        "forme": "carre",
+        "taille": 11
+      },
+      "embleme_de_forme": true
+    },
+    "panneau_du_bas": {
+      "fond": "panneau",
+      "poignee": {
+        "largeur": 50,
+        "hauteur": 5,
+        "rayon": 0
+      }
+    },
+    "bouton": {
+      "fond": "bouton",
+      "hauteur": 75,
+      "icone": 27
+    },
+    "bouton_inactif": {
+      "fond": "bouton_inactif",
+      "texte": "texte_inactif"
+    },
+    "fin_du_tour": {
+      "fond": "fin_du_tour",
+      "hauteur": 82,
+      "ombre_texte": {
+        "decalage_y": 2,
+        "couleur": "fin_du_tour_sombre"
+      }
+    }
   },
   "icones": {
-    "style": "traits carrés (bouts et angles carrés), épaisseur 2,6 sur une grille de 24",
-    "couleur": "icone",
+    "dossier": "icones/96",
+    "format": "WebP sans perte, 96 × 96, 55 icônes, mêmes noms qu'art/icones/ (icones.json)",
+    "style": "les modèles des icônes du jeu passés en voxels (20 cubes de large), liseré sombre compris : pas de fond à ajouter, de jour comme de nuit",
+    "couleur_des_pictogrammes_traces": "icone",
     "emblemes_des_clans": {
-      "crocs": "deux cornes", "mur": "créneaux", "veil": "étoile", "vents": "plume"
+      "crocs": "deux cornes",
+      "mur": "créneaux",
+      "veil": "étoile",
+      "vents": "plume"
     },
-    "note": "En attendant un jeu d'icônes en voxels, l'interface garde les icônes de art/icones/, recolorées avec « icone » ; la forme des emblèmes ci-dessus distingue les clans sans la couleur."
+    "script": "scripts/icones_voxel.py (--taille pour 64 ou 128)"
   },
   "plateau": {
     "sprites": "sprites/jour/192 et sprites/nuit/192 (WebP sans perte, 192 × 240, ancre (96 ; 163,2))",

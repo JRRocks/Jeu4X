@@ -4,64 +4,205 @@
   "source": "DB-007 (S6.2), thème au choix du joueur (D-41)",
   "unite": "dp ; les mesures en px des aperçus (1080 de large) sont divisées par 2,625",
   "police": {
-    "titres": { "famille": "Limelight", "graisses": [400], "licence": "SIL Open Font License 1.1", "origine": "https://fonts.google.com/specimen/Limelight" },
-    "texte": { "famille": "Josefin Sans", "graisses": [600, 700], "licence": "SIL Open Font License 1.1", "origine": "https://fonts.google.com/specimen/Josefin+Sans" },
+    "titres": {
+      "famille": "Limelight",
+      "graisses": [
+        400
+      ],
+      "licence": "SIL Open Font License 1.1",
+      "origine": "https://fonts.google.com/specimen/Limelight"
+    },
+    "texte": {
+      "famille": "Josefin Sans",
+      "graisses": [
+        600,
+        700
+      ],
+      "licence": "SIL Open Font License 1.1",
+      "origine": "https://fonts.google.com/specimen/Josefin+Sans"
+    },
     "repli": "serif",
-    "titres_pour": ["tour_numero", "ressource", "fin_du_tour"],
-    "tailles_sp": { "consigne": 18, "bouton": 13, "fin_du_tour": 28, "tour_libelle": 12, "tour_numero": 33, "ressource": 24, "ressource_gain": 13, "puce": 13 },
-    "majuscules": ["tour_libelle", "bouton", "fin_du_tour"],
-    "interlettrage_em": { "tour_libelle": 0.2, "bouton": 0.1, "fin_du_tour": 0.06 }
+    "titres_pour": [
+      "tour_numero",
+      "ressource",
+      "fin_du_tour"
+    ],
+    "tailles_sp": {
+      "consigne": 18,
+      "bouton": 13,
+      "fin_du_tour": 28,
+      "tour_libelle": 12,
+      "tour_numero": 33,
+      "ressource": 24,
+      "ressource_gain": 13,
+      "puce": 13
+    },
+    "majuscules": [
+      "tour_libelle",
+      "bouton",
+      "fin_du_tour"
+    ],
+    "interlettrage_em": {
+      "tour_libelle": 0.2,
+      "bouton": 0.1,
+      "fin_du_tour": 0.06
+    }
   },
   "couleurs": {
     "jour": {
-      "ciel_haut": "#F6D9B0", "ciel_milieu": "#F3C79A", "ciel_bas": "#E9A982", "rayons": "#FFF6E0", "rayons_opacite": 0.28, "soleil": "#FFF1CF",
+      "ciel_haut": "#F6D9B0",
+      "ciel_milieu": "#F3C79A",
+      "ciel_bas": "#E9A982",
+      "rayons": "#FFF6E0",
+      "rayons_opacite": 0.28,
+      "soleil": "#FFF1CF",
       "texte_sur_fond": "#14213D",
-      "panneau_haut": "#14213D", "panneau_bas": "#1F3058", "texte": "#F4EAD2", "or": "#D9B24A",
-      "bouton_haut": "#22345E", "bouton_bas": "#182748", "texte_inactif": "#6A7590", "liseré_inactif": "#4A5570",
-      "fin_du_tour_haut": "#F2D27A", "fin_du_tour_milieu": "#C9962E", "fin_du_tour_bas": "#A87A1A", "texte_fin_du_tour": "#14213D",
-      "embleme_haut": "#E86A4A", "embleme_bas": "#A8341F"
+      "panneau_haut": "#14213D",
+      "panneau_bas": "#1F3058",
+      "texte": "#F4EAD2",
+      "or": "#D9B24A",
+      "bouton_haut": "#22345E",
+      "bouton_bas": "#182748",
+      "texte_inactif": "#6A7590",
+      "liseré_inactif": "#4A5570",
+      "fin_du_tour_haut": "#F2D27A",
+      "fin_du_tour_milieu": "#C9962E",
+      "fin_du_tour_bas": "#A87A1A",
+      "texte_fin_du_tour": "#14213D",
+      "embleme_haut": "#E86A4A",
+      "embleme_bas": "#A8341F"
     },
     "nuit": {
-      "ciel_haut": "#0C1430", "ciel_milieu": "#1A2A5A", "ciel_bas": "#24366A", "rayons": "#FFFFFF", "rayons_opacite": 0.035, "lune": "#E8E0C0", "etoiles": "#F4E6B8",
+      "ciel_haut": "#0C1430",
+      "ciel_milieu": "#1A2A5A",
+      "ciel_bas": "#24366A",
+      "rayons": "#FFFFFF",
+      "rayons_opacite": 0.035,
+      "lune": "#E8E0C0",
+      "etoiles": "#F4E6B8",
       "texte_sur_fond": "#F4EAD2",
-      "panneau_haut": "#14213D", "panneau_bas": "#0F1A30", "texte": "#F4EAD2", "or": "#D9B24A",
-      "bouton_haut": "#22345E", "bouton_bas": "#182748", "texte_inactif": "#6A7590", "liseré_inactif": "#4A5570",
-      "fin_du_tour_haut": "#F2D27A", "fin_du_tour_milieu": "#C9962E", "fin_du_tour_bas": "#A87A1A", "texte_fin_du_tour": "#14213D",
-      "embleme_haut": "#E86A4A", "embleme_bas": "#A8341F"
+      "panneau_haut": "#14213D",
+      "panneau_bas": "#0F1A30",
+      "texte": "#F4EAD2",
+      "or": "#D9B24A",
+      "bouton_haut": "#22345E",
+      "bouton_bas": "#182748",
+      "texte_inactif": "#6A7590",
+      "liseré_inactif": "#4A5570",
+      "fin_du_tour_haut": "#F2D27A",
+      "fin_du_tour_milieu": "#C9962E",
+      "fin_du_tour_bas": "#A87A1A",
+      "texte_fin_du_tour": "#14213D",
+      "embleme_haut": "#E86A4A",
+      "embleme_bas": "#A8341F"
     },
     "clans": {
-      "crocs": { "jour": "#D9533A", "nuit": "#F06A4E", "sombre": "#8A2A1C", "forme": "cornes" },
-      "mur":   { "jour": "#E8B830", "nuit": "#FFD24A", "sombre": "#9A7410", "forme": "créneaux" },
-      "veil":  { "jour": "#3A4FA8", "nuit": "#6A80E8", "sombre": "#1F2A6A", "forme": "pointe étoilée" },
-      "vents": { "jour": "#E8F0EA", "nuit": "#E8F0EA", "sombre": "#4FB0A0", "forme": "plume" }
+      "crocs": {
+        "jour": "#D9533A",
+        "nuit": "#F06A4E",
+        "sombre": "#8A2A1C",
+        "forme": "cornes"
+      },
+      "mur": {
+        "jour": "#E8B830",
+        "nuit": "#FFD24A",
+        "sombre": "#9A7410",
+        "forme": "créneaux"
+      },
+      "veil": {
+        "jour": "#3A4FA8",
+        "nuit": "#6A80E8",
+        "sombre": "#1F2A6A",
+        "forme": "pointe étoilée"
+      },
+      "vents": {
+        "jour": "#E8F0EA",
+        "nuit": "#E8F0EA",
+        "sombre": "#4FB0A0",
+        "forme": "plume"
+      }
     }
   },
   "contrastes_wcag": {
-    "texte_sur_panneau": 13.35, "libelle_tour_or_sur_panneau": 7.92, "libelle_nuit_1_2": 7.92,
-    "texte_bouton": 10.2, "fin_du_tour": 7.92, "texte_sur_ciel_jour": 11.77, "texte_sur_ciel_nuit": 15.15,
+    "texte_sur_panneau": 13.35,
+    "libelle_tour_or_sur_panneau": 7.92,
+    "libelle_nuit_1_2": 7.92,
+    "texte_bouton": 10.2,
+    "fin_du_tour": 7.92,
+    "texte_sur_ciel_jour": 11.77,
+    "texte_sur_ciel_nuit": 15.15,
     "texte_inactif": 3.21,
     "note": "Le libellé « Tour » ou « Nuit 1/2 » est en or sur le bleu nuit : 7,9:1. « Annuler » inactif est volontairement pâle."
   },
   "formes": {
-    "pans_coupes": { "panneau": 11, "puce": 7, "bouton": 8, "fin_du_tour": 11, "note": "coins coupés à 45°, pas de coins arrondis" },
-    "filets_or": { "carte_haut": [2, 5, 1], "note": "triple filet : or 2 dp, bleu 3 dp, or 1 dp, à l'intérieur du bord" },
+    "pans_coupes": {
+      "panneau": 11,
+      "puce": 7,
+      "bouton": 8,
+      "fin_du_tour": 11,
+      "note": "coins coupés à 45°, pas de coins arrondis"
+    },
+    "filets_or": {
+      "carte_haut": [
+        2,
+        5,
+        1
+      ],
+      "note": "triple filet : or 2 dp, bleu 3 dp, or 1 dp, à l'intérieur du bord"
+    },
     "degrades": "verticaux, du clair vers le foncé (panneaux, boutons, fin du tour)",
     "pastille_de_clan": "losange (carré tourné de 45°) cerclé d'or",
     "poignee": "barre d'or penchée (cisaillement de 30°)"
   },
   "elements": {
     "fond": "dégradé de ciel et soleil rayonnant de 36 rayons derrière le plateau ; la nuit, lune en croissant et étoiles",
-    "barre_du_haut": { "hauteur": 76, "fond": "panneau", "filets_or": true, "embleme": { "taille": 46, "forme": "cercle", "liseré": "or" } },
-    "puces_des_clans": { "hauteur": 35, "fond": "panneau_haut", "bord": "or" },
-    "panneau_du_bas": { "fond": "panneau", "filet_or_en_haut": [2, 5, 1] },
-    "bouton": { "hauteur": 75, "icone": 27, "liseré_or": 1 },
-    "fin_du_tour": { "hauteur": 82, "double_liseré": ["panneau_haut 2 dp", "#F6E2A8 1 dp"] }
+    "barre_du_haut": {
+      "hauteur": 76,
+      "fond": "panneau",
+      "filets_or": true,
+      "embleme": {
+        "taille": 46,
+        "forme": "cercle",
+        "liseré": "or"
+      }
+    },
+    "puces_des_clans": {
+      "hauteur": 35,
+      "fond": "panneau_haut",
+      "bord": "or"
+    },
+    "panneau_du_bas": {
+      "fond": "panneau",
+      "filet_or_en_haut": [
+        2,
+        5,
+        1
+      ]
+    },
+    "bouton": {
+      "hauteur": 75,
+      "icone": 27,
+      "liseré_or": 1
+    },
+    "fin_du_tour": {
+      "hauteur": 82,
+      "double_liseré": [
+        "panneau_haut 2 dp",
+        "#F6E2A8 1 dp"
+      ]
+    }
   },
   "icones": {
-    "style": "traits fins (2 sur une grille de 24), bouts arrondis",
-    "couleur": "or",
-    "emblemes_des_clans": { "crocs": "deux cornes", "mur": "créneaux", "veil": "étoile", "vents": "plume" },
-    "note": "En attendant un jeu d'icônes propre au thème, l'interface garde art/icones/, recolorées en or."
+    "dossier": "icones/96",
+    "format": "WebP sans perte, 96 × 96, 55 icônes, mêmes noms qu'art/icones/ (icones.json)",
+    "style": "les modèles des icônes du jeu habillés de la matière du thème : dégradé vertical, or métallique ; liseré bleu nuit compris",
+    "emblemes_des_clans": {
+      "crocs": "deux cornes",
+      "mur": "créneaux",
+      "veil": "étoile",
+      "vents": "plume"
+    },
+    "script": "art/themes/art-deco/scripts/icones_lisses.py --theme art-deco (--taille pour 64 ou 128)"
   },
   "plateau": {
     "sprites": "sprites/jour/192 et sprites/nuit/192 (WebP sans perte, 192 × 240, ancre (96 ; 163,2))",

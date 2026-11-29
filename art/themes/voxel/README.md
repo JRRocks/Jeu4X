@@ -5,9 +5,11 @@ Style du jeu choisi par l'utilisateur : tout est fait de petits cubes. Produit p
 | Chemin | Contenu |
 |---|---|
 | `sprites/jour/192/`, `sprites/nuit/192/` | 86 sprites chacun, WebP sans perte, 192 × 240, et leur `sprites.json` |
+| `icones/96/` | 55 icônes de l'interface en voxels, WebP sans perte, mêmes noms qu'`art/icones/`, et `icones.json` |
 | `theme.json` | Interface : police, couleurs jour et nuit, formes, éléments, icônes, contrastes |
 | `scripts/voxel.py` | Les modèles en voxels (case, unités, villes, merveilles, monstres…) |
 | `scripts/rendu_voxel.py` | Le rendu : `python rendu_voxel.py --palette jour|nuit --taille 192 [--seul nom]` |
+| `scripts/icones_voxel.py` | Les icônes : les modèles d'`art/blender/icones.py` passés en voxels ; `--taille 64` ou `128` au besoin |
 | `scripts/planche.py` | Planche de contrôle (toutes les pièces et un petit plateau monté) : `python planche.py <dossier du thème> <sortie.png>` |
 
 ## Contrat
