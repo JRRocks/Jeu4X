@@ -181,4 +181,13 @@
         <item>Normal</item>
         <item>Difficile</item>
     </string-array>
+    <string name="pouce_tour">Tour</string>
+    <string name="pouce_tour_de">%1$s joue…</string>
+    <string name="pouce_fiche">PV %1$d/%2$d · Attaque %3$d · Défense %4$d · Pas %5$d</string>
+    <string name="pouce_pv">PV %1$d ➜ %2$d</string>
+    <string name="pouce_detruit"> · détruit</string>
+    <string name="pouce_ton">Votre %1$s</string>
+    <string name="pouce_ville">Ville</string>
+    <string name="pouce_capitale">Capitale</string>
+    <string name="pouce_annuler">Annuler</string>
 </resources>

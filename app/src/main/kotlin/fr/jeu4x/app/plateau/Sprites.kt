@@ -1,6 +1,7 @@
 package fr.jeu4x.app.plateau
 
 import android.content.res.AssetManager
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -21,6 +22,28 @@ class Sprites(private val assets: AssetManager, val palette: String) {
     operator fun get(nom: String): ImageBitmap? = cache.getOrPut(nom) {
         try {
             assets.open("sprites/$palette/$nom.png").use { BitmapFactory.decodeStream(it)?.asImageBitmap() }
+        } catch (e: IOException) {
+            null
+        }
+    }
+
+    private val recadres = HashMap<String, ImageBitmap?>()
+
+    /** Le même sprite recadré sur ce qui est dessiné (portrait d'une unité dans les panneaux). */
+    fun recadre(nom: String): ImageBitmap? = recadres.getOrPut(nom) {
+        try {
+            assets.open("sprites/$palette/$nom.png").use { flux ->
+                val b = BitmapFactory.decodeStream(flux) ?: return@use null
+                val w = b.width; val h = b.height
+                val px = IntArray(w * h)
+                b.getPixels(px, 0, w, 0, 0, w, h)
+                var x0 = w; var y0 = h; var x1 = -1; var y1 = -1
+                for (y in 0 until h) for (x in 0 until w) if ((px[y * w + x] ushr 24) > 16) {
+                    if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y
+                }
+                if (x1 < x0) b.asImageBitmap()
+                else Bitmap.createBitmap(b, x0, y0, x1 - x0 + 1, y1 - y0 + 1).asImageBitmap()
+            }
         } catch (e: IOException) {
             null
         }

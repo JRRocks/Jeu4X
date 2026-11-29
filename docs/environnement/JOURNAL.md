@@ -2,6 +2,24 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-11-29 · Bloc 2 (début) : disposition « Pouce », police Fredoka, thème du guide
+
+Claude, session S1.
+
+- Disposition « Pouce » (D-27, guide S6 § 10 et image DA-028) : le plateau occupe tout l'écran. Par-dessus flottent :
+  - une barre du haut en carte de 62 dp (emblème du clan, tour, vivres et revenu, points et seuil, menu) et les scores des joueurs en pastilles ;
+  - un panneau du bas aux coins arrondis : poignée, carte de l'unité (portrait 3D recadré, nom, PV, attaque, défense, pas, barre de vie), trois boutons carrés, puis « Fin du tour » sur toute la largeur.
+- Les trois boutons carrés :
+  - le premier change selon le contexte : Prendre ou Rallier, Ville, Renvoyer, ou Capitale quand rien n'est choisi ;
+  - le deuxième ouvre l'évolution ;
+  - le troisième annule le dernier coup.
+- Panneau du combat (§ 11) : face-à-face des deux unités, « PV 10 ➜ 9 », barres vert et rose, « Annuler » sur un tiers et « Attaquer » sur deux tiers.
+- Cadrage dans la zone libre, entre la barre et le panneau.
+- Police Fredoka (SIL OFL, fichier variable de google/fonts via jsDelivr), licence dans `docs/environnement/licences/`. Thème `ThemeJeu` : couleurs Jour franc et Nuit du guide, police appliquée partout.
+- Accueil, réglage, arbre et fin repris aux couleurs du guide.
+- Choix non tranché : DA-028 montre « Fortifier / Soigner / Plus », absents des règles V1 ; on garde trois boutons, aux actions de nos règles. « Ton lancier » devient « Votre Lancier », pour rester au vouvoiement comme le reste de l'interface.
+- Icônes : symboles provisoires (●, ⚑, ✦, ↶, ⌂) en attendant les icônes 3D de S6.
+
 ## 2026-11-29 · D-38, bloc 1 : accueil, menu en jeu, sauvegarde, annuler, recommencer
 
 Claude, session S1 (intégrateur de la version complète).

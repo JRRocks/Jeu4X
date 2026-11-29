@@ -43,7 +43,7 @@ class MainActivity : ComponentActivity() {
         }
         val moteur = lireMoteur()
         setContent {
-            MaterialTheme {
+            fr.jeu4x.app.plateau.ThemeJeu {
                 if (moteur is EtatMoteur.Ok) {
                     val dossier = filesDir
                     val vm: PartieViewModel = viewModel { PartieViewModel(stockage = Stockage(File(dossier, "partie-en-cours.json"))) }

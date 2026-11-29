@@ -41,7 +41,7 @@ class CapturesTest {
     @Test
     fun partie() {
         val vm = PartieViewModel({ 7L }, immediat = true)
-        compose.setContent { MaterialTheme { fr.jeu4x.app.Jeu(vm) } }
+        compose.setContent { fr.jeu4x.app.plateau.ThemeJeu { fr.jeu4x.app.Jeu(vm) } }
         compose.waitForIdle()
         capturer("menu-principal")
         vm.ouvrirReglage()
@@ -90,7 +90,7 @@ class CapturesTest {
     @Config(qualifiers = "+night")
     fun plateauDeNuit() {
         val vm = PartieViewModel({ 7L }, immediat = true)
-        compose.setContent { MaterialTheme { if (vm.enPartie) EcranPartie(vm.affichage, vm) else EcranNouvellePartie(vm.reglage, vm::choisirReglage, vm::commencer) } }
+        compose.setContent { fr.jeu4x.app.plateau.ThemeJeu { fr.jeu4x.app.Jeu(vm) } }
         vm.choisirReglage(Reglage(2, Clan.VEILLEURS))
         vm.commencer()
         compose.waitForIdle()
