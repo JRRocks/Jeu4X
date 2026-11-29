@@ -48,6 +48,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.unit.IntOffset
 import fr.jeu4x.app.moteur.Annonce
@@ -276,9 +278,13 @@ private fun BarreHaut(a: Affichage, vm: PartieViewModel) {
     val ui = teintesInterface()
     val info = e.joueurs.getOrNull(a.humain)
     val forme = RoundedCornerShape(20.dp)
+    // Lu par l'essai à l'émulateur et par les lecteurs d'écran : « Tour 2 · Votre tour ».
+    val resume = stringResource(R.string.partie_tour, e.tour) + " · " +
+        if (a.tourHumain) stringResource(R.string.partie_votre_tour) else stringResource(R.string.pouce_tour_de, nomJoueur(e, e.joueurCourant))
     Row(
         Modifier.padding(start = 10.dp, end = 10.dp, top = 12.dp).fillMaxWidth().height(62.dp)
-            .shadow(6.dp, forme).background(ui.panneau, forme).padding(horizontal = 12.dp),
+            .shadow(6.dp, forme).background(ui.panneau, forme)
+            .semantics { contentDescription = resume }.padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(

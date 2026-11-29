@@ -71,7 +71,7 @@ else
 fi
 sleep 2
 adb exec-out screencap -p > "$SORTIE/capture-accueil.png"
-tour_avant=$(adb shell cat /sdcard/ecran.xml | grep -oE 'text="Tour [0-9]+' | head -1 | grep -oE '[0-9]+')
+tour_avant=$(adb shell cat /sdcard/ecran.xml | grep -oE '(text|content-desc)="Tour [0-9]+' | head -1 | grep -oE '[0-9]+$')
 if toucher "Fin du tour"; then
   sleep 1
   if ecran_contient "Votre tour" && ecran_contient "Tour $(( ${tour_avant:-1} + 1 ))"; then

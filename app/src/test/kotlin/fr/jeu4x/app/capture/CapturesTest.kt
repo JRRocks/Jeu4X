@@ -6,6 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import fr.jeu4x.app.EcranAccueil
 import fr.jeu4x.app.EtatAccueil
 import fr.jeu4x.app.EtatMoteur
@@ -51,6 +52,8 @@ class CapturesTest {
         capturer("reglage")
         vm.commencer()
         compose.onNodeWithText("Fin du tour").assertExists()
+        // Ce que l'essai à l'émulateur lit dans la barre du haut.
+        compose.onNodeWithContentDescription("Tour 1 · Votre tour").assertExists()
         capturer("plateau")
         vm.ouvrirMenu(true)
         compose.waitForIdle()
