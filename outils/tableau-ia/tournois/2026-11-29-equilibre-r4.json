@@ -1,0 +1,128 @@
+{
+ "format": "jeu4x-equilibre 1",
+ "date": "2026-11-29",
+ "regles": 4,
+ "ia": "utilite-r4-v1",
+ "formats": [
+  {
+   "joueurs": 2,
+   "parties": 1200,
+   "tours_moyenne": 26.8,
+   "tours_mediane": 25,
+   "tours_min": 4,
+   "tours_max": 80,
+   "fins": {
+    "capitale": 4.3,
+    "seuil": 91.8,
+    "nulle": 3.9
+   },
+   "clans": [
+    {
+     "clan": "Crocs-Rouges",
+     "jouees": 600,
+     "victoires_pct": 47.3
+    },
+    {
+     "clan": "Murailliers",
+     "jouees": 600,
+     "victoires_pct": 52.3
+    },
+    {
+     "clan": "Veilleurs d'Astres",
+     "jouees": 600,
+     "victoires_pct": 49.0
+    },
+    {
+     "clan": "Vents-Errants",
+     "jouees": 600,
+     "victoires_pct": 43.5
+    }
+   ],
+   "places": [
+    51.3,
+    44.8
+   ]
+  },
+  {
+   "joueurs": 3,
+   "parties": 1200,
+   "tours_moyenne": 26.8,
+   "tours_mediane": 24,
+   "tours_min": 13,
+   "tours_max": 80,
+   "fins": {
+    "capitale": 8.2,
+    "seuil": 87.0,
+    "nulle": 4.8
+   },
+   "clans": [
+    {
+     "clan": "Crocs-Rouges",
+     "jouees": 900,
+     "victoires_pct": 35.0
+    },
+    {
+     "clan": "Murailliers",
+     "jouees": 900,
+     "victoires_pct": 34.3
+    },
+    {
+     "clan": "Veilleurs d'Astres",
+     "jouees": 900,
+     "victoires_pct": 30.4
+    },
+    {
+     "clan": "Vents-Errants",
+     "jouees": 900,
+     "victoires_pct": 27.1
+    }
+   ],
+   "places": [
+    41.0,
+    35.0,
+    19.2
+   ]
+  },
+  {
+   "joueurs": 4,
+   "parties": 1200,
+   "tours_moyenne": 26.3,
+   "tours_mediane": 24,
+   "tours_min": 19,
+   "tours_max": 80,
+   "fins": {
+    "capitale": 6.8,
+    "seuil": 89.4,
+    "nulle": 3.8
+   },
+   "clans": [
+    {
+     "clan": "Crocs-Rouges",
+     "jouees": 1200,
+     "victoires_pct": 27.5
+    },
+    {
+     "clan": "Murailliers",
+     "jouees": 1200,
+     "victoires_pct": 26.0
+    },
+    {
+     "clan": "Veilleurs d'Astres",
+     "jouees": 1200,
+     "victoires_pct": 23.2
+    },
+    {
+     "clan": "Vents-Errants",
+     "jouees": 1200,
+     "victoires_pct": 19.5
+    }
+   ],
+   "places": [
+    30.2,
+    28.4,
+    18.3,
+    19.2
+   ]
+  }
+ ]
+}

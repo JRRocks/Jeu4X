@@ -4,6 +4,53 @@
 
 ---
 
+## 2026-11-29 · Règles 6 sur la page
+
+- **Auteur** : Claude, session S4
+- **Branche et commit** : `s4-donnees` (voir le dernier commit de la branche)
+- **Réalisé** : import de `docs/ia/resultats/` (`s3-ia`, b867f09) : tournoi et équilibre en règles 6 (`utilite-r6-v2` en service). Les séries précédentes restent.
+- **Vérifications** : `maj.py tout` sans erreur ; page rendue sans erreur à 390 et 1000 px, jour et nuit.
+- **Prochaine étape** : réimporter au prochain fichier de S3.
+
+## 2026-11-29 · Règles 5 (la nuit) sur la page
+
+- **Auteur** : Claude, session S4
+- **Branche et commit** : `s4-donnees` (voir le dernier commit de la branche)
+- **Réalisé** : import de `docs/ia/resultats/` (`s3-ia`, 836066e) : tournoi en règles 5 (7 IA, `utilite-r5-v8` en tête à 2343, devant `difficile` à 2340) et équilibre en règles 5 (environ 22 tours, quasiment plus de nulles). Les séries en règles 3 et 4 restent.
+- **Vérifications** : `maj.py tout` : 2 nouveaux fichiers, 9 en tout, 0 en erreur ; page rendue sans erreur à 390 et 1000 px, jour et nuit.
+- **Prochaine étape** : réimporter au prochain fichier de S3.
+
+## 2026-11-29 · Règles 4 et premier équilibre des clans sur la page
+
+- **Auteur** : Claude, session S4
+- **Branche et commit** : `s4-donnees` (voir le dernier commit de la branche)
+- **Objectif** : importer `docs/ia/resultats/` de S3 (`s3-ia`, 23d9be8) : tournoi en règles 4 et premier fichier d'équilibre.
+- **Réalisé** : la version des règles entre dans le nom des fichiers importés (`…-tournoi-r3.json`, `…-tournoi-r4.json`), pour qu'un tournoi en règles 4 ne remplace pas celui en règles 3 du même jour ; fichier du 29/11 renommé en conséquence. Section « Équilibre des clans » : clans donnés par leur nom (format de S3) reconnus, fins de partie affichées, trait vertical à la part égale (1 sur le nombre de joueurs).
+- **Vérifications** : 8 tests de `maj.py` OK (dont le cas « même nom, autres règles ») ; page à 390 et 1000 px, jour et nuit, sans erreur.
+- **Problèmes et dette** : aucun.
+- **Prochaine étape** : réimporter à chaque nouveau fichier de S3.
+
+## 2026-11-29 · Premier tournoi JSON de S3 sur la page
+
+- **Auteur** : Claude, session S4
+- **Branche et commit** : `s4-donnees` (voir le dernier commit de la branche)
+- **Objectif** : importer `docs/ia/resultats/` de S3 (`s3-ia`, a93df03).
+- **Réalisé** : `tournoi.json` importé (7 IA, des niveaux de l'application au hasard ; « difficile » en tête à 2320). `maj.py tout` revu : comme S3 réécrit ses fichiers sous le même nom, un contenu inchangé est ignoré et un contenu nouveau devient un tournoi daté du jour (l'historique reste). Axe de la courbe en « n° 1… » quand la place manque.
+- **Vérifications** : 8 tests de `maj.py` OK ; second `tout` sur les mêmes fichiers : rien de neuf ; page à 390 et 1000 px, jour et nuit, sans erreur ni chevauchement d'étiquettes.
+- **Problèmes et dette** : le fichier d'équilibre des clans viendra après le réglage S2-S3.
+- **Prochaine étape** : réimporter à chaque nouvelle IA admise par S3.
+
+## 2026-11-29 · Carnet branché par S1
+
+- **Auteur** : Claude, session S4
+- **Branche et commit** : `s4-donnees` (voir le dernier commit de la branche)
+- **Objectif** : noter le retour de S1.
+- **Réalisé** : S1 a branché `:donnees` sur `s1-environnement` (Gradle, `:donnees:test` en CI) ; chaque partie finie ou abandonnée entre au carnet, IA notée `utilite-r3-v3_n<niveau>` ; export et import `.jeu4x` dans l'écran Carnet ; revue coup par coup par rejeu des actions. Le texte `jeu4x-replay` n'est pas encore exposé par JNI (champ `replay` à null).
+- **Vérifications** : aucune de mon côté (rapport de S1).
+- **Non vérifié sur téléphone** : l'écran Carnet, l'export et l'import.
+- **Problèmes et dette** : `replay` à null tant que le pont JNI ne l'expose pas : sans gravité, les actions suffisent à rejouer.
+- **Prochaine étape** : attendre les résultats de S3 ou une consigne.
+
 ## 2026-11-29 · Mise à jour de la page en une commande
 
 - **Auteur** : Claude, session S4

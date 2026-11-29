@@ -53,8 +53,12 @@ python3 outils/tableau-ia/maj.py tout            # lit docs/ia/resultats/ (JSON 
 python3 outils/tableau-ia/maj.py tout <dossier>  # ou un autre dossier
 ```
 
-Importe tous les fichiers `tournoi` et `equilibre`, garde la date d'un fichier déjà importé, date
-les nouveaux du jour, puis vérifie tout et régénère l'index. Les fichiers `galerie` sont ignorés.
+Importe tous les fichiers `tournoi` et `equilibre`, puis vérifie tout et régénère l'index. S3
+réécrit ses fichiers sous le même nom à chaque nouvelle IA : un contenu inchangé depuis le dernier
+import est laissé tel quel ; un contenu nouveau devient un nouveau tournoi daté du jour, pour que la
+courbe garde l'historique. Les fichiers `galerie` sont ignorés. Source à jour : faire d'abord
+`git fetch origin s3-ia` puis extraire `docs/ia/resultats/` (ou lancer la commande sur une copie de
+`s3-ia`).
 
 ## Ajouter un tournoi à la main
 
@@ -68,7 +72,7 @@ les nouveaux du jour, puis vérifie tout et régénère l'index. Les fichiers `g
    (régénère l'index et contrôle chaque fichier).
 3. Pousser. L'ordre de l'index se corrige à la main si besoin ; `maj.py` le garde.
 
-Les quatre premiers tournois (27/11/2026) viennent des rapports de S3 (`docs/ia/tournois/`).
+Les quatre premiers tournois (27/11/2026) viennent des rapports de S3 (`docs/ia/tournois/`) ; le cinquième (29/11/2026) de son `tournoi.json` (`s3-ia`, a93df03), avec les niveaux de l'application.
 
 ## Essayer en local
 
