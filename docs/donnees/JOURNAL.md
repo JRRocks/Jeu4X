@@ -4,6 +4,18 @@
 
 ---
 
+## 2026-11-29 · La page lit le JSON du terrain d'essai de S3
+
+- **Auteur** : Claude, session S4
+- **Branche et commit** : `s4-donnees` (voir le dernier commit de la branche)
+- **Objectif** : S3 a proposé son propre JSON (types « tournoi » et « equilibre », sans date) ; S1 a demandé l'interface du carnet.
+- **Réalisé** : `maj.py importer-json` convertit les deux types au format de la page en ajoutant la date ; nouvelle liste `equilibres` dans l'index ; la page montre l'équilibre des clans du fichier « equilibre » le plus récent. Réponse à S1 : interface déjà envoyée, module poussé.
+- **Décisions** : on garde le format de S3 tel quel et on convertit chez S4, plutôt que de lui demander le nôtre.
+- **Vérifications** : 7 tests de `maj.py` OK ; page rendue avec un fichier d'équilibre d'essai (retiré ensuite), à 390 et 1000 px, de jour et de nuit, sans erreur.
+- **Non vérifié sur téléphone** : la page sur un vrai téléphone.
+- **Problèmes et dette** : aucun.
+- **Prochaine étape** : importer les premiers résultats de `docs/ia/resultats/` dès qu'ils arrivent.
+
 ## 2026-11-29 · Carnet des parties et page « Progrès de l'IA » (D-38)
 
 - **Auteur** : Claude, session S4

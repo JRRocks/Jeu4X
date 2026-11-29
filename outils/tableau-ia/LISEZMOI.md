@@ -17,7 +17,7 @@ Aucune donnée de joueur : seulement des parties IA contre IA (D-25).
 | Fichier | Rôle |
 |---|---|
 | `index.html`, `style.css`, `app.js` | La page |
-| `tournois/index.json` | Liste des tournois, du plus ancien au plus récent : `{"format": "jeu4x-tournois-index 1", "tournois": ["….json", …]}` |
+| `tournois/index.json` | Listes, du plus ancien au plus récent : `{"format": "jeu4x-tournois-index 1", "tournois": [...], "equilibres": [...]}` |
 | `tournois/*.json` | Un tournoi par fichier, format ci-dessous |
 | `maj.py` | Régénère l'index, vérifie les fichiers, convertit un rapport Markdown de S3 en JSON |
 | `test_maj.py` | Tests de `maj.py` |
@@ -41,10 +41,19 @@ facultatif : la page cache ce qui manque. `points` va de 0 à 1. `clan` : 0 Croc
 1 Murailliers, 2 Veilleurs d'Astres, 3 Vents-Errants (ordre du moteur). Un face-à-face n'a besoin
 que d'un sens : la page déduit l'autre.
 
+## Format d'un équilibre : `jeu4x-equilibre 1`
+
+Repris tel quel du type « equilibre » du terrain d'essai, plus la date :
+`{"format": "jeu4x-equilibre 1", "date": "…", "regles": 3, "ia": "nom", "formats": [{"joueurs": 2, "parties": 200, "tours_moyenne": 31.4, "clans": [{"clan": 0, "jouees": 100, "victoires_pct": 54}], …}]}`.
+
 ## Ajouter un tournoi
 
-1. Le terrain d'essai de S3 écrit le JSON (option demandée : `tournoi --json`) ; à défaut, on
-   convertit son rapport : `python3 outils/tableau-ia/maj.py importer rapport.md`.
+1. Le terrain d'essai de S3 écrit son propre JSON (`tournoi --json`, `duree --json`, rangés
+   dans `docs/ia/resultats/` sur `s3-ia`, sans date). On le convertit au format de la page, en
+   ajoutant la date : `python3 outils/tableau-ia/maj.py importer-json --date AAAA-MM-JJ f.json`.
+   Un fichier `duree` (type « equilibre ») devient un fichier `jeu4x-equilibre 1` : la page
+   affiche l'équilibre des clans du plus récent. À défaut de JSON, on convertit un rapport
+   Markdown : `python3 outils/tableau-ia/maj.py importer rapport.md`.
 2. Ranger le fichier dans `tournois/`, puis `python3 outils/tableau-ia/maj.py verifier`
    (régénère l'index et contrôle chaque fichier).
 3. Pousser. L'ordre de l'index se corrige à la main si besoin ; `maj.py` le garde.

@@ -191,24 +191,45 @@ function teinte(taux) {
   return `color-mix(in oklab, ${pole} ${part}%, var(--neutre))`;
 }
 
-// --- Clans (facultatif) --------------------------------------------------------------------
-function clans(t) {
-  const carte = document.getElementById("carte-clans");
-  if (!Array.isArray(t.clans) || !t.clans.length) { carte.hidden = true; return; }
-  carte.hidden = false;
-  const zone = document.getElementById("clans");
-  const L = largeur(zone), ligne = 34, g = Math.min(150, Math.round(L * 0.4)), d = 56, H = t.clans.length * ligne + 8;
+// --- Clans : dernier fichier d'équilibre (terrain d'essai `duree`), sinon le tournoi --------
+function barresClans(zone, clans) {
+  const L = largeur(zone), ligne = 34, g = Math.min(150, Math.round(L * 0.4)), d = 56, H = clans.length * ligne + 8;
   const svg = el("svg", { viewBox: `0 0 ${L} ${H}`, width: L, height: H });
-  t.clans.forEach((c, k) => {
-    const taux = c.parties ? c.victoires / c.parties : 0;
-    const yb = k * ligne + 6, hb = ligne - 12, w = Math.max(2, taux * (L - g - d));
-    el("text", { class: "etiquette", x: g - 8, y: yb + hb / 2 + 4, "text-anchor": "end" }, svg).textContent = CLANS[c.clan] || `Clan ${c.clan}`;
+  clans.forEach((c, k) => {
+    const yb = k * ligne + 6, hb = ligne - 12, w = Math.max(2, c.taux * (L - g - d));
+    const nom = CLANS[c.clan] || `Clan ${c.clan}`;
+    el("text", { class: "etiquette", x: g - 8, y: yb + hb / 2 + 4, "text-anchor": "end" }, svg).textContent = nom;
     el("rect", { x: g, y: yb, width: w, height: hb, rx: 4, fill: `var(--clan${c.clan})` }, svg);
-    el("text", { x: g + w + 6, y: yb + hb / 2 + 4 }, svg).textContent = pct(taux);
+    el("text", { x: g + w + 6, y: yb + hb / 2 + 4 }, svg).textContent = pct(c.taux);
     const cible = el("rect", { class: "cible", x: 0, y: yb - 4, width: L, height: ligne }, svg);
-    survol(cible, [CLANS[c.clan] || `Clan ${c.clan}`, `${c.victoires} victoires sur ${c.parties} parties`]);
+    survol(cible, [nom, `${pct(c.taux)} de victoires sur ${nf.format(c.parties)} parties`]);
   });
-  zone.replaceChildren(svg);
+  zone.append(svg);
+}
+function clans(t, equilibres) {
+  const carte = document.getElementById("carte-clans");
+  const zone = document.getElementById("clans");
+  const aide = document.getElementById("aide-clans");
+  zone.replaceChildren();
+  const e = equilibres[equilibres.length - 1];
+  if (e && Array.isArray(e.formats) && e.formats.length) {
+    carte.hidden = false;
+    aide.textContent = `Parties de l'IA ${e.ia || "?"} contre elle-même, chaque clan tiré au sort (${dateFr(e.date)}, règles ${e.regles}). Un équilibre parfait donne la même part à tous les clans.`;
+    for (const f of e.formats) {
+      const titre = `À ${f.joueurs} joueurs` + (f.parties ? ` · ${nf.format(f.parties)} parties` : "") +
+        (f.tours_moyenne ? ` · ${String(f.tours_moyenne).replace(".", ",")} tours en moyenne` : "");
+      zone.append(h("h3", { class: "sous-graphe" }, titre));
+      barresClans(zone, (f.clans || []).map((c) => ({ clan: c.clan, parties: c.jouees || 0, taux: (c.victoires_pct || 0) / 100 })));
+    }
+    return;
+  }
+  if (Array.isArray(t.clans) && t.clans.length) {
+    carte.hidden = false;
+    aide.textContent = "Part des victoires de chaque clan dans le tournoi choisi. Un équilibre parfait donne la même part à tous.";
+    barresClans(zone, t.clans.map((c) => ({ clan: c.clan, parties: c.parties, taux: c.parties ? c.victoires / c.parties : 0 })));
+    return;
+  }
+  carte.hidden = true;
 }
 
 // --- Liste des tournois --------------------------------------------------------------------
@@ -229,17 +250,23 @@ function liste(tournois) {
 // --- Chargement ----------------------------------------------------------------------------
 async function charger() {
   const idx = await (await fetch("tournois/index.json", { cache: "no-cache" })).json();
-  const tournois = [];
+  const lire = async (nom) => {
+    try { return await (await fetch("tournois/" + encodeURIComponent(nom), { cache: "no-cache" })).json(); }
+    catch (e) { console.warn("fichier illisible", nom, e); return null; }
+  };
+  const tournois = [], equilibres = [];
   for (const nom of idx.tournois || []) {
-    try {
-      const t = await (await fetch("tournois/" + encodeURIComponent(nom), { cache: "no-cache" })).json();
-      if (t.format === "jeu4x-tournoi 1" && Array.isArray(t.ia) && t.ia.length) tournois.push(t);
-    } catch (e) { console.warn("tournoi illisible", nom, e); }
+    const t = await lire(nom);
+    if (t && t.format === "jeu4x-tournoi 1" && Array.isArray(t.ia) && t.ia.length) tournois.push(t);
   }
-  return tournois;
+  for (const nom of idx.equilibres || []) {
+    const e = await lire(nom);
+    if (e && e.format === "jeu4x-equilibre 1") equilibres.push(e);
+  }
+  return { tournois, equilibres };
 }
 
-charger().then((tournois) => {
+charger().then(({ tournois, equilibres }) => {
   if (!tournois.length) throw new Error("aucun tournoi");
   tuiles(tournois);
   courbe(tournois);
@@ -247,7 +274,7 @@ charger().then((tournois) => {
   const choix = document.getElementById("choix-tournoi");
   tournois.forEach((t, i) => choix.append(h("option", { value: i }, titreTournoi(t))));
   choix.value = String(tournois.length - 1);
-  const afficher = () => { const t = tournois[+choix.value]; barres(t); matrice(t); clans(t); };
+  const afficher = () => { const t = tournois[+choix.value]; barres(t); matrice(t); clans(t, equilibres); };
   choix.addEventListener("change", afficher);
   afficher();
   let attente;
