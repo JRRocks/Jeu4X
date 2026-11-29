@@ -14,6 +14,7 @@ L'utilisateur parle à la session maître, et à elle seule. La session maître 
 | S6 | Direction artistique : styles graphiques, palettes de couleurs, interface | `s6-direction-artistique` | `docs/direction-artistique/` et `art/` | `DA-` | crée 8 à 10 nouveaux styles, en parallèle avec S6.2 (D-39, `docs/STYLES.md`) |
 | S6.2 | Direction artistique en parallèle : de nouveaux styles, inspirés de ce qui se fait sur internet | `s6-2-styles` | `docs/direction-artistique-2/` | `DB-` | crée 8 à 10 styles (D-39) |
 | S6.6 | Comparaison des styles de S6 et S6.2 : grille, classement, une dizaine de styles retenus pour l'utilisateur | `s6-6-comparaison` | `docs/comparaison-styles/` | `DC-` | prépare sa grille, puis compare les deux séries (D-39) |
+| S7 | Tests de performance : poids de l'APK, mémoire, fluidité, autonomie | `s7-performances` | `docs/performances/` et `outils/perf/` | `PE-` | compare images rendues à l'avance et 3D en temps réel (D-40) |
 
 ## Règles communes aux sessions de travail
 

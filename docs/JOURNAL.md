@@ -22,6 +22,23 @@ Gabarit :
 
 ---
 
+## 2026-11-29 · Session S7 : tests de performance
+
+- **Auteur** : Claude, session maître
+- **Branche et commit** : `main`
+- **Objectif** : répondre à la proposition de l'utilisateur sur les effets visuels, et créer la session de performance qu'il demande (D-40).
+- **Réalisé** :
+  - D-40 ; mission de S7 dans `docs/performances/MISSION.md` ; session S7 créée, branche `s7-performances` ;
+  - S6, S6.2 et S6.6 prévenues de l'idée de l'utilisateur : effets calculés à l'avance dans Blender ; pour leurs images, un angle, le jour et la nuit suffisent en attendant les chiffres de S7 ;
+  - S6.6 a rendu sa grille de comparaison (ab33091) : l'essai 0.1.48 y vaut 66,6 sur 100 ; grille transmise à S6 et S6.2. Défaut relevé sur 0.1.48 : sous deutéranopie, Crocs-Rouges et Murailliers se rapprochent, et seule la couleur distingue les clans ; S6 et S6.2 doivent aussi distinguer les clans par la forme.
+- **Décisions** : D-40.
+- **Vérifications** : sans objet (organisation).
+- **Non vérifié sur téléphone** : rien.
+- **Problèmes et dette** : rien de nouveau.
+- **Prochaine étape** : S7 mesure et recommande ; S6 et S6.2 créent leurs styles ; S6.6 compare quand les deux séries sont livrées.
+
+---
+
 ## 2026-11-29 · Essai 0.1.48 validé sur le téléphone ; nouveaux styles visuels lancés
 
 - **Auteur** : Claude, session maître

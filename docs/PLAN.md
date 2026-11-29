@@ -31,6 +31,7 @@ Poser les fondations d'un jeu de stratégie 4X original pour Android : un platea
 | P1.7 | Intégrer le style 3D (sprites de S6, D-37), de jour et de nuit | Sur l'essai : plateau, unités et villes en 3D low poly ; captures de l'émulateur de jour et de nuit | S1 | ✅ essai 0.1.48, validé sur le téléphone ; le style est à refaire (P6.5, D-39) |
 | P9.1 | Version complète en autonomie (D-38) | Une version d'essai complète et solide, livrée en une fois | toutes | ✅ essai 0.1.48, validé sur le téléphone le 2026-11-29 (R2 à R17 bons) |
 | P6.5 | Nouveaux styles visuels (D-39, `docs/STYLES.md`) : S6 et S6.2 en créent chacune 8 à 10, S6.6 en retient une dizaine | L'utilisateur choisit son style parmi une dizaine, sur une page à toucher | S6, S6.2, S6.6 | 🔄 |
+| P7.1 | Images rendues à l'avance ou 3D calculée sur le téléphone : poids, mémoire, fluidité, batterie (D-40) | Un tableau de chiffres et une recommandation, présentés par la session maître ; si besoin, un petit APK de mesure à lancer sur le téléphone | S7 | 🔄 |
 | P0.1 | Tri des idées avec l'utilisateur, sur une page à cocher (D-13) | Le retenu entre dans les décisions et le plan, le reste dans `docs/idees-futur.md` | maître | ✅ D-22, détail dans `docs/TRI.md` |
 
 ## À vérifier sur le téléphone
