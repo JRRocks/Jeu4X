@@ -17,6 +17,12 @@
         au format de la page, en ajoutant la date (aujourd'hui par défaut), puis
         régénère l'index.
 
+    python3 outils/tableau-ia/maj.py tout [dossier]
+        Une seule commande pour remettre la page à jour : importe tous les JSON du
+        terrain d'essai trouvés dans le dossier (par défaut docs/ia/resultats/), puis
+        vérifie et régénère l'index. Un fichier déjà importé garde sa date d'origine ;
+        un nouveau prend la date du jour.
+
     python3 outils/tableau-ia/maj.py verifier
         Vérifie chaque fichier de tournois/ (format, champs obligatoires).
 
@@ -211,9 +217,43 @@ def faire_index():
     return index["tournois"] + index["equilibres"]
 
 
+def tout(dossier):
+    """Importe tous les JSON du terrain d'essai de `dossier`. Rend (importés, mis à jour)."""
+    import datetime
+    aujourdhui = datetime.date.today().isoformat()
+    deja = {}
+    for n in os.listdir(DOSSIER):
+        m = re.fullmatch(r"(\d{4}-\d{2}-\d{2})-(.+)\.json", n)
+        if m:
+            deja[m.group(2)] = (m.group(1), n)
+    nouveaux = maj = 0
+    for n in sorted(os.listdir(dossier)):
+        if not n.endswith(".json"):
+            continue
+        with open(os.path.join(dossier, n), encoding="utf-8") as f:
+            d = json.load(f)
+        if d.get("type") not in ("tournoi", "equilibre"):
+            continue  # galerie et autres : pas affichés
+        base = os.path.splitext(n)[0]
+        date = deja.get(base, (aujourdhui, None))[0]
+        _, sortie, t = depuis_terrain(d, date, n)
+        pb = verifier(t)
+        if pb:
+            raise ErreurRapport(f"{n} : " + " ; ".join(pb))
+        chemin = os.path.join(DOSSIER, sortie)
+        if os.path.exists(chemin):
+            maj += 1
+        else:
+            nouveaux += 1
+        with open(chemin, "w", encoding="utf-8") as f:
+            json.dump(t, f, ensure_ascii=False, indent=1)
+            f.write("\n")
+    return nouveaux, maj
+
+
 def main(args):
     os.makedirs(DOSSIER, exist_ok=True)
-    if not args or args[0] not in ("index", "importer", "importer-json", "verifier"):
+    if not args or args[0] not in ("index", "importer", "importer-json", "tout", "verifier"):
         print(__doc__)
         return 2
     if args[0] == "importer":
@@ -246,6 +286,19 @@ def main(args):
                 json.dump(t, f, ensure_ascii=False, indent=1)
                 f.write("\n")
             print(f"{chemin} → tournois/{sortie}")
+    if args[0] == "tout":
+        racine = os.path.dirname(os.path.dirname(ICI))
+        source = args[1] if len(args) > 1 else os.path.join(racine, "docs", "ia", "resultats")
+        if not os.path.isdir(source):
+            print(f"dossier introuvable : {source}", file=sys.stderr)
+            return 1
+        try:
+            n, m = tout(source)
+        except ErreurRapport as e:
+            print(e, file=sys.stderr)
+            return 1
+        print(f"{n} nouveau(x) fichier(s), {m} mis à jour")
+        args = ["verifier"]
     if args[0] == "verifier":
         echecs = 0
         for n in faire_index():

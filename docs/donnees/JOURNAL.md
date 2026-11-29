@@ -4,6 +4,16 @@
 
 ---
 
+## 2026-11-29 · Mise à jour de la page en une commande
+
+- **Auteur** : Claude, session S4
+- **Branche et commit** : `s4-donnees` (voir le dernier commit de la branche)
+- **Objectif** : demande de la session maître : `maj.py` régénère la page en une commande à partir des JSON de S3. Mise en ligne : D-15 gardée ; la session maître créera la branche `pages` à la livraison.
+- **Réalisé** : `maj.py tout [dossier]` (par défaut `docs/ia/resultats/`) : importe les fichiers `tournoi` et `equilibre`, garde la date d'un fichier déjà importé, vérifie, régénère l'index.
+- **Vérifications** : 8 tests de `maj.py` OK ; `tout` sur un dossier vide et sans dossier : messages clairs.
+- **Problèmes et dette** : `docs/ia/resultats/` n'existe pas encore sur `s3-ia`.
+- **Prochaine étape** : attendre S1, S3 ou la session maître.
+
 ## 2026-11-29 · La page lit le JSON du terrain d'essai de S3
 
 - **Auteur** : Claude, session S4
