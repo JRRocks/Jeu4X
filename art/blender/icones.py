@@ -355,3 +355,41 @@ def recommencer(p):
 
 ICONES.update({'icone_ville': ville_icone, 'icone_savoir': savoir, 'icone_defense': fortifier,
                'icone_menu': menu, 'icone_recommencer': recommencer})
+
+
+# ---------- Nuit du jeu (nuit.md) ----------
+def horizon(p):
+    boite('sol', 0.7, 0.7, 0.08, '#4E9A3A', loc=(0, 0, 0.04))
+    boite('terre', 0.7, 0.7, 0.08, '#8A6A48', loc=(0, 0, -0.04))
+
+
+def soir(p):
+    """Croissant de lune qui monte derrière une dalle : le soir tombe."""
+    horizon(p)
+    pts = [(math.cos(a) * 0.26, math.sin(a) * 0.26) for a in [math.radians(-110 + d * 22) for d in range(11)]]
+    pts += [(math.cos(a) * 0.2 + 0.09, math.sin(a) * 0.2) for a in [math.radians(110 - d * 22) for d in range(11)]]
+    lune = prisme('lune', pts, 0.07, '#F3D35A', loc=(-0.15, 0.05, 0.4))
+    lune.rotation_euler = (math.radians(90), 0, math.radians(45))
+    for (x, y, z) in [(0.15, -0.2, 0.62), (0.25, 0.05, 0.5), (-0.05, -0.3, 0.75)]:
+        boule('etoile', 0.03, '#FFFFFF', loc=(x, y, z), subdiv=0)
+
+
+def aube(p):
+    """Soleil à moitié levé derrière une dalle, rayons : l'aube se lève."""
+    horizon(p)
+    s = cylindre('soleil', 0.24, 0.24, 0.07, '#F3B01D', loc=(-0.12, 0.12, 0.1), cotes=12)
+    s.rotation_euler = (math.radians(90), 0, math.radians(45))
+    for i in range(7):
+        a = math.radians(10 + i * 26.7)
+        boule('rayon', 0.04, '#F7CF5A', loc=(-0.12 + 0.36 * math.cos(a) * 0.707, 0.12 + 0.36 * math.cos(a) * 0.707, 0.1 + 0.36 * math.sin(a)), subdiv=0)
+
+
+def combler(p):
+    """Pelle plantée dans un tas de pierres : combler un antre."""
+    for (x, y, r, g) in [(0, 0, 0.18, 1), (0.12, -0.12, 0.12, 2), (-0.12, 0.1, 0.11, 3)]:
+        boule('pierre', r, p['roche'], loc=(x, y, r * 0.6), echelle=(1, 1, 0.8), subdiv=1, alea=0.03, graine=g)
+    cylindre('manche', 0.02, 0.02, 0.5, p['bois'], loc=(0.05, 0.05, 0.2), rot=(0.3, 0.25, 0), cotes=5)
+    boite('lame', 0.14, 0.02, 0.16, p['metal'], loc=(0.03, 0.0, 0.16), rot=(0.3, 0.25, 0))
+
+
+ICONES.update({'icone_soir': soir, 'icone_aube': aube, 'icone_combler': combler})

@@ -71,3 +71,20 @@ Chaque effet est une bande horizontale de 8 images de 192 × 240, de la même ta
 ## 6. Poids
 
 Icônes (64, 96 et 128) 1,3 Mo, application 0,4 Mo, effets 0,2 Mo, soit 1,9 Mo de plus que les sprites. Si l'APK serre, ne garder que les icônes 96 et laisser Android réduire.
+
+## 7. La nuit du jeu (règles : S2, `docs/game-design/nuit.md`)
+
+Maquette : `apercus/DA-033-nuit-du-jeu.png`. La nuit du jeu s'ajoute à la palette choisie (Jour franc ou Nuit, D-33) ; elle ne la remplace pas.
+
+| Sprite (dans chaque dossier `sprites/…/<palette>/<taille>/`) | Rôle | Ordre de dessin |
+|---|---|---|
+| `antre` | Antre des monstres, lieu gardé en mémoire une fois vu | 4 (comme un lieu) |
+| `lueur_ville` | Halo chaud sous une ville, la nuit seulement | 3,5 (avant la ville) |
+| `voile_nuit` | Voile bleu de la nuit, sur chaque case ; deux fois sur une case hors de vue (à la place de `calque`) et sur les nuages | 6 (à la place de `calque`) |
+| `monstre_mist_prowler`, `monstre_tide_howler`, `monstre_glow_eater` | Rôdeur de brume, Hurle-marée, Mange-lueur ; contour clair compris | 8 (comme une unité, sans anneau) |
+
+- La nuit, la table passe de `#E2C9A0` à `#4A4A5E` (palette Jour franc) ou de `#0C1018` à `#05070D` (palette Nuit). Transition : 0,5 s.
+- Barre du haut, la nuit : `icone_soir` et « Nuit 1/2 », « Nuit 2/2 ».
+- Annonces : carte centrée, `icone_soir` ou `icone_aube` en 96 dp, titre « Le soir tombe » ou « L'aube se lève », une phrase ; elle part au premier toucher ou après 2,5 s. À l'aube, les monstres s'effacent avec l'effet `detruit`.
+- Action « Combler un antre » : `icone_combler`.
+- Les noms des monstres et les textes des annonces viennent des ressources de l'application.

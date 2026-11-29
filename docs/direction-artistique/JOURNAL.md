@@ -2,6 +2,14 @@
 
 > Entrée la plus récente en haut. Gabarit de `docs/JOURNAL.md`.
 
+## 2026-11-29 · Monstres et nuit du jeu (D-38, point 5)
+
+- **Auteur** : Claude, session S6
+- **Réalisé** : d'après `docs/game-design/nuit.md` (S2, s2-game-design, 344094c) : trois monstres originaux, chacun sur une case, avec un contour clair (Rôdeur de brume bas et allongé, Hurle-marée massif et voûté, Mange-lueur rond et flottant à cœur lumineux) ; l'antre (grotte basse entre des rochers, bouche noire, brume) ; `voile_nuit` et `lueur_ville` pour la nuit du jeu ; icônes `icone_soir`, `icone_aube`, `icone_combler`. Tous les dossiers de sprites et leurs `sprites.json` à jour (jour et nuit, 96, 192, 288). Maquette DA-033, guide § 7.
+- **Choix faits seul** : nuit du jeu = voile bleu par case, doublé hors de vue, table assombrie, halo sous les villes ; annonces en carte centrée qui part après 2,5 s. Révisables.
+- **Vérifié** : rendus regardés de jour et de nuit, maquette rendue. Non vérifié sur téléphone.
+- **Prochaine étape** : intégration par S1.
+
 ## 2026-11-29 · Icônes : taille 96 et cinq ajouts pour S1
 
 - **Auteur** : Claude, session S6

@@ -24,7 +24,7 @@ const jobs = [
   // Style 3D low poly (mission 4), page apercu3.html, sprites de art/sprites
   ['DA-025-3d-plateau', 'vue=terrains', 4], ['DA-026-3d-unites', 'vue=unites', 4], ['DA-027-3d-villes', 'vue=villes', 4], ['DA-028-3d-pouce', 'vue=pouce', 4],
   // Guide Pouce 3D (D-38), page guide3d.html
-  ['DA-030-guide3d-jeu', 'vue=jeu', 5], ['DA-031-guide3d-autres-ecrans', 'vue=autres', 5],
+  ['DA-030-guide3d-jeu', 'vue=jeu', 5], ['DA-031-guide3d-autres-ecrans', 'vue=autres', 5], ['DA-033-nuit-du-jeu', 'vue=nuit', 5],
 ];
 (async () => {
   const b = await chromium.launch();

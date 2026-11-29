@@ -39,6 +39,7 @@ Aperçus à comparer : rien n'est codé dans le jeu (D-11). Détail de chaque pr
 | DA-030 | `DA-030-guide3d-jeu.png` | Guide « Pouce » en 3D : unité choisie, ville, évolution, nuit (`guide-pouce-3d.md`) |
 | DA-031 | `DA-031-guide3d-autres-ecrans.png` | Guide « Pouce » en 3D : combat, accueil, menu en jeu, fin de partie |
 | DA-032 | `DA-032-icones-effets.png` | Icônes 3D, icône de l'application, lancement, accueil et effets (assemblée par `source/planche32.py`) |
+| DA-033 | `DA-033-nuit-du-jeu.png` | La nuit du jeu : voile, monstres, antre, annonces « Le soir tombe » et « L'aube se lève » |
 
 ## Refaire les images
 
