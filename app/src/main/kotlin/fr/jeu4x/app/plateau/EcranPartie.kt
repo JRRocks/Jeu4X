@@ -636,46 +636,81 @@ private val FICHES = listOf(
 @Composable
 private fun Texte(t: String) = Text(t, fontSize = 13.sp, color = teintesInterface().texte)
 
-@OptIn(ExperimentalLayoutApi::class)
+/** Une tuile du panneau de la ville : image, nom, prix en vivres. */
+@Composable
+private fun Tuile(image: @Composable () -> Unit, nom: String, prix: Int?, etiquette: String, surToucher: () -> Unit) {
+    val nuit = isSystemInDarkTheme()
+    val ui = teintesInterface()
+    val forme = RoundedCornerShape(16.dp)
+    Column(
+        Modifier.width(92.dp).height(112.dp).background(if (nuit) Color(0xFF101318) else Color(0xFFF7F4EC), forme)
+            .border(1.dp, if (nuit) Color(0xFF2C3440) else Color(0xFFD9D3C4), forme)
+            .clickable(onClick = surToucher).padding(6.dp).testTag(etiquette),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Box(Modifier.height(46.dp), contentAlignment = Alignment.Center) { image() }
+        Text(nom, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = ui.texte, textAlign = TextAlign.Center, maxLines = 2, lineHeight = 13.sp)
+        if (prix != null) Row(verticalAlignment = Alignment.CenterVertically) {
+            Icone("icone_vivres", 14.dp)
+            Text(" $prix", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = ui.texte)
+        }
+    }
+}
+
+/** Panneau de la ville (D-38, panneaux soignés) : en-tête, puis produire, grandir et bâtir en tuiles. */
 @Composable
 private fun PanneauVille(a: Affichage, case: Int, vm: PartieViewModel) {
     val e = a.etat
     val v = e.villeSur(case) ?: return
+    val ui = teintesInterface()
     val nomsUnites = stringArrayResource(R.array.noms_unites)
     val nomsBat = stringArrayResource(R.array.noms_batiments)
     val cadeauxA = stringArrayResource(R.array.cadeaux_a)
     val cadeauxB = stringArrayResource(R.array.cadeaux_b)
-    when {
-        v.joueur == -1 -> Texte(stringResource(R.string.ville_village))
-        v.joueur != a.humain -> Texte(stringResource(R.string.ville_adverse, nomJoueur(e, v.joueur), v.niveau))
-        else -> {
-            Text(
-                stringResource(if (v.capitale) R.string.ville_capitale else R.string.ville_resume, v.niveau, v.revenu),
-                fontWeight = FontWeight.Bold, fontSize = 14.sp,
-            )
-            val boutons = ArrayList<@Composable () -> Unit>()
-            for (p in a.permises.filter { it.genre == ActionPermise.PRODUIRE && it.a == case }) {
-                val t = TypeUnite.entries[p.b]
-                boutons.add { Button(onClick = { vm.produire(p.b) }) { Text(stringResource(R.string.ville_produire, nomsUnites[t.ordinal], COUT_UNITE[t] ?: 0)) } }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icone("icone_ville", 28.dp)
+        Spacer(Modifier.width(8.dp))
+        Text(
+            when {
+                v.joueur == -1 -> stringResource(R.string.ville_village)
+                v.joueur != a.humain -> stringResource(R.string.ville_adverse, nomJoueur(e, v.joueur), v.niveau)
+                else -> stringResource(if (v.capitale) R.string.ville_capitale else R.string.ville_resume, v.niveau, v.revenu)
+            },
+            fontWeight = FontWeight.SemiBold, fontSize = 16.sp, color = ui.texte,
+        )
+    }
+    if (v.joueur != a.humain) return
+    val clan = e.joueurs.getOrNull(a.humain)?.clan ?: Clan.CROCS_ROUGES
+    val produire = a.permises.filter { it.genre == ActionPermise.PRODUIRE && it.a == case }
+    val grandir = listOf(false, true).filter { a.permise(ActionPermise.AGRANDIR, case, if (it) 1 else 0) != null }
+    val batir = a.permises.filter { it.genre == ActionPermise.BATIR && it.a == case }
+    if (produire.isEmpty() && grandir.isEmpty() && batir.isEmpty()) {
+        Texte(stringResource(R.string.ville_rien))
+        return
+    }
+    Spacer(Modifier.height(6.dp))
+    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        for (p in produire) {
+            val t = TypeUnite.entries[p.b]
+            Tuile({ Personnage(clan, t, 46.dp) }, nomsUnites[t.ordinal], COUT_UNITE[t] ?: 0, "produire-${t.name.lowercase()}") { vm.produire(p.b) }
+        }
+        for (b in grandir) {
+            val cadeau = (if (b) cadeauxB else cadeauxA)[(v.niveau - 1).coerceIn(0, 3)]
+            Tuile({ Icone("icone_agrandir", 40.dp) }, cadeau, v.prixCroissance, "grandir-$b") { vm.agrandir(b) }
+        }
+        for (p in batir) {
+            val bat = Batiment.entries[p.b]
+            val prix = when (bat) {
+                Batiment.REMPARTS -> if (clan == Clan.MURAILLIERS) 3 else 6
+                Batiment.MARCHE -> 6
+                else -> 15
             }
-            for (b in listOf(false, true)) {
-                if (a.permise(ActionPermise.AGRANDIR, case, if (b) 1 else 0) != null) {
-                    val cadeau = (if (b) cadeauxB else cadeauxA)[(v.niveau - 1).coerceIn(0, 3)]
-                    boutons.add { OutlinedButton(onClick = { vm.agrandir(b) }) { Text(stringResource(R.string.ville_grandir, v.prixCroissance, cadeau)) } }
-                }
+            val icone = when (bat) {
+                Batiment.REMPARTS -> "batiment_walls"; Batiment.MARCHE -> "batiment_market"
+                Batiment.ARENE -> "avancee_arena"; Batiment.VERGER -> "avancee_great_orchard"; Batiment.TOUR -> "avancee_mist_tower"
             }
-            for (p in a.permises.filter { it.genre == ActionPermise.BATIR && it.a == case }) {
-                val prix = when (Batiment.entries[p.b]) {
-                    Batiment.REMPARTS -> if (e.joueurs.getOrNull(a.humain)?.clan == fr.jeu4x.app.moteur.Clan.MURAILLIERS) 3 else 6
-                    Batiment.MARCHE -> 6
-                    else -> 15
-                }
-                boutons.add { OutlinedButton(onClick = { vm.batir(p.b) }) { Text(stringResource(R.string.ville_batir, nomsBat[p.b], prix)) } }
-            }
-            if (boutons.isEmpty()) Texte(stringResource(R.string.ville_rien))
-            Column(Modifier.heightIn(max = 120.dp).verticalScroll(rememberScrollState())) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) { boutons.forEach { it() } }
-            }
+            Tuile({ Icone(icone, 40.dp) }, nomsBat[p.b], prix, "batir-${bat.name.lowercase()}") { vm.batir(p.b) }
         }
     }
 }

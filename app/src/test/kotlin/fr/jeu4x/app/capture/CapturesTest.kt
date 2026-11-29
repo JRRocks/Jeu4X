@@ -84,6 +84,13 @@ class CapturesTest {
             }
             vm.jouerAMaPlace()
         }
+        // Plus tard dans la partie : une ville qui peut produire, grandir ou bâtir.
+        val h2 = vm.affichage.humain
+        vm.affichage.etat.villes.firstOrNull { v -> v.joueur == h2 && vm.affichage.permises.any { it.a == v.case && it.genre in setOf(ActionPermise.PRODUIRE, ActionPermise.AGRANDIR, ActionPermise.BATIR) } }?.let { v ->
+            vm.toucherCase(v.case)
+            if (vm.affichage.villeChoisie != v.case) vm.toucherCase(v.case)
+            capturer("ville-tard")
+        }
         n = 0
         while (!vm.affichage.etat.finie && n++ < 200) vm.jouerAMaPlace()
         capturer("fin")
