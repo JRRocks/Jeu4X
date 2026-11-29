@@ -833,6 +833,8 @@ private fun MenuEnJeu(a: Affichage, vm: PartieViewModel) {
             OutlinedButton(onClick = { confirmer = "partie" }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.menu_recommencer_partie)) }
             OutlinedButton(onClick = vm::retourAccueil, modifier = Modifier.fillMaxWidth().testTag("menu-accueil")) { Text(stringResource(R.string.menu_accueil)) }
             TextButton(onClick = { confirmer = "abandon" }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.menu_abandonner)) }
+            // Version d'essai seulement : l'essai à l'émulateur va jusqu'à l'écran de fin.
+            if (fr.jeu4x.app.BuildConfig.PLANTAGE_DE_TEST) TextButton(onClick = vm::finirAMaPlace, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.menu_finir_essai)) }
         } else {
             Text(stringResource(if (c == "partie") R.string.menu_confirmer_recommencer else R.string.menu_confirmer_abandon), fontSize = 15.sp)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {

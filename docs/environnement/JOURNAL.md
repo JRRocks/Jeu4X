@@ -2,6 +2,22 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-11-29 · Essai à l'émulateur : parcours principal complet
+
+Claude, session S1.
+
+- Le script `outils/essai-emulateur.sh` suit maintenant le parcours de « solide » :
+  1. accueil, puis « Nouvelle partie » et « Commencer » ;
+  2. fin du tour, avec confirmation s'il reste des unités actives ;
+  3. mode sombre ;
+  4. appli fermée puis rouverte : « Continuer la partie » reprend au même tour ;
+  5. menu en jeu (bouton retour), puis « Finir à ma place (essai) » : l'écran de fin s'affiche ;
+  6. retour à l'accueil sans reprise possible, et la partie apparaît au carnet ;
+  7. rapport de plantage.
+- « Finir à ma place (essai) » n'existe que dans la version d'essai (`BuildConfig.PLANTAGE_DE_TEST`). L'ordinateur joue toutes les places au niveau normal au moins, sans pause.
+- Nouvelles captures publiées avec chaque essai : `emulateur-accueil`, `-fin`, `-carnet`.
+- APK de debug compilé en session : 14,8 Mo. L'essai, minifié, sera plus léger, sous les 25 Mo.
+
 ## 2026-11-29 · Critère « solide » : 200 parties automatiques
 
 Claude, session S1.

@@ -327,6 +327,7 @@ class PartieViewModel(
         defi = d
         numero++
         nouveauRecord = false
+        finAutomatique = false
         if (coups.isEmpty()) debutPartie = horloge()
         val courant = p.etat(0).joueurCourant
         val premierHumain = niv.indexOfFirst { it < 0 }
@@ -344,13 +345,24 @@ class PartieViewModel(
         jouerIa()
     }
 
-    private fun humain(j: Int) = niveaux.getOrElse(j) { 0 } < 0
+    /** Essai à l'émulateur : l'ordinateur finit la partie à la place du joueur humain. */
+    private var finAutomatique = false
+
+    private fun humain(j: Int) = !finAutomatique && niveaux.getOrElse(j) { 0 } < 0
+
+    /** Version d'essai seulement (menu en jeu) : l'ordinateur joue toutes les places jusqu'à la fin. */
+    fun finirAMaPlace() {
+        if (affichage.etat.finie) return
+        finAutomatique = true
+        affichage = affichage.copy(menuOuvert = false)
+        jouerIa()
+    }
     private fun nbHumains() = niveaux.count { it < 0 }
 
     private fun sauver() {
         val p = partie ?: return
         val e = affichage.etat
-        if (nbHumains() == 0) return
+        if (niveaux.none { it < 0 }) return
         if (e.finie) {
             stockage.effacer()
             reprisePossible = false
@@ -368,7 +380,7 @@ class PartieViewModel(
     /** Range la partie au carnet (module `:donnees` de S4) : finie, ou abandonnée. */
     private fun auCarnet(e: Etat, abandon: Boolean) {
         val p = partie ?: return
-        if (nbHumains() == 0 || p.coups.isEmpty()) return
+        if (niveaux.none { it < 0 } || p.coups.isEmpty()) return
         val t = horloge()
         val id = (if (defi != null) "defi_" else "p_") + String.format(java.util.Locale.ROOT, "%013d", t)
         val date = java.time.Instant.ofEpochMilli(t).atZone(java.time.ZoneId.systemDefault()).toLocalDate().toString()
@@ -645,7 +657,7 @@ class PartieViewModel(
         affichage = affichage.copy(iaJoue = true)
         viewModelScope.launch {
             while (numeroLance == numero && courantIa()) {
-                val nums = p.tourIa(niveaux[affichage.etat.joueurCourant])
+                val nums = p.tourIa(niveaux[affichage.etat.joueurCourant].coerceAtLeast(1))
                 if (nums.isEmpty()) break
                 for (n in nums) {
                     if (numeroLance != numero) return@launch
@@ -654,7 +666,7 @@ class PartieViewModel(
                     rafraichir(garder = false)
                     affichage = affichage.copy(iaJoue = true)
                     // Une pause seulement quand quelque chose se voit (unité ou ville adverse en vue).
-                    if (affichage.etat.unites != avant.unites || affichage.etat.villes != avant.villes) delay(if (spectateur) minOf(120L, preferences.pause) else preferences.pause)
+                    if (!finAutomatique && (affichage.etat.unites != avant.unites || affichage.etat.villes != avant.villes)) delay(if (spectateur) minOf(120L, preferences.pause) else preferences.pause)
                 }
                 sauver()
             }

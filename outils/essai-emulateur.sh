@@ -5,6 +5,7 @@
 #      l'ordinateur (plateau lu dans le moteur Rust : « Tour 1 », « Votre tour ») ;
 #      toucher « Fin du tour » fait jouer l'ordinateur, puis rend la main au tour 2 ;
 #   3. l'appli fermée puis rouverte propose « Continuer la partie », qui reprend au même tour ;
+#      puis l'ordinateur finit la partie : écran de fin, accueil sans reprise, partie au carnet ;
 #   4. un plantage provoqué ouvre l'écran « … s'est arrêté ».
 # Usage : outils/essai-emulateur.sh <apk> <dossier de sortie>
 # Sortie : capture-accueil.png (plateau), capture-tour-rouge.png (début du tour 2), capture-nuit.png (mode sombre), capture-plantage.png, resume-emulateur.txt.
@@ -98,6 +99,32 @@ if toucher "Fin du tour"; then
     note "OK  appli fermée puis rouverte : « Continuer la partie » reprend au tour $tour_sauve"
   else
     note "ÉCHEC reprise de la partie sauvegardée"; montrer_ecran "reprise"; echec=1
+  fi
+  # Fin de partie : menu (bouton retour), « Finir à ma place (essai) », jusqu'à l'écran de fin.
+  adb shell input keyevent KEYCODE_BACK; sleep 1
+  if toucher "Finir à ma place (essai)"; then
+    fini=1
+    for _ in $(seq 1 8); do ecran_contient "Code de la carte" && { fini=0; break; }; done
+    if [ $fini -eq 0 ]; then
+      note "OK  partie jouée jusqu'à l'écran de fin"
+      sleep 1; adb exec-out screencap -p > "$SORTIE/capture-fin.png"
+      toucher "Accueil"; sleep 2
+      if ecran_contient "Nouvelle partie" && ! adb shell cat /sdcard/ecran.xml | grep -qF "Continuer la partie"; then
+        note "OK  retour à l'accueil : la partie finie n'est plus à reprendre"
+      else
+        note "ÉCHEC accueil après la fin"; montrer_ecran "après la fin"; echec=1
+      fi
+      if toucher "Carnet des parties" && ecran_contient " tours"; then
+        note "OK  la partie finie est au carnet"
+        adb exec-out screencap -p > "$SORTIE/capture-carnet.png"
+      else
+        note "ÉCHEC carnet vide après la partie"; montrer_ecran "carnet"; echec=1
+      fi
+    else
+      note "ÉCHEC l'écran de fin n'arrive pas"; montrer_ecran "fin"; echec=1
+    fi
+  else
+    note "ÉCHEC menu en jeu : « Finir à ma place (essai) » absent"; montrer_ecran "menu"; echec=1
   fi
 else
   note "ÉCHEC bouton « Fin du tour » introuvable"; echec=1

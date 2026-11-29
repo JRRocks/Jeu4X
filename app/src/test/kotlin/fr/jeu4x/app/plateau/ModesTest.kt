@@ -73,4 +73,15 @@ class ModesTest {
         assertEquals(v.affichage.etat.terrains.size, w.affichage.etat.terrains.size)
         assertEquals(code, w.codeCarte)
     }
+
+    @Test
+    fun `l'ordinateur peut finir la partie a la place du joueur, qui va au carnet`() {
+        val carnet = Carnet(File(dossier.root, "carnet"))
+        val v = PartieViewModel({ 9L }, immediat = true, stockage = Stockage(File(dossier.root, "q.txt")), versionRegles = { 3 }, carnet = carnet)
+        v.choisirReglage(Reglage(2)); v.commencer()
+        v.finirAMaPlace()
+        assertTrue(v.affichage.etat.finie)
+        assertFalse(v.reprisePossible)
+        assertEquals(1, carnet.fiches().size)
+    }
 }
