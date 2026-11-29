@@ -19,7 +19,7 @@ data class FichePartie(
 )
 
 /** Nom de l'IA au carnet : l'IA en service de S3, avec son niveau (« utilite-r3-v3_n1 »). */
-const val NOM_IA = "utilite-r5-v1"
+const val NOM_IA = "utilite-r5-v8"
 
 /**
  * Le carnet des parties : passe par le module `:donnees` de S4 (un fichier par partie,
