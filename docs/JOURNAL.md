@@ -22,6 +22,26 @@ Gabarit :
 
 ---
 
+## 2026-11-29 · S7 : images rendues à l'avance ou 3D sur le téléphone
+
+- **Auteur** : Claude, session maître
+- **Branche et commit** : `s7-performances` 74c3b5d (`docs/performances/comparaison-rendu.md`) ; pré-version `banc-0.4` (APK de mesure `fr.jeu4x.banc`, commit b7d7585)
+- **Objectif** : vérifier la première mission de S7 (D-40) et la présenter à l'utilisateur.
+- **Réalisé** :
+  - réponse de S7 à la question de l'utilisateur : des images seules ne remplissent pas la mémoire vive si l'on ne charge que le moment affiché (15 Mio de sprites, 34 Mio avec les grandes tailles) ; ce qui explose, c'est le poids de l'APK (+108 Mo en WebP sans perte pour la matrice de 12 384 images) et la production (2,6 h de rendu par version des modèles, 12 384 images à vérifier) ;
+  - recommandation PE-04 : garder les sprites rendus dans Blender (jour, nuit, 192 px, WebP sans perte) et faire l'aube, le soir et les niveaux de lumière par une teinte posée à l'affichage (écart de 6 à 14 sur 255 avec un vrai rendu, contre 26 à 72 sans teinte) ; la 3D en direct (OpenGL ES sans moteur : +0,25 Mo ; Filament : +5,8 Mo) reste en réserve jusqu'aux mesures du téléphone ; Unreal Engine ne tourne pas en session cloud, Blender reste l'outil ;
+  - question de S7 à l'utilisateur : le plateau doit-il tourner ?
+- **Décisions** : aucune pour l'instant.
+- **Vérifications** :
+  - méthode : chaque chiffre dit où il est mesuré (PC, émulateur, calcul, à mesurer) ;
+  - calculs refaits par la session maître : 86 éléments × 48 combinaisons × 630 Kio décodés = 2,5 Gio ; un jeu affiché, 86 × 180 Kio = 15 Mio ; poids de la matrice cohérent avec les poids par image mesurés ;
+  - APK de mesure téléchargé : SHA-256 identique à la pré-version, signé par la clé d'essai (D-17), 2,0 Mo, sans bibliothèque native ; six mesures passées à l'émulateur (SwiftShader), captures regardées ; la batterie n'est pas mesurable à l'émulateur.
+- **Non vérifié sur téléphone** : temps d'image réel et consommation (R18).
+- **Problèmes et dette** : rien de nouveau.
+- **Prochaine étape** : réponse de l'utilisateur sur la rotation du plateau ; résultats du banc sur son téléphone, transmis à S7.
+
+---
+
 ## 2026-11-29 · Session S7 : tests de performance
 
 - **Auteur** : Claude, session maître
