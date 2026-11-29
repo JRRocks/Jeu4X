@@ -152,11 +152,11 @@ def depuis_terrain(d, date, nom):
             "parties_par_paire": d.get("parties_par_paire"), "parties": parties, "forfaits": 0,
             "ia": ia, "face_a_face": d.get("face_a_face", []),
         }
-        return "tournoi", f"{date}-{base}.json", t
+        return "tournoi", f"{date}-{base}-r{d.get('regles')}.json", t
     if d.get("type") == "equilibre":
         e = {"format": FORMAT_EQUILIBRE, "date": date, "regles": d.get("regles"), "ia": d.get("ia"),
              "formats": d.get("formats", [])}
-        return "equilibre", f"{date}-{base}.json", e
+        return "equilibre", f"{date}-{base}-r{d.get('regles')}.json", e
     raise ErreurRapport(f"{nom} : type inconnu {d.get('type')!r}")
 
 
@@ -227,7 +227,9 @@ def tout(dossier):
 
     S3 réécrit ses fichiers sous le même nom à chaque nouvelle IA : un contenu identique au
     dernier import ne change rien ; un contenu nouveau devient un nouveau tournoi daté du jour
-    (ou remplace celui du jour s'il existe déjà), pour garder la progression dans le temps."""
+    (ou remplace celui du jour s'il existe déjà), pour garder la progression dans le temps.
+    La version des règles fait partie du nom : un tournoi en règles 4 ne remplace jamais un
+    tournoi en règles 3 du même jour."""
     import datetime
     aujourdhui = datetime.date.today().isoformat()
     derniers = {}
@@ -243,8 +245,8 @@ def tout(dossier):
             d = json.load(f)
         if d.get("type") not in ("tournoi", "equilibre"):
             continue  # galerie et autres : pas affichés
-        base = os.path.splitext(n)[0]
         _, sortie, t = depuis_terrain(d, aujourdhui, n)
+        base = sortie[len(aujourdhui) + 1:-len(".json")]  # nom-rN : une version des règles = une série
         pb = verifier(t)
         if pb:
             raise ErreurRapport(f"{n} : " + " ; ".join(pb))

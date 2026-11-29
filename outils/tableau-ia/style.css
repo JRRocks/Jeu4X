@@ -78,6 +78,7 @@ select {
 .graphe .barre { fill: var(--accent); }
 .graphe .barre.hasard { fill: var(--neutre); }
 .graphe .cible { fill: transparent; cursor: pointer; }
+.graphe .repere { stroke: var(--texte2); stroke-width: 1; stroke-dasharray: 3 3; }
 .graphe .cible:hover + .point, .graphe .actif { stroke: var(--texte); }
 
 .sous-graphe { font-size: 0.95rem; margin: 12px 0 4px; }

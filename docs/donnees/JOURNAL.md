@@ -4,6 +4,16 @@
 
 ---
 
+## 2026-11-29 · Règles 4 et premier équilibre des clans sur la page
+
+- **Auteur** : Claude, session S4
+- **Branche et commit** : `s4-donnees` (voir le dernier commit de la branche)
+- **Objectif** : importer `docs/ia/resultats/` de S3 (`s3-ia`, 23d9be8) : tournoi en règles 4 et premier fichier d'équilibre.
+- **Réalisé** : la version des règles entre dans le nom des fichiers importés (`…-tournoi-r3.json`, `…-tournoi-r4.json`), pour qu'un tournoi en règles 4 ne remplace pas celui en règles 3 du même jour ; fichier du 29/11 renommé en conséquence. Section « Équilibre des clans » : clans donnés par leur nom (format de S3) reconnus, fins de partie affichées, trait vertical à la part égale (1 sur le nombre de joueurs).
+- **Vérifications** : 8 tests de `maj.py` OK (dont le cas « même nom, autres règles ») ; page à 390 et 1000 px, jour et nuit, sans erreur.
+- **Problèmes et dette** : aucun.
+- **Prochaine étape** : réimporter à chaque nouveau fichier de S3.
+
 ## 2026-11-29 · Premier tournoi JSON de S3 sur la page
 
 - **Auteur** : Claude, session S4

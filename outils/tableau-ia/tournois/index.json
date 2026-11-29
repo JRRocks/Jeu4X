@@ -5,7 +5,10 @@
   "2026-11-27-regles-2.json",
   "2026-11-27-regles-3.json",
   "2026-11-27-regles-3-reglage-duree.json",
-  "2026-11-29-tournoi.json"
+  "2026-11-29-tournoi-r3.json",
+  "2026-11-29-tournoi-r4.json"
  ],
- "equilibres": []
+ "equilibres": [
+  "2026-11-29-equilibre-r4.json"
+ ]
 }

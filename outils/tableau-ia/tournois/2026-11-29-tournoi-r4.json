@@ -1,0 +1,165 @@
+{
+ "format": "jeu4x-tournoi 1",
+ "date": "2026-11-29",
+ "regles": 4,
+ "commande": "terrain tournoi --graine 1 --parties 100",
+ "reglages": {
+  "joueurs": 2,
+  "taille": 11,
+  "limite_tours": null
+ },
+ "parties_par_paire": 100,
+ "parties": 1500,
+ "forfaits": 0,
+ "ia": [
+  {
+   "nom": "difficile",
+   "description": "adversaire de l'application, niveau 2 (difficile), avec caractère de clan",
+   "elo": 2276,
+   "points": 0.849,
+   "sorte": "candidate"
+  },
+  {
+   "nom": "utilite-r4-v1",
+   "description": "utilité : issue 57899, mon score 113, meilleur score adverse -55, vivres 4, revenu 19, mon armée 13, armée adverse vue -4, mes villes 185, approche 6, exploration 1, prêtes à rallier 138",
+   "elo": 2136,
+   "points": 0.701,
+   "sorte": "en service"
+  },
+  {
+   "nom": "normal",
+   "description": "adversaire de l'application, niveau 1 (normal), avec caractère de clan",
+   "elo": 2125,
+   "points": 0.688,
+   "sorte": "candidate"
+  },
+  {
+   "nom": "simple-r4",
+   "description": "adversaire provisoire des règles (S1)",
+   "elo": 1946,
+   "points": 0.488,
+   "sorte": "candidate"
+  },
+  {
+   "nom": "facile",
+   "description": "adversaire de l'application, niveau 0 (facile), avec caractère de clan",
+   "elo": 1707,
+   "points": 0.274,
+   "sorte": "candidate"
+  },
+  {
+   "nom": "hasard-r4",
+   "description": "au hasard",
+   "elo": 1000,
+   "points": 0.0,
+   "sorte": "candidate"
+  }
+ ],
+ "face_a_face": [
+  {
+   "a": "hasard-r4",
+   "b": "simple-r4",
+   "victoires": 0,
+   "egalites": 0,
+   "defaites": 100
+  },
+  {
+   "a": "hasard-r4",
+   "b": "utilite-r4-v1",
+   "victoires": 0,
+   "egalites": 0,
+   "defaites": 100
+  },
+  {
+   "a": "hasard-r4",
+   "b": "facile",
+   "victoires": 0,
+   "egalites": 0,
+   "defaites": 100
+  },
+  {
+   "a": "hasard-r4",
+   "b": "normal",
+   "victoires": 0,
+   "egalites": 0,
+   "defaites": 100
+  },
+  {
+   "a": "hasard-r4",
+   "b": "difficile",
+   "victoires": 0,
+   "egalites": 0,
+   "defaites": 100
+  },
+  {
+   "a": "simple-r4",
+   "b": "utilite-r4-v1",
+   "victoires": 26,
+   "egalites": 0,
+   "defaites": 74
+  },
+  {
+   "a": "simple-r4",
+   "b": "facile",
+   "victoires": 79,
+   "egalites": 0,
+   "defaites": 21
+  },
+  {
+   "a": "simple-r4",
+   "b": "normal",
+   "victoires": 24,
+   "egalites": 0,
+   "defaites": 76
+  },
+  {
+   "a": "simple-r4",
+   "b": "difficile",
+   "victoires": 15,
+   "egalites": 0,
+   "defaites": 85
+  },
+  {
+   "a": "utilite-r4-v1",
+   "b": "facile",
+   "victoires": 96,
+   "egalites": 0,
+   "defaites": 4
+  },
+  {
+   "a": "utilite-r4-v1",
+   "b": "normal",
+   "victoires": 49,
+   "egalites": 2,
+   "defaites": 49
+  },
+  {
+   "a": "utilite-r4-v1",
+   "b": "difficile",
+   "victoires": 30,
+   "egalites": 1,
+   "defaites": 69
+  },
+  {
+   "a": "facile",
+   "b": "normal",
+   "victoires": 10,
+   "egalites": 0,
+   "defaites": 90
+  },
+  {
+   "a": "facile",
+   "b": "difficile",
+   "victoires": 2,
+   "egalites": 0,
+   "defaites": 98
+  },
+  {
+   "a": "normal",
+   "b": "difficile",
+   "victoires": 27,
+   "egalites": 2,
+   "defaites": 71
+  }
+ ]
+}
