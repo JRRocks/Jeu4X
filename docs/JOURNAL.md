@@ -22,6 +22,24 @@ Gabarit :
 
 ---
 
+## 2026-11-29 · Cinq thèmes fabriqués ; le thème se choisira dans les Réglages
+
+- **Auteur** : Claude, session maître
+- **Branche et commit** : `s6-2-styles` 0d91d17, 236ea33, 6f07e69, 2c7e5ae, f3d9294 ; `s6-direction-artistique` 1b9fe6a ; aperçus de S1 dans `docs/environnement/apercus/choix-theme/` (`s1-environnement`)
+- **Objectif** : suivre la production des thèmes (D-41) et faire choisir à l'utilisateur où se choisit le thème.
+- **Réalisé** :
+  - S6.2 : Voxel (2,2 Mo de sprites), Art déco (1,6 Mo), Faïence (1,5 Mo), chacun avec 86 pièces de jour et de nuit, un `theme.json` et 55 icônes dans la matière du thème (0,4 Mo par thème) ;
+  - S6 : Jouet de bois (2,2 Mo) et Miniature dorée (3,1 Mo, flou figé dans des copies « _flou » des pièces fixes), avec leurs icônes ; nuit du Jouet de bois éclaircie, pièces agrandies, cadrage resserré ;
+  - S1 : application prête pour plusieurs thèmes (thème de secours « facettes », un seul thème chargé à la fois), puis trois variantes d'aperçu pour le choix du thème ;
+  - planche avant et après des variantes envoyée à l'utilisateur ; il a choisi A (D-42).
+- **Décisions** : D-42.
+- **Vérifications** : aperçus téléchargés et regardés (six images, 1080 × 2400) ; poids des thèmes relevés dans les rapports ; l'APK devra rester sous 25 Mo avec les cinq thèmes, à vérifier sur l'essai.
+- **Non vérifié sur téléphone** : l'allure des thèmes dans le jeu ; la mesure du banc 0.4 (R18).
+- **Problèmes et dette** : la fenêtre de question s'est fermée trois fois sur un redémarrage de la session ; les questions sont désormais aussi posées en clair dans le message.
+- **Prochaine étape** : l'essai de S1 avec Voxel par défaut et la rubrique « Thème » des Réglages.
+
+---
+
 ## 2026-11-29 · Le jeu sera en Voxel, avec quatre thèmes au choix
 
 - **Auteur** : Claude, session maître

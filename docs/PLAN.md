@@ -32,10 +32,10 @@ Poser les fondations d'un jeu de stratégie 4X original pour Android : un platea
 | P9.1 | Version complète en autonomie (D-38) | Une version d'essai complète et solide, livrée en une fois | toutes | ✅ essai 0.1.48, validé sur le téléphone le 2026-11-29 (R2 à R17 bons) |
 | P6.5 | Nouveaux styles visuels (D-39) : S6 et S6.2 en créent chacune 8 à 10, S6.6 en retient une dizaine | L'utilisateur choisit son style parmi une dizaine, sur une page à toucher | S6, S6.2, S6.6 | ✅ choisi le 2026-11-29 : DB-006 Voxel, et quatre thèmes au choix (D-41) |
 | P7.1 | Images rendues à l'avance ou 3D calculée sur le téléphone : poids, mémoire, fluidité, batterie (D-40) | Un tableau de chiffres et une recommandation, présentés par la session maître ; si besoin, un petit APK de mesure à lancer sur le téléphone | S7 | 📱 comparaison livrée (`s7-performances`, 74c3b5d), recommandation PE-04 ; temps d'image et batterie à mesurer sur le téléphone (R18) |
-| P6.6 | Produire le style Voxel en entier, puis les thèmes Art déco et Faïence (D-41) | Une planche de toutes les pièces, de jour et de nuit, pour chaque thème | S6.2 | 🔄 |
-| P6.7 | Produire les thèmes Jouet de bois et Miniature dorée (D-41) | Une planche de toutes les pièces, de jour et de nuit, pour chaque thème | S6 | 🔄 |
+| P6.6 | Produire le style Voxel en entier, puis les thèmes Art déco et Faïence (D-41) | Une planche de toutes les pièces, de jour et de nuit, pour chaque thème | S6.2 | ✅ Voxel 0d91d17, Art déco 236ea33, Faïence 6f07e69, icônes 2c7e5ae et f3d9294 (`s6-2-styles`) |
+| P6.7 | Produire les thèmes Jouet de bois et Miniature dorée (D-41) | Une planche de toutes les pièces, de jour et de nuit, pour chaque thème | S6 | ✅ Jouet de bois et Miniature dorée, 1b9fe6a (`s6-direction-artistique`) |
 | P1.8 | Le jeu en Voxel, et une application prête pour plusieurs thèmes (D-41) | Sur l'essai : plateau, unités, villes et interface en Voxel, de jour, de nuit et en mode sombre | S1 | 🔄 |
-| P1.9 | Choisir son thème dans le jeu (D-41) | Des aperçus avec variantes, le « oui » de l'utilisateur, puis le choix du thème sur l'essai | S1 | ⬜ aperçu d'abord |
+| P1.9 | Choisir son thème dans le jeu (D-41) | Des aperçus avec variantes, le « oui » de l'utilisateur, puis le choix du thème sur l'essai | S1 | 🔄 variante A choisie (D-42) : rubrique « Thème » dans les Réglages |
 | P0.1 | Tri des idées avec l'utilisateur, sur une page à cocher (D-13) | Le retenu entre dans les décisions et le plan, le reste dans `docs/idees-futur.md` | maître | ✅ D-22, détail dans `docs/TRI.md` |
 
 ## À vérifier sur le téléphone
