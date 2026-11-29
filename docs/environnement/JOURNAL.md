@@ -2,6 +2,25 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-11-29 · Version complète livrée en essai : 0.1.48
+
+Claude, session S1.
+
+- CI n° 48 (409ff98) verte, pré-version `essai-0.1.48` : APK de 13,2 Mo.
+- Émulateur Android 14 tout vert :
+  1. accueil, nouvelle partie au niveau difficile, fin du tour, mode sombre ;
+  2. sortie et reprise ;
+  3. premier tour de nuit ;
+  4. partie jusqu'à l'écran de fin, accueil sans reprise, partie au carnet ;
+  5. rapport de plantage.
+- Tour de l'ordinateur au niveau difficile : 136 ms au pire sur 24 tours, à l'émulateur x86_64 de la CI.
+- Captures regardées : jour, nuit du jeu (voile de nuit au tour 7), sombre, fin (boutons « Revoir » et « Rejouer » sur une ligne), carnet, passation (Robolectric).
+- Tests verts :
+  - Rust : 41 tests de règles, 27 de l'IA, 200 parties automatiques avec nuits ;
+  - Kotlin : partie complète à deux humains, contrastes WCAG, sauvegarde, guide, carnet, animations, nuit, modes ;
+  - `:donnees:test`.
+- Reste à vérifier sur le téléphone : `docs/environnement/a-verifier-telephone.md`.
+
 ## 2026-11-29 · « Solide » : nuit à l'émulateur, deux joueurs sur un téléphone, contrastes, fluidité
 
 Claude, session S1, à la demande de la maître.
