@@ -20,4 +20,5 @@
   - Contrôle `depot-public` avant chaque push : seul signalement, les mots de passe de la clé d'essai publique, voulus (D-17, `app/essai/LISEZMOI.md`).
 - **Non vérifié sur téléphone** : temps d'image réel, consommation, chauffe, mémoire graphique : tout passe par l'APK de mesure.
 - **Problèmes et dette** : les temps de l'émulateur (SwiftShader) n'ont pas de valeur pour un téléphone. Le courant de la batterie n'est pas fourni par tous les téléphones.
+- **Suite** : CI n° 4 : six mesures complètes à l'émulateur, une seule série ; pré-version `banc-0.4` à donner à l'utilisateur.
 - **Prochaine étape** : recevoir le texte copié depuis le banc et compléter `comparaison-rendu.md` § 2 et le tableau résumé.

@@ -24,7 +24,7 @@ Tests de performance de Jeu4X : poids de l'APK, mémoire, fluidité, autonomie. 
 
 ## APK de mesure : marche à suivre (3 gestes)
 
-Pré-version `banc-0.<n>` des Releases du dépôt, fichier `Jeu4X-banc.0.<n>.apk`. Il s'installe à côté du jeu (identifiant `fr.jeu4x.banc`, clé d'essai publique).
+Pré-version `banc-0.<n>` (dernière : `banc-0.4`) des Releases du dépôt, fichier `Jeu4X-banc.0.<n>.apk`. Il s'installe à côté du jeu (identifiant `fr.jeu4x.banc`, clé d'essai publique).
 
 1. Débrancher le chargeur, ouvrir « Jeu4X banc », toucher **Lancer**.
 2. Poser le téléphone, écran allumé, 3 minutes (six mesures de 30 s).

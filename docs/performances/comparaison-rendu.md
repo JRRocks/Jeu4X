@@ -11,8 +11,8 @@
 | Ce que c'est | Un rendu Blender par élément × 4 angles × 4 moments × 3 lumières × 3 tailles | Les modèles low poly dessinés en direct | Idem, par le moteur 3D de Google | Les sprites d'aujourd'hui (jour, nuit), une seule taille ; moments et lumières par une teinte calculée |
 | Nombre d'images | 12 384 (calcul) | 0 | 0 | 172, comme aujourd'hui (688 si le plateau doit tourner) |
 | Poids ajouté à l'APK | **+108 Mo** en WebP sans perte, +44 Mo en WebP avec perte, +176 Mo en PNG (calcul) ; l'APK fait 13,2 Mo aujourd'hui (mesuré) | +0,25 Mo de modèles compressés (PC) ; aucune bibliothèque | +5,8 Mo de bibliothèques arm64 (PC, Filament 1.81.0 et gltfio) + 0,25 Mo de modèles | **−0,8 Mo** si on passe les sprites en WebP sans perte (PC) ; +4,4 Mo avec 4 angles |
-| Mémoire vive, pendant le jeu | 15 à 34 Mio de sprites décodés si on ne charge que le moment affiché (calcul) ; le double pendant une transition | ≈ 2 Mo de géométrie (PC) ; mémoire totale 47 à 52 Mo dans le banc (émulateur) | à mesurer | 15 Mio pour le jeu complet de sprites (calcul) ; 7,7 Mo pour le plateau d'essai (émulateur) ; mémoire totale 38 à 56 Mo dans le banc (émulateur) |
-| Temps d'une image | comme aujourd'hui | **à mesurer** ; 18 ms sur l'émulateur sans carte graphique, sans valeur pour un téléphone | à mesurer | comme aujourd'hui, la teinte ne change presque rien : 0,24 → 0,26 ms d'enregistrement (émulateur) |
+| Mémoire vive, pendant le jeu | 15 à 34 Mio de sprites décodés si on ne charge que le moment affiché (calcul) ; le double pendant une transition | ≈ 2 Mo de géométrie (PC) ; mémoire totale de l'appli 29 à 33 Mo dans le banc (émulateur) | à mesurer | 15 Mio pour le jeu complet de sprites (calcul) ; 7,7 Mo pour le plateau d'essai (émulateur) ; mémoire totale de l'appli 26 à 39 Mo dans le banc (émulateur) |
+| Temps d'une image | comme aujourd'hui | **à mesurer** ; 10 à 18 ms sur l'émulateur sans carte graphique, sans valeur pour un téléphone | à mesurer | comme aujourd'hui, la teinte ne change presque rien : pas d'écart mesurable sur l'émulateur (0,17 ms d'enregistrement avec ou sans) |
 | Batterie | comme aujourd'hui | **à mesurer** ; à dessiner seulement quand quelque chose bouge | à mesurer | à mesurer, attendue comme aujourd'hui |
 | Fidélité | parfaite | pas d'ombres portées, pas d'adoucissement des bords sans travail de plus | ombres et matières réalistes possibles | écart moyen de 6 à 14 sur 255 avec un vrai rendu de l'aube, du soir ou de la nuit, contre 26 à 72 sans teinte (PC) |
 | Coût de production | 2,6 h de rendu Blender par version des modèles (calcul sur temps mesuré) ; 12 384 images à vérifier, à refaire à chaque retouche d'un modèle | réécrire l'affichage du plateau (S1) : plusieurs jours | idem, plus l'apprentissage du moteur | quelques lignes dans l'affichage (S1) ; rendus comme aujourd'hui (≈ 2 min) |
@@ -92,10 +92,11 @@ Mesurés par le banc (`outils/perf/banc`), même plateau, même cadrage :
 
 | Mesure (émulateur, SwiftShader) | Images en continu | Images + teinte | 3D en continu |
 |---|---|---|---|
-| Images par seconde | 53 | 52 | 37 |
-| Coût d'une image | 0,24 ms d'enregistrement ; 29 ms de dessin complet par le système (médiane) | 0,26 ms ; 34 ms | 18 ms (médiane), 34 ms (95 %) |
+| Images par seconde, banc 0.1 / 0.4 | 53 / 57 | 52 / 58 | 37 / 57 |
+| Coût d'une image, médiane, banc 0.1 / 0.4 | dessin complet par le système : 29 / 33 ms | 34 / 31 ms | 18 / 10 ms |
+| Mémoire totale de l'appli, banc 0.4 | 30 Mo | 35 Mo | 29 Mo |
 
-L'émulateur dessine avec le processeur : ces chiffres ne disent **rien** d'un téléphone, ils prouvent seulement que les six mesures tournent. La batterie n'y est pas mesurable (courant fixe, chargeur simulé). **Tout cela est à mesurer sur le téléphone** avec l'APK de mesure.
+Résultats bruts : `mesures/emulateur-banc-0.1.txt` et `mesures/emulateur-banc-0.4.txt` (la série 0.3 est fausse : activité recréée, zéro image ; corrigé en 0.4). D'une exécution à l'autre, la 3D passe de 18 à 10 ms sur le même émulateur. L'émulateur dessine avec le processeur : ces chiffres ne disent **rien** d'un téléphone, ils prouvent seulement que les six mesures tournent. La batterie n'y est pas mesurable (courant fixe, chargeur simulé). **Tout cela est à mesurer sur le téléphone** avec l'APK de mesure.
 
 - **Rendu seulement quand quelque chose bouge.** Le jeu est au tour par tour : en dehors des déplacements et des animations, l'écran ne change pas. Le banc mesure les deux cas (en continu, et une image par seconde). Une 3D dessinée en continu consommerait sans raison ; dessinée à la demande, elle devrait coûter peu.
 - Ce que la 3D sans moteur n'a pas : ombres portées (une passe de plus), bords adoucis (multi-échantillonnage, coûteux en mémoire de la carte graphique), lumière d'ambiance du ciel. Pour retrouver l'allure des sprites rendus par Cycles, il faudrait les ajouter, et la 3D deviendrait plus lourde que le banc.
@@ -106,7 +107,7 @@ Images rendues dans Blender, plus des effets calculés à l'affichage :
 
 | Effet | Coût en poids | Coût à l'affichage | Où |
 |---|---|---|---|
-| Teinte du moment de la journée (multiplication des couleurs) | 0 | +0,02 ms d'enregistrement par image | émulateur ; téléphone à mesurer |
+| Teinte du moment de la journée (multiplication des couleurs) | 0 | pas d'écart mesurable à l'enregistrement | émulateur ; téléphone à mesurer |
 | Lumière par cartes de normales | une image de plus par sprite (≈ +1,5 Mo en WebP sans perte) et un petit shader | non mesuré : demande un shader (`RuntimeShader` n'existe qu'à partir d'Android 13 ; en dessous, OpenGL) | calcul |
 | Contours | 0 si dessinés au rendu ; un shader sinon | non mesuré | |
 
