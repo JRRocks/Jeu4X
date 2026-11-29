@@ -22,6 +22,23 @@ Gabarit :
 
 ---
 
+## 2026-11-29 · Menus : les icônes des cinq thèmes validées
+
+- **Auteur** : Claude, session maître
+- **Branche et commit** : `s6-2-styles` 7fb6bd0 ; `s6-direction-artistique` dad97fc ; aperçus de S1 dans les cinq thèmes (`s1-environnement` 8211358, `docs/environnement/apercus/d43/`)
+- **Objectif** : montrer les vraies icônes à l'utilisateur avant la version d'essai, comme annoncé.
+- **Réalisé** :
+  - 119 icônes par thème, chacune avec son nom pour TalkBack, vérifiées réduites à 24 dp sur fond clair et sur fond sombre ;
+  - planches envoyées : les écrans en Voxel, les écrans des quatre autres thèmes, toutes les icônes du Voxel ;
+  - l'utilisateur valide (D-45).
+- **Décisions** : D-45.
+- **Vérifications** : les trois planches regardées ; plus aucun cadre en pointillé ; flèche « devient » du combat peu visible en Voxel, retouche demandée à S6.2.
+- **Non vérifié sur téléphone** : la lecture des icônes à 24 dp sur un vrai écran.
+- **Problèmes et dette** : rien de nouveau.
+- **Prochaine étape** : la version d'essai des nouveaux menus.
+
+---
+
 ## 2026-11-29 · Menus : la navigation A et l'arbre à onglets choisis
 
 - **Auteur** : Claude, session maître
