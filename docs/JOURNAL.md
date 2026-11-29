@@ -22,6 +22,30 @@ Gabarit :
 
 ---
 
+## 2026-11-28 · Essai 0.1.20 : table kraft, panneaux de nuit, cadrage centré
+
+- **Auteur** : Claude, session maître
+- **Branche et commit** : `s1-environnement`, pré-version `essai-0.1.20`
+- **Objectif** : corriger trois écarts relevés par S6 entre l'essai 0.1.19 et les images validées (DA-025, DA-028, D-20).
+- **Réalisé** : table kraft de jour et presque noire de nuit ; barre du haut et panneau du bas blancs de jour, sombres de nuit ; départ centré sur les unités du joueur.
+- **Décisions** : aucune ; la disposition « Pouce » attend les retours de jeu.
+- **Vérifications** : lien vérifié ; l'APK diffère bien de la 0.1.19 (empreinte comparée, même taille par hasard) ; captures de jour et de nuit relues.
+- **Non vérifié sur téléphone** : toucher, fluidité, lisibilité des unités.
+- **Problèmes et dette** : aucun nouveau.
+- **Prochaine étape** : retours de jeu de l'utilisateur.
+
+## 2026-11-28 · Le jeu passe en 3D low poly (essai 0.1.19)
+
+- **Auteur** : Claude, session maître
+- **Branche et commit** : `s1-environnement`, pré-version `essai-0.1.19` ; modèles sur `s6-direction-artistique` (a0d53a4)
+- **Objectif** : remplacer les dessins provisoires par le style 3D low poly retenu (D-36, D-37).
+- **Réalisé** : S6 a modélisé dans Blender, par scripts, terrains, villes, constructions, merveilles (trois, une par branche, déclinées par clan), unités des quatre clans, anneau sous les unités et brouillard en nuages, rendus en sprites de jour et de nuit ; S1 les a intégrés (192 px seulement dans l'APK).
+- **Décisions** : D-36, D-37.
+- **Vérifications** : lien de l'APK vérifié (9,7 Mo) ; captures de l'émulateur de jour et de nuit relues ; test à l'émulateur vert (installation, partie, fin du tour, mode sombre, rapport de plantage).
+- **Non vérifié sur téléphone** : le toucher, la lisibilité des unités, qui paraissent petites quand on voit toute la carte, la fluidité ; aucune merveille n'a encore été vue à l'écran dans une partie.
+- **Problèmes et dette** : les deux questions de style du papier découpé (couleur de la montagne et de la colline, nouvelles formes) n'ont plus d'objet depuis D-36.
+- **Prochaine étape** : retours de jeu de l'utilisateur.
+
 ## 2026-11-27 · Première version jouable de bout en bout (essai 0.1.17)
 
 - **Auteur** : Claude, session maître
