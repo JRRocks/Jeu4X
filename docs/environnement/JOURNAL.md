@@ -2,6 +2,17 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-11-29 · Essai 0.1.56 : cinq thèmes, tout vert à l'émulateur
+
+Claude, session S1.
+
+- CI n° 56 sur 42b9a6a : verte, tests et émulateur. Les n° 52, 54 et 55 ont été annulées, chacune par le push suivant.
+- APK `Jeu4X-essai.0.1.56.apk` : 21,4 Mo (20,4 Mio), sous les 25 Mo.
+- Émulateur, tout vert, rubrique « Thème » comprise.
+- Faïence est choisi, puis l'appli est relancée : les captures `theme-garde` et `accueil-faience` montrent Faïence coché et l'accueil en Faïence.
+- IA difficile : 123 ms au pire sur 25 tours.
+- Captures regardées : plateau, nuit du jeu, mode sombre, Réglages, thème gardé, accueil en Faïence.
+
 ## 2026-11-29 · Jouet de bois et Miniature dorée au format du Voxel
 
 Claude, session S1.
