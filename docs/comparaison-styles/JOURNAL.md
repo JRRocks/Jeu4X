@@ -4,6 +4,13 @@
 
 ---
 
+## 2026-11-29 · Consigne reçue : s'appuyer sur S7 pour le poids
+
+- **Auteur** : Claude, session S6.6
+- **Objectif** : prendre en compte le message de la session maître (grille transmise à S6 et S6.2 avec le défaut de daltonisme).
+- **Réalisé** : critère C6 de `grille.md` complété : poids et mémoire notés d'après les chiffres de S7 (`s7-performances`, `docs/performances/`) s'ils sont prêts, sinon estimation signalée comme telle.
+- **Prochaine étape** : attendre le message « deux séries livrées » ; ne toujours pas regarder les séries.
+
 ## 2026-11-29 · Grille et outils de comparaison prêts
 
 - **Auteur** : Claude, session S6.6

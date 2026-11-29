@@ -83,6 +83,7 @@ Pris dans la fiche (coût S, M, L ; poids estimé), et vérifié :
 - **Outils** : Blender par scripts (`bpy`, Cycles sur processeur), sprites en losange 2:1, dessin par le code (SVG, HTML), retouche par script. Aucune main d'artiste requise, aucun logiciel payant, aucune image générée sans licence claire. Un style qui ne se fabrique qu'à la main : 0.
 - **Coût** : S = 3 points, M = 2, L = 1.
 - **Poids** : moins de 10 Mo d'images pour tout le jeu : 2 points ; 10 à 25 Mo : 1 ; plus : 0. Le poids se recompte en ordre de grandeur sur la planche : nombre de pièces × variantes (clans, tailles, jour et nuit) × taille d'un sprite.
+- **Chiffres de S7** (branche `s7-performances`, dossier `docs/performances/`) : S7 mesure ce que coûtent en mémoire des images précalculées par case et par élément (angle, moment de la journée, luminosité) face à de la 3D calculée sur le téléphone. Si ses chiffres sont prêts au moment de comparer, le poids et la mémoire se notent d'après eux ; sinon, mon estimation est notée et signalée comme telle dans `comparaison.md` (consigne de la session maître, 2026-11-29).
 - Effets qui demandent un rendu en temps réel (lumière dynamique, shader) : dit en clair, sans point retiré si une version précalculée en sprites existe.
 
 ### C7 · Tenue sur une partie entière à quatre clans (8)
