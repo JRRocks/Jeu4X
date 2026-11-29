@@ -409,3 +409,105 @@ def verger(p, k, T):
         cylindre('piquet', 0.012, 0.012, 0.07, p['bois_clair'], loc=(math.cos(a) * 0.44, math.sin(a) * 0.44, T), cotes=4)
     boite('fanion', 0.006, 0.1, 0.06, c, loc=(0.32, -0.32, T + 0.2))
     cylindre('mat', 0.01, 0.01, 0.26, p['bois'], loc=(0.32, -0.37, T), cotes=4)
+
+
+# ---------- Monstres de la nuit (S2, nuit.md § 4.4) ----------
+BRUME = {'corps': '#4B4F6B', 'sombre': '#2E3047', 'clair': '#8C93B8', 'oeil': '#FFF3B0', 'lueur': '#9FF2E0', 'maree': '#3E5F73', 'algue': '#5E8C6A'}
+
+
+def luire(ob, hexa, force=4.0):
+    """Remplace le matériau par une matière qui émet de la lumière (yeux, lueur)."""
+    m = bpy.data.materials.new(f'lueur{hexa}')
+    m.use_nodes = True
+    b = m.node_tree.nodes.get('Principled BSDF')
+    from lib import rgb
+    b.inputs['Base Color'].default_value = rgb(hexa)
+    b.inputs['Emission Color'].default_value = rgb(hexa)
+    b.inputs['Emission Strength'].default_value = force
+    ob.data.materials[0] = m
+    return ob
+
+
+def yeux(g, x, y, z, r, ecart, c=None):
+    for s in (-1, 1):
+        rattacher(g, luire(boule('oeil', r, c or BRUME['oeil'], loc=(x, y + s * ecart, z), subdiv=1), c or BRUME['oeil']))
+
+
+def brume_au_sol(T, r=0.34, graine=3, n=5, c='#B8BEDA'):
+    rnd = random.Random(graine)
+    for i in range(n):
+        a = i * 2 * math.pi / n + rnd.uniform(-0.3, 0.3)
+        boule('brume', 0.09 + rnd.uniform(0, 0.05), c, loc=(math.cos(a) * r, math.sin(a) * r, T + 0.03), echelle=(1.4, 1, 0.45), subdiv=1, alea=0.03, graine=i)
+
+
+def rodeur(p, T):
+    """Rôdeur de brume : bas et allongé, quatre pattes fines, échine en dents de scie, queue de brume."""
+    g = groupe('rodeur', rotz=math.radians(-20))
+    g.scale = (1.35, 1.35, 1.35)
+    g.location.z = -T * 0.35
+    c, s = BRUME['corps'], BRUME['sombre']
+    rattacher(g, boule('corps', 0.12, c, loc=(0, 0, T + 0.17), echelle=(2.3, 0.85, 0.7), subdiv=1))
+    for x in (-0.15, 0.13):
+        for y in (-0.07, 0.07):
+            rattacher(g, cylindre('patte', 0.025, 0.012, 0.15, s, loc=(x, y, T), rot=(0, 0.25 if x > 0 else -0.25, 0), cotes=4))
+    for i in range(5):
+        rattacher(g, cylindre('pique', 0.03, 0.0, 0.08, s, loc=(-0.14 + i * 0.07, 0, T + 0.23), rot=(0, -0.4, 0), cotes=4))
+    rattacher(g, boule('tete', 0.085, c, loc=(0.29, 0, T + 0.2), echelle=(1.5, 0.9, 0.8), subdiv=1))
+    rattacher(g, cylindre('museau', 0.05, 0.015, 0.12, s, loc=(0.36, 0, T + 0.18), rot=(0, 1.75, 0), cotes=5))
+    for y in (-0.05, 0.05):
+        rattacher(g, cylindre('oreille', 0.025, 0.0, 0.09, s, loc=(0.25, y, T + 0.25), rot=(0, -0.5, 0), cotes=4))
+    yeux(g, 0.34, 0, T + 0.23, 0.018, 0.035)
+    for i, (x, z, r) in enumerate([(-0.32, 0.22, 0.06), (-0.4, 0.28, 0.05), (-0.46, 0.33, 0.035)]):
+        rattacher(g, boule('queue', r, BRUME['clair'], loc=(x, 0, T + z), subdiv=1, alea=0.02, graine=i))
+
+
+def hurle_maree(p, T):
+    """Hurle-marée : massif et voûté, dos de rocher couvert d'algues, longs bras, gueule ouverte."""
+    g = groupe('hurle', rotz=math.radians(-25))
+    c, s = BRUME['maree'], mix(BRUME['maree'], '#000000', 0.4)
+    for y in (-0.1, 0.1):
+        rattacher(g, cylindre('jambe', 0.07, 0.06, 0.16, s, loc=(-0.04, y, T), cotes=6))
+    rattacher(g, boule('corps', 0.24, c, loc=(-0.04, 0, T + 0.34), echelle=(1.0, 1.15, 1.05), subdiv=1, alea=0.02, graine=4))
+    rattacher(g, boule('dos', 0.2, mix(c, '#000000', 0.2), loc=(-0.12, 0, T + 0.48), echelle=(1, 1.2, 0.8), subdiv=1, alea=0.04, graine=5))
+    for i, (y, z) in enumerate([(-0.12, 0.58), (0.06, 0.62), (0.16, 0.52), (-0.02, 0.66)]):
+        rattacher(g, cylindre('algue', 0.03, 0.0, 0.14, BRUME['algue'], loc=(-0.16, y, T + z), rot=(0.3 * (i - 1.5), -0.5, 0), cotes=4))
+    for sgn in (-1, 1):
+        rattacher(g, cylindre('bras', 0.065, 0.05, 0.34, c, loc=(0.06, sgn * 0.26, T + 0.42), rot=(sgn * -0.25, 2.8, 0), cotes=6))
+        rattacher(g, boule('poing', 0.075, s, loc=(0.14, sgn * 0.3, T + 0.1), subdiv=1))
+    rattacher(g, boule('tete', 0.12, c, loc=(0.16, 0, T + 0.44), echelle=(1.1, 1.2, 0.85), subdiv=1))
+    rattacher(g, boite('gueule', 0.05, 0.14, 0.05, '#1A1E2C', loc=(0.27, 0, T + 0.4)))
+    for y in (-0.05, 0.0, 0.05):
+        rattacher(g, cylindre('croc', 0.012, 0.0, 0.03, '#F2EEDF', loc=(0.29, y, T + 0.425), rot=(math.pi, 0, 0), cotes=3))
+    yeux(g, 0.25, 0, T + 0.5, 0.024, 0.06)
+
+
+def mange_lueur(p, T):
+    """Mange-lueur : boule flottante, cœur lumineux, petites nageoires, traîne de brume."""
+    g = groupe('mange', rotz=math.radians(-45))
+    z = T + 0.42
+    rattacher(g, boule('corps', 0.19, '#3B4A6B', loc=(0, 0, z), subdiv=2, alea=0.015, graine=7))
+    rattacher(g, luire(boule('coeur', 0.09, BRUME['lueur'], loc=(0.13, 0, z - 0.05), subdiv=1), BRUME['lueur'], 6.0))
+    rattacher(g, boule('voile', 0.13, '#6E8FA8', loc=(0.08, 0, z - 0.05), echelle=(1, 1.2, 0.9), subdiv=1))
+    rattacher(g, luire(boule('coeur', 0.08, BRUME['lueur'], loc=(0.16, 0, z - 0.06), subdiv=1), BRUME['lueur'], 6.0))
+    for sgn in (-1, 1):
+        rattacher(g, cylindre('nageoire', 0.06, 0.0, 0.14, '#2C3550', loc=(-0.02, sgn * 0.17, z + 0.02), rot=(sgn * -1.2, 0, 0), cotes=3))
+    rattacher(g, cylindre('antenne', 0.012, 0.008, 0.16, '#2C3550', loc=(0.02, 0, z + 0.17), rot=(0, 0.5, 0), cotes=4))
+    rattacher(g, luire(boule('appat', 0.035, '#FFE58A', loc=(0.1, 0, z + 0.31), subdiv=1), '#FFE58A', 6.0))
+    yeux(g, 0.15, 0, z + 0.08, 0.026, 0.07)
+    for i, (x, zz, r) in enumerate([(-0.2, -0.1, 0.07), (-0.28, -0.18, 0.05), (-0.34, -0.25, 0.035)]):
+        rattacher(g, boule('traine', r, '#8FA7C2', loc=(x, 0, z + zz), subdiv=1, alea=0.02, graine=i))
+
+
+def antre(p, T):
+    """Antre : grotte basse entre des rochers, bouche noire tournée vers le joueur, brume qui en sort."""
+    roc = p['roche']
+    g = groupe('antre', rotz=math.radians(-45))
+    rattacher(g, boule('voute', 0.3, mix(roc, '#000000', 0.1), loc=(-0.06, 0, T + 0.05), echelle=(1.0, 1.25, 0.8), subdiv=1, alea=0.04, graine=9))
+    for (x, y, r, h, gr) in [(-0.05, 0.3, 0.17, 0.22, 1), (-0.05, -0.3, 0.15, 0.18, 2), (-0.28, 0.1, 0.14, 0.2, 3), (0.22, 0.32, 0.09, 0.08, 4), (0.24, -0.3, 0.08, 0.07, 5)]:
+        rattacher(g, boule('rocher', r, roc, loc=(x, y, T + h * 0.45), echelle=(1, 1, h / r), subdiv=1, alea=0.04, graine=gr))
+    rattacher(g, boule('bouche', 0.15, '#07080F', loc=(0.2, 0, T + 0.08), echelle=(0.35, 1.0, 0.85), subdiv=1))
+    rattacher(g, boule('seuil', 0.16, '#1A1D2E', loc=(0.28, 0, T + 0.004), echelle=(0.8, 1.2, 0.05), subdiv=1))
+    for i, (x, y, z, r) in enumerate([(0.3, 0.02, 0.12, 0.08), (0.36, -0.06, 0.24, 0.07), (0.3, 0.06, 0.34, 0.055), (0.34, -0.02, 0.43, 0.04)]):
+        rattacher(g, boule('brume', r, '#D4D9F0', loc=(x, y, T + z), subdiv=1, alea=0.02, graine=i))
+    for (x, y) in [(0.38, 0.2), (0.36, -0.22)]:
+        rattacher(g, cylindre('os', 0.014, 0.014, 0.1, '#EDE6D2', loc=(x, y, T + 0.012), rot=(0, 1.57, 0.6), cotes=4))

@@ -39,6 +39,9 @@ Moteur de rendu : Cycles sur processeur (Workbench et EEVEE demandent une carte 
 | `calque` | Voile « vue autrefois » (2D) | 6 |
 | `anneau_<clan>` | Anneau de repérage sous l'unité, couleur du clan avec liseré clair | 7 |
 | `unite_<clan>_<type>` | Unités, si la case est visible | 8 |
+| `monstre_<mist_prowler|tide_howler|glow_eater>` | Monstres de la nuit, contour clair compris | 8 |
+| `antre` | Antre des monstres | 4 |
+| `voile_nuit`, `lueur_ville` | Nuit du jeu : voile (ordre 6) et halo sous les villes (ordre 3,5) ; voir `guide-pouce-3d.md` § 7 | 6 / 3,5 |
 
 Clans : `crocs`, `mur`, `veil`, `vents`.
 Types communs : `eclaireur`, `lancier`, `archer`, `cavalier`, `catapulte`.

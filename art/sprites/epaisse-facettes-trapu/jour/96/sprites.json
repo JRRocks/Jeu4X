@@ -98,6 +98,12 @@
   "merveille_tour_vents",
   "merveille_arene_vents",
   "merveille_verger_vents",
-  "calque"
+  "monstre_mist_prowler",
+  "monstre_tide_howler",
+  "monstre_glow_eater",
+  "antre",
+  "calque",
+  "voile_nuit",
+  "lueur_ville"
  ]
 }
