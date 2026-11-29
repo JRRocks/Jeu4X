@@ -2,6 +2,19 @@
 
 > Entrée la plus récente en haut. Gabarit de `docs/JOURNAL.md`.
 
+## 2026-11-29 · Thème Art déco produit (D-41)
+
+- **Agent** : Claude, session S6.2.
+- **Réalisé** :
+  - Dans `art/themes/art-deco/` : 86 sprites de jour et 86 de nuit en WebP sans perte de 192 px, `sprites.json`, `theme.json`, `README.md`.
+  - Scripts : `formes.py`, modèles communs aux thèmes lisses, que Faïence réutilisera ; `art_deco.py`, palette, dégradé vertical, or métallique, cyprès, montagnes à facettes, nuages étagés ; `rendu.py`.
+  - Même contrat que les sprites du jeu, même distinction des clans par la forme. Le libellé « Nuit 1/2 », en or sur le bleu nuit, atteint 7,9:1.
+  - Poids : 1,6 Mo pour le jour et la nuit.
+  - Planche : `themes/art-deco-planche.png`.
+- **Corrigé en cours de route** : sur la case d'eau, le filet d'or du socle recouvrait la surface. L'erreur a été vue sur la planche ; le socle est maintenant plus bas sous l'eau.
+- **Vérifié** : planche de jour et de nuit relue, petit plateau monté avec les sprites.
+- **Non vérifié** : intégration et téléphone.
+
 ## 2026-11-29 · Mission 2 : thème Voxel produit (D-41)
 
 - **Agent** : Claude, session S6.2.
