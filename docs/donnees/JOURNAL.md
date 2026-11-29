@@ -4,6 +4,17 @@
 
 ---
 
+## 2026-11-29 · Carnet branché par S1
+
+- **Auteur** : Claude, session S4
+- **Branche et commit** : `s4-donnees` (voir le dernier commit de la branche)
+- **Objectif** : noter le retour de S1.
+- **Réalisé** : S1 a branché `:donnees` sur `s1-environnement` (Gradle, `:donnees:test` en CI) ; chaque partie finie ou abandonnée entre au carnet, IA notée `utilite-r3-v3_n<niveau>` ; export et import `.jeu4x` dans l'écran Carnet ; revue coup par coup par rejeu des actions. Le texte `jeu4x-replay` n'est pas encore exposé par JNI (champ `replay` à null).
+- **Vérifications** : aucune de mon côté (rapport de S1).
+- **Non vérifié sur téléphone** : l'écran Carnet, l'export et l'import.
+- **Problèmes et dette** : `replay` à null tant que le pont JNI ne l'expose pas : sans gravité, les actions suffisent à rejouer.
+- **Prochaine étape** : attendre les résultats de S3 ou une consigne.
+
 ## 2026-11-29 · Mise à jour de la page en une commande
 
 - **Auteur** : Claude, session S4
