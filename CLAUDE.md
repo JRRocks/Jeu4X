@@ -9,7 +9,7 @@ Ce fichier ne contient que ce qui est propre à ce projet.
 
 | Fichier | Contenu |
 |---|---|
-| `docs/ORGANISATION.md` | Qui fait quoi : la session maître, les huit sessions de travail, leurs branches et leurs dossiers |
+| `docs/ORGANISATION.md` | Qui fait quoi : la session maître, les neuf sessions de travail, leurs branches et leurs dossiers |
 | `docs/PLAN.md` | Tâches numérotées, statut, critères, liste « à vérifier sur le téléphone » |
 | `docs/JOURNAL.md` | Journal général, tenu par la session maître, entrée la plus récente en haut |
 | `docs/DECISIONS.md` | Décisions numérotées et datées |
@@ -19,7 +19,7 @@ Ce fichier ne contient que ce qui est propre à ce projet.
 
 ## Organisation en sessions
 
-Une session maître pilote huit sessions de travail (détail et règles : `docs/ORGANISATION.md`).
+Une session maître pilote neuf sessions de travail (détail et règles : `docs/ORGANISATION.md`).
 
 - L'utilisateur ne parle qu'à la session maître. Une session de travail ne s'adresse jamais à lui : questions, choix à valider, aperçus et résultats partent vers la session maître, qui les lui présente et rapporte ses réponses.
 - Une session de travail ne pousse que sur sa branche et n'écrit que dans son dossier (et dans le code pour la session 1). Elle peut lire les branches des autres (`git fetch origin <branche>`).
