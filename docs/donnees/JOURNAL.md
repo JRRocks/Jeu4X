@@ -4,6 +4,21 @@
 
 ---
 
+## 2026-11-29 · Carnet des parties et page « Progrès de l'IA » (D-38)
+
+- **Auteur** : Claude, session S4
+- **Branche et commit** : `s4-donnees` (voir le dernier commit de la branche) ; `main` fusionnée dans la branche.
+- **Objectif** : consigne de la session maître (D-38) : module `donnees/` (carnet, statistiques, export) et page `outils/tableau-ia/` prête pour GitHub Pages ; note pour la copie sur Drive (D-25).
+- **Réalisé** :
+  - `donnees/` : module Gradle Kotlin/JVM pur, paquet `fr.jeu4x.donnees` : `PartieJouee`, `Joueur`, `Fin`, `Carnet` (un fichier par partie, écriture atomique, liste, lecture, effacement, export et import sans doublon), `Statistiques` (vues du côté des humains), `FormatCarnet` (format `jeu4x-carnet 1`, documenté dans `docs/donnees/format-carnet.md`) ; 15 tests JUnit.
+  - `outils/tableau-ia/` : page statique (tuiles, courbe de la meilleure IA par tournoi, classement, face-à-face, clans, liste des tournois ; palette Jour franc et Nuit de S6), `maj.py` (index, vérification, conversion des rapports Markdown de S3) avec 4 tests, et les 4 tournois de S3 du 27/11 convertis en JSON.
+  - `docs/donnees/note-drive.md` : ce que l'utilisateur aura à faire dans la console Google.
+- **Décisions** (autonomie D-38, choix les plus fidèles aux décisions existantes) : stockage en fichiers texte plutôt qu'en base SQLite, pour rester en Kotlin pur testable sur la JVM ; ordre des parties par rang d'arrivée plutôt que par heure (minimisation) ; la page reste dans `outils/tableau-ia/` et la mise en ligne passe par une branche `pages` (Actions réservé aux tests, D-15).
+- **Vérifications** : `./gradlew :donnees:test` dans une copie de `s1-environnement` avec le module ajouté : 15 tests, 0 échec (mille parties de mille actions : statistiques en 0,6 s). `python3 -m unittest` sur `maj.py` : 4 tests OK. Page rendue par Chromium à 390 et 1000 px, jour et nuit : pas de défilement horizontal, aucune erreur dans la console.
+- **Non vérifié sur téléphone** : la page sur un vrai téléphone et en ligne ; le carnet branché dans l'application (S1).
+- **Problèmes et dette** : le terrain d'essai de S3 n'écrit pas encore de JSON (option `--json` demandée à S3) ; le module n'est pas encore dans le projet Gradle de S1.
+- **Prochaine étape** : branchement par S1 ; premier JSON de tournoi écrit par S3.
+
 ## 2026-11-27 · Fichier de tri pour la page à cocher
 
 - **Auteur** : Claude, session S4
