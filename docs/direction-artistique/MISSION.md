@@ -66,3 +66,15 @@ Format (S7, PE-04) : sprites rendus à l'avance, jour et nuit, 192 px, en WebP s
 Où : `art/themes/jouet-bois/` et `art/themes/miniature-doree/`, chacun avec ses sprites, son `sprites.json`, son `theme.json` et ses scripts. Ne touche ni à `art/sprites/` ni au code.
 
 Rapport à la session maître à chaque thème fini : le commit, une planche de toutes les pièces (jour et nuit), le poids du thème.
+
+## Mission : les icônes des menus, dans chaque thème (2026-11-29, D-43)
+
+S1 retravaille la navigation des menus et les menus en jeu (arbre d'évolution, panneaux de ville, d'unité, de combat), avec les skills d'Impeccable. L'utilisateur veut des icônes à la place des mots partout où c'est possible : « +1 de vision » devient « +1 » suivi de l'icône de la vision, dessinée dans la matière de chaque thème (pas d'émoji).
+
+S1 t'enverra directement l'inventaire des icônes manquantes. Dessine-les pour chacun de tes thèmes :
+- dans la matière du thème ;
+- en 96 px, WebP sans perte, mêmes règles et même dossier `icones/` que tes icônes actuelles, avec leur `icones.json` ;
+- lisibles à 24 dp sur un téléphone ;
+- chacune avec son nom pour TalkBack.
+
+Livre-les à S1 dès qu'elles sont poussées, avec le commit et une planche de toutes les icônes sur fond clair et sur fond sombre. Fais ensuite ton rapport à la session maître.

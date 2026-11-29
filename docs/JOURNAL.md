@@ -22,6 +22,76 @@ Gabarit :
 
 ---
 
+## 2026-11-29 · Menus : navigation, menus en jeu et icônes, avec Impeccable
+
+- **Auteur** : Claude, session maître
+- **Branche et commit** : `main`
+- **Objectif** : lancer la demande de l'utilisateur sur les menus (D-43).
+- **Réalisé** :
+  - Impeccable vérifié sur son site et son dépôt : skills de conception d'interface pour agents, par Paul Bakaus, licence Apache-2.0 ; prise en charge d'Android (Material 3) par `## Platform` dans `PRODUCT.md` ; `audit` lit le code Compose ; le détecteur automatique et le mode en direct ne marchent que pour le web ;
+  - missions : S1 fait l'audit et les aperçus, avant et après, avec variantes ; S6.2 et S6 dessinent les icônes manquantes dans leurs thèmes, sur l'inventaire de S1 ;
+  - Impeccable est installé dans chaque session, pas dans le dépôt.
+- **Décisions** : D-43.
+- **Vérifications** : sans objet (organisation).
+- **Non vérifié sur téléphone** : rien de nouveau ; l'essai 0.1.57 attend les retours de l'utilisateur.
+- **Problèmes et dette** : rien de nouveau.
+- **Prochaine étape** : les aperçus de S1, présentés à l'utilisateur avant tout code.
+
+---
+
+## 2026-11-29 · Essai 0.1.57 : finitions des thèmes
+
+- **Auteur** : Claude, session maître
+- **Branche et commit** : `s1-environnement` 7e61653 ; pré-version `essai-0.1.57`, exécution 57 de la CI
+- **Objectif** : vérifier les finitions demandées à S1 après l'essai 0.1.56 et les présenter à l'utilisateur.
+- **Réalisé** : couleur d'accent du thème sur le choix « Vitesse de l'ordinateur » (plus de mauve) ; cadrage resserré de Jouet de bois (4,4 cases de large) ; bords flous et vignette de Miniature dorée, figés dans les images ; polices de titre Limelight (Art déco) et Playfair Display SC (Faïence).
+- **Décisions** : aucune.
+- **Vérifications** : exécution 57 verte ; moteur de règles inchangé ; APK de 22 838 679 octets (25 Mo au plus), SHA-256 identique à la pré-version, même certificat que 0.1.48 ; résumé de l'émulateur tout vert (IA difficile : 152 ms au pire) ; captures des cinq thèmes de jour et de nuit et des Réglages regardées : Miniature dorée se distingue maintenant de Jouet de bois.
+- **Non vérifié sur téléphone** : R19 à R22, et R18 (banc 0.4).
+- **Problèmes et dette** : rien de nouveau.
+- **Prochaine étape** : les retours de l'utilisateur sur 0.1.57.
+
+---
+
+## 2026-11-29 · Essai 0.1.56 : le jeu en Voxel, cinq thèmes dans les Réglages
+
+- **Auteur** : Claude, session maître
+- **Branche et commit** : `s1-environnement` 42b9a6a ; pré-version `essai-0.1.56`, exécution 56 de la CI
+- **Objectif** : vérifier l'essai de S1 (D-41, D-42) et le présenter à l'utilisateur.
+- **Réalisé** :
+  - Voxel par défaut ; rubrique « Thème » des Réglages avec cinq vignettes (Voxel, Art déco, Faïence, Jouet de bois, Miniature dorée) ; choix appliqué tout de suite et gardé après fermeture ; un seul thème chargé à la fois ; thème de secours « facettes » sorti de l'APK ;
+  - contrastes WCAG testés sur les cinq thèmes, de jour et en mode sombre ; un texte de Miniature dorée à 1,70:1 corrigé par S1 ;
+  - restent à faire par S1, pour coller aux images choisies : le cadrage resserré de Jouet de bois, le flou des bords et la vignette de Miniature dorée, les polices de titre d'Art déco et de Faïence, et les couleurs du thème sur le choix « Vitesse de l'ordinateur », encore mauve.
+- **Décisions** : aucune nouvelle. Les retouches ci-dessus réalisent les styles déjà choisis par l'utilisateur (D-41) : elles ne demandent pas de nouvel aperçu.
+- **Vérifications** :
+  - exécution 56 verte (tests Rust, tests de l'application, émulateur, publication) ; moteur de règles inchangé depuis 0.1.48 ;
+  - APK téléchargé : 21 413 052 octets (25 Mo au plus), SHA-256 identique à la pré-version, même certificat que 0.1.48 (il s'installe par-dessus) ;
+  - résumé de l'émulateur tout vert, rubrique « Thème » comprise ; tour de l'IA difficile 123 ms au pire ;
+  - quinze captures regardées : Voxel de jour, de nuit et en mode sombre, les Réglages, Faïence gardé après relance, et les quatre autres thèmes de jour et de nuit.
+- **Non vérifié sur téléphone** : R19 à R21 (installation par-dessus 0.1.48, choix du thème au doigt, lisibilité des cinq thèmes), et toujours R18 (banc 0.4).
+- **Problèmes et dette** : sans le flou et la vignette, Miniature dorée ressemble encore beaucoup à Jouet de bois.
+- **Prochaine étape** : les retouches de S1 dans un nouvel essai ; les retours de l'utilisateur sur 0.1.56.
+
+---
+
+## 2026-11-29 · Cinq thèmes fabriqués ; le thème se choisira dans les Réglages
+
+- **Auteur** : Claude, session maître
+- **Branche et commit** : `s6-2-styles` 0d91d17, 236ea33, 6f07e69, 2c7e5ae, f3d9294 ; `s6-direction-artistique` 1b9fe6a ; aperçus de S1 dans `docs/environnement/apercus/choix-theme/` (`s1-environnement`)
+- **Objectif** : suivre la production des thèmes (D-41) et faire choisir à l'utilisateur où se choisit le thème.
+- **Réalisé** :
+  - S6.2 : Voxel (2,2 Mo de sprites), Art déco (1,6 Mo), Faïence (1,5 Mo), chacun avec 86 pièces de jour et de nuit, un `theme.json` et 55 icônes dans la matière du thème (0,4 Mo par thème) ;
+  - S6 : Jouet de bois (2,2 Mo) et Miniature dorée (3,1 Mo, flou figé dans des copies « _flou » des pièces fixes), avec leurs icônes ; nuit du Jouet de bois éclaircie, pièces agrandies, cadrage resserré ;
+  - S1 : application prête pour plusieurs thèmes (thème de secours « facettes », un seul thème chargé à la fois), puis trois variantes d'aperçu pour le choix du thème ;
+  - planche avant et après des variantes envoyée à l'utilisateur ; il a choisi A (D-42).
+- **Décisions** : D-42.
+- **Vérifications** : aperçus téléchargés et regardés (six images, 1080 × 2400) ; poids des thèmes relevés dans les rapports ; l'APK devra rester sous 25 Mo avec les cinq thèmes, à vérifier sur l'essai.
+- **Non vérifié sur téléphone** : l'allure des thèmes dans le jeu ; la mesure du banc 0.4 (R18).
+- **Problèmes et dette** : la fenêtre de question s'est fermée trois fois sur un redémarrage de la session ; les questions sont désormais aussi posées en clair dans le message.
+- **Prochaine étape** : l'essai de S1 avec Voxel par défaut et la rubrique « Thème » des Réglages.
+
+---
+
 ## 2026-11-29 · Le jeu sera en Voxel, avec quatre thèmes au choix
 
 - **Auteur** : Claude, session maître
