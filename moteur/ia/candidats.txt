@@ -20,10 +20,10 @@ utilite-r3c4-a 3 utilite/4 57899 113 -55 4 19 13 -4 185 6 1 138 4 15
 utilite-r3c4-b 3 utilite/4 57899 113 -55 4 19 13 -10 185 6 1 138 8 15
 utilite-r3c4-c 3 utilite/4 57899 113 -55 4 19 10 -12 185 4 1 138 12 10
 # --- Niveaux de l'adversaire de l'application (pour les tournois, pas pour la galerie) ---
-facile 5 niveau/0
-normal 5 niveau/1
-normal-neutre 5 niveau/1/neutre
-difficile 5 niveau/2
+facile 6 niveau/0
+normal 6 niveau/1
+normal-neutre 6 niveau/1/neutre
+difficile 6 niveau/2
 # --- Règles 4 ---
 # utilite-r4-v1 : les poids de utilite-r3-v3 (critères 3), requalifiés pour les règles 4.
 utilite-r4-v1 4 utilite/3 57899 113 -55 4 19 13 -4 185 6 1 138
@@ -40,3 +40,8 @@ utilite-r5-v7 5 utilite/5 57899 113 -55 4 19 13 -4 185 6 1 138 -25 0
 # utilite-r5-v8 : utilite-r5-v7 après 25 générations (terrain evoluer, graine 13, 6 enfants,
 # 100 parties contre utilite-r5-v1 et simple-r5).
 utilite-r5-v8 5 utilite/5 73645 103 -59 6 23 15 -8 281 8 2 128 -20 1
+# --- Règles 6 ---
+# utilite-r6-v1 : les poids de utilite-r5-v1 (critères 3), pour le niveau normal.
+utilite-r6-v1 6 utilite/3 57899 113 -55 4 19 13 -4 185 6 1 138
+# utilite-r6-v2 : les poids de utilite-r5-v8 (critères 5, nuit).
+utilite-r6-v2 6 utilite/5 73645 103 -59 6 23 15 -8 281 8 2 128 -20 1
