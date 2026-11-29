@@ -2,6 +2,18 @@
 
 > Entrée la plus récente en haut. Gabarit de `docs/JOURNAL.md`.
 
+## 2026-11-29 · theme.json d'Art déco et de Faïence alignés sur le format de S1
+
+- **Agent** : Claude, session S6.2.
+- **Demande** : de S1, qui a pris le `theme.json` de Voxel comme référence : mêmes clés de couleurs, `formes.rayon_coins` et `biseau`, et `police.famille`, `police.majuscules`, `police.fichiers`, avec les TTF dans `polices/`.
+- **Réalisé** :
+  - Les couleurs de jour et de nuit portent les clés de S1. Les anciennes valeurs décoratives (rayons, motifs, dégradés) sont gardées sous `_decor`, et le détail des formes et des polices sous `_detail`.
+  - Contrastes calculés pour chaque clé, tous conformes, de jour comme de nuit : texte au moins 4,5:1, boutons au moins 3:1. Ils sont reportés dans `contrastes_wcag`.
+  - `rayon_coins` vaut 0 pour Art déco (ses coins sont coupés) et 15 dp pour Faïence. La clé `biseau` est absente : l'application la teste par sa seule présence (`has`).
+  - Polices OFL téléchargées depuis Google Fonts, avec leur texte de licence (`polices/OFL.txt`, droits d'auteur tirés des fichiers) : Josefin Sans 600 et 700, Limelight à part dans `titres/` ; Playfair Display 600 et 700, Playfair Display SC à part. Poids : 0,26 Mo et 0,38 Mo.
+- **Vérifié** : les quatre jeux de couleurs passent le contrôle de contraste du script.
+- **Non vérifié** : la lecture des fichiers par l'application.
+
 ## 2026-11-29 · Icônes des trois thèmes
 
 - **Agent** : Claude, session S6.2.
