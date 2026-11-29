@@ -154,3 +154,16 @@ Limites : le courant n'est pas donné par tous les téléphones ; la mesure n'a 
 | PE-05 | Sprites en WebP sans perte | Même image, 37 % plus légère | −0,8 Mo d'APK aujourd'hui | S |
 | PE-06 | Angles rendus seulement si le plateau tourne | 4 angles = +4,4 Mo en WebP | À ne faire que si le jeu le demande | M |
 | PE-07 | Dessiner seulement quand quelque chose bouge | Pas d'image recalculée quand rien ne change | Batterie | S à M selon l'affichage actuel (à vérifier chez S1) |
+
+## 6. Suite : cinq thèmes (D-41, transmis par la session maître le 2026-11-29)
+
+Réponse de l'utilisateur : le plateau ne tourne pas (un seul angle). Style retenu DB-006 Voxel, plus quatre thèmes au choix, tous en sprites Blender jour et nuit au format PE-04.
+
+Ordre de grandeur (calcul, avec les poids mesurés des sprites actuels ; un style plus détaillé pèsera plus) :
+
+| | Images | APK, WebP sans perte | Mémoire pendant le jeu |
+|---|---|---|---|
+| Un thème (jour + nuit, 192 px) | 172 | 1,5 Mo | 15 Mio au plus |
+| Cinq thèmes | 860 | ≈ 7,4 Mo (≈ 11,7 Mo en PNG) | **15 Mio au plus**, si seul le thème choisi est chargé |
+
+À vérifier chez S1 : ne charger que le thème choisi, et vider le cache des sprites au changement de thème.

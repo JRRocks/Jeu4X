@@ -2,6 +2,13 @@
 
 > Entrée la plus récente en haut. On ne modifie pas une entrée passée.
 
+## 2026-11-29 · Réponse de l'utilisateur : plateau sans rotation, cinq thèmes
+
+- **Auteur** : Claude, session S7
+- **Réalisé** : réponse reçue de la session maître : un seul angle ; style DB-006 Voxel et quatre thèmes au choix (D-41), tous en sprites Blender jour et nuit au format PE-04. Ajout du § 6 de `comparaison-rendu.md` : cinq thèmes ≈ 7,4 Mo d'APK en WebP sans perte, mémoire inchangée si seul le thème choisi est chargé (calcul).
+- **Non vérifié sur téléphone** : mesure du banc 0.4, attendue.
+- **Prochaine étape** : intégrer le texte du banc dès que la session maître le transmet ; répondre à S1 s'il demande un avis sur la mémoire et le chargement.
+
 ## 2026-11-29 · Images rendues à l'avance ou 3D sur le téléphone : comparaison et APK de mesure
 
 - **Auteur** : Claude, session S7
