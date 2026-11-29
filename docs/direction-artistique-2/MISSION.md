@@ -27,3 +27,17 @@ Dans `docs/direction-artistique-2/` :
 ## Rapport
 
 Message court à la session maître : la liste des styles (numéro, nom, l'idée en une ligne), le commit, ton préféré et pourquoi. Puis attendre.
+
+## Mission 2 : produire le style Voxel, puis Art déco et Faïence (2026-11-29, D-41)
+
+L'utilisateur a choisi ton style **DB-006 Voxel** comme style du jeu. Il garde aussi, comme thèmes que le joueur pourra choisir, **DB-007 Art déco** et **DB-008 Faïence** (avec DA-039 et DA-034 de S6). Le plateau ne tourne pas : un seul angle.
+
+Dans l'ordre :
+1. **Voxel, en entier**, d'abord. Chaque pièce que le jeu dessine, de jour et de nuit, selon le contrat des sprites de `art/README.md` : la liste de `art/sprites/*/sprites.json`, la caméra, l'ancre, la lumière. Pour l'interface : palette, police, boutons, panneaux, icônes, dans un fichier de thème que S1 pourra lire (`theme.json`). Reprends les retouches relevées par S6.6 : libellé « Nuit 1/2 » à 4,5:1 au moins ; clans distingués par la forme autant que par la couleur.
+2. Puis **Art déco**, puis **Faïence**, de la même façon.
+
+Format (S7, PE-04) : sprites rendus à l'avance, jour et nuit, 192 px, en WebP sans perte. Garde tes scripts capables de sortir d'autres tailles, au cas où le zoom le demanderait.
+
+Où : `art/themes/voxel/`, `art/themes/art-deco/`, `art/themes/faience/`, chacun avec ses sprites, son `sprites.json`, son `theme.json` et ses scripts. Tu écris aussi dans ces dossiers (en plus du tien), et nulle part ailleurs : ni dans `art/sprites/`, ni dans le code.
+
+Rapport à la session maître à chaque thème fini : le commit, une planche de toutes les pièces (jour et nuit), le poids du thème. S1 intègre Voxel dès ton premier rapport.

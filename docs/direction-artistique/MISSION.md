@@ -47,3 +47,22 @@ Dans `docs/direction-artistique/styles/` :
 Ne touche ni à `art/sprites/` ni au code : le jeu ne change pas avant le choix de l'utilisateur.
 
 Rapport à la session maître : la liste des styles (numéro, nom, l'idée en une ligne), le commit, ton préféré et pourquoi. Puis attendre.
+
+## Mission 5 : produire Jouet de bois et Miniature dorée, thèmes au choix (2026-11-29, D-41)
+
+L'utilisateur a choisi DB-006 Voxel (S6.2) comme style du jeu. Il garde, comme thèmes que le joueur pourra choisir, tes **DA-039 Jouet de bois** et **DA-034 Miniature dorée**, avec DB-007 et DB-008 de S6.2. Le plateau ne tourne pas : un seul angle.
+
+Produis tes deux thèmes en entier :
+- chaque pièce que le jeu dessine, de jour et de nuit, selon le contrat des sprites de `art/README.md` (liste de `art/sprites/*/sprites.json`, caméra, ancre, lumière) ;
+- l'interface : palette, police, boutons, panneaux, icônes, dans un fichier de thème lisible par S1 (`theme.json`), sur le modèle de celui que S6.2 fera pour Voxel.
+
+Retouches relevées par S6.6 :
+- **Jouet de bois** : une nuit moins sombre, des formes et un cadrage resserrés ;
+- **Miniature dorée** : le flou des bords figé dans les images (pas d'effet calculé, pour que ça marche d'Android 8 à 11) ;
+- pour les deux : libellé « Nuit 1/2 » à 4,5:1 au moins.
+
+Format (S7, PE-04) : sprites rendus à l'avance, jour et nuit, 192 px, en WebP sans perte.
+
+Où : `art/themes/jouet-bois/` et `art/themes/miniature-doree/`, chacun avec ses sprites, son `sprites.json`, son `theme.json` et ses scripts. Ne touche ni à `art/sprites/` ni au code.
+
+Rapport à la session maître à chaque thème fini : le commit, une planche de toutes les pièces (jour et nuit), le poids du thème.

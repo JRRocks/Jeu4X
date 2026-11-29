@@ -22,6 +22,23 @@ Gabarit :
 
 ---
 
+## 2026-11-29 · Le jeu sera en Voxel, avec quatre thèmes au choix
+
+- **Auteur** : Claude, session maître
+- **Branche et commit** : `main`
+- **Objectif** : noter le choix de l'utilisateur et lancer la production (D-41).
+- **Réalisé** :
+  - choix de l'utilisateur sur la page : style du jeu DB-006 Voxel ; thèmes au choix du joueur : DB-007 Art déco, DA-039 Jouet de bois, DB-008 Faïence, DA-034 Miniature dorée ; plateau sans rotation ;
+  - missions : S6.2 produit Voxel en entier, puis Art déco et Faïence ; S6 produit Jouet de bois et Miniature dorée, avec les retouches relevées par S6.6 ; S1 prépare l'application à plusieurs thèmes, intègre Voxel, et fait d'abord un aperçu du choix du thème ; S7 prévenue : pas de rotation ;
+  - document de travail `docs/STYLES.md` supprimé : le choix est fait ; il reste dans l'historique du dépôt.
+- **Décisions** : D-41 (remplace l'allure de D-37).
+- **Vérifications** : sans objet (organisation).
+- **Non vérifié sur téléphone** : la mesure du banc 0.4 (R18) attend toujours.
+- **Problèmes et dette** : rien de nouveau.
+- **Prochaine étape** : la planche complète de Voxel par S6.2, puis l'essai en Voxel par S1 ; l'aperçu du choix du thème.
+
+---
+
 ## 2026-11-29 · Vingt styles créés, huit retenus : le choix est à l'utilisateur
 
 - **Auteur** : Claude, session maître
