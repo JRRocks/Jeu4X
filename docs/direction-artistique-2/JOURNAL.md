@@ -2,6 +2,19 @@
 
 > Entrée la plus récente en haut. Gabarit de `docs/JOURNAL.md`.
 
+## 2026-11-29 · Icônes des menus (D-43) dans les trois thèmes
+
+- **Agent** : Claude, session S6.2.
+- **Demande** : de S1, d'après son inventaire (`docs/environnement/d43/inventaire-icones.md`, s1-environnement 070390d) : 62 icônes nouvelles et 7 à redessiner, pour Voxel, Art déco et Faïence. 96 px, WebP sans perte, lisibles à 24 dp, avec un nom pour TalkBack.
+- **Réalisé** :
+  - `art/themes/voxel/scripts/icones_d43.py` : les 69 modèles, communs aux trois thèmes. Les pictogrammes simples sont des pastilles (disque coloré et signe en relief, deux couleurs). Les terrains, le village, la ruine et la capitale reprennent les modèles du plateau. J'ai ajouté `icone_coup_precedent` et `icone_tour_precedent`, en miroir des icônes « suivant ».
+  - Chaque thème a 119 icônes dans `icones/96/`. Son `icones.json` donne aussi `noms` (le libellé TalkBack en français) et `se_lit_a_24dp`.
+  - Voxel : la grille de voxels est maintenant alignée sur le plan des pictogrammes, tournée de 45°. Sur la grille droite, les plaques en biais remplissaient les trous, par exemple celui du signe « interdit ». Le remplissage par parité est retiré : la coque des formes suffit.
+  - Contrôle à la taille réelle de 24 dp (63 px), sur fond clair et sur fond sombre. Trois icônes corrigées après ce contrôle : `repos`, `nulle` et `menu`, dont les barres se collaient.
+  - Poids des icônes : 0,9 Mo pour Voxel, 0,8 Mo pour Art déco, 0,8 Mo pour Faïence.
+  - Planches : `themes/<thème>-icones.png`.
+- **Non vérifié** : affichage dans l'application et sur un téléphone.
+
 ## 2026-11-29 · theme.json d'Art déco et de Faïence alignés sur le format de S1
 
 - **Agent** : Claude, session S6.2.
