@@ -20,10 +20,20 @@ utilite-r3c4-a 3 utilite/4 57899 113 -55 4 19 13 -4 185 6 1 138 4 15
 utilite-r3c4-b 3 utilite/4 57899 113 -55 4 19 13 -10 185 6 1 138 8 15
 utilite-r3c4-c 3 utilite/4 57899 113 -55 4 19 10 -12 185 4 1 138 12 10
 # --- Niveaux de l'adversaire de l'application (pour les tournois, pas pour la galerie) ---
-facile 4 niveau/0
-normal 4 niveau/1
-normal-neutre 4 niveau/1/neutre
-difficile 4 niveau/2
+facile 5 niveau/0
+normal 5 niveau/1
+normal-neutre 5 niveau/1/neutre
+difficile 5 niveau/2
 # --- Règles 4 ---
 # utilite-r4-v1 : les poids de utilite-r3-v3 (critères 3), requalifiés pour les règles 4.
 utilite-r4-v1 4 utilite/3 57899 113 -55 4 19 13 -4 185 6 1 138
+# --- Règles 5 (la nuit) ---
+# utilite-r5-v1 : les poids de utilite-r4-v1 (critères 3), requalifiés pour les règles 5.
+utilite-r5-v1 5 utilite/3 57899 113 -55 4 19 13 -4 185 6 1 138
+# utilite-r5-v2 : les mêmes, plus les critères de nuit (danger, antres).
+utilite-r5-v2 5 utilite/5 57899 113 -55 4 19 13 -4 185 6 1 138 -40 5
+utilite-r5-v3 5 utilite/5 57899 113 -55 4 19 13 -4 185 6 1 138 -80 8
+utilite-r5-v4 5 utilite/5 57899 113 -55 4 19 13 -4 185 6 1 138 -15 3
+utilite-r5-v5 5 utilite/5 57899 113 -55 4 19 13 -4 185 6 1 138 0 5
+utilite-r5-v6 5 utilite/5 57899 113 -55 4 19 13 -4 185 6 1 138 -15 0
+utilite-r5-v7 5 utilite/5 57899 113 -55 4 19 13 -4 185 6 1 138 -25 0

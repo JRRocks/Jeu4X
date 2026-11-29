@@ -16,3 +16,7 @@ utilite-r3-v3 3 utilite/3 57899 113 -55 4 19 13 -4 185 6 1 138
 hasard-r4 4 hasard
 simple-r4 4 simple
 utilite-r4-v1 4 utilite/3 57899 113 -55 4 19 13 -4 185 6 1 138
+# --- Règles 5 (la nuit, S1 0d35053), 2026-11-29 ---
+hasard-r5 5 hasard
+simple-r5 5 simple
+utilite-r5-v1 5 utilite/3 57899 113 -55 4 19 13 -4 185 6 1 138

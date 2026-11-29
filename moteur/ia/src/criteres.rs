@@ -9,13 +9,16 @@
 //!   armée, armée adverse vue, villes, approche des buts, exploration, prêtes à rallier ;
 //! - version 4 : la même liste, mais les vivres comptent jusqu'à `PLAFOND_VIVRES` seulement
 //!   (au-delà, dépenser ne coûte rien : l'IA ne thésaurise plus), plus la pression sur les
-//!   villes adverses connues et le nombre de ses unités (pour qu'acheter une unité vaille).
+//!   villes adverses connues et le nombre de ses unités (pour qu'acheter une unité vaille) ;
+//! - version 5 (règles 5, la nuit) : la liste de la version 3, plus le danger de nuit (unités
+//!   exposées aux monstres vus, ou près d'un antre quand la nuit est là ou arrive) et
+//!   l'approche des antres de jour (pour aller les combler).
 
 use regles::partie::{Partie, Visibilite};
 use regles::plateau::Case;
 
 /// Version des critères des nouveaux profils.
-pub const VERSION_CRITERES: u32 = 4;
+pub const VERSION_CRITERES: u32 = 5;
 
 /// Au-delà de ce stock, les vivres ne comptent plus (critères 4).
 pub const PLAFOND_VIVRES: i32 = 40;
@@ -49,20 +52,42 @@ const NOMS_4: [&str; 13] = [
     "mes unités",
 ];
 
+const NOMS_5: [&str; 13] = [
+    "issue",
+    "mon score",
+    "meilleur score adverse",
+    "vivres",
+    "revenu",
+    "mon armée",
+    "armée adverse vue",
+    "mes villes",
+    "approche",
+    "exploration",
+    "prêtes à rallier",
+    "danger de nuit",
+    "approche des antres",
+];
+
+/// Distance à laquelle un monstre vu menace une unité.
+const PORTEE_MONSTRE: u8 = 3;
+/// Rayon de chasse des monstres autour de leur antre (`nuit.md`, § 4.3).
+const RAYON_ANTRE: u8 = 5;
+
 /// Noms des critères d'une version, dans l'ordre des poids ; `None` si la version est inconnue.
 pub fn noms(version: u32) -> Option<&'static [&'static str]> {
     match version {
         3 => Some(&NOMS_3),
         4 => Some(&NOMS_4),
+        5 => Some(&NOMS_5),
         _ => None,
     }
 }
 
 /// Poids d'essai pour les tests (critères en cours).
-pub const POIDS_ESSAI: [i32; 13] = [100_000, 100, -60, 2, 15, 8, -8, 150, 6, 3, 120, 4, 20];
+pub const POIDS_ESSAI: [i32; 13] = [100_000, 100, -60, 2, 15, 8, -8, 150, 6, 3, 120, -40, 5];
 
 /// Poids absurdes pour les tests : l'IA fait tout à l'envers.
-pub const POIDS_RECUL: [i32; 13] = [-100_000, -100, 60, -2, -15, -8, 8, -150, -6, -3, -120, -4, -20];
+pub const POIDS_RECUL: [i32; 13] = [-100_000, -100, 60, -2, -15, -8, 8, -150, -6, -3, -120, 40, -5];
 
 /// Mesure les critères de la version `version` pour `joueur`. Entiers seulement.
 pub fn mesurer(partie: &Partie, joueur: u8, version: u32) -> Vec<i32> {
@@ -114,6 +139,30 @@ pub fn mesurer(partie: &Partie, joueur: u8, version: u32) -> Vec<i32> {
     }
     let mut v3 = vec![issue, vue.scores[moi], adverse, vue.vivres, vue.revenu, armee, armee_adverse, mes_villes, approche, exploration, pretes];
     if version == 3 {
+        return v3;
+    }
+    if version == 5 {
+        // La nuit est là, ou tombe au prochain tour.
+        let nuit_proche = vue.nuits && (vue.nuit || vue.tours_avant_changement <= 1);
+        let mes_villes_cases: Vec<Case> = vue.villes.iter().filter(|v| v.joueur == Some(joueur)).map(|v| v.case).collect();
+        let mut danger = 0;
+        let mut antres = 0;
+        for &c in &miennes {
+            let a_l_abri = mes_villes_cases.contains(&c);
+            danger += vue.monstres.iter().filter(|m| plateau.distance(c, m.case) <= PORTEE_MONSTRE).count() as i32;
+            if nuit_proche && !a_l_abri && vue.antres.iter().any(|&a| plateau.distance(c, a) <= RAYON_ANTRE) {
+                danger += 1;
+            }
+            if !vue.nuit {
+                if vue.antres.contains(&c) {
+                    antres += 10;
+                } else if let Some(d) = vue.antres.iter().map(|&a| plateau.distance(c, a)).min() {
+                    antres -= d as i32;
+                }
+            }
+        }
+        v3.push(danger);
+        v3.push(antres);
         return v3;
     }
     v3[3] = vue.vivres.min(PLAFOND_VIVRES);

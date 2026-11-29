@@ -2,6 +2,19 @@
 
 > Entrée la plus récente en haut. Gabarit de `docs/JOURNAL.md`.
 
+## 2026-11-29 · IA requalifiée pour les règles 5 (la nuit)
+
+- **Auteur** : Claude, session S3
+- **Branche et commit** : `s3-ia`, après fusion de `s1-environnement` (0d35053, règles 5)
+- **Réalisé** :
+  - Galerie des règles 5 : `hasard-r5`, `simple-r5`, puis `utilite-r5-v1` (les poids de `utilite-r4-v1`), admise avec 74,5 % contre `simple-r5` et 99,8 % contre le hasard, sur 400 parties.
+  - Critères version 5 : ceux de la version 3, plus le danger de nuit (monstres vus à 3 cases ou moins, unités hors ville près d'un antre quand la nuit tombe) et l'approche des antres de jour, pour aller les combler.
+  - Caractère de nuit : les Crocs-Rouges craignent deux fois moins les monstres et les Murailliers une fois et demie plus (`nuit.md`, § 6).
+- **Vérifications** :
+  - Candidates à critères de nuit, sur 200 à 600 parties : avec le danger seul, 52,5 à 55 % contre v1 ; dès qu'elles visent les antres, 36 à 48 %. Aucune n'est admise : combler les antres coûte plus qu'il ne rapporte avec ces poids.
+  - Tests `ia` verts.
+- **Prochaine étape** : une courte évolution des poids à partir des critères de nuit, en cours.
+
 ## 2026-11-29 · IA requalifiée pour les règles 4 (équilibre V1)
 
 - **Auteur** : Claude, session S3
