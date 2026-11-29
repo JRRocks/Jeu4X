@@ -4,6 +4,14 @@
 
 ---
 
+## 2026-11-29 · Règles 6 sur la page
+
+- **Auteur** : Claude, session S4
+- **Branche et commit** : `s4-donnees` (voir le dernier commit de la branche)
+- **Réalisé** : import de `docs/ia/resultats/` (`s3-ia`, b867f09) : tournoi et équilibre en règles 6 (`utilite-r6-v2` en service). Les séries précédentes restent.
+- **Vérifications** : `maj.py tout` sans erreur ; page rendue sans erreur à 390 et 1000 px, jour et nuit.
+- **Prochaine étape** : réimporter au prochain fichier de S3.
+
 ## 2026-11-29 · Règles 5 (la nuit) sur la page
 
 - **Auteur** : Claude, session S4
