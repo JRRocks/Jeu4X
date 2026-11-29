@@ -48,9 +48,12 @@ fun EcranCarnet(fiches: List<FichePartie>, surRevoir: (FichePartie) -> Unit, sur
             ValeurIcone("${fiches.count(humainGagne)}", "icone_victoire", cs.onBackground)
             ValeurIcone("${fiches.count { it.gagnant >= 0 && !humainGagne(it) || it.gagnant == -2 }}", "icone_defaite", cs.onBackground)
             ValeurIcone("${fiches.count { it.gagnant == -1 }}", "icone_nulle", cs.onBackground)
-            Spacer(Modifier.weight(1f))
-            BoutonPicto("icone_exporter", stringResource(R.string.carnet_exporter_court), actif = fiches.isNotEmpty(), etiquette = "carnet-exporter", surToucher = surExporter)
-            BoutonPicto("icone_importer", stringResource(R.string.carnet_importer_court), etiquette = "carnet-importer", surToucher = surImporter)
+        }
+        Spacer(Modifier.height(8.dp))
+        // Exporter et importer sur leur propre ligne : rien ne se coupe sur un petit écran.
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            BoutonPicto("icone_exporter", stringResource(R.string.carnet_exporter_court), Modifier.weight(1f), actif = fiches.isNotEmpty(), etiquette = "carnet-exporter", surToucher = surExporter)
+            BoutonPicto("icone_importer", stringResource(R.string.carnet_importer_court), Modifier.weight(1f), etiquette = "carnet-importer", surToucher = surImporter)
         }
         Spacer(Modifier.height(12.dp))
         if (fiches.isEmpty()) Text(stringResource(R.string.carnet_vide), fontSize = 15.sp, color = cs.onBackground)
