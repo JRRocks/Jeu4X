@@ -2,6 +2,19 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-11-29 · Jouet de bois et Miniature dorée au format du Voxel
+
+Claude, session S1.
+
+- `s6-direction-artistique` fe312cc fusionnée.
+- Jouet de bois et Miniature dorée sont recopiés dans les assets :
+  - `sprites/<moment>/192` et `icones/96` ;
+  - polices rubik-500 et 800, fraunces-400 et Bold.
+- Ils se lisent maintenant par le chemin commun. Le lecteur du format de S6 reste, en secours.
+- Le biseau suit désormais la forme du bloc (`contour`), découpé par `clipPath`. Avant, les coins carrés dépassaient des boutons arrondis de Jouet de bois.
+- Tests verts. Captures regardées : plateau de jour et nuit du jeu, et gros plan des boutons de Jouet de bois et du Voxel.
+- Clés de `plateau` laissées de côté pour l'instant : `cases_par_largeur`, `flou_bords`, `vignette`.
+
 ## 2026-11-29 · D-42 : cinq thèmes et rubrique « Thème » des Réglages
 
 Claude, session S1.

@@ -1,31 +1,151 @@
 {
+ "theme": "miniature-doree",
  "id": "miniature-doree",
  "nom": "Miniature dorée",
- "version": 1,
- "source": "DA-034 (docs/direction-artistique/styles/), D-41",
- "sprites": {
-  "dossier": "sprites/<moment>",
-  "moments": [
-   "jour",
-   "nuit"
+ "source": "DA-034 (S6), thème au choix du joueur (D-41)",
+ "unite": "dp, comme dans le theme.json du Voxel",
+ "police": {
+  "famille": "Fraunces",
+  "graisses": [
+   400,
+   700
   ],
+  "licence": "SIL Open Font License 1.1",
+  "repli": "serif",
+  "fichiers": {
+   "400": "polices/fraunces-400.ttf",
+   "700": "polices/fraunces-Bold.ttf"
+  },
+  "tailles_sp": {
+   "consigne": 17,
+   "bouton": 16,
+   "fin_du_tour": 24,
+   "tour_libelle": 12,
+   "tour_numero": 26,
+   "ressource": 22,
+   "ressource_gain": 12,
+   "puce": 14
+  },
+  "majuscules": []
+ },
+ "couleurs": {
+  "jour": {
+   "fond_haut": "#6A4A36",
+   "fond_bas": "#4A3326",
+   "texte_sur_fond": "#FFF6E6",
+   "panneau": "#FFF6E6",
+   "panneau_clair": "#FFFFFF",
+   "panneau_sombre": "#9C7A54",
+   "ombre_dessous": "#2B1E14",
+   "texte": "#2B1E14",
+   "texte_secondaire": "#6B5644",
+   "gain": "#3F7A1E",
+   "vivres": "#8A5A00",
+   "bouton": "#FBEBD2",
+   "bouton_clair": "#FFFDF6",
+   "bouton_sombre": "#9C7A54",
+   "bouton_inactif": "#F1E4CE",
+   "texte_inactif": "#A8927A",
+   "fin_du_tour": "#A94B22",
+   "fin_du_tour_clair": "#D06A3A",
+   "fin_du_tour_sombre": "#7A3216",
+   "texte_fin_du_tour": "#FFF6E6",
+   "attaque": "#B3261E",
+   "texte_attaque": "#FFFFFF",
+   "poignee": "#E2CDAE"
+  },
+  "nuit": {
+   "fond_haut": "#1E1713",
+   "fond_bas": "#0F0B09",
+   "texte_sur_fond": "#FFF1DE",
+   "panneau": "#2E241D",
+   "panneau_clair": "#4A3B30",
+   "panneau_sombre": "#0E0A08",
+   "ombre_dessous": "#000000",
+   "texte": "#FFF1DE",
+   "texte_secondaire": "#E0CCB2",
+   "gain": "#A6E07A",
+   "vivres": "#FFD36A",
+   "bouton": "#3A2E25",
+   "bouton_clair": "#54443A",
+   "bouton_sombre": "#9A8470",
+   "bouton_inactif": "#2F251E",
+   "texte_inactif": "#8E7C6A",
+   "fin_du_tour": "#F0A35E",
+   "fin_du_tour_clair": "#FFC48A",
+   "fin_du_tour_sombre": "#B86E2E",
+   "texte_fin_du_tour": "#2B1E14",
+   "attaque": "#FF8A80",
+   "texte_attaque": "#2A0E0A",
+   "poignee": "#54443A"
+  },
+  "clans": {
+   "crocs": {
+    "jour": "#BA1A0A",
+    "nuit": "#FF5C4D",
+    "sombre": "#7A1206",
+    "forme": "casque à cornes, socle en étoile"
+   },
+   "mur": {
+    "jour": "#F3B01D",
+    "nuit": "#FFE14A",
+    "sombre": "#A87A00",
+    "forme": "heaume carré, socle carré"
+   },
+   "veil": {
+    "jour": "#4A45D1",
+    "nuit": "#8C7BFF",
+    "sombre": "#2C2884",
+    "forme": "capuche pointue et étoile, socle en étoile à quatre branches"
+   },
+   "vents": {
+    "jour": "#5CCBFA",
+    "nuit": "#62D8F0",
+    "sombre": "#2A8AB8",
+    "forme": "chapeau large et écharpe, socle en aile"
+   }
+  }
+ },
+ "contrastes_wcag": {
+  "jour : texte sur panneau": 15.08,
+  "jour : texte_secondaire sur panneau": 6.44,
+  "jour : gain sur panneau": 4.88,
+  "jour : vivres sur panneau": 5.53,
+  "jour : texte sur bouton": 13.8,
+  "jour : texte_fin_du_tour sur fin_du_tour": 5.27,
+  "jour : texte_attaque sur attaque": 6.54,
+  "jour : texte_sur_fond sur fond_haut": 7.4,
+  "jour : texte_sur_fond sur fond_bas": 10.92,
+  "jour : bouton_sombre sur panneau": 3.68,
+  "jour : fin_du_tour sur panneau": 5.27,
+  "nuit : texte sur panneau": 13.63,
+  "nuit : texte_secondaire sur panneau": 9.7,
+  "nuit : gain sur panneau": 9.79,
+  "nuit : vivres sur panneau": 10.66,
+  "nuit : texte sur bouton": 11.82,
+  "nuit : texte_fin_du_tour sur fin_du_tour": 7.78,
+  "nuit : texte_attaque sur attaque": 7.89,
+  "nuit : texte_sur_fond sur fond_haut": 15.91,
+  "nuit : texte_sur_fond sur fond_bas": 17.62,
+  "nuit : bouton_sombre sur panneau": 4.26,
+  "nuit : fin_du_tour sur panneau": 7.29,
+  "nuit : « Nuit 1/2 » (texte_secondaire sur panneau)": 9.7,
+  "note": "Texte ≥ 4,5:1 ; bords des boutons et « Fin du tour » ≥ 3:1 sur le panneau ; « Annuler » inactif volontairement pâle."
+ },
+ "formes": {
+  "rayon_coins": 16,
+  "ombre_dessous": {
+   "decalage_y": 3,
+   "flou": 8
+  }
+ },
+ "icones": {
+  "dossier": "icones/96",
   "format": "webp sans perte",
-  "taille": [
-   192,
-   240
-  ],
-  "ancre_px": [
-   96,
-   163.2
-  ],
-  "contrat": "art/README.md (caméra, ancre, ordre de dessin) ; liste dans sprites/<moment>/sprites.json",
-  "aube_soir": "teinte posée à l’affichage sur les sprites de jour (PE-04)"
+  "liste": "icones/96/icones.json",
+  "note": "Mêmes noms que art/icones (D-38), rendues dans la matière du thème, en couleurs : pas de teinte « icone » à poser."
  },
  "plateau": {
-  "fond": {
-   "jour": "#5A4030",
-   "nuit": "#1C1512"
-  },
   "cases_par_largeur": 5.6,
   "flou_bords": {
    "bande_haute": [
@@ -37,113 +157,15 @@
     1.0
    ],
    "fondu": 0.06,
-   "regle": "Dans ces bandes de l’écran (en fraction de sa hauteur), dessiner les pièces fixes avec leur copie « _flou » ; les unités et les monstres restent nets. Rien n’est calculé sur le téléphone."
+   "regle": "Dans ces bandes de l’écran (fraction de sa hauteur), dessiner les pièces fixes avec leur copie « _flou » ; les unités et les monstres restent nets. Rien n’est calculé sur le téléphone."
   },
   "vignette": {
    "jour": "interface/vignette_jour.webp",
    "nuit": "interface/vignette_nuit.webp",
-   "regle": "Posée sur tout l’écran, au-dessus du plateau et sous l’interface (1080 × 2400, à étirer)."
-  }
- },
- "couleurs": {
-  "jour": {
-   "surface": "#FFF6E6",
-   "surface_2": "#FBEBD2",
-   "texte": "#2B1E14",
-   "texte_2": "#6B5644",
-   "ligne": "#E2CDAE",
-   "bord": "#E9D2AE",
-   "ombre_bord": "#2B1E1455",
-   "bouton": "#A94B22",
-   "bouton_texte": "#FFF6E6",
-   "bouton_bord": "#A94B22",
-   "bouton_2": "#FBEBD2",
-   "desactive": "#A8927A"
+   "regle": "Posée sur tout l’écran, au-dessus du plateau et sous l’interface (à étirer)."
   },
-  "nuit": {
-   "surface": "#2A211B",
-   "surface_2": "#3A2E25",
-   "texte": "#FFF1DE",
-   "texte_2": "#E0CCB2",
-   "ligne": "#54443A",
-   "bord": "#4A3B30",
-   "ombre_bord": "#00000066",
-   "bouton": "#F0A35E",
-   "bouton_texte": "#2B1E14",
-   "bouton_bord": "#F0A35E",
-   "bouton_2": "#3A2E25",
-   "desactive": "#8E7C6A"
-  }
- },
- "clans": {
-  "jour": {
-   "crocs": "#BA1A0A",
-   "mur": "#F3B01D",
-   "veil": "#4A45D1",
-   "vents": "#5CCBFA"
-  },
-  "nuit": {
-   "crocs": "#FF5C4D",
-   "mur": "#FFE14A",
-   "veil": "#8C7BFF",
-   "vents": "#62D8F0"
-  }
- },
- "polices": {
-  "texte": {
-   "famille": "Fraunces",
-   "licence": "SIL OFL 1.1",
-   "fichiers": {
-    "400": "polices/fraunces-400.ttf",
-    "700": "polices/fraunces-700.ttf"
-   }
-  },
-  "titres": {
-   "famille": "Fraunces",
-   "licence": "SIL OFL 1.1",
-   "fichiers": {
-    "700": "polices/fraunces-700.ttf"
-   }
-  },
-  "chiffres": {
-   "famille": "Fraunces",
-   "licence": "SIL OFL 1.1",
-   "fichiers": {
-    "700": "polices/fraunces-700.ttf"
-   }
-  }
- },
- "formes": {
-  "rayon_panneau_dp": 22,
-  "rayon_feuille_dp": 26,
-  "rayon_bouton_dp": 16,
-  "rayon_fin_tour_dp": 31,
-  "bord_dp": 1,
-  "ombre": "douce : 8 dp de flou, 3 dp de décalage, couleur ombre_bord",
-  "bouton": "bord fin 1 dp de la couleur ligne ; bouton principal plein, coins ronds"
- },
- "icones": {
-  "dossier": "icones",
-  "taille": 96,
-  "format": "webp sans perte",
-  "liste": "icones/icones.json",
-  "note": "Mêmes noms que art/icones (D-38), rendues dans la matière du thème ; une seule série pour le jour et la nuit."
- },
- "contrastes": {
-  "regle": "WCAG 4,5:1 au moins pour tout texte, « Nuit 1/2 » (texte_2 sur surface) compris",
-  "mesures": {
-   "jour : texte sur surface": 15.08,
-   "jour : texte_2 sur surface": 6.44,
-   "jour : texte sur surface_2": 13.8,
-   "jour : texte_2 sur surface_2": 5.89,
-   "jour : bouton_texte sur bouton": 5.27,
-   "jour : texte sur bouton_2": 13.8,
-   "nuit : texte sur surface": 14.18,
-   "nuit : texte_2 sur surface": 10.1,
-   "nuit : texte sur surface_2": 11.82,
-   "nuit : texte_2 sur surface_2": 8.42,
-   "nuit : bouton_texte sur bouton": 7.78,
-   "nuit : texte sur bouton_2": 11.82
-  }
+  "sprites": "sprites/jour/192 et sprites/nuit/192 (WebP sans perte, 192 × 240, ancre (96 ; 163,2)), mêmes noms que le Voxel",
+  "joints_entre_cases": true,
+  "note_nuit": "Les sprites « nuit » vont avec le mode sombre (D-33) ; la nuit du jeu pose « voile_nuit » par-dessus (D-32). Aube et soir : teinte posée à l’affichage (PE-04)."
  }
 }

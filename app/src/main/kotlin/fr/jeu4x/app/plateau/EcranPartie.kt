@@ -1,5 +1,7 @@
 package fr.jeu4x.app.plateau
 
+import androidx.compose.ui.graphics.addOutline
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.Animatable
@@ -205,12 +207,21 @@ internal fun formeHaut(r: androidx.compose.ui.unit.Dp): androidx.compose.ui.grap
 internal fun libelle(t: String) = if (LocalHabillage.current.majuscules) t.uppercase(java.util.Locale.FRENCH) else t
 
 /** Biseau d'un bloc (Voxel) : liseré clair en haut et à gauche, sombre en bas et à droite. */
-internal fun Modifier.biseau(actif: Boolean, clair: Color, sombre: Color, epaisseur: Float = 8f): Modifier =
+internal fun Modifier.biseau(
+    actif: Boolean, clair: Color, sombre: Color, epaisseur: Float = 8f,
+    contour: androidx.compose.ui.graphics.Shape = androidx.compose.ui.graphics.RectangleShape,
+): Modifier =
     if (!actif) this else this.drawBehind {
-        drawRect(clair, size = Size(size.width, epaisseur))
-        drawRect(clair, size = Size(epaisseur, size.height))
-        drawRect(sombre, topLeft = Offset(0f, size.height - epaisseur), size = Size(size.width, epaisseur))
-        drawRect(sombre, topLeft = Offset(size.width - epaisseur, 0f), size = Size(epaisseur, size.height))
+        // Le liseré reste dans la forme du bloc : coins carrés (Voxel) ou arrondis (Jouet de bois).
+        val chemin = androidx.compose.ui.graphics.Path().apply {
+            addOutline(contour.createOutline(size, layoutDirection, this@drawBehind))
+        }
+        clipPath(chemin) {
+            drawRect(clair, size = Size(size.width, epaisseur))
+            drawRect(clair, size = Size(epaisseur, size.height))
+            drawRect(sombre, topLeft = Offset(0f, size.height - epaisseur), size = Size(size.width, epaisseur))
+            drawRect(sombre, topLeft = Offset(size.width - epaisseur, 0f), size = Size(epaisseur, size.height))
+        }
     }
 
 @Composable
@@ -505,7 +516,7 @@ private fun BoutonCarre(icone: String, mot: String, actif: Boolean, modifier: Mo
     val forme = forme(16.dp)
     Column(
         modifier.height(56.dp).background(fond, forme)
-            .then(if (h.biseau) Modifier.biseau(true, c.boutonClair, c.boutonSombre) else Modifier.border(1.dp, c.boutonClair, forme))
+            .then(if (h.biseau) Modifier.biseau(true, c.boutonClair, c.boutonSombre, contour = forme) else Modifier.border(1.dp, c.boutonClair, forme))
             .clickable(enabled = actif, onClick = surToucher),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
@@ -707,7 +718,7 @@ private fun PanneauBas(a: Affichage, vm: PartieViewModel, modifier: Modifier) {
             onClick = { sonsActuels.jouer("fin_tour"); vm.demanderFinDuTour() },
             enabled = a.tourHumain,
             modifier = Modifier.fillMaxWidth().height(58.dp).testTag("bouton-tour")
-                .biseau(LocalHabillage.current.biseau && a.tourHumain, couleursTheme().accentClair, couleursTheme().accentSombre),
+                .biseau(LocalHabillage.current.biseau && a.tourHumain, couleursTheme().accentClair, couleursTheme().accentSombre, contour = forme(29.dp)),
             shape = forme(29.dp),
             colors = ButtonDefaults.buttonColors(containerColor = couleursTheme().accent, contentColor = couleursTheme().surAccent),
         ) {
@@ -744,7 +755,7 @@ private fun Tuile(image: @Composable () -> Unit, nom: String, prix: Int?, etique
     val forme = forme(16.dp)
     Column(
         Modifier.width(92.dp).height(112.dp).background(c.bouton, forme)
-            .then(if (h.biseau) Modifier.biseau(true, c.boutonClair, c.boutonSombre) else Modifier.border(1.dp, c.boutonClair, forme))
+            .then(if (h.biseau) Modifier.biseau(true, c.boutonClair, c.boutonSombre, contour = forme) else Modifier.border(1.dp, c.boutonClair, forme))
             .clickable(onClick = surToucher).padding(6.dp).testTag(etiquette),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.SpaceBetween,
