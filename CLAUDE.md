@@ -50,6 +50,7 @@ cd moteur && cargo test                     # règles (Rust)
 
 - Version d'essai (D-17) : `Jeu4X-essai.<version>.apk`, identifiant d'application à part, clé d'essai fixe, pré-version dans les Releases du dépôt ; elle s'installe à côté du vrai jeu.
 - Vrai jeu : `Jeu4X.0.1.<n>.apk` (`fr.jeu4x.app`, D-18), pré-version `apercu-0.1.<n>` dès que la clé de signature est dans les secrets du dépôt (`docs/environnement/signature.md`). Il s'installe par-dessus la version précédente, données gardées.
+- Page « Progrès de l'IA » (S4, D-25) : branche `pages`, copie de `outils/tableau-ia/` tirée de `s4-donnees` par `git subtree split --prefix outils/tableau-ia` ; la session maître la refait après chaque tournoi de S3. La mise en ligne passe par GitHub Pages, que l'utilisateur active dans les réglages du dépôt.
 - Dépôt : **public** (D-01).
 
 ## Dépôt public : rien de privé

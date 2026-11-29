@@ -22,6 +22,38 @@ Gabarit :
 
 ---
 
+## 2026-11-29 · Version complète livrée : essai 0.1.48
+
+- **Auteur** : Claude, session maître
+- **Branche et commit** : `s1-environnement` 409ff98 (code) et eb9b4d1 (journal de S1) ; pré-version `essai-0.1.48`, exécution 48 de la CI ; `main` : mémoire du projet
+- **Objectif** : vérifier que la version complète remplit « solide » (D-38), puis la présenter à l'utilisateur en un seul message.
+- **Réalisé** :
+  - S1 a rendu la version complète : partie contre l'ordinateur à trois niveaux (difficile, normal, facile), à plusieurs sur un téléphone, spectateur, défi du jour, code de carte, partie guidée, la nuit et ses monstres (règles 6), style 3D low poly de jour, de nuit et en mode sombre, sons, carnet des parties avec export et import, rapport de plantage ;
+  - avant le rapport final, la session maître a demandé à S1 quatre compléments, tous faits : une vraie capture de nuit, une partie entière à deux humains dans les tests, un test des contrastes WCAG (deux couleurs de S1 corrigées, aucune couleur validée touchée), la mesure du temps de l'IA difficile à l'émulateur ;
+  - page d'essai guidé de 16 points préparée pour le téléphone (page privée de l'utilisateur, lien donné dans la conversation) ; correspondance des numéros dans `docs/PLAN.md` ;
+  - plan de travail `docs/VERSION-COMPLETE.md` supprimé : la version est livrée ; il reste dans l'historique du dépôt ;
+  - suivi programmé toutes les deux heures supprimé.
+- **Décisions** : aucune nouvelle. Choix faits par les sessions sans l'utilisateur, selon D-38, à lui soumettre s'il le souhaite :
+  - S2 : seuils de victoire 64, 63 et 65 points à 2, 3 et 4 joueurs ; capitale des Vents-Errants à un vivre de plus ;
+  - S3 : niveau facile = une vraie IA distraite une décision sur trois ; niveau normal = l'IA admise juste avant celle en service ;
+  - S1 : distances des antres relâchées sur les cartes encombrées ; partie guidée avec capitales à distance 6 au lieu de 7.
+- **Vérifications** :
+  - exécution 48 de la CI verte de bout en bout : tests Rust, tests de l'application, compilation, essai à l'émulateur Android 14 et publication ;
+  - résumé de l'émulateur relu : installation, nouvelle partie, fin du tour, mode sombre, reprise après fermeture, premier tour de nuit, partie jusqu'à l'écran de fin (défaite au tour 25), carnet, rapport de plantage, tout vert ; tour de l'IA difficile 136 ms au pire sur 24 tours ;
+  - les neuf captures regardées une à une : accueil, plateau, tour suivant, nuit (voile au tour 7), mode sombre, fin, carnet, rapport de plantage, passage de main ;
+  - APK téléchargé : 13 189 097 octets, SHA-256 identique à celui de la pré-version, bibliothèques arm64-v8a et x86_64 ;
+  - même certificat de signature que l'essai 0.1.20 (empreinte comparée) : il s'installe par-dessus ;
+  - tests Rust rejoués par la session maître au commit 409ff98 : 41 tests de règles, 27 de l'IA, 200 parties automatiques sans erreur (`cargo test --locked --release`, 2 min 50 s) ;
+  - critères de « solide » : partie complète contre l'ordinateur et à plusieurs sans plantage (émulateur et tests), 200 parties, parcours principal à l'émulateur, APK de 13 Mo (25 au plus), contrastes testés, fluidité à l'émulateur, mémoire à jour, liste du téléphone prête.
+- **Non vérifié sur téléphone** : R2 à R17 de `docs/PLAN.md` (16 points), dont l'APK sur un vrai processeur ARM, jamais exécuté hors émulateur.
+- **Problèmes et dette** :
+  - la partie guidée surligne peu ; la cause de la fin est déduite de l'état final pour le carnet ;
+  - l'équilibre avec la nuit vient des mesures de S2 et S3, pas d'une partie jouée à la main ;
+  - correction de l'entrée précédente : la version complète a été lancée le 2026-11-29, et non le 2026-11-28.
+- **Prochaine étape** : l'utilisateur essaie l'essai 0.1.48 avec la page guidée ; ses retours décident de la suite. Le code entrera dans `main` quand il aura validé la version.
+
+---
+
 ## 2026-11-29 · Version complète en autonomie : les parts sont finies, S1 intègre
 
 - **Auteur** : Claude, session maître
