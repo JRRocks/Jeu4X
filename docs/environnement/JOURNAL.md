@@ -2,6 +2,23 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-11-29 · Finitions des thèmes : titres, cadrage, bords flous, vignette, puces
+
+Claude, session S1. Demandé par la maître, sans nouvel aperçu : ces points réalisent les styles déjà choisis (D-41).
+
+- Puces choisies (« Vitesse de l'ordinateur ») : `secondaryContainer` prend la couleur d'accent du thème, au lieu du mauve de Material.
+- Police des titres (`Habillage.policeTitre`), lue dans `police.titres` (Limelight, Art déco) ou `police.petites_capitales` (Playfair Display SC, Faïence). Elle sert au numéro du tour, aux ressources et à « Fin du tour ».
+- Cadrage du thème (`plateau.cases_par_largeur`), appliqué au lancement de la partie : 4,4 cases sur la largeur pour Jouet de bois, 5,6 pour Miniature dorée.
+- Miniature dorée, bords flous (`plateau.flou_bords`) :
+  - dans la bande haute (jusqu'à 0,33 de la hauteur) et la bande basse (dès 0,62), chaque pièce fixe est dessinée par sa copie `_flou` ;
+  - le passage du net au flou se fait en fondu, sur 0,06 de la hauteur ;
+  - les unités, les monstres et les voiles restent nets, faute de copie `_flou`.
+  - Les 52 copies `_flou` sont dans les assets, de jour et de nuit (1,4 Mo).
+- Vignette : le sprite `ecran_vignette` du thème (copie de `interface/vignette_<moment>.webp`) est étiré sur tout le plateau, sous l'interface.
+- Correction : sous Robolectric, la liste des polices remontait aussi les sous-dossiers, d'où le plantage « Could not load font ». Seuls les `.ttf` du dossier lui-même sont lus.
+- Tests verts : `ThemesTest` vérifie les titres, le cadrage, le flou et la vignette.
+- Captures regardées : les cinq thèmes, de jour et de nuit, et la puce de vitesse.
+
 ## 2026-11-29 · Essai 0.1.56 : cinq thèmes, tout vert à l'émulateur
 
 Claude, session S1.

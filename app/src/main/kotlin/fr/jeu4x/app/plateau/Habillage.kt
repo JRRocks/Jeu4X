@@ -27,6 +27,9 @@ data class CouleursInterface(
     val icone: Color?,
 )
 
+/** Bandes floues, en fraction de la hauteur de l'écran : en haut jusqu'à `finHaut`, en bas dès `debutBas`. */
+data class FlouBords(val finHaut: Float, val debutBas: Float, val fondu: Float)
+
 /**
  * Habillage d'un thème (D-41) : couleurs de jour et de nuit, rayon des coins, biseau des blocs,
  * majuscules des libellés, police. Lu dans `assets/themes/<id>/theme.json` ; les clés absentes
@@ -44,6 +47,12 @@ data class Habillage(
     val majuscules: Boolean,
     /** Police du thème, ou `null` pour Fredoka. */
     val police: FontFamily?,
+    /** Police des titres (numéro du tour, ressources, « Fin du tour ») : Limelight, petites capitales… */
+    val policeTitre: FontFamily? = null,
+    /** Cases sur la largeur de l'écran au lancement (Jouet de bois : 4,4), ou `null` pour le cadrage commun. */
+    val casesParLargeur: Float? = null,
+    /** Bandes de l'écran où les pièces fixes sont dessinées floues (Miniature dorée). */
+    val flouBords: FlouBords? = null,
 ) {
     fun couleurs(nuitTelephone: Boolean) = if (nuitTelephone) nuit else jour
 
@@ -134,7 +143,9 @@ data class Habillage(
             val couleurs = o.optJSONObject("couleurs")
             val formes = o.optJSONObject("formes")
             val police = o.optJSONObject("police")
-            val polices = assets.list("themes/$id/polices").orEmpty().map { it.substringAfterLast('/') }.filter { it.endsWith(".ttf") }
+            val polices = assets.list("themes/$id/polices").orEmpty()
+                // Robolectric rend les chemins complets, sous-dossiers compris : seules les polices du dossier lui-même.
+                .map { it.removePrefix("themes/$id/polices/") }.filter { it.endsWith(".ttf") && '/' !in it }
             val famille = if (polices.isEmpty()) null else FontFamily(
                 polices.map { f ->
                     val poids = when {
@@ -147,6 +158,18 @@ data class Habillage(
                     Font("themes/$id/polices/$f", assets, poids)
                 },
             )
+            // Police des titres : `police.titres` (Art déco) ou `police.petites_capitales` (Faïence).
+            val titre = (police?.optJSONObject("titres") ?: police?.optJSONObject("petites_capitales"))
+                ?.optJSONArray("fichiers")?.optString(0)?.takeIf { it.endsWith(".ttf") }
+                ?.let { f -> runCatching { assets.open("themes/$id/polices/$f").close(); FontFamily(Font("themes/$id/polices/$f", assets)) }.getOrNull() }
+            val plateau = o.optJSONObject("plateau")
+            val cases = plateau?.optDouble("cases_par_largeur", Double.NaN)?.takeIf { !it.isNaN() && it > 1.0 }?.toFloat()
+            val flou = plateau?.optJSONObject("flou_bords")?.let { f ->
+                val haut = f.optJSONArray("bande_haute")
+                val bas = f.optJSONArray("bande_basse")
+                if (haut == null || bas == null) null
+                else FlouBords(haut.optDouble(1, 0.0).toFloat(), bas.optDouble(0, 1.0).toFloat(), f.optDouble("fondu", 0.06).toFloat().coerceAtLeast(0.01f))
+            }
             val formatS6 = couleurs?.optJSONObject("jour")?.has("surface") == true
             val fondS6 = o.optJSONObject("plateau")?.optJSONObject("fond")
             Habillage(
@@ -160,6 +183,9 @@ data class Habillage(
                 biseau = formes?.opt("biseau").let { it is JSONObject || it == true },
                 majuscules = (police?.optJSONArray("majuscules")?.length() ?: 0) > 0,
                 police = famille,
+                policeTitre = titre,
+                casesParLargeur = cases,
+                flouBords = flou,
             )
         }.getOrDefault(FACETTES)
     }

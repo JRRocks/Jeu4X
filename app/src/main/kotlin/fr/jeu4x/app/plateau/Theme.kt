@@ -59,6 +59,8 @@ fun ThemeJeu(contenu: @Composable () -> Unit) {
         primary = c.accent, onPrimary = c.surAccent, surface = c.panneau, onSurface = c.texte,
         background = c.fondBas, onBackground = c.texteSurFond, outline = c.panneauSombre,
         surfaceVariant = c.bouton, onSurfaceVariant = c.texte,
+        // Puces choisies (vitesse de l'ordinateur…) : la couleur d'accent du thème, pas le mauve de Material.
+        secondaryContainer = c.accent, onSecondaryContainer = c.surAccent,
     )
     MaterialTheme(colorScheme = couleurs, typography = Typography().enPolice(h.police ?: Fredoka), content = contenu)
 }

@@ -438,6 +438,7 @@ private fun BarreHaut(a: Affichage, vm: PartieViewModel) {
             Text(
                 if (e.tour >= 70) "${e.tour}/${e.limiteTours}" else "${e.tour}",
                 fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = ui.texte, lineHeight = 22.sp,
+                fontFamily = LocalHabillage.current.policeTitre,
             )
         }
         Spacer(Modifier.weight(1f))
@@ -460,7 +461,7 @@ private fun Valeur(icone: String, valeur: String, detail: String, ui: Interface)
     Row(verticalAlignment = Alignment.CenterVertically) {
         Icone(icone, 22.dp)
         Spacer(Modifier.width(3.dp))
-        Text(valeur, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = ui.texte)
+        Text(valeur, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = ui.texte, fontFamily = LocalHabillage.current.policeTitre)
         Text(detail, fontSize = 12.sp, color = ui.secondaire, modifier = Modifier.padding(start = 2.dp))
     }
 }
@@ -724,7 +725,10 @@ private fun PanneauBas(a: Affichage, vm: PartieViewModel, modifier: Modifier) {
         ) {
             Icone("icone_fin_tour", 26.dp)
             Spacer(Modifier.width(8.dp))
-            Text(libelle(stringResource(R.string.partie_fin_du_tour)), fontSize = if (LocalHabillage.current.majuscules) 24.sp else 21.sp, fontWeight = FontWeight.SemiBold)
+            Text(
+                libelle(stringResource(R.string.partie_fin_du_tour)), fontSize = if (LocalHabillage.current.majuscules) 24.sp else 21.sp,
+                fontWeight = FontWeight.SemiBold, fontFamily = LocalHabillage.current.policeTitre,
+            )
         }
     }
 }
@@ -1041,6 +1045,8 @@ private fun Plateau(affichage: Affichage, surToucherCase: (Int) -> Unit, margeHa
     val nuit = isSystemInDarkTheme()
     val sprites = rememberSprites(nuit)
     val perspective = remember(etat.taille) { Perspective(etat.taille, demiLargeur = 44f) }
+    val flouBords = LocalHabillage.current.flouBords
+    val casesParLargeur = LocalHabillage.current.casesParLargeur
     // Remis à zéro à chaque nouvelle partie : le cadrage de lancement se refait.
     var echelle by remember(affichage.numeroPartie) { mutableFloatStateOf(0f) } // 0 : pas encore cadré
     var decalage by remember(affichage.numeroPartie) { mutableStateOf(Offset.Zero) }
@@ -1053,7 +1059,12 @@ private fun Plateau(affichage: Affichage, surToucherCase: (Int) -> Unit, margeHa
     val pretACadrer = tailleVue.width > 0 && tailleVue.height > 0 && margeHaut > 0f && margeBas > 0f
     LaunchedEffect(affichage.numeroPartie, pretACadrer) {
         if (echelle == 0f && pretACadrer) {
-            val (e, dx, dy) = perspective.cadrageSur(miennes(), tailleVue.width.toFloat(), libre())
+            // Cadrage du thème (Jouet de bois : 4,4 cases sur la largeur), sinon deux fois la vue d'ensemble.
+            val (e, dx, dy) = casesParLargeur?.let { n ->
+                val e = tailleVue.width / (n * 2 * perspective.demiLargeur)
+                val (dx, dy) = perspective.decalagePour(miennes(), tailleVue.width.toFloat(), libre(), e)
+                Triple(e, dx, dy)
+            } ?: perspective.cadrageSur(miennes(), tailleVue.width.toFloat(), libre())
             echelle = e
             decalage = Offset(dx, dy + margeHaut)
         }
@@ -1128,11 +1139,21 @@ private fun Plateau(affichage: Affichage, surToucherCase: (Int) -> Unit, margeHa
             },
     ) {
         if (echelle == 0f) return@Canvas
+        val hauteurVue = size.height
+        val flouA: (Float) -> Float = flou@{ yPlateau ->
+            val f = flouBords ?: return@flou 0f
+            val y = (yPlateau * echelle + decalage.y) / hauteurVue
+            maxOf(((f.finHaut - y) / f.fondu).coerceIn(0f, 1f), ((y - f.debutBas) / f.fondu).coerceIn(0f, 1f))
+        }
         withTransform({
             translate(decalage.x, decalage.y)
             scale(echelle, echelle, Offset.Zero)
         }) {
-            dessinerPlateau(perspective, affichage, sprites, evenementsVus, progres.value)
+            dessinerPlateau(perspective, affichage, sprites, evenementsVus, progres.value, flouA)
+        }
+        // Vignette du thème (Miniature dorée) : sur tout l'écran, au-dessus du plateau, sous l'interface.
+        sprites["ecran_vignette"]?.let { v ->
+            drawImage(v, dstSize = IntSize(size.width.toInt(), size.height.toInt()), filterQuality = FilterQuality.Medium)
         }
     }
 }
@@ -1150,14 +1171,17 @@ private const val SILHOUETTE_Y = 24f
 private const val SILHOUETTE_R = 26f
 
 /** Dessine un sprite de S6, son ancre sur le point (cx, cy), à la largeur d'une case (2 × demi-largeur). */
-private fun DrawScope.sprite(s: Sprites, nom: String, cx: Float, cy: Float, dl: Float, alpha: Float = 1f) {
+private fun DrawScope.sprite(s: Sprites, nom: String, cx: Float, cy: Float, dl: Float, alpha: Float = 1f, flou: Float = 0f) {
     val img = s[nom] ?: return
+    // Bords flous (Miniature dorée) : la copie « _flou » de la pièce, en fondu avec la pièce nette.
+    val floue = if (flou > 0f) s["${nom}_flou"] else null
     val k = 2 * dl / Sprites.LARGEUR
     withTransform({
         translate(cx - Sprites.ANCRE_X * k, cy - Sprites.ANCRE_Y * k)
         scale(k, k, Offset.Zero)
     }) {
-        drawImage(img, dstSize = IntSize(img.width, img.height), alpha = alpha, filterQuality = FilterQuality.Medium)
+        if (floue == null || flou < 1f) drawImage(img, dstSize = IntSize(img.width, img.height), alpha = alpha, filterQuality = FilterQuality.Medium)
+        if (floue != null) drawImage(floue, dstSize = IntSize(floue.width, floue.height), alpha = alpha * flou.coerceAtMost(1f), filterQuality = FilterQuality.Medium)
     }
 }
 
@@ -1167,7 +1191,10 @@ private fun DrawScope.sprite(s: Sprites, nom: String, cx: Float, cy: Float, dl: 
  * voile « vue autrefois », unité. Les repères de jeu (territoire, pastilles, points de vie)
  * restent dessinés en 2D par-dessus.
  */
-private fun DrawScope.dessinerPlateau(p: Perspective, a: Affichage, s: Sprites, ev: Evenements = Evenements(), t: Float = 1f) {
+private fun DrawScope.dessinerPlateau(
+    p: Perspective, a: Affichage, s: Sprites, ev: Evenements = Evenements(), t: Float = 1f,
+    flouA: (Float) -> Float = { 0f },
+) {
     val etat = a.etat
     val dl = p.demiLargeur
     val dh = p.demiHauteur
@@ -1175,39 +1202,40 @@ private fun DrawScope.dessinerPlateau(p: Perspective, a: Affichage, s: Sprites, 
         val case = y * etat.taille + x
         val (sx, sy) = p.sommet(x, y)
         val (cx, cy) = p.centre(x, y)
+        val w = flouA(cy)
         val terrain = etat.terrains[case]
         if (terrain == null || etat.visibilite[case] == Visibilite.INCONNUE) {
-            sprite(s, "nuage", cx, cy, dl)
+            sprite(s, "nuage", cx, cy, dl, flou = w)
             if (etat.nuit) { sprite(s, "voile_nuit", cx, cy, dl); sprite(s, "voile_nuit", cx, cy, dl) }
             continue
         }
         val souvenir = etat.visibilite[case] == Visibilite.VUE_AUTREFOIS
-        sprite(s, "terrain_" + CODE_TERRAIN[terrain.ordinal], cx, cy, dl)
+        sprite(s, "terrain_" + CODE_TERRAIN[terrain.ordinal], cx, cy, dl, flou = w)
         // Territoire : un voile léger à la couleur du propriétaire, sur le dessus de la case.
         val proprio = etat.territoire[case]
         if (proprio >= 0) drawPath(losange(sx, sy, dl, dh, retrait = 3f), couleurJoueur(etat, proprio).copy(alpha = 0.18f))
-        etat.exploitations[case]?.let { sprite(s, CODE_EXPLOITATION[it.ordinal], cx, cy, dl) }
+        etat.exploitations[case]?.let { sprite(s, CODE_EXPLOITATION[it.ordinal], cx, cy, dl, flou = w) }
         val ville = etat.villeSur(case)
         val clanVille = ville?.joueur?.takeIf { it >= 0 }?.let { etat.joueurs.getOrNull(it)?.clan }
-        if (etat.nuit && ville != null) sprite(s, "lueur_ville", cx, cy, dl)
-        if (ville != null && ville.a(Batiment.REMPARTS)) sprite(s, "remparts_arriere", cx, cy, dl)
+        if (etat.nuit && ville != null) sprite(s, "lueur_ville", cx, cy, dl, flou = w)
+        if (ville != null && ville.a(Batiment.REMPARTS)) sprite(s, "remparts_arriere", cx, cy, dl, flou = w)
         when {
             ville != null && clanVille != null -> sprite(s, "ville_${CODE_CLAN[clanVille.ordinal]}_${ville.niveau.coerceIn(1, 5)}", cx, cy, dl)
-            ville != null -> sprite(s, "village", cx, cy, dl)
-            etat.ruines[case] -> sprite(s, "ruine", cx, cy, dl)
+            ville != null -> sprite(s, "village", cx, cy, dl, flou = w)
+            etat.ruines[case] -> sprite(s, "ruine", cx, cy, dl, flou = w)
         }
-        if (case in etat.antres) sprite(s, "antre", cx, cy, dl)
+        if (case in etat.antres) sprite(s, "antre", cx, cy, dl, flou = w)
         if (ville != null) {
-            if (ville.a(Batiment.REMPARTS)) sprite(s, "remparts_avant", cx, cy, dl)
-            if (ville.a(Batiment.MARCHE)) sprite(s, "marche", cx, cy, dl)
+            if (ville.a(Batiment.REMPARTS)) sprite(s, "remparts_avant", cx, cy, dl, flou = w)
+            if (ville.a(Batiment.MARCHE)) sprite(s, "marche", cx, cy, dl, flou = w)
             // Chaque merveille a son sprite, aux couleurs du clan qui la tient.
             if (clanVille != null) {
                 val c = CODE_CLAN[clanVille.ordinal]
-                if (ville.a(Batiment.ARENE)) sprite(s, "merveille_arene_$c", cx, cy, dl)
-                if (ville.a(Batiment.VERGER)) sprite(s, "merveille_verger_$c", cx, cy, dl)
-                if (ville.a(Batiment.TOUR)) sprite(s, "merveille_tour_$c", cx, cy, dl)
+                if (ville.a(Batiment.ARENE)) sprite(s, "merveille_arene_$c", cx, cy, dl, flou = w)
+                if (ville.a(Batiment.VERGER)) sprite(s, "merveille_verger_$c", cx, cy, dl, flou = w)
+                if (ville.a(Batiment.TOUR)) sprite(s, "merveille_tour_$c", cx, cy, dl, flou = w)
             }
-            if (ville.capitale && clanVille != null) sprite(s, "capitale_${CODE_CLAN[clanVille.ordinal]}", cx, cy, dl)
+            if (ville.capitale && clanVille != null) sprite(s, "capitale_${CODE_CLAN[clanVille.ordinal]}", cx, cy, dl, flou = w)
             if (clanVille != null) badgeNiveau(cx + dl * 0.55f, cy + dh * 0.35f, couleurClan(clanVille), ville.niveau)
         }
         // La nuit du jeu : voile bleu sur chaque case, deux fois hors de vue (à la place du calque).

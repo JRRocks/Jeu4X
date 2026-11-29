@@ -41,12 +41,24 @@ class ThemesTest {
         val reference = assets.list("themes/voxel/jour").orEmpty().map { it.substringAfterLast('/') }.toSet()
         val icones = assets.list("icones").orEmpty().map { it.substringAfterLast('/').substringBefore('.') }.toSet()
         for (id in ids) {
-            for (m in listOf("jour", "nuit")) assertEquals("$id/$m", reference, assets.list("themes/$id/$m").orEmpty().map { it.substringAfterLast('/') }.toSet())
+            for (m in listOf("jour", "nuit")) assertTrue("$id/$m", assets.list("themes/$id/$m").orEmpty().map { it.substringAfterLast('/') }.toSet().containsAll(reference))
             assertEquals("$id/icones", icones, assets.list("themes/$id/icones").orEmpty().map { it.substringAfterLast('/').substringBefore('.') }.toSet())
             assets.open("themes/$id/vignette.webp").close()
             val h = Habillage.lire(assets, id)
             assertEquals(id, h.id)
             assertNotNull("$id : police", h.police)
+        }
+        // Ce qui distingue chaque thème au-delà des couleurs (D-41) : titres, cadrage, bords flous, vignette.
+        assertNotNull(Habillage.lire(assets, "art-deco").policeTitre)
+        assertNotNull(Habillage.lire(assets, "faience").policeTitre)
+        assertEquals(4.4f, Habillage.lire(assets, "jouet-bois").casesParLargeur!!, 0.001f)
+        val m = Habillage.lire(assets, "miniature-doree")
+        assertNotNull(m.flouBords)
+        for (palette in listOf("jour", "nuit")) {
+            val s = Sprites(assets, palette, "miniature-doree")
+            assertNotNull(s["ecran_vignette"])
+            assertNotNull(s["terrain_P_flou"])
+            kotlin.test.assertNull(Sprites(assets, palette, "voxel")["ecran_vignette"])
         }
     }
 
