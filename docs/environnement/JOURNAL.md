@@ -2,6 +2,25 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-11-29 · Bloc 4 : « Comment jouer », partie guidée, confirmation de fin de tour
+
+Claude, session S1.
+
+- Textes de S2 (344094c) repris tels quels dans `res/values/strings_aide.xml`.
+- « Comment jouer » : 12 pages, Précédent et Suivant, avec le seuil à deux joueurs (58) dans la page « Gagner ». Le bouton « Jouer la partie guidée » est en bas de chaque page. On y accède depuis l'accueil.
+- Partie guidée (`Guide.kt`, d'après `partie-guidee.json`) : Murailliers contre les Crocs-Rouges au niveau facile, joueur en premier.
+  - Une bulle à la fois, la plus petite étape d'abord, aucune pendant le tour de l'ordinateur.
+  - Les étapes 14 à 17 sont facultatives et expirent au tour 10. Annuler ne fait pas reculer le guide.
+  - Les étapes faites sont gardées dans la sauvegarde (clé `guide`). Boutons « Compris » et « Passer le guide », « À vous de jouer » à la fin.
+- Graine de la partie guidée : 0, trouvée par `moteur/regles/examples/graine_guidee.rs`.
+  - Critère 4 de S2 adapté : capitales à 6 et non 7, car le moteur les place à 6 à deux joueurs. Signalé à S2.
+- Choix non tranchés, au plus près du document de S2 :
+  - pas de mise en surbrillance des cases et des boutons, la bulle seule ;
+  - une étape bloquante ne bloque pas le reste du jeu ;
+  - une étape qu'on ne peut pas faire est sautée au bout de 1 ou 2 tours (rallier, grandir, produire, avancée), selon la règle « skip_blocking_step_if_impossible ».
+- « Fin du tour » avec des unités qui peuvent encore agir : le jeu demande confirmation (« 2 unités peuvent encore agir… »), comme l'annonce l'aide de S2. Le script de l'émulateur confirme.
+- Tests : `GuideTest` (étapes 1 à 5 sur le vrai moteur, sauvegarde du guide, fin du guide, confirmation de fin de tour). Captures de l'aide, du guide et des réglages regardées.
+
 ## 2026-11-29 · Sons de S5, icônes, icône d'application, lancement et effets de S6
 
 Claude, session S1.

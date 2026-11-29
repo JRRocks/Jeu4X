@@ -25,6 +25,7 @@ import fr.jeu4x.app.plateau.EntreeAccueil
 import fr.jeu4x.app.plateau.Stockage
 import fr.jeu4x.app.plateau.Records
 import fr.jeu4x.app.plateau.Carnet
+import fr.jeu4x.app.plateau.EcranAide
 import fr.jeu4x.app.plateau.LocalSons
 import fr.jeu4x.app.plateau.Sons
 import fr.jeu4x.app.plateau.SonsAndroid
@@ -124,6 +125,7 @@ fun Jeu(vm: PartieViewModel) {
                 EntreeAccueil(R.string.accueil_spectateur, "spectateur", vm::regarder),
                 EntreeAccueil(R.string.accueil_carnet, "carnet", vm::ouvrirCarnet),
                 EntreeAccueil(R.string.accueil_reglages, "reglages", { vm.ouvrirEcran(Ecran.REGLAGES) }),
+                EntreeAccueil(R.string.accueil_aide, "aide", { vm.ouvrirEcran(Ecran.AIDE) }),
             ),
         )
         Ecran.CARNET -> {
@@ -152,7 +154,10 @@ fun Jeu(vm: PartieViewModel) {
             BackHandler { vm.retourAccueil() }
             EcranReglages(vm.preferences, vm::changerPreferences, vm::retourAccueil)
         }
-        Ecran.AIDE -> androidx.compose.runtime.LaunchedEffect(Unit) { vm.retourAccueil() }
+        Ecran.AIDE -> {
+            BackHandler { vm.retourAccueil() }
+            EcranAide(vm::partieGuidee, vm::retourAccueil)
+        }
         Ecran.REGLAGE -> {
             BackHandler { vm.retourAccueil() }
             EcranNouvellePartie(vm.reglage, vm::choisirReglage, vm::commencer)

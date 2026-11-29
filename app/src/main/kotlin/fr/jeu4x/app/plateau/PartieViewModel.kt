@@ -60,6 +60,8 @@ data class Affichage(
     val peutRecommencer: Boolean = false,
     /** Plusieurs joueurs sur le même téléphone : le téléphone passe à ce joueur. */
     val passation: Int? = null,
+    /** Fin du tour demandée alors que des unités peuvent encore agir : nombre de ces unités. */
+    val confirmerFin: Int? = null,
 ) {
     val tourHumain get() = !etat.finie && etat.joueurCourant == humain && !iaJoue && passation == null
     fun permise(genre: Int, a: Int = -1, b: Int = -1) =
@@ -122,8 +124,37 @@ class PartieViewModel(
     /** Vrai quand la partie qui vient de finir bat le record du défi du jour. */
     var nouveauRecord by mutableStateOf(false)
         private set
-    var affichage by mutableStateOf(Affichage(Etat(11, 1, 0, false, 80, List(121) { null }, emptyList())))
+    private var etatAffichage by mutableStateOf(Affichage(Etat(11, 1, 0, false, 80, List(121) { null }, emptyList())))
+    var affichage: Affichage
+        get() = etatAffichage
+        private set(v) {
+            etatAffichage = v
+            guide?.let { g -> g.observer(v); guideEtape = g.etape }
+        }
+
+    // --- Partie guidée (S2) ---
+    private var guide: Guide? = null
+    /** L'étape du guide affichée, ou `null`. */
+    var guideEtape by mutableStateOf<Int?>(null)
         private set
+    fun guideTexte(n: Int) = guide?.texte(n) ?: 0
+    fun guideParAccuse(n: Int) = guide?.parAccuse(n) == true
+
+    /** Première partie guidée : Murailliers contre les Crocs-Rouges au niveau facile, carte fixe. */
+    fun partieGuidee() {
+        spectateur = false
+        demarrer(Guide.GRAINE, listOf(Clan.MURAILLIERS, Clan.CROCS_ROUGES), listOf(-1, 0), emptyList(), emptySet(), null, emptySet())
+    }
+
+    fun guideCompris() {
+        guide?.let { it.compris(); it.observer(affichage); guideEtape = it.etape }
+        sauver()
+    }
+
+    fun guidePasser() {
+        guide?.let { it.passer(); guideEtape = null }
+        sauver()
+    }
 
     init {
         reprisePossible = lireSauvegarde() != null
@@ -257,14 +288,14 @@ class PartieViewModel(
     /** Reprend la partie sauvegardée. */
     fun continuer() {
         val s = lireSauvegarde() ?: run { reprisePossible = false; return }
-        demarrer(s.graine, s.clans, s.niveaux, s.coups, s.recommencements, s.defi)
+        demarrer(s.graine, s.clans, s.niveaux, s.coups, s.recommencements, s.defi, s.guide)
     }
 
     /** Menu en jeu : la même carte, depuis le début. */
     fun recommencerPartie() {
         val p = partie ?: return
         nouveauRecord = false
-        demarrer(p.graine, p.clans, niveaux, emptyList(), emptySet(), defi)
+        demarrer(p.graine, p.clans, niveaux, emptyList(), emptySet(), defi, guide?.let { emptySet() })
     }
 
     /** Menu en jeu : on quitte la partie, qui ne pourra pas être reprise. */
@@ -284,7 +315,9 @@ class PartieViewModel(
         ecran = Ecran.REGLAGE
     }
 
-    private fun demarrer(graine: Long, clans: List<Clan>, niv: List<Int>, coups: List<Int>, rec: Set<Int>, d: String?) {
+    private fun demarrer(graine: Long, clans: List<Clan>, niv: List<Int>, coups: List<Int>, rec: Set<Int>, d: String?, guideFait: Set<Int>? = null) {
+        guide = guideFait?.let { Guide(it) }
+        guideEtape = null
         partie?.fermer()
         val p = Partie(graine, clans.size, clans)
         if (coups.isNotEmpty()) p.appliquerSuite(coups)
@@ -325,7 +358,7 @@ class PartieViewModel(
             return
         }
         val v = runCatching { versionRegles() }.getOrDefault(0)
-        stockage.ecrire(Sauvegarde(p.graine, p.clans, niveaux, p.coups.toList(), v, recommencements.toSet(), defi))
+        stockage.ecrire(Sauvegarde(p.graine, p.clans, niveaux, p.coups.toList(), v, recommencements.toSet(), defi, guide?.etapesFaites?.toSet()))
         reprisePossible = true
     }
 
@@ -540,7 +573,22 @@ class PartieViewModel(
         affichage = affichage.copy(arbreOuvert = ouvert)
     }
 
+    /** Bouton « Fin du tour » : prévient s'il reste des unités qui peuvent agir (aide de S2). */
+    fun demanderFinDuTour() {
+        val a = affichage
+        if (!a.tourHumain) return
+        val actives = a.etat.unites.count { u ->
+            u.joueur == a.humain && u.peutAgir && a.permises.any { (it.genre == ActionPermise.DEPLACER || it.genre == ActionPermise.ATTAQUER) && it.a == u.case }
+        }
+        if (actives > 0) affichage = a.copy(confirmerFin = actives) else finDuTour()
+    }
+
+    fun annulerFinDuTour() {
+        affichage = affichage.copy(confirmerFin = null)
+    }
+
     fun finDuTour() {
+        affichage = affichage.copy(confirmerFin = null)
         if (!affichage.tourHumain) return
         faire(affichage.permise(ActionPermise.FIN))
         apresTour()

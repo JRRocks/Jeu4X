@@ -18,6 +18,8 @@ data class Sauvegarde(
     val recommencements: Set<Int> = emptySet(),
     /** Défi du jour (date « AAAA-MM-JJ ») si la partie en est un. */
     val defi: String? = null,
+    /** Partie guidée : étapes du guide déjà faites (`null` : partie ordinaire). */
+    val guide: Set<Int>? = null,
 ) {
     /** Texte simple, une clé par ligne (« clé=valeur », listes séparées par des virgules). */
     fun versTexte(): String = buildString {
@@ -28,6 +30,7 @@ data class Sauvegarde(
         appendLine("niveaux=" + niveaux.joinToString(","))
         appendLine("recommencements=" + recommencements.sorted().joinToString(","))
         if (defi != null) appendLine("defi=$defi")
+        if (guide != null) appendLine("guide=" + guide.sorted().joinToString(","))
         appendLine("coups=" + coups.joinToString(","))
     }
 
@@ -44,6 +47,7 @@ data class Sauvegarde(
             else Sauvegarde(
                 graine = m.getValue("graine").toLong(), clans = clans, niveaux = niveaux, coups = liste("coups"),
                 regles = m.getValue("regles").toInt(), recommencements = liste("recommencements").toSet(), defi = m["defi"],
+                guide = if (m.containsKey("guide")) liste("guide").toSet() else null,
             )
         } catch (e: Exception) {
             null

@@ -94,6 +94,19 @@ class CapturesTest {
         capturer("revue")
     }
 
+    @Test
+    fun aideEtGuide() {
+        val vm = PartieViewModel({ 7L }, immediat = true)
+        compose.setContent { fr.jeu4x.app.plateau.ThemeJeu { fr.jeu4x.app.Jeu(vm) } }
+        vm.ouvrirEcran(fr.jeu4x.app.plateau.Ecran.AIDE)
+        capturer("aide")
+        vm.partieGuidee()
+        compose.waitForIdle()
+        capturer("guide")
+        vm.ouvrirEcran(fr.jeu4x.app.plateau.Ecran.REGLAGES)
+        capturer("reglages")
+    }
+
     /** Le plateau en mode sombre du téléphone : sprites de Nuit (D-33). */
     @Test
     @Config(qualifiers = "+night")

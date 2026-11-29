@@ -72,6 +72,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntSize
@@ -181,12 +182,24 @@ fun EcranPartie(affichage: Affichage, vm: PartieViewModel) {
                 BarreHaut(affichage, vm)
                 Scores(affichage)
             }
-            PanneauBas(affichage, vm, Modifier.align(Alignment.BottomCenter).onSizeChanged { if (bas == 0f || affichage.choisie == null) bas = it.height.toFloat() })
+            Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
+                vm.guideEtape?.let { BulleGuide(it, affichage, vm) }
+                PanneauBas(affichage, vm, Modifier.onSizeChanged { if (bas == 0f || affichage.choisie == null) bas = it.height.toFloat() })
+            }
             BandeauTour(affichage, Modifier.align(Alignment.TopCenter).padding(top = 124.dp))
             if (affichage.arbreOuvert) Arbre(affichage, vm)
             if (etat.finie) Fin(affichage, vm)
             else if (affichage.passation != null) Passation(affichage, vm)
             else if (affichage.menuOuvert) MenuEnJeu(affichage, vm)
+            else affichage.confirmerFin?.let { n ->
+                Fenetre {
+                    Text(pluralStringResource(R.plurals.fin_unites_actives, n, n), fontSize = 16.sp, textAlign = TextAlign.Center)
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        OutlinedButton(onClick = vm::annulerFinDuTour) { Text(stringResource(R.string.fin_tour_retour)) }
+                        Button(onClick = vm::finDuTour, modifier = Modifier.testTag("finir-tour")) { Text(stringResource(R.string.fin_tour_finir)) }
+                    }
+                }
+            }
         }
     }
 }
@@ -238,6 +251,30 @@ fun EcranRevue(vm: PartieViewModel) {
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Button(onClick = vm::fermerRevue, modifier = Modifier.weight(1f).height(52.dp)) { Text(stringResource(R.string.revue_retour)) }
+            }
+        }
+    }
+}
+
+/** Bulle de la partie guidée (S2) : une consigne à la fois, au-dessus du panneau du bas. */
+@Composable
+private fun BulleGuide(n: Int, a: Affichage, vm: PartieViewModel) {
+    val ui = teintesInterface()
+    val cs = MaterialTheme.colorScheme
+    val forme = RoundedCornerShape(20.dp)
+    Column(
+        Modifier.padding(horizontal = 14.dp, vertical = 8.dp).fillMaxWidth().shadow(8.dp, forme)
+            .background(ui.panneau, forme).border(2.dp, cs.primary, forme).padding(14.dp).testTag("guide-$n"),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(
+            if (n == 18) stringResource(vm.guideTexte(n), a.etat.seuil) else stringResource(vm.guideTexte(n)),
+            fontSize = 15.sp, color = ui.texte,
+        )
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
+            if (n < 19) TextButton(onClick = vm::guidePasser) { Text(stringResource(R.string.guide_passer)) }
+            if (vm.guideParAccuse(n)) Button(onClick = vm::guideCompris, modifier = Modifier.testTag("guide-compris")) {
+                Text(stringResource(if (n == 19) R.string.guide_fin_bouton else R.string.guide_compris))
             }
         }
     }
@@ -566,7 +603,7 @@ private fun PanneauBas(a: Affichage, vm: PartieViewModel, modifier: Modifier) {
             BoutonCarre("icone_annuler", stringResource(R.string.pouce_annuler), a.peutAnnuler, Modifier.weight(1f).testTag("annuler")) { vm.annuler() }
         }
         Button(
-            onClick = { sonsActuels.jouer("fin_tour"); vm.finDuTour() },
+            onClick = { sonsActuels.jouer("fin_tour"); vm.demanderFinDuTour() },
             enabled = a.tourHumain,
             modifier = Modifier.fillMaxWidth().height(58.dp).testTag("bouton-tour"),
             shape = RoundedCornerShape(29.dp),
