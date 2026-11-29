@@ -2,6 +2,17 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-11-29 · D-43 : icônes de S6.2, aperçus dans les cinq thèmes
+
+Claude, session S1.
+
+- `s6-2-styles` 7fb6bd0 fusionnée : les icônes de D-43 pour Voxel, Art déco et Faïence.
+  - 64 nouvelles par thème : les 62 du tableau, plus `icone_coup_precedent` et `icone_tour_precedent`.
+  - Elles sont copiées dans les assets ; aucun écran ne les affiche encore.
+  - Les 7 redessinées attendent le « oui ».
+- Aperçus D-43 refaits dans les cinq thèmes, tous avec les vraies icônes (`<thème>-*.png`). Tests verts.
+- Remarque pour S6.2 : en Voxel, `icone_fleche` se voit à peine à 14 dp, dans le combat (« 7 → 6 »).
+
 ## 2026-11-29 · D-43 : icônes de S6 dans les aperçus
 
 Claude, session S1.
