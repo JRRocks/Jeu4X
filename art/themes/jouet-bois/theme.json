@@ -1,134 +1,166 @@
 {
+ "theme": "jouet-bois",
  "id": "jouet-bois",
  "nom": "Jouet de bois",
- "version": 1,
- "source": "DA-039 (docs/direction-artistique/styles/), D-41",
- "sprites": {
-  "dossier": "sprites/<moment>",
-  "moments": [
-   "jour",
-   "nuit"
+ "source": "DA-039 (S6), thème au choix du joueur (D-41)",
+ "unite": "dp, comme dans le theme.json du Voxel",
+ "police": {
+  "famille": "Rubik",
+  "graisses": [
+   500,
+   800
   ],
-  "format": "webp sans perte",
-  "taille": [
-   192,
-   240
-  ],
-  "ancre_px": [
-   96,
-   163.2
-  ],
-  "contrat": "art/README.md (caméra, ancre, ordre de dessin) ; liste dans sprites/<moment>/sprites.json",
-  "aube_soir": "teinte posée à l’affichage sur les sprites de jour (PE-04)"
- },
- "plateau": {
-  "fond": {
-   "jour": "#B48A5E",
-   "nuit": "#2E2A3E"
+  "licence": "SIL Open Font License 1.1",
+  "repli": "sans-serif",
+  "fichiers": {
+   "500": "polices/rubik-500.ttf",
+   "800": "polices/rubik-800.ttf"
   },
-  "cases_par_largeur": 4.4,
-  "note": "Cadrage resserré (S6.6) : 4,4 cases sur la largeur de l’écran au départ, au lieu de 5,6."
+  "tailles_sp": {
+   "consigne": 17,
+   "bouton": 15,
+   "fin_du_tour": 23,
+   "tour_libelle": 12,
+   "tour_numero": 26,
+   "ressource": 22,
+   "ressource_gain": 12,
+   "puce": 14
+  },
+  "majuscules": []
  },
  "couleurs": {
   "jour": {
-   "surface": "#F3E2C4",
-   "surface_2": "#F7EBD3",
+   "fond_haut": "#C29A6C",
+   "fond_bas": "#B08659",
+   "texte_sur_fond": "#2A1C10",
+   "panneau": "#F3E2C4",
+   "panneau_clair": "#FFF4DE",
+   "panneau_sombre": "#8A6642",
+   "ombre_dessous": "#7A5A3A",
    "texte": "#3A2716",
-   "texte_2": "#6A5038",
-   "ligne": "#C9AD84",
-   "bord": "#9C7650",
-   "ombre_bord": "#7A5A3A",
-   "bouton": "#2E6E4E",
-   "bouton_texte": "#FFF8EA",
-   "bouton_bord": "#1E4B34",
-   "bouton_2": "#F7EBD3",
-   "desactive": "#8E7A62"
+   "texte_secondaire": "#6A5038",
+   "gain": "#2F6B2A",
+   "vivres": "#8A5A00",
+   "bouton": "#F7EBD3",
+   "bouton_clair": "#FFF8EA",
+   "bouton_sombre": "#8A6642",
+   "bouton_inactif": "#EADBC0",
+   "texte_inactif": "#8E7A62",
+   "fin_du_tour": "#2E6E4E",
+   "fin_du_tour_clair": "#4E9A70",
+   "fin_du_tour_sombre": "#1E4B34",
+   "texte_fin_du_tour": "#FFF8EA",
+   "attaque": "#B3261E",
+   "texte_attaque": "#FFFFFF",
+   "poignee": "#C9AD84"
   },
   "nuit": {
-   "surface": "#3A2B1E",
-   "surface_2": "#46352A",
+   "fond_haut": "#3A3550",
+   "fond_bas": "#26223A",
+   "texte_sur_fond": "#FBEBD2",
+   "panneau": "#3A2B1E",
+   "panneau_clair": "#5A4636",
+   "panneau_sombre": "#140E09",
+   "ombre_dessous": "#140E09",
    "texte": "#FBEBD2",
-   "texte_2": "#E3CDAE",
-   "ligne": "#5A4636",
-   "bord": "#1E150E",
-   "ombre_bord": "#140E09",
-   "bouton": "#E9B23A",
-   "bouton_texte": "#2A1C10",
-   "bouton_bord": "#B5841E",
-   "bouton_2": "#46352A",
-   "desactive": "#9C8670"
+   "texte_secondaire": "#E3CDAE",
+   "gain": "#9BE07A",
+   "vivres": "#FFD36A",
+   "bouton": "#46352A",
+   "bouton_clair": "#6A5440",
+   "bouton_sombre": "#A88B6A",
+   "bouton_inactif": "#33271C",
+   "texte_inactif": "#8C7660",
+   "fin_du_tour": "#E9B23A",
+   "fin_du_tour_clair": "#FFD36A",
+   "fin_du_tour_sombre": "#A87A14",
+   "texte_fin_du_tour": "#2A1C10",
+   "attaque": "#FF8A80",
+   "texte_attaque": "#2A0E0A",
+   "poignee": "#5A4636"
+  },
+  "clans": {
+   "crocs": {
+    "jour": "#BA1A0A",
+    "nuit": "#FF5C4D",
+    "sombre": "#7A1206",
+    "forme": "casque à cornes, socle en étoile"
+   },
+   "mur": {
+    "jour": "#F3B01D",
+    "nuit": "#FFE14A",
+    "sombre": "#A87A00",
+    "forme": "heaume carré, socle carré"
+   },
+   "veil": {
+    "jour": "#4A45D1",
+    "nuit": "#8C7BFF",
+    "sombre": "#2C2884",
+    "forme": "capuche pointue et étoile, socle en étoile à quatre branches"
+   },
+   "vents": {
+    "jour": "#5CCBFA",
+    "nuit": "#62D8F0",
+    "sombre": "#2A8AB8",
+    "forme": "chapeau large et écharpe, socle en aile"
+   }
   }
  },
- "clans": {
-  "jour": {
-   "crocs": "#BA1A0A",
-   "mur": "#F3B01D",
-   "veil": "#4A45D1",
-   "vents": "#5CCBFA"
-  },
-  "nuit": {
-   "crocs": "#FF5C4D",
-   "mur": "#FFE14A",
-   "veil": "#8C7BFF",
-   "vents": "#62D8F0"
-  }
- },
- "polices": {
-  "texte": {
-   "famille": "Rubik",
-   "licence": "SIL OFL 1.1",
-   "fichiers": {
-    "500": "polices/rubik-500.ttf",
-    "800": "polices/rubik-800.ttf"
-   }
-  },
-  "titres": {
-   "famille": "Rubik",
-   "licence": "SIL OFL 1.1",
-   "fichiers": {
-    "800": "polices/rubik-800.ttf"
-   }
-  },
-  "chiffres": {
-   "famille": "Rubik",
-   "licence": "SIL OFL 1.1",
-   "fichiers": {
-    "800": "polices/rubik-800.ttf"
-   }
-  }
+ "contrastes_wcag": {
+  "jour : texte sur panneau": 11.13,
+  "jour : texte_secondaire sur panneau": 5.85,
+  "jour : gain sur panneau": 5.06,
+  "jour : vivres sur panneau": 4.65,
+  "jour : texte sur bouton": 12.0,
+  "jour : texte_fin_du_tour sur fin_du_tour": 5.75,
+  "jour : texte_attaque sur attaque": 6.54,
+  "jour : texte_sur_fond sur fond_haut": 6.39,
+  "jour : texte_sur_fond sur fond_bas": 5.03,
+  "jour : bouton_sombre sur panneau": 4.06,
+  "jour : fin_du_tour sur panneau": 4.77,
+  "nuit : texte sur panneau": 11.6,
+  "nuit : texte_secondaire sur panneau": 8.81,
+  "nuit : gain sur panneau": 8.64,
+  "nuit : vivres sur panneau": 9.57,
+  "nuit : texte sur bouton": 9.94,
+  "nuit : texte_fin_du_tour sur fin_du_tour": 8.56,
+  "nuit : texte_attaque sur attaque": 7.89,
+  "nuit : texte_sur_fond sur fond_haut": 9.93,
+  "nuit : texte_sur_fond sur fond_bas": 13.06,
+  "nuit : bouton_sombre sur panneau": 4.25,
+  "nuit : fin_du_tour sur panneau": 7.05,
+  "nuit : « Nuit 1/2 » (texte_secondaire sur panneau)": 8.81,
+  "note": "Texte ≥ 4,5:1 ; bords des boutons et « Fin du tour » ≥ 3:1 sur le panneau ; « Annuler » inactif volontairement pâle."
  },
  "formes": {
-  "rayon_panneau_dp": 18,
-  "rayon_feuille_dp": 22,
-  "rayon_bouton_dp": 14,
-  "rayon_fin_tour_dp": 18,
-  "bord_dp": 2,
-  "ombre": "portée pleine de 5 dp sous les panneaux, couleur ombre_bord, comme l’épaisseur d’une planchette",
-  "bouton": "planchette : bord 2 dp, ombre pleine 4 dp dessous, reflet clair de 2 dp en haut",
-  "texture_panneau": "interface/panneau_bois_jour.webp et panneau_bois_nuit.webp, en mosaïque (veine du bois)"
+  "rayon_coins": 14,
+  "biseau": {
+   "epaisseur": 2,
+   "haut_gauche": "_clair",
+   "bas_droite": "_sombre",
+   "note": "planchette de bois : reflet clair en haut, arête sombre en bas"
+  },
+  "ombre_dessous": {
+   "decalage_y": 4,
+   "flou": 0
+  },
+  "texture_panneau": {
+   "jour": "interface/panneau_bois_jour.webp",
+   "nuit": "interface/panneau_bois_nuit.webp",
+   "note": "veine du bois, en mosaïque sur les panneaux (facultatif)"
+  }
  },
  "icones": {
-  "dossier": "icones",
-  "taille": 96,
+  "dossier": "icones/96",
   "format": "webp sans perte",
-  "liste": "icones/icones.json",
-  "note": "Mêmes noms que art/icones (D-38), rendues dans la matière du thème ; une seule série pour le jour et la nuit."
+  "liste": "icones/96/icones.json",
+  "note": "Mêmes noms que art/icones (D-38), rendues dans la matière du thème, en couleurs : pas de teinte « icone » à poser."
  },
- "contrastes": {
-  "regle": "WCAG 4,5:1 au moins pour tout texte, « Nuit 1/2 » (texte_2 sur surface) compris",
-  "mesures": {
-   "jour : texte sur surface": 11.13,
-   "jour : texte_2 sur surface": 5.85,
-   "jour : texte sur surface_2": 12.0,
-   "jour : texte_2 sur surface_2": 6.31,
-   "jour : bouton_texte sur bouton": 5.75,
-   "jour : texte sur bouton_2": 12.0,
-   "nuit : texte sur surface": 11.6,
-   "nuit : texte_2 sur surface": 8.81,
-   "nuit : texte sur surface_2": 9.94,
-   "nuit : texte_2 sur surface_2": 7.55,
-   "nuit : bouton_texte sur bouton": 8.56,
-   "nuit : texte sur bouton_2": 9.94
-  }
+ "plateau": {
+  "cases_par_largeur": 4.4,
+  "note": "Cadrage resserré (S6.6) : 4,4 cases sur la largeur de l’écran au départ, au lieu de 5,6.",
+  "sprites": "sprites/jour/192 et sprites/nuit/192 (WebP sans perte, 192 × 240, ancre (96 ; 163,2)), mêmes noms que le Voxel",
+  "joints_entre_cases": true,
+  "note_nuit": "Les sprites « nuit » vont avec le mode sombre (D-33) ; la nuit du jeu pose « voile_nuit » par-dessus (D-32). Aube et soir : teinte posée à l’affichage (PE-04)."
  }
 }

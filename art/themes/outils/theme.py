@@ -1,5 +1,6 @@
-# Écrit le theme.json d'un thème (interface pour S1), copie ses polices en TTF et fabrique ses images d'interface.
-# Vérifie que chaque texte est à 4,5:1 au moins sur son fond (WCAG), « Nuit 1/2 » compris ; s'arrête sinon.
+# Écrit le theme.json d'un thème au format du Voxel de S6.2 (art/themes/voxel/theme.json), lu par l'application,
+# copie ses polices en TTF et fabrique ses images d'interface.
+# Vérifie les contrastes (WCAG) : 4,5:1 au moins pour le texte, 3:1 pour les bords des boutons ; s'arrête sinon.
 # Usage : python theme.py --theme jouet-bois --polices <node_modules/@fontsource>
 import argparse
 import json
@@ -13,42 +14,63 @@ ICI = os.path.dirname(os.path.abspath(__file__))
 
 UI = {
     'jouet-bois': {
-        'nom': 'Jouet de bois', 'source': 'DA-039',
-        'plateau': {'fond': {'jour': '#B48A5E', 'nuit': '#2E2A3E'}, 'cases_par_largeur': 4.4,
-                    'note': 'Cadrage resserré (S6.6) : 4,4 cases sur la largeur de l’écran au départ, au lieu de 5,6.'},
-        'polices': {'texte': ('Rubik', 'rubik', (500, 800)), 'titres': ('Rubik', 'rubik', (800,)), 'chiffres': ('Rubik', 'rubik', (800,))},
+        'nom': 'Jouet de bois', 'source': 'DA-039 (S6), thème au choix du joueur (D-41)',
+        'police': {'famille': 'Rubik', 'paquet': 'rubik', 'poids': {500: 'rubik-500.ttf', 800: 'rubik-800.ttf'},
+                   'tailles_sp': {'consigne': 17, 'bouton': 15, 'fin_du_tour': 23, 'tour_libelle': 12, 'tour_numero': 26, 'ressource': 22, 'ressource_gain': 12, 'puce': 14}},
         'couleurs': {
-            'jour': {'surface': '#F3E2C4', 'surface_2': '#F7EBD3', 'texte': '#3A2716', 'texte_2': '#6A5038', 'ligne': '#C9AD84', 'bord': '#9C7650',
-                     'ombre_bord': '#7A5A3A', 'bouton': '#2E6E4E', 'bouton_texte': '#FFF8EA', 'bouton_bord': '#1E4B34', 'bouton_2': '#F7EBD3', 'desactive': '#8E7A62'},
-            'nuit': {'surface': '#3A2B1E', 'surface_2': '#46352A', 'texte': '#FBEBD2', 'texte_2': '#E3CDAE', 'ligne': '#5A4636', 'bord': '#1E150E',
-                     'ombre_bord': '#140E09', 'bouton': '#E9B23A', 'bouton_texte': '#2A1C10', 'bouton_bord': '#B5841E', 'bouton_2': '#46352A', 'desactive': '#9C8670'},
+            'jour': {'fond_haut': '#C29A6C', 'fond_bas': '#B08659', 'texte_sur_fond': '#2A1C10',
+                     'panneau': '#F3E2C4', 'panneau_clair': '#FFF4DE', 'panneau_sombre': '#8A6642', 'ombre_dessous': '#7A5A3A',
+                     'texte': '#3A2716', 'texte_secondaire': '#6A5038', 'gain': '#2F6B2A', 'vivres': '#8A5A00',
+                     'bouton': '#F7EBD3', 'bouton_clair': '#FFF8EA', 'bouton_sombre': '#8A6642',
+                     'bouton_inactif': '#EADBC0', 'texte_inactif': '#8E7A62',
+                     'fin_du_tour': '#2E6E4E', 'fin_du_tour_clair': '#4E9A70', 'fin_du_tour_sombre': '#1E4B34', 'texte_fin_du_tour': '#FFF8EA',
+                     'attaque': '#B3261E', 'texte_attaque': '#FFFFFF', 'poignee': '#C9AD84'},
+            'nuit': {'fond_haut': '#3A3550', 'fond_bas': '#26223A', 'texte_sur_fond': '#FBEBD2',
+                     'panneau': '#3A2B1E', 'panneau_clair': '#5A4636', 'panneau_sombre': '#140E09', 'ombre_dessous': '#140E09',
+                     'texte': '#FBEBD2', 'texte_secondaire': '#E3CDAE', 'gain': '#9BE07A', 'vivres': '#FFD36A',
+                     'bouton': '#46352A', 'bouton_clair': '#6A5440', 'bouton_sombre': '#A88B6A',
+                     'bouton_inactif': '#33271C', 'texte_inactif': '#8C7660',
+                     'fin_du_tour': '#E9B23A', 'fin_du_tour_clair': '#FFD36A', 'fin_du_tour_sombre': '#A87A14', 'texte_fin_du_tour': '#2A1C10',
+                     'attaque': '#FF8A80', 'texte_attaque': '#2A0E0A', 'poignee': '#5A4636'},
         },
-        'formes': {'rayon_panneau_dp': 18, 'rayon_feuille_dp': 22, 'rayon_bouton_dp': 14, 'rayon_fin_tour_dp': 18, 'bord_dp': 2,
-                   'ombre': 'portée pleine de 5 dp sous les panneaux, couleur ombre_bord, comme l’épaisseur d’une planchette',
-                   'bouton': 'planchette : bord 2 dp, ombre pleine 4 dp dessous, reflet clair de 2 dp en haut',
-                   'texture_panneau': 'interface/panneau_bois_jour.webp et panneau_bois_nuit.webp, en mosaïque (veine du bois)'},
+        'formes': {'rayon_coins': 14,
+                   'biseau': {'epaisseur': 2, 'haut_gauche': '_clair', 'bas_droite': '_sombre', 'note': 'planchette de bois : reflet clair en haut, arête sombre en bas'},
+                   'ombre_dessous': {'decalage_y': 4, 'flou': 0},
+                   'texture_panneau': {'jour': 'interface/panneau_bois_jour.webp', 'nuit': 'interface/panneau_bois_nuit.webp', 'note': 'veine du bois, en mosaïque sur les panneaux (facultatif)'}},
+        'plateau': {'cases_par_largeur': 4.4, 'note': 'Cadrage resserré (S6.6) : 4,4 cases sur la largeur de l’écran au départ, au lieu de 5,6.'},
     },
     'miniature-doree': {
-        'nom': 'Miniature dorée', 'source': 'DA-034',
-        'plateau': {'fond': {'jour': '#5A4030', 'nuit': '#1C1512'}, 'cases_par_largeur': 5.6,
-                    'flou_bords': {'bande_haute': [0.0, 0.33], 'bande_basse': [0.62, 1.0], 'fondu': 0.06,
-                                   'regle': 'Dans ces bandes de l’écran (en fraction de sa hauteur), dessiner les pièces fixes avec leur copie « _flou » ; les unités et les monstres restent nets. Rien n’est calculé sur le téléphone.'},
-                    'vignette': {'jour': 'interface/vignette_jour.webp', 'nuit': 'interface/vignette_nuit.webp',
-                                 'regle': 'Posée sur tout l’écran, au-dessus du plateau et sous l’interface (1080 × 2400, à étirer).'}},
-        'polices': {'texte': ('Fraunces', 'fraunces', (400, 700)), 'titres': ('Fraunces', 'fraunces', (700,)), 'chiffres': ('Fraunces', 'fraunces', (700,))},
+        'nom': 'Miniature dorée', 'source': 'DA-034 (S6), thème au choix du joueur (D-41)',
+        'police': {'famille': 'Fraunces', 'paquet': 'fraunces', 'poids': {400: 'fraunces-400.ttf', 700: 'fraunces-Bold.ttf'},
+                   'tailles_sp': {'consigne': 17, 'bouton': 16, 'fin_du_tour': 24, 'tour_libelle': 12, 'tour_numero': 26, 'ressource': 22, 'ressource_gain': 12, 'puce': 14}},
         'couleurs': {
-            'jour': {'surface': '#FFF6E6', 'surface_2': '#FBEBD2', 'texte': '#2B1E14', 'texte_2': '#6B5644', 'ligne': '#E2CDAE', 'bord': '#E9D2AE',
-                     'ombre_bord': '#2B1E1455', 'bouton': '#A94B22', 'bouton_texte': '#FFF6E6', 'bouton_bord': '#A94B22', 'bouton_2': '#FBEBD2', 'desactive': '#A8927A'},
-            'nuit': {'surface': '#2A211B', 'surface_2': '#3A2E25', 'texte': '#FFF1DE', 'texte_2': '#E0CCB2', 'ligne': '#54443A', 'bord': '#4A3B30',
-                     'ombre_bord': '#00000066', 'bouton': '#F0A35E', 'bouton_texte': '#2B1E14', 'bouton_bord': '#F0A35E', 'bouton_2': '#3A2E25', 'desactive': '#8E7C6A'},
+            'jour': {'fond_haut': '#6A4A36', 'fond_bas': '#4A3326', 'texte_sur_fond': '#FFF6E6',
+                     'panneau': '#FFF6E6', 'panneau_clair': '#FFFFFF', 'panneau_sombre': '#9C7A54', 'ombre_dessous': '#2B1E14',
+                     'texte': '#2B1E14', 'texte_secondaire': '#6B5644', 'gain': '#3F7A1E', 'vivres': '#8A5A00',
+                     'bouton': '#FBEBD2', 'bouton_clair': '#FFFDF6', 'bouton_sombre': '#9C7A54',
+                     'bouton_inactif': '#F1E4CE', 'texte_inactif': '#A8927A',
+                     'fin_du_tour': '#A94B22', 'fin_du_tour_clair': '#D06A3A', 'fin_du_tour_sombre': '#7A3216', 'texte_fin_du_tour': '#FFF6E6',
+                     'attaque': '#B3261E', 'texte_attaque': '#FFFFFF', 'poignee': '#E2CDAE'},
+            'nuit': {'fond_haut': '#1E1713', 'fond_bas': '#0F0B09', 'texte_sur_fond': '#FFF1DE',
+                     'panneau': '#2E241D', 'panneau_clair': '#4A3B30', 'panneau_sombre': '#0E0A08', 'ombre_dessous': '#000000',
+                     'texte': '#FFF1DE', 'texte_secondaire': '#E0CCB2', 'gain': '#A6E07A', 'vivres': '#FFD36A',
+                     'bouton': '#3A2E25', 'bouton_clair': '#54443A', 'bouton_sombre': '#9A8470',
+                     'bouton_inactif': '#2F251E', 'texte_inactif': '#8E7C6A',
+                     'fin_du_tour': '#F0A35E', 'fin_du_tour_clair': '#FFC48A', 'fin_du_tour_sombre': '#B86E2E', 'texte_fin_du_tour': '#2B1E14',
+                     'attaque': '#FF8A80', 'texte_attaque': '#2A0E0A', 'poignee': '#54443A'},
         },
-        'formes': {'rayon_panneau_dp': 22, 'rayon_feuille_dp': 26, 'rayon_bouton_dp': 16, 'rayon_fin_tour_dp': 31, 'bord_dp': 1,
-                   'ombre': 'douce : 8 dp de flou, 3 dp de décalage, couleur ombre_bord',
-                   'bouton': 'bord fin 1 dp de la couleur ligne ; bouton principal plein, coins ronds'},
+        'formes': {'rayon_coins': 16, 'ombre_dessous': {'decalage_y': 3, 'flou': 8}},
+        'plateau': {'cases_par_largeur': 5.6,
+                    'flou_bords': {'bande_haute': [0.0, 0.33], 'bande_basse': [0.62, 1.0], 'fondu': 0.06,
+                                   'regle': 'Dans ces bandes de l’écran (fraction de sa hauteur), dessiner les pièces fixes avec leur copie « _flou » ; les unités et les monstres restent nets. Rien n’est calculé sur le téléphone.'},
+                    'vignette': {'jour': 'interface/vignette_jour.webp', 'nuit': 'interface/vignette_nuit.webp',
+                                 'regle': 'Posée sur tout l’écran, au-dessus du plateau et sous l’interface (à étirer).'}},
     },
 }
-CLANS = {'jour': {'crocs': '#BA1A0A', 'mur': '#F3B01D', 'veil': '#4A45D1', 'vents': '#5CCBFA'},
-         'nuit': {'crocs': '#FF5C4D', 'mur': '#FFE14A', 'veil': '#8C7BFF', 'vents': '#62D8F0'}}
+CLANS = {'crocs': {'jour': '#BA1A0A', 'nuit': '#FF5C4D', 'sombre': '#7A1206', 'forme': 'casque à cornes, socle en étoile'},
+         'mur': {'jour': '#F3B01D', 'nuit': '#FFE14A', 'sombre': '#A87A00', 'forme': 'heaume carré, socle carré'},
+         'veil': {'jour': '#4A45D1', 'nuit': '#8C7BFF', 'sombre': '#2C2884', 'forme': 'capuche pointue et étoile, socle en étoile à quatre branches'},
+         'vents': {'jour': '#5CCBFA', 'nuit': '#62D8F0', 'sombre': '#2A8AB8', 'forme': 'chapeau large et écharpe, socle en aile'}}
 
 
 def lum(h):
@@ -58,36 +80,40 @@ def lum(h):
 
 
 def contraste(a, b):
-    la, lb = lum(a[:7]), lum(b[:7])
+    la, lb = lum(a), lum(b)
     return round((max(la, lb) + 0.05) / (min(la, lb) + 0.05), 2)
 
 
+TEXTES = [('texte', 'panneau'), ('texte_secondaire', 'panneau'), ('gain', 'panneau'), ('vivres', 'panneau'), ('texte', 'bouton'),
+          ('texte_fin_du_tour', 'fin_du_tour'), ('texte_attaque', 'attaque'), ('texte_sur_fond', 'fond_haut'), ('texte_sur_fond', 'fond_bas')]
+BORDS = [('bouton_sombre', 'panneau'), ('fin_du_tour', 'panneau')]
+
+
 def verifier(c):
-    paires = [('texte', 'surface'), ('texte_2', 'surface'), ('texte', 'surface_2'), ('texte_2', 'surface_2'), ('bouton_texte', 'bouton'), ('texte', 'bouton_2')]
     res, ok = {}, True
     for moment, cc in c.items():
-        for a, b in paires:
+        for (a, b), seuil in [(p, 4.5) for p in TEXTES] + [(p, 3.0) for p in BORDS]:
             r = contraste(cc[a], cc[b])
             res[f'{moment} : {a} sur {b}'] = r
-            ok &= r >= 4.5
+            if r < seuil:
+                print(f'TROP BAS {r} < {seuil} : {moment} {a} sur {b}')
+                ok = False
+    res['nuit : « Nuit 1/2 » (texte_secondaire sur panneau)'] = res['nuit : texte_secondaire sur panneau']
     return res, ok
 
 
-def polices(theme, src, dest):
+def polices(t, src, dest):
     from fontTools.ttLib import TTFont
     os.makedirs(dest, exist_ok=True)
-    out = {}
-    for role, (fam, paquet, poids) in UI[theme]['polices'].items():
-        fichiers = {}
-        for w in poids:
-            woff = os.path.join(src, paquet, 'files', f'{paquet}-latin-{w}-normal.woff2')
-            ttf = f'{paquet}-{w}.ttf'
-            f = TTFont(woff)
-            f.flavor = None
-            f.save(os.path.join(dest, ttf))
-            fichiers[str(w)] = f'polices/{ttf}'
-        out[role] = {'famille': fam, 'licence': 'SIL OFL 1.1', 'fichiers': fichiers}
-    return out
+    for f in os.listdir(dest):
+        os.remove(os.path.join(dest, f))
+    fichiers = {}
+    for w, nom in t['poids'].items():
+        f = TTFont(os.path.join(src, t['paquet'], 'files', f"{t['paquet']}-latin-{w}-normal.woff2"))
+        f.flavor = None
+        f.save(os.path.join(dest, nom))
+        fichiers[str(w)] = f'polices/{nom}'
+    return fichiers
 
 
 def bois(dest, base, veine, nom):
@@ -122,10 +148,8 @@ def main():
     t = UI[o.theme]
     base = os.path.join(ICI, '..', o.theme)
     res, ok = verifier(t['couleurs'])
-    for k, v in res.items():
-        print(f'{v:5.2f}:1  {k}')
     if not ok:
-        sys.exit('contraste sous 4,5:1')
+        sys.exit('contraste trop bas')
     inter = os.path.join(base, 'interface')
     os.makedirs(inter, exist_ok=True)
     if o.theme == 'jouet-bois':
@@ -134,23 +158,26 @@ def main():
     else:
         vignette(inter, '#2B1E14', 0.55, 'vignette_jour.webp')
         vignette(inter, '#000000', 0.6, 'vignette_nuit.webp')
+    p = t['police']
+    couleurs = dict(t['couleurs'])
+    couleurs['clans'] = CLANS
     js = {
-        'id': o.theme, 'nom': t['nom'], 'version': 1, 'source': t['source'] + ' (docs/direction-artistique/styles/), D-41',
-        'sprites': {'dossier': 'sprites/<moment>', 'moments': ['jour', 'nuit'], 'format': 'webp sans perte', 'taille': [192, 240], 'ancre_px': [96, 163.2],
-                    'contrat': 'art/README.md (caméra, ancre, ordre de dessin) ; liste dans sprites/<moment>/sprites.json',
-                    'aube_soir': 'teinte posée à l’affichage sur les sprites de jour (PE-04)'},
-        'plateau': t['plateau'],
-        'couleurs': t['couleurs'],
-        'clans': CLANS,
-        'polices': polices(o.theme, o.polices, os.path.join(base, 'polices')),
+        'theme': o.theme, 'id': o.theme, 'nom': t['nom'], 'source': t['source'],
+        'unite': 'dp, comme dans le theme.json du Voxel',
+        'police': {'famille': p['famille'], 'graisses': sorted(p['poids']), 'licence': 'SIL Open Font License 1.1', 'repli': 'sans-serif' if p['famille'] == 'Rubik' else 'serif',
+                   'fichiers': polices(p, o.polices, os.path.join(base, 'polices')), 'tailles_sp': p['tailles_sp'], 'majuscules': []},
+        'couleurs': couleurs,
+        'contrastes_wcag': dict(res, note='Texte ≥ 4,5:1 ; bords des boutons et « Fin du tour » ≥ 3:1 sur le panneau ; « Annuler » inactif volontairement pâle.'),
         'formes': t['formes'],
-        'icones': {'dossier': 'icones', 'taille': 96, 'format': 'webp sans perte', 'liste': 'icones/icones.json',
-                   'note': 'Mêmes noms que art/icones (D-38), rendues dans la matière du thème ; une seule série pour le jour et la nuit.'},
-        'contrastes': {'regle': 'WCAG 4,5:1 au moins pour tout texte, « Nuit 1/2 » (texte_2 sur surface) compris', 'mesures': res},
+        'icones': {'dossier': 'icones/96', 'format': 'webp sans perte', 'liste': 'icones/96/icones.json',
+                   'note': 'Mêmes noms que art/icones (D-38), rendues dans la matière du thème, en couleurs : pas de teinte « icone » à poser.'},
+        'plateau': dict(t['plateau'], sprites='sprites/jour/192 et sprites/nuit/192 (WebP sans perte, 192 × 240, ancre (96 ; 163,2)), mêmes noms que le Voxel',
+                        joints_entre_cases=True,
+                        note_nuit='Les sprites « nuit » vont avec le mode sombre (D-33) ; la nuit du jeu pose « voile_nuit » par-dessus (D-32). Aube et soir : teinte posée à l’affichage (PE-04).'),
     }
     with open(os.path.join(base, 'theme.json'), 'w', encoding='utf-8') as f:
         json.dump(js, f, ensure_ascii=False, indent=1)
-    print('theme.json écrit')
+    print('theme.json écrit', min(v for k, v in res.items() if 'texte' in k.split(' : ')[1].split(' sur ')[0] or 'gain' in k or 'vivres' in k))
 
 
 main()

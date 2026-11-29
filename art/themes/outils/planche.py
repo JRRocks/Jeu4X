@@ -27,10 +27,10 @@ def main():
     col, case = 12, 150
     blocs = []
     for moment in ('jour', 'nuit'):
-        d = os.path.join(base, 'sprites', moment)
+        d = os.path.join(base, 'sprites', moment, '192')
         noms = [n for n in json.load(open(os.path.join(d, 'sprites.json')))['sprites'] if not n.endswith('_flou')]
         lignes = (len(noms) + col - 1) // col
-        fond = theme['plateau']['fond'][moment]
+        fond = theme['couleurs'][moment]['fond_bas']
         im = Image.new('RGB', (col * case + 40, lignes * (case + 34) + 70), fond)
         dr = ImageDraw.Draw(im)
         r, g, b = (int(fond[i:i + 2], 16) for i in (1, 3, 5))

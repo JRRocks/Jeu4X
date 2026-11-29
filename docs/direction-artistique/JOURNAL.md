@@ -2,6 +2,12 @@
 
 > Entrée la plus récente en haut. Gabarit de `docs/JOURNAL.md`.
 
+## 2026-11-29 · Thèmes alignés sur le format du Voxel (demande de S1)
+
+- **Auteur** : Claude, session S6
+- **Réalisé** : à la demande de S1 (s1-environnement d604d37), les deux `theme.json` suivent le format du Voxel de S6.2 : `couleurs.jour|nuit` (`fond_haut`, `fond_bas`, `texte_sur_fond`, `panneau`, `panneau_clair`, `panneau_sombre`, `texte`, `texte_secondaire`, `gain`, `vivres`, `bouton`…, `fin_du_tour`…, `attaque`, `texte_attaque`), `couleurs.clans` avec la forme qui distingue chaque clan, `formes.rayon_coins` et `formes.biseau` (Jouet de bois seulement), `police.famille`, `police.majuscules` (vide) et `police.fichiers`. Sprites déplacés dans `sprites/<jour|nuit>/192/`, icônes dans `icones/96/` ; noms identiques au Voxel (vérifié). Polices nommées pour que l'application reconnaisse la graisse (`fraunces-Bold.ttf`, `rubik-800.ttf`). Contrastes recalculés : texte 4,6:1 au moins, bords des boutons 3,7:1 au moins.
+- **Prochaine étape** : intégration par S1.
+
 ## 2026-11-29 · Mission 5 (D-41) : thèmes Jouet de bois et Miniature dorée produits
 
 - **Auteur** : Claude, session S6
