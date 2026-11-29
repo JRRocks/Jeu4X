@@ -2,6 +2,20 @@
 
 > Entrée la plus récente en haut. Gabarit de `docs/JOURNAL.md`.
 
+## 2026-11-29 · Règles 6 : IA requalifiée, équilibre final dans les cibles
+
+- **Auteur** : Claude, session S3
+- **Branche et commit** : `s3-ia`, après fusion de `s1-environnement` (règles 6, équilibre avec la nuit de S2 38ba020)
+- **Réalisé** :
+  - Variante f1 de S2 confirmée sur une copie (graine 9) avant son intégration.
+  - Galerie des règles 6 : `utilite-r6-v1` admise (79,2 % contre `simple-r6`), puis `utilite-r6-v2`, l'IA de nuit, admise et en service (78,3 % contre v1).
+  - Résultats JSON et rapports mis à jour.
+- **Vérifications** :
+  - `cargo test --release --workspace` vert, avec les 200 parties automatiques de S1.
+  - Équilibre (1 200 parties par format) : 25,2 à 25,6 tours en moyenne ; 1 à 3 % de nulles ; victoires à deux de 44 à 56 % selon le clan ; à 4 joueurs, de 23 à 29 %.
+  - Tournoi des niveaux : difficile contre normal 76-4-20, normal contre facile 96-0-4. Le difficile fait jeu égal avec la même IA sans préparation (50-3-47), comme attendu.
+- **Non vérifié sur téléphone** : le temps de réflexion des niveaux.
+
 ## 2026-11-29 · IA de nuit admise, niveaux réespacés
 
 - **Auteur** : Claude, session S3
