@@ -68,3 +68,7 @@ S3 a rejoué ces valeurs sur d'autres cartes (graine 5), avec son IA en service 
 | 4 | 26,3 | 4 % | 28 % | 26 % | 23 % | 20 % |
 
 Les valeurs sont confirmées. À surveiller : les nulles à 3 joueurs, juste à la limite de 5 %, et les Vents-Errants un peu bas à 4 joueurs.
+
+## 6. Intégration
+
+S1 a intégré ces valeurs dans les règles 4 (`s1-environnement`, 19e4c2f). Le tournoi de S3 sur la vraie branche redonne les mêmes chiffres : 47/52/49/44 % à deux, 4 % de nulles à 2 et 4 joueurs, 5 % à 3, environ 26 tours (`docs/ia/equilibre/2026-11-29-equilibre-v1.md` sur `s3-ia`).
