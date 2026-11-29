@@ -39,10 +39,19 @@ class Banc : Activity() {
         etat = TextView(this).apply { setBackgroundColor(0xCC000000.toInt()); setTextColor(-1); setPadding(20, 70, 20, 16); gravity = Gravity.CENTER }
         accueil(getString(R.string.intro))
         setContentView(cadre)
-        if (s == null && intent.getBooleanExtra("auto", false)) {
+        if (intent.getBooleanExtra("auto", false)) {
             duree = intent.getIntExtra("duree", 30)
             main.postDelayed({ lancer() }, 1000)
         }
+    }
+
+    // Si le système recrée l'activité pendant une mesure, l'ancienne s'arrête : ses vues ne sont plus à l'écran
+    // (CI n° 1 et 3 : une série de mesures à zéro image). L'essai automatique repart dans la nouvelle.
+    override fun onDestroy() {
+        main.removeCallbacksAndMessages(null)
+        (cadre.getChildAt(0) as? Vue3D)?.onPause()
+        android.util.Log.i("JEU4X_BANC_VIE", "activité détruite")
+        super.onDestroy()
     }
 
     private fun accueil(contenu: String) {

@@ -1,0 +1,45 @@
+Jeu4X banc 0.3
+Google sdk_gphone64_x86_64, Android 14 (API 34)
+écran 320 × 640 px, densité 1.0, rafraîchissement 60 Hz
+plateau 16 × 16, 59 objets ; triangles du plateau 3D : 49020
+Le chargeur est branché : la consommation ne sera pas mesurée. Débranchez-le si possible.
+== 1. repos : images, écran fixe ==
+images/s 0.0 ; coût d'une image ms : médiane 0.00, 95 % 0.00, max 0.00
+chargement ms : 148
+courant mA : moyenne 900 (9 relevés) ; puissance mW : 4500
+température batterie °C : 25.0 -> 25.0
+mémoire Mo : totale 27, graphique 0, native 16, java 3
+sprites décodés : 7.7 Mo
+== 2. images, en continu ==
+images/s 0.0 ; coût d'une image ms : médiane 0.00, 95 % 0.00, max 0.00
+chargement ms : 74
+courant mA : moyenne 900 (9 relevés) ; puissance mW : 4500
+température batterie °C : 25.0 -> 25.0
+mémoire Mo : totale 28, graphique 0, native 20, java 3
+sprites décodés : 7.7 Mo
+== 3. images + teinte du moment, en continu ==
+images/s 0.0 ; coût d'une image ms : médiane 0.00, 95 % 0.00, max 0.00
+chargement ms : 38
+courant mA : moyenne 900 (9 relevés) ; puissance mW : 4500
+température batterie °C : 25.0 -> 25.0
+mémoire Mo : totale 33, graphique 0, native 9, java 1
+sprites décodés : 7.7 Mo
+== 4. images, une par seconde ==
+images/s 0.0 ; coût d'une image ms : médiane 0.00, 95 % 0.00, max 0.00
+chargement ms : 46
+courant mA : moyenne 900 (9 relevés) ; puissance mW : 4500
+température batterie °C : 25.0 -> 25.0
+mémoire Mo : totale 37, graphique 0, native 13, java 1
+sprites décodés : 7.7 Mo
+== 5. 3D OpenGL ES, en continu ==
+images/s 0.0 ; coût d'une image ms : médiane 0.00, 95 % 0.00, max 0.00
+courant mA : moyenne 900 (9 relevés) ; puissance mW : 4500
+température batterie °C : 25.0 -> 25.0
+mémoire Mo : totale 37, graphique 0, native 14, java 1
+== 6. 3D OpenGL ES, une par seconde ==
+images/s 0.0 ; coût d'une image ms : médiane 0.00, 95 % 0.00, max 0.00
+courant mA : moyenne 900 (9 relevés) ; puissance mW : 4500
+température batterie °C : 25.0 -> 25.0
+mémoire Mo : totale 37, graphique 0, native 14, java 1
+
+FIN
