@@ -114,6 +114,8 @@ if toucher "Fin du tour"; then
       else
         note "ÉCHEC accueil après la fin"; montrer_ecran "après la fin"; echec=1
       fi
+      # Petit écran de l'émulateur : l'entrée « Carnet des parties » est sous le pli, on fait défiler.
+      adb shell input swipe 160 560 160 120 300; sleep 1
       if toucher "Carnet des parties" && ecran_contient " tours"; then
         note "OK  la partie finie est au carnet"
         adb exec-out screencap -p > "$SORTIE/capture-carnet.png"
