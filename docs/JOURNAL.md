@@ -22,6 +22,24 @@ Gabarit :
 
 ---
 
+## 2026-11-29 · Version complète en autonomie : les parts sont finies, S1 intègre
+
+- **Auteur** : Claude, session maître
+- **Branche et commit** : `main` e49ac01 (lancement, D-38) ; `pages` afe6565 (tirée de `s4-donnees` 3ce8075) ; pré-version `essai-0.1.41` (`s1-environnement`, eab49de)
+- **Objectif** : mener la version complète (D-38, `docs/VERSION-COMPLETE.md`) jusqu'à « solide » sans solliciter l'utilisateur, puis la livrer en une fois.
+- **Réalisé** :
+  - lancement le 2026-11-28 : D-38, plan `docs/VERSION-COMPLETE.md`, missions envoyées aux six sessions, coordination directe entre elles autorisée ;
+  - parts finies : S2 équilibre avec la nuit, règles 6 (1979124) ; S3 trois niveaux sans triche, caractère par clan, IA de nuit `utilite-r6-v2` (b867f09) ; S4 carnet des parties et page « Progrès de l'IA » en règles 6 (3ce8075) ; S5 sons (5df6ef8) ; S6 nuit et monstres (7b83bfc) ;
+  - S1 intègre le tout (règles 6, IA de nuit) ; la CI publie de nouveau les pré-versions : `essai-0.1.41`, 13,2 Mo, avec ses captures de l'émulateur (accueil, plateau, tour de l'adversaire, nuit, fin de partie, carnet, plantage) ;
+  - branche `pages` créée (option A de `outils/tableau-ia/LISEZMOI.md`) : la page « Progrès de l'IA » à la racine, prête pour GitHub Pages ; la mise en ligne se fait par l'utilisateur, dans les réglages du dépôt.
+- **Décisions** : aucune nouvelle.
+- **Vérifications** : `maj.py tout` sur les résultats de S3 : aucun nouveau tournoi, 11 fichiers, 0 erreur ; page ouverte dans Chromium à 390 px de large : aucune erreur, courbe Elo de 8 tournois (meilleure IA : 2 370) ; contrôle `depot-public` sur toute la branche `pages` : rien à signaler, identités `noreply`.
+- **Non vérifié sur téléphone** : rien de nouveau ici (la liste du plan reste valable).
+- **Problèmes et dette** : exécutions 42 et 43 de la CI en échec après les dernières fusions, en cours de correction par S1 ; le refus 403 des exécutions 29 et 30 ne s'est pas reproduit, sans cause établie.
+- **Prochaine étape** : rapport « solide » de S1, puis vérification par la session maître (lien, captures, émulateur) et livraison.
+
+---
+
 ## 2026-11-28 · Essai 0.1.20 : table kraft, panneaux de nuit, cadrage centré
 
 - **Auteur** : Claude, session maître
