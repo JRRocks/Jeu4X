@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Progrès de l'IA · Jeu4X</title>
+<meta name="description" content="Résultats des tournois entre les versions de l'IA de Jeu4X.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="entete">
+  <h1>Progrès de l'IA</h1>
+  <p class="sous-titre">Les versions de l'IA s'affrontent entre elles, sans aucun joueur. Chaque tournoi est rejouable à l'identique.</p>
+</header>
+
+<main>
+  <section class="tuiles" id="tuiles" aria-label="En bref"></section>
+
+  <section class="carte">
+    <h2>La meilleure IA de chaque tournoi</h2>
+    <p class="aide">Note Elo de la meilleure IA, calculée dans chaque tournoi avec l'IA qui joue au hasard fixée à 1000. Plus la courbe monte, plus la meilleure IA domine le hasard. Les règles changent d'un tournoi à l'autre : la courbe montre une tendance, pas une mesure exacte.</p>
+    <div class="graphe" id="courbe" role="img" aria-label="Courbe de la note de la meilleure IA par tournoi"></div>
+  </section>
+
+  <section class="carte">
+    <div class="titre-ligne">
+      <h2>Classement</h2>
+      <label class="choix">Tournoi
+        <select id="choix-tournoi"></select>
+      </label>
+    </div>
+    <p class="aide" id="resume-tournoi"></p>
+    <div class="graphe" id="barres" role="img" aria-label="Note Elo de chaque IA du tournoi choisi"></div>
+    <details>
+      <summary>Voir le tableau</summary>
+      <div class="defile"><table id="table-classement"></table></div>
+    </details>
+  </section>
+
+  <section class="carte">
+    <h2>Face à face</h2>
+    <p class="aide">Victoires de l'IA de la ligne contre celle de la colonne, sur toutes leurs parties. Bleu : la ligne gagne le plus souvent ; rouge : elle perd le plus souvent.</p>
+    <div class="defile"><table class="matrice" id="matrice"></table></div>
+  </section>
+
+  <section class="carte" id="carte-clans" hidden>
+    <h2>Équilibre des clans</h2>
+    <p class="aide">Part des victoires de chaque clan dans le tournoi choisi. Un équilibre parfait donne la même part à tous.</p>
+    <div class="graphe" id="clans"></div>
+  </section>
+
+  <section class="carte">
+    <h2>Tous les tournois</h2>
+    <div class="defile"><table id="table-tournois"></table></div>
+  </section>
+</main>
+
+<footer class="pied">
+  <p>Données : <code>outils/tableau-ia/tournois/</code> du dépôt Jeu4X, produites par le terrain d'essai des IA. Aucune donnée de joueur.</p>
+</footer>
+
+<div class="bulle" id="bulle" role="tooltip" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>

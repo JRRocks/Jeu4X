@@ -1,0 +1,45 @@
+{
+ "format": "jeu4x-tournoi 1",
+ "date": "2026-11-27",
+ "commande": "cargo run --release -p ia -- tournoi --ia hasard-r2,utilite-r2-v1 --parties 200 --graine 1 --taille 11",
+ "regles": 2,
+ "reglages": {
+  "joueurs": 2,
+  "taille": 11,
+  "limite_tours": 80
+ },
+ "parties_par_paire": 200,
+ "parties": 200,
+ "forfaits": 0,
+ "ia": [
+  {
+   "nom": "utilite-r2-v1",
+   "description": "utilité : mon score 100, meilleur score adverse -50, exploration 5, menace 3",
+   "elo": 1174,
+   "points": 0.732
+  },
+  {
+   "nom": "hasard-r2",
+   "description": "au hasard",
+   "elo": 1000,
+   "points": 0.268
+  }
+ ],
+ "face_a_face": [
+  {
+   "a": "utilite-r2-v1",
+   "b": "hasard-r2",
+   "victoires": 97,
+   "egalites": 99,
+   "defaites": 4
+  },
+  {
+   "a": "hasard-r2",
+   "b": "utilite-r2-v1",
+   "victoires": 4,
+   "egalites": 99,
+   "defaites": 97
+  }
+ ],
+ "actions_par_partie": 302.5
+}
