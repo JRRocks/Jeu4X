@@ -23,7 +23,7 @@
    "nom": "bouton_refus",
    "fichier": "audio/sons/bouton_refus.ogg",
    "type": "bruitage",
-   "usage": "Action impossible (case hors de portée, pas assez d'étoiles…)",
+   "usage": "Action impossible (case hors de portée, pas assez de vivres…)",
    "volume": 0.6,
    "boucle": false
   },
