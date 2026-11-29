@@ -2,6 +2,7 @@ package fr.jeu4x.app.plateau
 
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -177,10 +178,39 @@ fun EcranPartie(affichage: Affichage, vm: PartieViewModel) {
                 Scores(affichage)
             }
             PanneauBas(affichage, vm, Modifier.align(Alignment.BottomCenter).onSizeChanged { if (bas == 0f || affichage.choisie == null) bas = it.height.toFloat() })
+            BandeauTour(affichage, Modifier.align(Alignment.TopCenter).padding(top = 124.dp))
             if (affichage.arbreOuvert) Arbre(affichage, vm)
             if (etat.finie) Fin(affichage, vm)
             else if (affichage.passation != null) Passation(affichage, vm)
             else if (affichage.menuOuvert) MenuEnJeu(affichage, vm)
+        }
+    }
+}
+
+/** Changement de tour : un bandeau « Tour 7 · Votre tour » qui apparaît puis s'efface. */
+@Composable
+private fun BandeauTour(a: Affichage, modifier: Modifier) {
+    val e = a.etat
+    var visible by remember { mutableStateOf(false) }
+    val texte = if (e.joueurCourant == a.humain) stringResource(R.string.partie_votre_tour) else nomJoueur(e, e.joueurCourant)
+    LaunchedEffect(a.numeroPartie, e.tour, e.joueurCourant) {
+        if (e.finie) return@LaunchedEffect
+        visible = true
+        kotlinx.coroutines.delay(1100)
+        visible = false
+    }
+    androidx.compose.animation.AnimatedVisibility(
+        visible = visible && !e.finie, modifier = modifier,
+        enter = androidx.compose.animation.fadeIn() + androidx.compose.animation.scaleIn(initialScale = 0.85f),
+        exit = androidx.compose.animation.fadeOut(),
+    ) {
+        val ui = teintesInterface()
+        Row(
+            Modifier.shadow(8.dp, RoundedCornerShape(24.dp)).background(ui.panneau, RoundedCornerShape(24.dp)).padding(horizontal = 20.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(stringResource(R.string.partie_tour, e.tour) + " · ", fontSize = 18.sp, color = ui.secondaire)
+            NomPastille(texte, couleurJoueur(e, e.joueurCourant), ui.texte, 18.sp, FontWeight.SemiBold)
         }
     }
 }
@@ -742,6 +772,21 @@ private fun Plateau(affichage: Affichage, surToucherCase: (Int) -> Unit, margeHa
         }
     }
 
+    // Animations (VERSION-COMPLETE) : déplacement, attaque et dégâts, capture, croissance, construction.
+    var precedent by remember(affichage.numeroPartie) { mutableStateOf<Etat?>(null) }
+    var evenementsVus by remember { mutableStateOf(Evenements()) }
+    val progres = remember { Animatable(1f) }
+    LaunchedEffect(etat) {
+        val avant = precedent
+        precedent = etat
+        if (avant == null || avant.joueur != etat.joueur) return@LaunchedEffect
+        val ev = evenements(avant, etat)
+        if (ev.vide) return@LaunchedEffect
+        evenementsVus = ev
+        progres.snapTo(0f)
+        progres.animateTo(1f, tween(durationMillis = if (ev.effets.isEmpty()) 220 else 520))
+    }
+
     Canvas(
         Modifier.fillMaxSize().testTag("plateau")
             .onSizeChanged { tailleVue = it }
@@ -775,7 +820,7 @@ private fun Plateau(affichage: Affichage, surToucherCase: (Int) -> Unit, margeHa
             translate(decalage.x, decalage.y)
             scale(echelle, echelle, Offset.Zero)
         }) {
-            dessinerPlateau(perspective, affichage, sprites)
+            dessinerPlateau(perspective, affichage, sprites, evenementsVus, progres.value)
         }
     }
 }
@@ -810,7 +855,7 @@ private fun DrawScope.sprite(s: Sprites, nom: String, cx: Float, cy: Float, dl: 
  * voile « vue autrefois », unité. Les repères de jeu (territoire, pastilles, points de vie)
  * restent dessinés en 2D par-dessus.
  */
-private fun DrawScope.dessinerPlateau(p: Perspective, a: Affichage, s: Sprites) {
+private fun DrawScope.dessinerPlateau(p: Perspective, a: Affichage, s: Sprites, ev: Evenements = Evenements(), t: Float = 1f) {
     val etat = a.etat
     val dl = p.demiLargeur
     val dh = p.demiHauteur
@@ -855,16 +900,45 @@ private fun DrawScope.dessinerPlateau(p: Perspective, a: Affichage, s: Sprites) 
         // Pastilles (D-31) : blanches pour aller.
         if (case in a.portee) drawCircle(Teintes.portee, radius = 6f, center = Offset(cx, cy))
         val u = etat.uniteSur(case) ?: continue
+        // Déplacement animé : l'unité glisse de sa case de départ vers celle-ci.
+        val (ux, uy) = ev.mouvements[case]?.takeIf { t < 1f }?.let { de ->
+            val (x0, y0) = p.centre(etat.colonne(de), etat.rangee(de))
+            val k = 1f - (1f - t) * (1f - t)
+            (x0 + (cx - x0) * k) to (y0 + (cy - y0) * k) - (kotlin.math.sin(k * Math.PI).toFloat() * 8f)
+        } ?: (cx to cy)
         val epuisee = u.joueur == a.humain && (u.pointsRestants == 0 || !u.peutAgir)
-        if (a.choisie == case) drawOval(Teintes.choix, topLeft = Offset(cx - dl * 0.5f, cy - dh * 0.4f), size = Size(dl, dh * 0.8f), style = Stroke(3.5f))
+        if (a.choisie == case) drawOval(Teintes.choix, topLeft = Offset(ux - dl * 0.5f, uy - dh * 0.4f), size = Size(dl, dh * 0.8f), style = Stroke(3.5f))
         val clanU = etat.joueurs.getOrNull(u.joueur)?.clan ?: Clan.CROCS_ROUGES
         // Anneau 3D à la couleur du clan, sous les pieds, juste avant l'unité.
-        sprite(s, "anneau_${CODE_CLAN[clanU.ordinal]}", cx, cy, dl)
-        sprite(s, "unite_${CODE_CLAN[clanU.ordinal]}_${CODE_UNITE[u.type.ordinal]}", cx, cy, dl, alpha = if (epuisee) 0.6f else 1f)
-        barreVie(cx, cy + dh * 0.45f, u.pv, u.pvMax)
+        sprite(s, "anneau_${CODE_CLAN[clanU.ordinal]}", ux, uy, dl)
+        sprite(s, "unite_${CODE_CLAN[clanU.ordinal]}_${CODE_UNITE[u.type.ordinal]}", ux, uy, dl, alpha = if (epuisee) 0.6f else 1f)
+        barreVie(ux, uy + dh * 0.45f, u.pv, u.pvMax)
         // Cibles : un anneau rouge autour de la silhouette.
-        if (case in a.cibles) drawCircle(Teintes.cible, radius = SILHOUETTE_R, center = Offset(cx, cy - SILHOUETTE_Y), style = Stroke(3.5f))
-        if (a.attaque?.first == case) drawCircle(Teintes.cible, radius = SILHOUETTE_R + 4f, center = Offset(cx, cy - SILHOUETTE_Y), style = Stroke(5f))
+        if (case in a.cibles) drawCircle(Teintes.cible, radius = SILHOUETTE_R, center = Offset(ux, uy - SILHOUETTE_Y), style = Stroke(3.5f))
+        if (a.attaque?.first == case) drawCircle(Teintes.cible, radius = SILHOUETTE_R + 4f, center = Offset(ux, uy - SILHOUETTE_Y), style = Stroke(5f))
+    }
+    if (t < 1f) for (f in ev.effets) {
+        val (cx, cy) = p.centre(etat.colonne(f.case), etat.rangee(f.case))
+        val alpha = (1f - t).coerceIn(0f, 1f)
+        when (f.genre) {
+            GenreEffet.DEGATS -> {
+                // Chiffre des dégâts qui monte et s'efface, et un éclair rouge sur l'unité.
+                drawCircle(Teintes.cible.copy(alpha = 0.35f * alpha), radius = SILHOUETTE_R * (0.8f + 0.6f * t), center = Offset(cx, cy - SILHOUETTE_Y))
+                texte("-${f.valeur}", cx, cy - SILHOUETTE_Y - 26f - 22f * t, 18f, Teintes.cible.copy(alpha = alpha))
+            }
+            GenreEffet.DETRUITE -> {
+                for (k in 0 until 6) {
+                    val ang = k * Math.PI / 3
+                    val r = 8f + 26f * t
+                    drawCircle(Color(0xFF8C8A99).copy(alpha = alpha), radius = 6f * (1f - t) + 2f, center = Offset(cx + (kotlin.math.cos(ang) * r).toFloat(), cy - 14f + (kotlin.math.sin(ang) * r * 0.6f).toFloat()))
+                }
+            }
+            GenreEffet.CAPTURE, GenreEffet.CROISSANCE, GenreEffet.CONSTRUCTION -> {
+                val c = if (f.valeur >= 0) couleurJoueur(etat, f.valeur) else Color.White
+                drawOval(c.copy(alpha = alpha), topLeft = Offset(cx - dl * (0.5f + 0.5f * t), cy - dh * (0.5f + 0.5f * t)), size = Size(dl * (1f + t), dh * (1f + t)), style = Stroke(4f))
+                if (f.genre != GenreEffet.CAPTURE) texte(if (f.genre == GenreEffet.CROISSANCE) "▲" else "✦", cx, cy - 40f - 18f * t, 16f, c.copy(alpha = alpha))
+            }
+        }
     }
 }
 

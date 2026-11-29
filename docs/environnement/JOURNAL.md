@@ -2,6 +2,19 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-11-29 · Bloc 2 : animations
+
+Claude, session S1.
+
+- `Animations.kt` compare deux états vus par le même joueur et en tire les animations : déplacements (même joueur et même type, la plus proche), dégâts, unité détruite, capture, croissance, construction. C'est un calcul pur, testé sur le vrai moteur (`AnimationsTest`).
+- Sur le plateau :
+  - l'unité glisse vers sa case en 220 ms, avec un petit saut ;
+  - les dégâts montrent un chiffre rouge qui monte et un éclair ;
+  - une unité détruite part en éclats gris ;
+  - une capture, une croissance ou une construction fait un anneau à la couleur du clan (▲ ou ✦), en 520 ms.
+- Changement de tour : un bandeau « Tour 7 · Votre tour » (ou le clan qui joue) apparaît 1,1 s sous la barre du haut.
+- Les effets de S6 (sprites d'animation) remplaceront ces dessins s'ils arrivent.
+
 ## 2026-11-29 · Bloc 3 (ma part) : plusieurs joueurs sur un téléphone, spectateur, défi du jour, code de carte
 
 Claude, session S1.
