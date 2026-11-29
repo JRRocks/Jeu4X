@@ -22,6 +22,23 @@ Gabarit :
 
 ---
 
+## 2026-11-29 · Menus : la navigation A et l'arbre à onglets choisis
+
+- **Auteur** : Claude, session maître
+- **Branche et commit** : `s1-environnement` 070390d (audit), 2d0d4f1 (aperçus) ; `s6-direction-artistique` dad97fc (icônes)
+- **Objectif** : présenter les aperçus des menus (D-43) et noter le choix de l'utilisateur.
+- **Réalisé** :
+  - audit de S1 avec Impeccable 4.12.0 (lu à part : l'installation dans `~/.claude/skills` a été refusée par le garde-fou de sa session) : critique 23 sur 40, audit natif 9 sur 20 ; défauts principaux : bord à bord d'Android 15, bouton Retour sur l'arbre, le combat et la fin, icônes muettes pour TalkBack, texte vert sur bleu nuit du Voxel à 2,7:1, « Annuler » à deux sens ;
+  - inventaire : 191 textes, 62 icônes à dessiner et 7 à redessiner ; S6 a livré les siennes pour Jouet de bois et Miniature dorée ; S6.2 dessine celles de Voxel, Art déco et Faïence ;
+  - cinq planches d'aperçus envoyées à l'utilisateur (cartes de navigation, accueil, arbre, écrans après et avant) ; il a choisi la navigation A et l'arbre B (D-44).
+- **Décisions** : D-44.
+- **Vérifications** : les aperçus regardés un à un ; les cadres en pointillé marquent les icônes encore à dessiner, comme annoncé à l'utilisateur.
+- **Non vérifié sur téléphone** : rien de nouveau.
+- **Problèmes et dette** : rien de nouveau.
+- **Prochaine étape** : S1 code la structure et corrige les défauts de l'audit ; aperçus avec les vraies icônes présentés à l'utilisateur avant l'essai.
+
+---
+
 ## 2026-11-29 · Menus : navigation, menus en jeu et icônes, avec Impeccable
 
 - **Auteur** : Claude, session maître
