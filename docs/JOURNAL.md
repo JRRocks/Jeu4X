@@ -22,6 +22,25 @@ Gabarit :
 
 ---
 
+## 2026-11-29 · Vingt styles créés, huit retenus : le choix est à l'utilisateur
+
+- **Auteur** : Claude, session maître
+- **Branche et commit** : `s6-direction-artistique` d0abffc puis 9d1d76d (DA-034 à DA-043) ; `s6-2-styles` de79d6b (DB-001 à DB-010) ; `s6-6-comparaison` 1ea3fd8 (`docs/comparaison-styles/comparaison.md`)
+- **Objectif** : réunir les deux séries de styles, les faire comparer par S6.6, présenter la sélection à l'utilisateur (D-39).
+- **Réalisé** :
+  - S6 et S6.2 ont livré chacune dix styles, sans voir l'autre série ; S6.6 les a notés avec sa grille (étalon : l'essai 0.1.48, 66,6 sur 100) ;
+  - huit styles retenus, classés : DB-007 Art déco 87,6 ; DB-003 Taille-douce 86,0 ; DB-002 Ligne claire 85,6 ; DB-008 Faïence 82,4 ; DB-006 Voxel 82,0 ; DB-004 Vitrail 71,0 ; DB-009 Aquarelle 70,2 ; DA-039 Jouet de bois 69,4. Recommandation de S6.6 : DB-007 ; plus sûr DB-002 ; plus rare DB-003 ;
+  - écartés : les doublons d'un style mieux noté (DA-041, DA-036, DA-043, DA-035) et les styles sous l'étalon ; DB-010 Feutrine (81,6), jumeau de DB-008, ajouté en neuvième pour élargir le choix, comme S6.6 le proposait ;
+  - constats de S6.6 : les clans se distinguent aussi par la coiffe et le socle ; le petit libellé « Nuit 1/2 » est sous 4,5:1 dans plusieurs styles, à corriger à la production ; le flou de DA-034 ne marche qu'à partir d'Android 12, d'où sa note ; les huit styles tiennent en sprites figés selon PE-04 de S7 ;
+  - page de choix publiée pour l'utilisateur (page privée, lien dans la conversation) : neuf styles de jour et de nuit, images en grand à la taille de l'écran, planche des pièces, le jeu actuel pour comparer, les vingt styles en planche ; la question de S7 sur la rotation du plateau y est posée aussi.
+- **Décisions** : aucune ; le choix revient à l'utilisateur.
+- **Vérifications** : planche de sélection de S6.6 regardée (huit styles, jour et nuit) ; page de choix testée dans Chromium à 390 et 760 px, en clair et en sombre : aucune erreur, aucun défilement de côté, images en grand chargées (1080 px), texte copié conforme.
+- **Non vérifié sur téléphone** : la lisibilité réelle des styles (hachures de DB-003, nuits) ; elle se verra à la production du style choisi.
+- **Problèmes et dette** : la question de la rotation est restée sans réponse deux fois, la fenêtre de question ayant été fermée par un redémarrage de la session ; elle est reposée sur la page.
+- **Prochaine étape** : le choix de l'utilisateur, puis la production complète du style choisi et son intégration par S1.
+
+---
+
 ## 2026-11-29 · S7 : images rendues à l'avance ou 3D sur le téléphone
 
 - **Auteur** : Claude, session maître
