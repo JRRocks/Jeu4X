@@ -1,0 +1,23 @@
+# Journal de S7 (performances)
+
+> Entrée la plus récente en haut. On ne modifie pas une entrée passée.
+
+## 2026-11-29 · Images rendues à l'avance ou 3D sur le téléphone : comparaison et APK de mesure
+
+- **Auteur** : Claude, session S7
+- **Branche et commit** : `s7-performances` (voir le dernier commit de la branche)
+- **Objectif** : mission 1 (`MISSION.md`) : comparer la matrice d'images rendues, la 3D en temps réel et le mélange.
+- **Réalisé** :
+  - `comparaison-rendu.md` : tableau résumé, détail, recommandation PE-04 (sprites jour et nuit + teinte du moment), idées PE-01 à PE-07.
+  - Outils `outils/perf/` : inventaire des images (PNG, WebP, mémoire), rendus Blender chronométrés (4 angles × 4 moments, 3 éléments), export des 83 modèles (20 754 triangles), écart teinte / vrai rendu, calcul de la matrice.
+  - APK de mesure `fr.jeu4x.banc` (`outils/perf/banc`, projet Gradle à part, clé d'essai publique) : six mesures de 30 s (écran fixe, images en continu, images + teinte, images une par seconde, 3D OpenGL ES en continu, 3D une par seconde), résultats à copier.
+  - Workflow `.github/workflows/perf.yml` (branche `s7-performances` seulement) : compile, essaie à l'émulateur, publie la pré-version `banc-0.<n>`.
+  - Bpy 5.3 installé par `pip` dans un environnement Python 3.13 de la session ; SDK Android 35 dans le scratchpad (méthode de la Library, rejouée sans changement).
+- **Décisions** : aucune (propositions PE- seulement).
+- **Vérifications** :
+  - `assembleRelease` du banc en session : réussi.
+  - CI n° 1 : APK compilé, six mesures à l'émulateur, captures (images et 3D affichent bien le même plateau), pré-version `banc-0.1` publiée. Défaut vu : l'activité relancée par la rotation forcée faisait deux séries de mesures ; corrigé (CI n° 3).
+  - Contrôle `depot-public` avant chaque push : seul signalement, les mots de passe de la clé d'essai publique, voulus (D-17, `app/essai/LISEZMOI.md`).
+- **Non vérifié sur téléphone** : temps d'image réel, consommation, chauffe, mémoire graphique : tout passe par l'APK de mesure.
+- **Problèmes et dette** : les temps de l'émulateur (SwiftShader) n'ont pas de valeur pour un téléphone. Le courant de la batterie n'est pas fourni par tous les téléphones.
+- **Prochaine étape** : recevoir le texte copié depuis le banc et compléter `comparaison-rendu.md` § 2 et le tableau résumé.
