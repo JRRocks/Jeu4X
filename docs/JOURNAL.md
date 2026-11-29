@@ -22,6 +22,24 @@ Gabarit :
 
 ---
 
+## 2026-11-29 · Essai 0.1.48 validé sur le téléphone ; nouveaux styles visuels lancés
+
+- **Auteur** : Claude, session maître
+- **Branche et commit** : `main`, fusion de `s1-environnement` (eb9b4d1), `s2-game-design` (1979124), `s3-ia` (b867f09) et `s4-donnees` (3ce8075) ; `s5-veille` et `s6-direction-artistique` étaient déjà dans `s1-environnement`
+- **Objectif** : noter la séance d'essai de l'utilisateur, faire entrer le travail validé dans `main`, lancer la recherche de nouveaux styles (D-39).
+- **Réalisé** :
+  - séance guidée faite par l'utilisateur : 16 points bons sur 16 (R2 à R17) ; tout est bon, sauf le visuel, qui manque de style et de beauté artistique ;
+  - branches validées fusionnées dans `main`, sans conflit : le code y entre ; le commit de tête porte `[skip ci]`, car le code est celui de l'essai 0.1.48 déjà compilé et vérifié ;
+  - D-39 : document commun `docs/STYLES.md` ; mission 4 de S6 ; nouvelles sessions S6.2 (styles en parallèle) et S6.6 (comparaison), avec leurs missions dans leurs dossiers.
+- **Décisions** : D-39.
+- **Vérifications** : fusions sans conflit ; tests de l'outil de suivi de S4 : 8 tests réussis ; tests Rust déjà rejoués au commit 409ff98 (entrée précédente).
+- **Non vérifié sur téléphone** : rien de nouveau.
+- **Problèmes et dette** : la page « Progrès de l'IA » attend toujours d'être mise en ligne par l'utilisateur (GitHub Pages) ; le vrai jeu attend sa clé de signature.
+- **Contrôle « dépôt public »** : trois signalements, aucun privé. La clé d'essai et son mot de passe « essai-public » sont publics par choix (D-17) : ils ne signent que « Jeu4X essai », jamais le vrai jeu. Les « coordonnées » sont des matrices de simulation du daltonisme. Le cache Python créé par les tests est retiré et ignoré (`.gitignore`).
+- **Prochaine étape** : S6 et S6.2 créent ; S6.6 prépare sa grille ; la session maître présentera la dizaine de styles retenus à l'utilisateur.
+
+---
+
 ## 2026-11-29 · Version complète livrée : essai 0.1.48
 
 - **Auteur** : Claude, session maître

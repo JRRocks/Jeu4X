@@ -9,7 +9,7 @@ Ce fichier ne contient que ce qui est propre à ce projet.
 
 | Fichier | Contenu |
 |---|---|
-| `docs/ORGANISATION.md` | Qui fait quoi : la session maître, les six sessions de travail, leurs branches et leurs dossiers |
+| `docs/ORGANISATION.md` | Qui fait quoi : la session maître, les huit sessions de travail, leurs branches et leurs dossiers |
 | `docs/PLAN.md` | Tâches numérotées, statut, critères, liste « à vérifier sur le téléphone » |
 | `docs/JOURNAL.md` | Journal général, tenu par la session maître, entrée la plus récente en haut |
 | `docs/DECISIONS.md` | Décisions numérotées et datées |
@@ -19,7 +19,7 @@ Ce fichier ne contient que ce qui est propre à ce projet.
 
 ## Organisation en sessions
 
-Une session maître pilote six sessions de travail (détail et règles : `docs/ORGANISATION.md`).
+Une session maître pilote huit sessions de travail (détail et règles : `docs/ORGANISATION.md`).
 
 - L'utilisateur ne parle qu'à la session maître. Une session de travail ne s'adresse jamais à lui : questions, choix à valider, aperçus et résultats partent vers la session maître, qui les lui présente et rapporte ses réponses.
 - Une session de travail ne pousse que sur sa branche et n'écrit que dans son dossier (et dans le code pour la session 1). Elle peut lire les branches des autres (`git fetch origin <branche>`).
@@ -28,7 +28,7 @@ Une session maître pilote six sessions de travail (détail et règles : `docs/O
 
 ## Commandes
 
-Le code est pour l'instant sur la branche `s1-environnement` ; détail dans `docs/environnement/commandes.md`.
+Le code est sur `main` depuis la validation de l'essai 0.1.48 ; S1 le fait évoluer sur `s1-environnement`, et la session maître le fait entrer dans `main` une fois validé. Détail dans `docs/environnement/commandes.md`.
 
 | Dossier | Langage | Contenu |
 |---|---|---|
