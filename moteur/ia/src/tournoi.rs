@@ -102,15 +102,25 @@ pub fn toutes_les_paires(n: usize) -> Vec<(usize, usize)> {
 /// Joue toutes les rencontres sur `fils` fils d'exécution. L'ordre des résultats est
 /// celui des rencontres, quel que soit le nombre de fils : le résultat est reproductible.
 pub fn jouer_tout(profils: &[Profil], liste: &[Rencontre], reglages: Reglages, fils: usize) -> Vec<Issue> {
-    let fils = fils.max(1);
-    let part = liste.len().div_ceil(fils).max(1);
+    // Distribution entrelacée (le fil k prend les rencontres k, k + fils, …) : les parties
+    // lentes, comme celles du niveau difficile, se répartissent sur tous les fils.
+    let fils = fils.max(1).min(liste.len().max(1));
+    let mut sortie: Vec<Option<Issue>> = vec![None; liste.len()];
     std::thread::scope(|s| {
-        let taches: Vec<_> = liste
-            .chunks(part)
-            .map(|morceau| s.spawn(move || morceau.iter().map(|&r| jouer(profils, r, reglages)).collect::<Vec<_>>()))
+        let taches: Vec<_> = (0..fils)
+            .map(|k| {
+                s.spawn(move || {
+                    (k..liste.len()).step_by(fils).map(|i| (i, jouer(profils, liste[i], reglages))).collect::<Vec<_>>()
+                })
+            })
             .collect();
-        taches.into_iter().flat_map(|t| t.join().expect("un fil a échoué")).collect()
-    })
+        for t in taches {
+            for (i, issue) in t.join().expect("un fil a échoué") {
+                sortie[i] = Some(issue);
+            }
+        }
+    });
+    sortie.into_iter().map(|x| x.expect("rencontre jouée")).collect()
 }
 
 /// Bilan d'une paire, vu de `a` : victoires, égalités, défaites.
@@ -139,7 +149,7 @@ mod tests {
     use super::*;
 
     fn deux() -> Vec<Profil> {
-        vec![Profil::hasard("hasard"), Profil::utilite("utilite", crate::criteres::POIDS_ESSAI)]
+        vec![Profil::hasard("hasard"), Profil::utilite("utilite", &crate::criteres::POIDS_ESSAI)]
     }
 
     #[test]

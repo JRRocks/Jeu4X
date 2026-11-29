@@ -3,19 +3,21 @@
 //! ```text
 //! cargo run --release -p ia -- tournoi [--ia a,b,…] [--parties 100] [--graine 1]
 //!                                     [--taille 11] [--fils 4] [--rapport f.md] [--archive f.txt]
+//!                                     [--json f.json]
 //! cargo run --release -p ia -- rejouer <archive>
 //! cargo run --release -p ia -- valider <nom> [--parties 400] [--graine 1] [--inscrire]
-//! cargo run --release -p ia -- galerie
+//! cargo run --release -p ia -- galerie [--json f.json]
 //! cargo run --release -p ia -- evoluer --depart <nom> --contre a,b [--generations 20]
 //!                                     [--enfants 6] [--parties 40] [--graine 7] [--nom x]
-//! cargo run --release -p ia -- chrono [--parties 10]
-//! cargo run --release -p ia -- duree [--ia nom] [--joueurs 2,3,4] [--parties 200] [--rapport f.md]   (temps de réflexion de l'adversaire)
+//! cargo run --release -p ia -- chrono [--parties 10] [--niveau 0|1|2]
+//! cargo run --release -p ia -- duree [--ia nom] [--joueurs 2,3,4] [--parties 200] [--rapport f.md] [--json f.json]   (temps de réflexion de l'adversaire)
 //! ```
 //! Sans `--ia`, le tournoi oppose toute la galerie et toutes les candidates.
 
 use ia::archive;
-use ia::criteres::NOMS;
+use ia::criteres::noms;
 use ia::elo::classer;
+use ia::mesures::json_texte;
 use ia::profil::{lire_liste, Profil, Sorte};
 use ia::tournoi::{bilan, jouer_tout, rencontres, toutes_les_paires};
 use ia::validation::{valider, SEUIL_ANCIENNES, SEUIL_CHAMPION};
@@ -99,9 +101,15 @@ fn decrire(p: &Profil) -> String {
     match &p.sorte {
         Sorte::Hasard => "au hasard".to_string(),
         Sorte::Simple => "adversaire provisoire des règles (S1)".to_string(),
+        Sorte::Niveau { niveau, caractere } => format!(
+            "adversaire de l'application, niveau {} ({}), {}",
+            niveau,
+            ["facile", "normal", "difficile"][(*niveau).min(2) as usize],
+            if *caractere { "avec caractère de clan" } else { "sans caractère" }
+        ),
         Sorte::Perimee { .. } => format!("faite pour les règles {}", p.version_regles),
-        Sorte::Utilite { poids } => {
-            let v: Vec<String> = NOMS.iter().zip(poids).map(|(n, w)| format!("{n} {w}")).collect();
+        Sorte::Utilite { version, poids } => {
+            let v: Vec<String> = noms(*version).unwrap_or(&[]).iter().zip(poids).map(|(n, w)| format!("{n} {w}")).collect();
             format!("utilité : {}", v.join(", "))
         }
     }
@@ -200,6 +208,43 @@ fn tournoi(o: &Options) -> Result<(), String> {
         duree,
         issues.len() as f64 / duree
     );
+    if let Some(f) = o.texte("json") {
+        let service = ia::adversaire::ia_en_service().nom;
+        let ias: Vec<String> = ordre
+            .iter()
+            .map(|&a| {
+                let gagnes: u32 = demi[a].iter().sum();
+                let joues: u32 = (0..n).filter(|&b| b != a).map(|b| demi[a][b] + demi[b][a]).sum();
+                format!(
+                    "{{\"nom\":{},\"elo\":{:.0},\"points_pct\":{:.1},\"parties\":{},\"description\":{},\"en_service\":{}}}",
+                    json_texte(&profils[a].nom),
+                    elo[a],
+                    100.0 * gagnes as f64 / joues.max(1) as f64,
+                    joues / 2,
+                    json_texte(&decrire(&profils[a])),
+                    profils[a].nom == service
+                )
+            })
+            .collect();
+        let mut faf = Vec::new();
+        for a in 0..n {
+            for b in a + 1..n {
+                let (v, e, d) = bilan(&issues, a, b);
+                faf.push(format!(
+                    "{{\"a\":{},\"b\":{},\"victoires\":{v},\"egalites\":{e},\"defaites\":{d}}}",
+                    json_texte(&profils[a].nom),
+                    json_texte(&profils[b].nom)
+                ));
+            }
+        }
+        let j = format!(
+            "{{\"format\":1,\"type\":\"tournoi\",\"regles\":{VERSION_REGLES},\"graine\":{graine},\"parties_par_paire\":{parties},\"plateau\":{},\"ia\":[{}],\"face_a_face\":[{}]}}\n",
+            r.taille,
+            ias.join(","),
+            faf.join(",")
+        );
+        std::fs::write(f, j).map_err(|e| format!("{f} : {e}"))?;
+    }
     if let Some(f) = o.texte("archive") {
         std::fs::write(f, archive::ecrire(&profils, &issues)).map_err(|e| format!("{f} : {e}"))?;
         s += &format!("\nToutes les parties sont rejouables : `cargo run --release -p ia -- rejouer {f}`.\n");
@@ -268,7 +313,25 @@ fn valider_cmd(o: &Options) -> Result<bool, String> {
 
 fn galerie_cmd(o: &Options) -> Result<(), String> {
     let (g, c) = galerie_et_candidates(o)?;
-    let service = g.iter().rev().find(|p| p.a_jour()).map(|p| p.nom.clone());
+    let service = Some(ia::adversaire::ia_en_service().nom);
+    if let Some(f) = o.texte("json") {
+        let l: Vec<String> = g
+            .iter()
+            .enumerate()
+            .map(|(rang, p)| {
+                format!(
+                    "{{\"rang\":{},\"nom\":{},\"regles\":{},\"description\":{},\"en_service\":{}}}",
+                    rang + 1,
+                    json_texte(&p.nom),
+                    p.version_regles,
+                    json_texte(&decrire(p)),
+                    Some(&p.nom) == service.as_ref()
+                )
+            })
+            .collect();
+        let j = format!("{{\"format\":1,\"type\":\"galerie\",\"regles_en_cours\":{VERSION_REGLES},\"versions\":[{}]}}\n", l.join(","));
+        std::fs::write(f, j).map_err(|e| format!("{f} : {e}"))?;
+    }
     println!("Galerie (règles en cours : {VERSION_REGLES}) :");
     for p in &g {
         let marque = if Some(&p.nom) == service.as_ref() { " ← en service" } else if !p.a_jour() { " (autres règles)" } else { "" };
@@ -287,6 +350,8 @@ fn chrono(o: &Options) -> Result<(), String> {
     use ia::adversaire::{jouer_tour, Niveau};
     use regles::partie::Partie;
     let parties = o.nombre("parties", 10)?;
+    let niveau = Niveau::depuis_u8(o.nombre("niveau", 1)? as u8);
+    println!("Niveau : {niveau:?}");
     for nb in 2..=4u8 {
         let r = Reglages::pour(nb);
         let (mut total, mut pire, mut tours, mut fins) = (0f64, 0f64, 0u64, 0u64);
@@ -294,7 +359,7 @@ fn chrono(o: &Options) -> Result<(), String> {
             let mut p = Partie::nouvelle(r, g);
             while !p.est_finie() {
                 let debut = Instant::now();
-                let actions = jouer_tour(&p, Niveau::Normal);
+                let actions = jouer_tour(&p, niveau);
                 let t = debut.elapsed().as_secs_f64();
                 total += t;
                 pire = pire.max(t);
@@ -365,13 +430,24 @@ fn duree(o: &Options) -> Result<(), String> {
         decrire(&profil),
         profil.nom
     );
+    let mut json_formats = Vec::new();
     for nb in formats {
         if !(2..=4).contains(&nb) {
             return Err("2 à 4 joueurs".into());
         }
         let b = ia::mesures::jouer_tout(&profil, nb, parties, graine, nf);
         s += &ia::mesures::rapport(nb, &b);
+        json_formats.push(ia::mesures::json(nb, &b));
         s += "\n";
+    }
+    if let Some(f) = o.texte("json") {
+        let j = format!(
+            "{{\"format\":1,\"type\":\"equilibre\",\"regles\":{VERSION_REGLES},\"ia\":{},\"description\":{},\"graine\":{graine},\"formats\":[{}]}}\n",
+            json_texte(&profil.nom),
+            json_texte(&decrire(&profil)),
+            json_formats.join(",")
+        );
+        std::fs::write(f, j).map_err(|e| format!("{f} : {e}"))?;
     }
     match o.texte("rapport") {
         Some(f) => std::fs::write(f, &s).map_err(|e| format!("{f} : {e}"))?,

@@ -2,6 +2,46 @@
 
 > Entrée la plus récente en haut. Gabarit de `docs/JOURNAL.md`.
 
+## 2026-11-29 · Niveau difficile plus rapide, équilibre V1 de S2 confirmé
+
+- **Auteur** : Claude, session S3
+- **Branche et commit** : `s3-ia`, après fusion de `s1-environnement` (f3c3b0a)
+- **Réalisé** :
+  - Le niveau difficile a un budget de 2 500 états notés par tour, sans horloge, pour tenir dans les 200 ms environ demandés par S1 sur téléphone.
+  - Les joueurs de niveau sont refaits une fois par tour dans les tournois, comme dans l'application.
+  - Le tournoi des niveaux est refait, avec son `tournoi.json`.
+  - J'ai confirmé l'équilibre V1 de S2 (d7b7c63) sur une copie : 1 200 parties par format, graine 5. À deux joueurs, 47/52/49/44 % et 4 % de nulles. À 3 joueurs, 5 % de nulles. À 4 joueurs, 4 %. Environ 26 à 27 tours.
+- **Vérifications** :
+  - `cargo test --release -p ia` est vert (27 tests).
+  - Tournoi : 2 100 parties rejouées et conformes. Le difficile gagne 66 parties sur 100 contre le normal.
+  - `chrono` sur PC : difficile 14 à 19 ms par tour en moyenne, 55 ms au pire ; normal 28 ms au pire.
+- **Non vérifié sur téléphone** : le temps réel des niveaux.
+
+## 2026-11-29 · Phase D-38 : trois niveaux, tour préparé, caractère par clan, JSON
+
+- **Auteur** : Claude, session S3
+- **Branche et commit** : `s3-ia`, après fusion de `main` (plan `docs/VERSION-COMPLETE.md`) et de `s1-environnement`
+- **Objectif** : la part IA de la version complète (D-38).
+- **Réalisé** :
+  - Niveaux facile, normal et difficile ; le difficile prépare son tour en entier (IA-005).
+  - Caractère par clan (IA-008), dans `caractere.rs`.
+  - Critères version 4, plusieurs versions de critères pouvant coexister dans la galerie.
+  - Profils `niveau/n` pour faire jouer les niveaux en tournoi.
+  - Sorties JSON des commandes `tournoi`, `duree` et `galerie`, pour S4.
+  - Tournois répartis de façon entrelacée sur les fils.
+  - Notice de l'adversaire : `docs/ia/adversaire.md`.
+- **Décisions** :
+  - Le niveau facile est l'IA en service distraite une décision sur trois, et non l'IA au hasard. Choix le plus fidèle à VE-049 : pas de triche, une vraie IA.
+  - Le difficile essaie en pensée les 6 meilleurs débuts de tour.
+- **Vérifications** :
+  - `cargo test --release -p ia` vert (27 tests).
+  - Tournoi des niveaux : 2 100 parties, toutes rejouées et conformes. Le difficile marque 89 % des points ; il bat le normal 77 parties sur 100 et l'adversaire provisoire de S1 92 sur 100.
+  - Temps sur PC (`chrono`) : difficile 50 à 62 ms par tour en moyenne, 0,6 s au pire à 4 joueurs.
+  - Équilibre (`duree`, 400 parties à 2 et 4 joueurs, IA sans caractère) : 3 % de nulles, environ 25 tours. Les Veilleurs d'Astres gagnent 78 % à deux, les Vents-Errants 33 % : signalé à S2 comme réglage de règles.
+- **Non vérifié sur téléphone** : le temps du niveau difficile (estimé à 2 ou 3 s au pire).
+- **Problèmes et dette** : le caractère de clan ne corrige pas l'écart entre clans de façon stable (il dépend du niveau et varie de ±10 points sur 200 parties).
+- **Prochaine étape** : réglages de S2 à rejouer ; signaler la version à S1 ; IA de la nuit quand S2 aura écrit ses règles.
+
 ## 2026-11-27 · Réglage de durée de S2 intégré, nouvelle IA en service
 
 - **Auteur** : Claude, session S3

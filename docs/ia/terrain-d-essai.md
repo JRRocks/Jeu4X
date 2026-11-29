@@ -68,3 +68,10 @@ combats sans chance, monnaie, arbre, victoire par capitale ou par points, D-23, 
 - En service : `utilite-r3-v1` (onze critères lus sur la vue du joueur). Contre l'adversaire provisoire de S1 (`simple-r3`) : 119-0-81 sur 200 parties ; contre le hasard : 200-0-0. Rapport : `tournois/2026-11-27-regles-3.md`.
 - Temps de réflexion (PC, `terrain chrono`) : 1 à 2 ms par tour en moyenne, 7,5 ms au pire.
 - Évolution courte des poids (IA-003, `terrain evoluer`) : deux essais de 1 et 4 minutes donnent `utilite-r3-v2` et `utilite-r3-v3`. Elles battent mieux `simple-r3` (61,5 % et 66 % des points), mais pas assez `utilite-r3-v1` : 52,7 % et 54 % pour 55 % exigés. Elles sont **refusées** et restent candidates ; la règle IA-004 a joué son rôle.
+
+## Phase D-38 (2026-11-29) : trois niveaux, tour préparé, caractère par clan, JSON
+
+- Niveaux de l'adversaire et appel : `docs/ia/adversaire.md`.
+- Critères version 4 (vivres plafonnées à 40, pression, nombre d'unités) : écrits, mais aucune candidate n'a encore battu `utilite-r3-v3`, qui reste en service. Les profils de critères 3 restent lisibles et jouables.
+- Tournoi des niveaux : `tournois/2026-11-29-niveaux.md` (100 parties par paire, 2 100 parties rejouées et conformes). Elo : difficile 2320, normal 2093, `utilite-r3-v3` 2090, `utilite-r3-v1` 2007, `simple-r3` 1921, facile 1700, hasard 1000.
+- Résultats en JSON pour la page de S4 : `resultats/tournoi.json`, `resultats/galerie.json` (et `terrain duree --json` pour l'équilibre).

@@ -8,7 +8,6 @@
 //! Le résultat n'entre pas tout seul dans la galerie : il devient une candidate, que
 //! `valider` confronte sur d'autres cartes (IA-004).
 
-use crate::criteres::NB_CRITERES;
 use crate::melanger;
 use crate::profil::{Profil, Sorte};
 use crate::tournoi::{bilan, jouer_tout, rencontres};
@@ -38,8 +37,8 @@ pub fn evaluer(profil: &Profil, adversaires: &[Profil], parties: u32, graine: u6
     total / adversaires.len().max(1) as u32
 }
 
-fn muter(poids: &[i32; NB_CRITERES], h: &mut Hasard) -> [i32; NB_CRITERES] {
-    let mut p = *poids;
+fn muter(poids: &[i32], h: &mut Hasard) -> Vec<i32> {
+    let mut p = poids.to_vec();
     // Chaque poids a une chance sur trois de bouger : de −30 % à +30 %, ou de ±1 s'il est petit.
     for w in p.iter_mut() {
         if h.sous(3) == 0 {
@@ -51,9 +50,15 @@ fn muter(poids: &[i32; NB_CRITERES], h: &mut Hasard) -> [i32; NB_CRITERES] {
     p
 }
 
+fn utilite_v(nom: &str, version: u32, poids: &[i32]) -> Profil {
+    let mut p = Profil::utilite(nom, poids);
+    p.sorte = Sorte::Utilite { version, poids: poids.to_vec() };
+    p
+}
+
 /// Fait évoluer `depart` ; rend le meilleur profil et le journal des générations.
 pub fn evoluer(depart: &Profil, adversaires: &[Profil], r: &Reglage, reglages: Reglages, nom: &str) -> (Profil, Vec<String>) {
-    let Sorte::Utilite { poids } = depart.sorte.clone() else {
+    let Sorte::Utilite { version, poids } = depart.sorte.clone() else {
         return (depart.clone(), vec!["seule une IA à utilité peut évoluer".into()]);
     };
     let mut parent = poids;
@@ -61,11 +66,11 @@ pub fn evoluer(depart: &Profil, adversaires: &[Profil], r: &Reglage, reglages: R
     let mut journal = Vec::new();
     for g in 0..r.generations {
         let cartes = melanger(r.graine ^ melanger(1000 + g as u64));
-        let note_parent = evaluer(&Profil::utilite(nom, parent), adversaires, r.parties, cartes, reglages, r.fils);
-        let mut meilleur = (note_parent, parent);
+        let note_parent = evaluer(&utilite_v(nom, version, &parent), adversaires, r.parties, cartes, reglages, r.fils);
+        let mut meilleur = (note_parent, parent.clone());
         for _ in 0..r.enfants {
             let enfant = muter(&parent, &mut h);
-            let note = evaluer(&Profil::utilite(nom, enfant), adversaires, r.parties, cartes, reglages, r.fils);
+            let note = evaluer(&utilite_v(nom, version, &enfant), adversaires, r.parties, cartes, reglages, r.fils);
             if note > meilleur.0 {
                 meilleur = (note, enfant);
             }
@@ -80,7 +85,7 @@ pub fn evoluer(depart: &Profil, adversaires: &[Profil], r: &Reglage, reglages: R
             if change { " (remplacé)" } else { "" }
         ));
     }
-    (Profil::utilite(nom, parent), journal)
+    (utilite_v(nom, version, &parent), journal)
 }
 
 #[cfg(test)]
@@ -92,7 +97,7 @@ mod tests {
     fn une_evolution_courte_est_reproductible() {
         let r = Reglage { generations: 2, enfants: 2, parties: 4, graine: 3, fils: 2 };
         let adv = vec![Profil::hasard("h")];
-        let depart = Profil::utilite("d", POIDS_ESSAI);
+        let depart = Profil::utilite("d", &POIDS_ESSAI);
         let (a, _) = evoluer(&depart, &adv, &r, Reglages::default(), "x");
         let (b, _) = evoluer(&depart, &adv, &r, Reglages::default(), "x");
         assert_eq!(a, b);
