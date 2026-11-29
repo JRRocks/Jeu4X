@@ -93,7 +93,7 @@ def main():
     T = 0.2
     racine = os.path.join(ICI, '..', o.theme, 'sprites')
     for moment in o.moment.split(','):
-        dossier = os.path.join(racine, moment)
+        dossier = os.path.join(racine, moment, '192')
         os.makedirs(dossier, exist_ok=True)
         p = palette(st, moment)
         faits = []

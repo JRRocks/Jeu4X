@@ -14,9 +14,9 @@ Rien ici ne touche `art/sprites/` (D-37, encore dans le jeu) ni le code.
 | Chemin | Contenu |
 |---|---|
 | `style.py` | Le réglage du thème : palette, forme, matière, lumière de jour et de nuit, teinte, calques |
-| `theme.json` | Ce que lit l'application : sprites, fond du plateau, cadrage, couleurs de l'interface (jour et nuit), clans, polices, formes, icônes, contrastes mesurés |
-| `sprites/jour/`, `sprites/nuit/` | Toutes les pièces du jeu, 192 × 240 px, WebP sans perte (PE-04), et `sprites.json` |
-| `icones/` | Les icônes de l'interface (mêmes noms que `art/icones`), 96 px, WebP sans perte, et `icones.json` |
+| `theme.json` | Ce que lit l'application, au format du Voxel de S6.2 (`art/themes/voxel/theme.json`) : police, couleurs jour et nuit (`fond_haut`, `panneau`, `bouton`, `fin_du_tour`…), clans, formes (`rayon_coins`, `biseau`), icônes, plateau (cadrage, flou des bords), contrastes mesurés |
+| `sprites/jour/192/`, `sprites/nuit/192/` | Toutes les pièces du jeu, mêmes noms que le Voxel, 192 × 240 px, WebP sans perte (PE-04), et `sprites.json` |
+| `icones/96/` | Les icônes de l'interface (mêmes noms que `art/icones`), 96 px, WebP sans perte, et `icones.json` |
 | `polices/` | Les polices du thème en TTF (SIL OFL 1.1) |
 | `interface/` | Images de l'interface : veine du bois des panneaux (Jouet de bois), vignette des bords (Miniature dorée) |
 | `planche.png` | Toutes les pièces, de jour puis de nuit |
@@ -36,7 +36,7 @@ Avec le Python où `bpy` est installé (`art/README.md`), depuis `art/themes/out
 ```
 python rendu_theme.py --theme jouet-bois                 # toutes les pièces, jour et nuit (--moment, --seul)
 python icones_theme.py --theme jouet-bois                # les icônes
-python theme.py --theme jouet-bois --polices <node_modules/@fontsource>   # theme.json, polices, images d'interface ; vérifie les contrastes
+python theme.py --theme jouet-bois --polices <node_modules/@fontsource>   # theme.json, polices, images d'interface ; vérifie les contrastes (texte 4,5:1, boutons 3:1)
 python planche.py --theme jouet-bois                     # la planche
 ```
 

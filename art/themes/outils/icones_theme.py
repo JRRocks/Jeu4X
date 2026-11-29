@@ -39,7 +39,7 @@ def main():
     st = mod.STYLE
     p = dict(lib.PAL['jour'])
     p.update(st.get('pal', {}))
-    d = os.path.join(ICI, '..', o.theme, 'icones')
+    d = os.path.join(ICI, '..', o.theme, 'icones', str(o.taille))
     os.makedirs(d, exist_ok=True)
     faits = []
     for nom, fn in ICONES.items():
