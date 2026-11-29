@@ -4,6 +4,20 @@
 
 ---
 
+## 2026-11-29 · Les sons du jeu : 16 bruitages et 3 musiques, faits par nous
+
+- **Auteur** : Claude, session S5
+- **Branche et commit** : `s5-veille` (voir l'historique de la branche)
+- **Objectif** : nouvelle mission (D-38, `docs/VERSION-COMPLETE.md`) : bruitages et boucles de musique originaux, légers, au volume homogène, avec leur liste pour S1.
+- **Réalisé** : `audio/` : 16 bruitages (boutons, refus, unités, villes et villages, construction, croissance, ruine, fin du tour, victoire, défaite) et 3 boucles (accueil, partie, fin), tout synthétisé par `audio/outils/fabrique_sons.py` ; `audio/sons.json` pour l'intégration ; `audio/LICENCES.md` ; `audio/LISEZMOI.md` (consignes d'intégration).
+- **Décisions** (choix faits seul, D-38) : tout synthétisé, aucun fichier CC0, pour n'avoir aucune source à suivre ni de risque d'imitation ; tout en ré pour que bruitages et musique s'accordent ; timbres de bois, cordes pincées et cloches douces, en accord avec le style 3D trapu et chaleureux (D-37) ; OGG Vorbis 44,1 kHz, mono pour les bruitages, stéréo pour la musique ; bruitages à -18 LUFS et musique à -23 LUFS ; un son « refus » en plus de la liste.
+- **Vérifications** : le script tourne en 9 s ; deux fabrications donnent les mêmes fichiers (sommes md5 identiques) ; les 19 fichiers se décodent (ffprobe), durées exactes ; volume et crête mesurés après normalisation (`audio/outils/releve.json`) ; boucles décodées : saut à la couture plus petit que les variations internes ; `sons.json` valide ; contrôle `depot-public`.
+- **Non vérifié** : personne n'a écouté ces sons, ni moi (je ne peux pas entendre) ni l'utilisateur ; le rendu sur un haut-parleur de téléphone ; la boucle sans à-coup dans le lecteur Android.
+- **Problèmes et dette** : la qualité musicale reste celle d'une synthèse simple ; à reprendre après la première écoute de l'utilisateur.
+- **Prochaine étape** : les sons de la nuit (D-32) quand S2 aura écrit ses règles ; corrections si S1 ou l'utilisateur en demandent.
+
+---
+
 ## 2026-11-27 · Première veille : 80 idées, un top 10 et cinq questions de tri
 
 - **Auteur** : Claude, session S5
