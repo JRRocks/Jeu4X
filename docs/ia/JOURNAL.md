@@ -2,6 +2,20 @@
 
 > Entrée la plus récente en haut. Gabarit de `docs/JOURNAL.md`.
 
+## 2026-11-29 · IA requalifiée pour les règles 4 (équilibre V1)
+
+- **Auteur** : Claude, session S3
+- **Branche et commit** : `s3-ia`, après fusion de `s1-environnement` (19e4c2f, règles 4)
+- **Réalisé** :
+  - Galerie des règles 4 : `hasard-r4`, `simple-r4`, puis `utilite-r4-v1` (les poids de `utilite-r3-v3`), admise avec 75 % contre `simple-r4` et 99,8 % contre le hasard, sur 400 parties.
+  - Secours d'`ia_en_service` : après un changement de règles, l'IA reprend la dernière IA à utilité au lieu du hasard, ce qui évite le plantage de la CI de S1 constaté ce matin.
+  - Résultats pour S4 : `equilibre.json`, `tournoi.json` et `galerie.json`.
+  - Rapport d'équilibre : `equilibre/2026-11-29-equilibre-v1.md`.
+- **Vérifications** :
+  - `cargo test --release --workspace` est vert, test des 200 parties automatiques de S1 compris.
+  - Équilibre identique à mon essai sur copie : victoires 47/52/49/44 % à deux, 4 à 5 % de nulles, environ 26 tours.
+  - Tournoi : 1 500 parties rejouées et conformes.
+
 ## 2026-11-29 · Niveau difficile plus rapide, équilibre V1 de S2 confirmé
 
 - **Auteur** : Claude, session S3

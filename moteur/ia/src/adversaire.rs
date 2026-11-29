@@ -51,9 +51,29 @@ impl Niveau {
 /// L'IA en service : la dernière de la galerie faite pour les règles en cours.
 /// La galerie est incluse dans la bibliothèque à la compilation.
 pub fn ia_en_service() -> Profil {
-    lire_liste(include_str!("../galerie.txt"))
-        .ok()
-        .and_then(|g| g.into_iter().rev().find(|p| p.a_jour() && matches!(p.sorte, Sorte::Utilite { .. })))
+    let galerie = lire_liste(include_str!("../galerie.txt")).unwrap_or_default();
+    if let Some(p) = galerie.iter().rev().find(|p| p.a_jour() && matches!(p.sorte, Sorte::Utilite { .. })) {
+        return p.clone();
+    }
+    // Secours quand les règles viennent de changer et qu'aucune IA n'est encore requalifiée :
+    // la dernière IA à utilité, faite pour d'autres règles, vaut mieux que le hasard.
+    galerie
+        .iter()
+        .rev()
+        .filter_map(|p| match &p.sorte {
+            Sorte::Perimee { ligne } => {
+                let mut mots: Vec<&str> = ligne.split_whitespace().collect();
+                let regles = regles::VERSION_REGLES.to_string();
+                if mots.len() > 2 && mots[2].starts_with("utilite/") {
+                    mots[1] = &regles;
+                    Profil::depuis_ligne(&mots.join(" ")).ok()
+                } else {
+                    None
+                }
+            }
+            _ => None,
+        })
+        .next()
         .unwrap_or_else(|| Profil::hasard("hasard-secours"))
 }
 
