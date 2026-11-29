@@ -2,6 +2,22 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-11-29 · Version complète : essai 0.1.46 tout vert, finitions
+
+Claude, session S1.
+
+- CI n° 46 (bb5ac03) verte, et la pré-version `essai-0.1.46` est publiée. Le 403 des Releases a disparu : le réglage du dépôt a sans doute été changé entre-temps.
+- Essai à l'émulateur, tout vert :
+  1. installation ;
+  2. accueil, nouvelle partie, fin du tour, mode sombre ;
+  3. appli fermée puis rouverte et reprise au même tour ;
+  4. partie jouée jusqu'à l'écran de fin, retour à l'accueil sans reprise, partie au carnet ;
+  5. rapport de plantage.
+- APK : 13,2 Mo, sous les 25 Mo.
+- Script de l'émulateur : il écarte les fenêtres « … isn't responding » du système (CI n° 42, Pixel Launcher) et fait défiler l'accueil jusqu'au carnet.
+- Captures de l'émulateur regardées. À la fin, « Rejouer » se coupait lettre par lettre sur le petit écran : les deux boutons se partagent maintenant la largeur, sur une ligne (« Revoir », « Rejouer »).
+- `docs/environnement/a-verifier-telephone.md` : la liste de ce qui reste à vérifier sur le téléphone.
+
 ## 2026-11-29 · Fin de la nuit : IA de nuit de S3, équilibre avec la nuit de S2, règles version 6
 
 Claude, session S1.

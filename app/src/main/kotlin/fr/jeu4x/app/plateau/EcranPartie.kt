@@ -917,9 +917,9 @@ private fun Fin(a: Affichage, vm: PartieViewModel) {
             }
             Text(stringResource(R.string.fin_code, vm.codeCarte), fontSize = 13.sp, color = ui.secondaire)
             Spacer(Modifier.height(10.dp))
-            if (!vm.spectateur) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = vm::revoirDerniere, modifier = Modifier.testTag("fin-revoir")) { Text(stringResource(R.string.fin_revoir)) }
-                OutlinedButton(onClick = vm::recommencerPartie, modifier = Modifier.testTag("fin-rejouer")) { Text(stringResource(R.string.fin_rejouer)) }
+            if (!vm.spectateur) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = vm::revoirDerniere, modifier = Modifier.weight(1f).testTag("fin-revoir")) { Text(stringResource(R.string.fin_revoir), maxLines = 1, softWrap = false) }
+                OutlinedButton(onClick = vm::recommencerPartie, modifier = Modifier.weight(1f).testTag("fin-rejouer")) { Text(stringResource(R.string.fin_rejouer), maxLines = 1, softWrap = false) }
             }
             if (vm.spectateur) Button(onClick = vm::partieSuivante, modifier = Modifier.testTag("partie-suivante")) { Text(stringResource(R.string.spectateur_suivante)) }
             else if (vm.defiEnCours == null) Button(onClick = vm::nouvellePartie) { Text(stringResource(R.string.partie_nouvelle)) }
