@@ -22,6 +22,27 @@ Gabarit :
 
 ---
 
+## 2026-11-29 · Essai 0.1.56 : le jeu en Voxel, cinq thèmes dans les Réglages
+
+- **Auteur** : Claude, session maître
+- **Branche et commit** : `s1-environnement` 42b9a6a ; pré-version `essai-0.1.56`, exécution 56 de la CI
+- **Objectif** : vérifier l'essai de S1 (D-41, D-42) et le présenter à l'utilisateur.
+- **Réalisé** :
+  - Voxel par défaut ; rubrique « Thème » des Réglages avec cinq vignettes (Voxel, Art déco, Faïence, Jouet de bois, Miniature dorée) ; choix appliqué tout de suite et gardé après fermeture ; un seul thème chargé à la fois ; thème de secours « facettes » sorti de l'APK ;
+  - contrastes WCAG testés sur les cinq thèmes, de jour et en mode sombre ; un texte de Miniature dorée à 1,70:1 corrigé par S1 ;
+  - restent à faire par S1, pour coller aux images choisies : le cadrage resserré de Jouet de bois, le flou des bords et la vignette de Miniature dorée, les polices de titre d'Art déco et de Faïence, et les couleurs du thème sur le choix « Vitesse de l'ordinateur », encore mauve.
+- **Décisions** : aucune nouvelle. Les retouches ci-dessus réalisent les styles déjà choisis par l'utilisateur (D-41) : elles ne demandent pas de nouvel aperçu.
+- **Vérifications** :
+  - exécution 56 verte (tests Rust, tests de l'application, émulateur, publication) ; moteur de règles inchangé depuis 0.1.48 ;
+  - APK téléchargé : 21 413 052 octets (25 Mo au plus), SHA-256 identique à la pré-version, même certificat que 0.1.48 (il s'installe par-dessus) ;
+  - résumé de l'émulateur tout vert, rubrique « Thème » comprise ; tour de l'IA difficile 123 ms au pire ;
+  - quinze captures regardées : Voxel de jour, de nuit et en mode sombre, les Réglages, Faïence gardé après relance, et les quatre autres thèmes de jour et de nuit.
+- **Non vérifié sur téléphone** : R19 à R21 (installation par-dessus 0.1.48, choix du thème au doigt, lisibilité des cinq thèmes), et toujours R18 (banc 0.4).
+- **Problèmes et dette** : sans le flou et la vignette, Miniature dorée ressemble encore beaucoup à Jouet de bois.
+- **Prochaine étape** : les retouches de S1 dans un nouvel essai ; les retours de l'utilisateur sur 0.1.56.
+
+---
+
 ## 2026-11-29 · Cinq thèmes fabriqués ; le thème se choisira dans les Réglages
 
 - **Auteur** : Claude, session maître

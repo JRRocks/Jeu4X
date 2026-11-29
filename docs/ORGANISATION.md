@@ -6,7 +6,7 @@ L'utilisateur parle à la session maître, et à elle seule. La session maître 
 
 | N° | Rôle | Branche | Dossier | Préfixe des idées | État |
 |---|---|---|---|---|---|
-| S1 | Environnement de jeu : technologie, plateau de cases adressées, tour par tour, petits graphismes, APK | `s1-environnement` | `docs/environnement/` et le code | `EN-` | intègre Voxel et le choix du thème dans les Réglages (D-41, D-42) |
+| S1 | Environnement de jeu : technologie, plateau de cases adressées, tour par tour, petits graphismes, APK | `s1-environnement` | `docs/environnement/` et le code | `EN-` | essai 0.1.56 livré (Voxel, cinq thèmes) ; termine les réglages propres à chaque thème |
 | S2 | Recherche de game design : arbre d'évolution, clans, styles de jeu | `s2-game-design` | `docs/game-design/` | `GD-` | règles 6 et équilibre avec la nuit livrés, en pause |
 | S3 | IA évolutive : apprentissage par renforcement, algorithmes génétiques, pré-entraînement | `s3-ia` | `docs/ia/` et `moteur/ia/` | `IA-` | IA `utilite-r6-v2` en service, trois niveaux, en pause |
 | S4 | Regroupement des données : serveur, local ou mixte, pour suivre l'évolution de l'IA | `s4-donnees` | `docs/donnees/`, `donnees/`, `outils/tableau-ia/` | `DO-` | carnet des parties et page « Progrès de l'IA » livrés (branche `pages`), en pause |
