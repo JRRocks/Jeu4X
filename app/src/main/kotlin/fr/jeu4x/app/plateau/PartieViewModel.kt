@@ -370,6 +370,9 @@ class PartieViewModel(
     }
     private fun nbHumains() = niveaux.count { it < 0 }
 
+    /** Plusieurs joueurs humains sur ce téléphone : la fin dit qui gagne, pas « victoire » ou « défaite ». */
+    val plusieursHumains get() = nbHumains() > 1
+
     private fun sauver() {
         val p = partie ?: return
         val e = affichage.etat

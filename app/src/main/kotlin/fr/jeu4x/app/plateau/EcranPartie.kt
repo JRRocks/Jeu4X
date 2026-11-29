@@ -797,7 +797,7 @@ private fun Fin(a: Affichage, vm: PartieViewModel) {
             Text(
                 when {
                     e.gagnant < 0 -> stringResource(R.string.fin_nulle)
-                    vm.spectateur -> stringResource(R.string.fin_clan_gagne, nomJoueur(e, e.gagnant))
+                    vm.spectateur || vm.plusieursHumains -> stringResource(R.string.fin_clan_gagne, nomJoueur(e, e.gagnant))
                     e.gagnant == a.humain -> stringResource(R.string.fin_victoire)
                     else -> stringResource(R.string.fin_defaite)
                 },
