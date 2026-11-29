@@ -152,7 +152,28 @@ class CapturesTest {
             compose.waitForIdle()
             kotlin.test.assertTrue(vm.affichage.etat.nuit, "$id : la nuit du jeu n'est pas venue")
             capturer("theme-$id-nuit")
+            // Les écrans clés dans chaque thème (D-45) : ville, arbre, menu en jeu, combat, fin, accueil.
+            val h = vm.affichage.humain
+            vm.affichage.etat.villes.firstOrNull { it.joueur == h && it.capitale }?.case?.let { cap ->
+                vm.toucherCase(cap); if (vm.affichage.villeChoisie != cap) vm.toucherCase(cap)
+                capturer("theme-$id-ville")
+            }
+            vm.ouvrirArbre(true); capturer("theme-$id-arbre"); vm.ouvrirArbre(false)
+            vm.ouvrirMenu(true); capturer("theme-$id-menu"); vm.ouvrirMenu(false)
+            var n = 0
+            while (!vm.affichage.etat.finie && n++ < 60) {
+                val att = vm.affichage.permises.firstOrNull { it.genre == ActionPermise.ATTAQUER }
+                if (att != null) {
+                    vm.toucherCase(att.a); vm.toucherCase(att.b)
+                    if (vm.affichage.attaque != null) { capturer("theme-$id-combat"); vm.annulerAttaque(); break }
+                }
+                vm.jouerAMaPlace()
+            }
+            vm.finirAMaPlace()
+            compose.waitForIdle()
+            if (vm.affichage.etat.finie) capturer("theme-$id-fin")
             vm.retourAccueil()
+            capturer("theme-$id-accueil")
         }
         vm.ouvrirEcran(fr.jeu4x.app.plateau.Ecran.REGLAGES)
         compose.onNodeWithTag("theme-art-deco").performScrollTo().performClick()

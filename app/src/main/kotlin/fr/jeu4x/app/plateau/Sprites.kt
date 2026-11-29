@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.graphicsLayer
 import java.io.IOException
 
 /**
@@ -127,13 +128,18 @@ fun rememberIcones(): Icones {
 /** Une icône de S6 à la taille voulue ; rien si elle manque. */
 @Composable
 fun Icone(nom: String, taille: androidx.compose.ui.unit.Dp, modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier) {
-    val trouvee = rememberIcones().avecOrigine(nom)
+    val icones = rememberIcones()
+    // « Précédent » absent d'un thème (S6) : l'icône « suivant », retournée en miroir.
+    val miroir = nom.endsWith("_precedent") && icones.avecOrigine(nom) == null
+    val trouvee = icones.avecOrigine(if (miroir) nom.replace("_precedent", "_suivant") else nom)
     val img = trouvee?.first
     // Les icônes communes peuvent être teintées d'une couleur du thème ; celles du thème restent telles quelles.
     val teinte = LocalHabillage.current.couleurs(androidx.compose.foundation.isSystemInDarkTheme()).icone
         ?.takeIf { nom.startsWith("icone_") && trouvee?.second == false }
     if (img != null) androidx.compose.foundation.Image(
-        img, contentDescription = null, modifier = modifier.then(androidx.compose.ui.Modifier.size(taille)),
+        img, contentDescription = null,
+        modifier = modifier.then(androidx.compose.ui.Modifier.size(taille))
+            .then(if (miroir) androidx.compose.ui.Modifier.graphicsLayer { scaleX = -1f } else androidx.compose.ui.Modifier),
         colorFilter = teinte?.let { androidx.compose.ui.graphics.ColorFilter.tint(it) },
     )
 }

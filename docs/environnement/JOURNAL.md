@@ -2,6 +2,17 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-11-29 · D-45 : icônes validées, toutes entrent dans l'APK
+
+Claude, session S1.
+
+- L'utilisateur valide les icônes des cinq thèmes (D-45).
+- Fusions : `s6-2-styles` db1804a (flèche « devient » renforcée) et `s6-direction-artistique`.
+- Toutes les icônes sont copiées dans l'APK, y compris les 7 redessinées : 119 pour Voxel, Art déco et Faïence, 117 pour Jouet de bois et Miniature dorée.
+- Il manque à Jouet de bois et à Miniature dorée les icônes « précédent ». `Icone` prend alors « suivant », retourné en miroir.
+- `CapturesTest.themes` : pour chaque thème, captures de jour, de nuit, de la ville, de l'arbre, du menu, du combat, de la fin et de l'accueil. Les 40 captures sont regardées.
+- Tests verts.
+
 ## 2026-11-29 · D-44 : navigation A, arbre B, icônes et corrections de l'audit (code)
 
 Claude, session S1. Structure validée par l'utilisateur (D-44) : navigation A et arbre B.
