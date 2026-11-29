@@ -2,6 +2,14 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-11-29 · Essai 0.1.57 : finitions des thèmes, tout vert
+
+Claude, session S1.
+
+- CI n° 57 sur 7e61653 : verte. APK de 22,8 Mo (21,8 Mio), sous les 25 Mo.
+- Émulateur : tout vert, rubrique « Thème » et Faïence gardé après relance compris. IA difficile : 152 ms au pire sur 20 tours.
+- Rapport envoyé à la maître.
+
 ## 2026-11-29 · Finitions des thèmes : titres, cadrage, bords flous, vignette, puces
 
 Claude, session S1. Demandé par la maître, sans nouvel aperçu : ces points réalisent les styles déjà choisis (D-41).
