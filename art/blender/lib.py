@@ -228,3 +228,27 @@ def rendre(chemin):
     sc = bpy.context.scene
     sc.render.filepath = chemin
     bpy.ops.render.render(write_still=True)
+
+
+def cadrer(cam, remplissage=0.86, carre=True):
+    """Cadre la caméra sur tous les objets visibles (icônes, effets) : même angle, objet centré."""
+    sc = bpy.context.scene
+    bpy.context.view_layer.update()
+    rot = Matrix.Rotation(CAM_ROT[2], 4, 'Z') @ Matrix.Rotation(CAM_ROT[0], 4, 'X')
+    droite = (rot @ Vector((1, 0, 0, 0))).xyz
+    haut = (rot @ Vector((0, 1, 0, 0))).xyz
+    xs, ys = [], []
+    for ob in sc.objects:
+        if ob.type != 'MESH' or ob.is_shadow_catcher:
+            continue
+        for c in ob.bound_box:
+            w = ob.matrix_world @ Vector(c)
+            xs.append(w.dot(droite))
+            ys.append(w.dot(haut))
+    cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
+    larg, haut_ = max(xs) - min(xs), max(ys) - min(ys)
+    sx, sy = sc.render.resolution_x, sc.render.resolution_y
+    cam.data.sensor_fit = 'HORIZONTAL'
+    cam.data.ortho_scale = max(larg, haut_ * sx / sy) / remplissage
+    vue = Vector(cam['vue'])
+    cam.location = droite * cx + haut * cy + vue * 30

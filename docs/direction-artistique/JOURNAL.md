@@ -2,6 +2,14 @@
 
 > Entrée la plus récente en haut. Gabarit de `docs/JOURNAL.md`.
 
+## 2026-11-29 · D-38 : icônes 3D, icône de l'application, effets, guide Pouce 3D
+
+- **Auteur** : Claude, session S6
+- **Réalisé** : 48 icônes 3D en 64 et 128 px (`art/icones/`) : vivres, points, actions, les 19 avancées, remparts, marché, exploitations, emblèmes des quatre clans ; liseré sombre pour qu'elles se lisent de jour et de nuit. Icône de l'application en couches adaptatives (une dalle flottante, tour des Veilleurs, arbres, nuages), monochrome, classique, 512 px ; écran de lancement et décor d'accueil (île 5 × 5 flottante), jour et nuit (`art/application/`). Six effets en bandes de 8 images (`art/effets/192/`). Guide `guide-pouce-3d.md`, maquettes DA-030, DA-031, planche DA-032. Poids ajouté : 1,4 Mo.
+- **Choix faits seul (D-38, pas de question)** : les icônes gardent l'angle du plateau ; l'icône de l'application montre les Veilleurs d'Astres (clan de la palette d'exemple depuis DA-025) sur fond kraft ; les effets se jouent une fois, à 16 images par seconde ; les icônes des boutons de l'accueil sont des propositions. Tous révisables.
+- **Vérifié** : rendus regardés un par un et sur les planches ; maquettes rendues par Playwright. Non vérifié : l'allure sur un vrai téléphone et le rendu de l'icône par les lanceurs (masques ronds, carrés).
+- **Prochaine étape** : intégration par S1 ; les monstres de la nuit dès que S2 écrit leurs règles.
+
 ## 2026-11-28 · Contraste des noms de clan corrigé par S1
 
 - **Auteur** : Claude, session S6

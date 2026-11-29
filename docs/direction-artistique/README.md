@@ -36,6 +36,9 @@ Aperçus à comparer : rien n'est codé dans le jeu (D-11). Détail de chaque pr
 | DA-027 | `DA-027-3d-villes.png` | Style 3D : villes, constructions, exploitations, brouillard, jour et nuit |
 | DA-028 | `DA-028-3d-pouce.png` | Style 3D : écran Pouce, unité choisie, combat, nuit |
 | DA-029 | `DA-029-3d-merveilles-anneaux.png` | Style 3D : les trois merveilles et l'anneau de repérage, jour, nuit, en gris (assemblée par `source/planche29.py`) |
+| DA-030 | `DA-030-guide3d-jeu.png` | Guide « Pouce » en 3D : unité choisie, ville, évolution, nuit (`guide-pouce-3d.md`) |
+| DA-031 | `DA-031-guide3d-autres-ecrans.png` | Guide « Pouce » en 3D : combat, accueil, menu en jeu, fin de partie |
+| DA-032 | `DA-032-icones-effets.png` | Icônes 3D, icône de l'application, lancement, accueil et effets (assemblée par `source/planche32.py`) |
 
 ## Refaire les images
 

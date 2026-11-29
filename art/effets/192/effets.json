@@ -1,0 +1,42 @@
+{
+ "taille": [
+  192,
+  240
+ ],
+ "ancre_px": [
+  96.0,
+  163.20000000000002
+ ],
+ "effets": {
+  "impact": {
+   "fichier": "effet_impact.png",
+   "images": 8,
+   "images_par_seconde": 16
+  },
+  "degats": {
+   "fichier": "effet_degats.png",
+   "images": 8,
+   "images_par_seconde": 16
+  },
+  "detruit": {
+   "fichier": "effet_detruit.png",
+   "images": 8,
+   "images_par_seconde": 16
+  },
+  "capture": {
+   "fichier": "effet_capture.png",
+   "images": 8,
+   "images_par_seconde": 16
+  },
+  "construction": {
+   "fichier": "effet_construction.png",
+   "images": 8,
+   "images_par_seconde": 16
+  },
+  "croissance": {
+   "fichier": "effet_croissance.png",
+   "images": 8,
+   "images_par_seconde": 16
+  }
+ }
+}
