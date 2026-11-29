@@ -4,7 +4,8 @@
     <application android:label="@string/nom" android:theme="@android:style/Theme.Material.NoActionBar"
         android:icon="@android:drawable/ic_menu_compass">
         <activity android:name=".Banc" android:exported="true" android:screenOrientation="portrait"
-            android:keepScreenOn="true">
+            android:keepScreenOn="true"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize|density|uiMode">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

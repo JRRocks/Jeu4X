@@ -1,0 +1,98 @@
+Jeu4X banc 0.1
+Google sdk_gphone64_x86_64, Android 14 (API 34)
+écran 320 × 640 px, densité 1.0, rafraîchissement 60 Hz
+plateau 16 × 16, 59 objets ; triangles du plateau 3D : 49020
+Le chargeur est branché : la consommation ne sera pas mesurée. Débranchez-le si possible.
+== 1. repos : images, écran fixe ==
+images/s 0.0 ; coût d'une image ms : médiane 0.00, 95 % 0.00, max 0.00
+chargement ms : 98
+courant mA : moyenne 900 (9 relevés) ; puissance mW : 4500
+température batterie °C : 25.0 -> 25.0
+mémoire Mo : totale 33, graphique 0, native 21, java 5
+sprites décodés : 7.7 Mo
+== 2. images, en continu ==
+images/s 0.0 ; coût d'une image ms : médiane 0.00, 95 % 0.00, max 0.00
+chargement ms : 77
+courant mA : moyenne 900 (9 relevés) ; puissance mW : 4500
+température batterie °C : 25.0 -> 25.0
+mémoire Mo : totale 43, graphique 0, native 30, java 5
+sprites décodés : 7.7 Mo
+== 3. images + teinte du moment, en continu ==
+images/s 0.0 ; coût d'une image ms : médiane 0.00, 95 % 0.00, max 0.00
+chargement ms : 100
+courant mA : moyenne 900 (9 relevés) ; puissance mW : 4500
+température batterie °C : 25.0 -> 25.0
+mémoire Mo : totale 52, graphique 0, native 39, java 6
+sprites décodés : 7.7 Mo
+== 4. images, une par seconde ==
+images/s 0.0 ; coût d'une image ms : médiane 0.00, 95 % 0.00, max 0.00
+chargement ms : 39
+courant mA : moyenne 900 (9 relevés) ; puissance mW : 4500
+température batterie °C : 25.0 -> 25.0
+mémoire Mo : totale 38, graphique 0, native 26, java 5
+sprites décodés : 7.7 Mo
+== 5. 3D OpenGL ES, en continu ==
+images/s 0.0 ; coût d'une image ms : médiane 0.00, 95 % 0.00, max 0.00
+courant mA : moyenne 900 (9 relevés) ; puissance mW : 4500
+température batterie °C : 25.0 -> 25.0
+mémoire Mo : totale 47, graphique 0, native 32, java 8
+== 6. 3D OpenGL ES, une par seconde ==
+images/s 0.0 ; coût d'une image ms : médiane 0.00, 95 % 0.00, max 0.00
+courant mA : moyenne 900 (9 relevés) ; puissance mW : 4500
+température batterie °C : 25.0 -> 25.0
+mémoire Mo : totale 51, graphique 0, native 25, java 9
+
+FIN
+Jeu4X banc 0.1
+Google sdk_gphone64_x86_64, Android 14 (API 34)
+écran 320 × 640 px, densité 1.0, rafraîchissement 60 Hz
+plateau 16 × 16, 59 objets ; triangles du plateau 3D : 49020
+Le chargeur est branché : la consommation ne sera pas mesurée. Débranchez-le si possible.
+== 1. repos : images, écran fixe ==
+images/s 0.1 ; coût d'une image ms : médiane 0.82, 95 % 0.82, max 0.82
+chargement ms : 64
+courant mA : moyenne 900 (9 relevés) ; puissance mW : 4500
+température batterie °C : 25.0 -> 25.0
+mémoire Mo : totale 38, graphique 0, native 25, java 5
+sprites décodés : 7.7 Mo ; durée système d'une image ms : médiane 27.07, 95 % 392.79
+== 2. images, en continu ==
+images/s 53.1 ; coût d'une image ms : médiane 0.24, 95 % 0.65, max 10.91
+écart entre images ms : médiane 16.7, 95 % 24.3 ; au-delà de 17,5 ms : 149 sur 654
+chargement ms : 69
+courant mA : moyenne 900 (9 relevés) ; puissance mW : 4500
+température batterie °C : 25.0 -> 25.0
+mémoire Mo : totale 47, graphique 0, native 34, java 5
+sprites décodés : 7.7 Mo ; durée système d'une image ms : médiane 29.31, 95 % 52.57
+== 3. images + teinte du moment, en continu ==
+images/s 51.7 ; coût d'une image ms : médiane 0.26, 95 % 0.92, max 7.18
+écart entre images ms : médiane 17.0, 95 % 27.8 ; au-delà de 17,5 ms : 260 sur 639
+chargement ms : 58
+courant mA : moyenne 900 (9 relevés) ; puissance mW : 4500
+température batterie °C : 25.0 -> 25.0
+mémoire Mo : totale 56, graphique 0, native 43, java 6
+sprites décodés : 7.7 Mo ; durée système d'une image ms : médiane 33.59, 95 % 67.00
+== 4. images, une par seconde ==
+images/s 1.1 ; coût d'une image ms : médiane 0.27, 95 % 0.42, max 0.63
+écart entre images ms : médiane 1000.0, 95 % 1000.2 ; au-delà de 17,5 ms : 12 sur 12
+chargement ms : 48
+courant mA : moyenne 900 (9 relevés) ; puissance mW : 4500
+température batterie °C : 25.0 -> 25.0
+mémoire Mo : totale 38, graphique 0, native 26, java 5
+sprites décodés : 7.7 Mo ; durée système d'une image ms : médiane 16.86, 95 % 45.11
+== 5. 3D OpenGL ES, en continu ==
+images/s 37.4 ; coût d'une image ms : médiane 18.04, 95 % 34.07, max 113.60
+écart entre images ms : médiane 22.7, 95 % 50.2 ; au-delà de 17,5 ms : 366 sur 458
+chargement ms : 26
+courant mA : moyenne 900 (9 relevés) ; puissance mW : 4500
+température batterie °C : 25.0 -> 25.0
+mémoire Mo : totale 47, graphique 0, native 32, java 8
+== 6. 3D OpenGL ES, une par seconde ==
+images/s 1.1 ; coût d'une image ms : médiane 18.81, 95 % 34.54, max 75.71
+écart entre images ms : médiane 996.7, 95 % 1008.4 ; au-delà de 17,5 ms : 12 sur 12
+chargement ms : 18
+courant mA : moyenne 900 (9 relevés) ; puissance mW : 4500
+température batterie °C : 25.0 -> 25.0
+mémoire Mo : totale 52, graphique 0, native 25, java 10
+carte graphique : Android Emulator OpenGL ES Translator (Google SwiftShader) / OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1)
+
+FIN

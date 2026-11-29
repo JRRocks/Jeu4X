@@ -36,10 +36,10 @@ class Banc : Activity() {
     override fun onCreate(s: Bundle?) {
         super.onCreate(s)
         cadre = FrameLayout(this)
-        etat = TextView(this).apply { setBackgroundColor(0xCC000000.toInt()); setTextColor(-1); setPadding(20, 60, 20, 20); gravity = Gravity.CENTER }
+        etat = TextView(this).apply { setBackgroundColor(0xCC000000.toInt()); setTextColor(-1); setPadding(20, 70, 20, 16); gravity = Gravity.CENTER }
         accueil(getString(R.string.intro))
         setContentView(cadre)
-        if (intent.getBooleanExtra("auto", false)) {
+        if (s == null && intent.getBooleanExtra("auto", false)) {
             duree = intent.getIntExtra("duree", 30)
             main.postDelayed({ lancer() }, 1000)
         }
@@ -97,7 +97,8 @@ class Banc : Activity() {
         val e = essais[i]
         val m = Mesures(this, e.nom)
         val vue = e.vue(m)
-        cadre.removeAllViews(); cadre.addView(vue); cadre.addView(etat)
+        cadre.removeAllViews(); cadre.addView(vue)
+        cadre.addView(etat, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP))
         // temps d'image vu par le système (vues Android seulement, pas OpenGL)
         val metriques = android.view.Window.OnFrameMetricsAvailableListener { _, f, _ ->
             if (f.getMetric(FrameMetrics.FIRST_DRAW_FRAME) == 0L) totalSysteme.add(f.getMetric(FrameMetrics.TOTAL_DURATION) / 1e6)
