@@ -21,3 +21,8 @@ hasard-r5 5 hasard
 simple-r5 5 simple
 utilite-r5-v1 5 utilite/3 57899 113 -55 4 19 13 -4 185 6 1 138
 utilite-r5-v8 5 utilite/5 73645 103 -59 6 23 15 -8 281 8 2 128 -20 1
+# --- Règles 6 (équilibre avec la nuit, S2 38ba020), 2026-11-29 ---
+hasard-r6 6 hasard
+simple-r6 6 simple
+utilite-r6-v1 6 utilite/3 57899 113 -55 4 19 13 -4 185 6 1 138
+utilite-r6-v2 6 utilite/5 73645 103 -59 6 23 15 -8 281 8 2 128 -20 1
