@@ -172,7 +172,7 @@ fun EcranPartie(affichage: Affichage, vm: PartieViewModel) {
     var bas by remember { mutableFloatStateOf(0f) }
     run {
         Box(Modifier.fillMaxSize().background(if (nuit) Teintes.fondNuit else Teintes.fond)) {
-            Plateau(affichage, vm::toucherCase, haut, bas)
+            Plateau(affichage, vm::toucherCase, haut, bas, vm.preferences.animations)
             Column(Modifier.align(Alignment.TopCenter).fillMaxWidth().onSizeChanged { haut = it.height.toFloat() }) {
                 BarreHaut(affichage, vm)
                 Scores(affichage)
@@ -192,7 +192,7 @@ fun EcranPartie(affichage: Affichage, vm: PartieViewModel) {
  * et l'export de la partie dans un fichier.
  */
 @Composable
-fun EcranRevue(vm: PartieViewModel, surExporter: () -> Unit) {
+fun EcranRevue(vm: PartieViewModel) {
     val etat = vm.revueEtat ?: return
     val fiche = vm.revueFiche ?: return
     val ui = teintesInterface()
@@ -233,7 +233,6 @@ fun EcranRevue(vm: PartieViewModel, surExporter: () -> Unit) {
                 BoutonCarre("⏭", stringResource(R.string.revue_tour_suiv), true, Modifier.weight(1f).testTag("revue-tour")) { vm.revueTour(1) }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                OutlinedButton(onClick = surExporter, modifier = Modifier.weight(1f).height(52.dp)) { Text(stringResource(R.string.revue_exporter)) }
                 Button(onClick = vm::fermerRevue, modifier = Modifier.weight(1f).height(52.dp)) { Text(stringResource(R.string.revue_retour)) }
             }
         }
@@ -789,7 +788,7 @@ private fun Passation(a: Affichage, vm: PartieViewModel) {
 }
 
 @Composable
-private fun Plateau(affichage: Affichage, surToucherCase: (Int) -> Unit, margeHaut: Float = 0f, margeBas: Float = 0f) {
+private fun Plateau(affichage: Affichage, surToucherCase: (Int) -> Unit, margeHaut: Float = 0f, margeBas: Float = 0f, animer: Boolean = true) {
     val etat = affichage.etat
     // Mode sombre du téléphone : jeu de sprites de Nuit (D-33).
     val nuit = isSystemInDarkTheme()
@@ -832,7 +831,7 @@ private fun Plateau(affichage: Affichage, surToucherCase: (Int) -> Unit, margeHa
     LaunchedEffect(etat) {
         val avant = precedent
         precedent = etat
-        if (avant == null || avant.joueur != etat.joueur) return@LaunchedEffect
+        if (!animer || avant == null || avant.joueur != etat.joueur) return@LaunchedEffect
         val ev = evenements(avant, etat)
         if (ev.vide) return@LaunchedEffect
         evenementsVus = ev

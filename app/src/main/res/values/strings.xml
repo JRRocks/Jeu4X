@@ -218,4 +218,23 @@
     <string name="revue_exporter">Exporter</string>
     <string name="revue_retour">Carnet</string>
     <string name="revue_exportee">Partie exportée.</string>
+    <string name="reglages_titre">Réglages</string>
+    <string name="reglages_bruitages">Bruitages</string>
+    <string name="reglages_musique">Musique</string>
+    <string name="reglages_animations">Animations du plateau</string>
+    <string name="reglages_vitesse">Vitesse de l\'ordinateur</string>
+    <string-array name="vitesses">
+        <item>Posée</item>
+        <item>Normale</item>
+        <item>Rapide</item>
+    </string-array>
+    <string name="reglages_apropos">Jeu4X, version %1$s. Jeu original : clans, noms et dessins faits pour ce jeu.</string>
+    <string name="reglages_licences">Police Fredoka (SIL Open Font License). Sons : voir la liste des sources dans le dépôt du jeu.</string>
+    <string name="accueil_reglages">Réglages</string>
+    <string name="accueil_aide">Comment jouer</string>
+    <string name="carnet_abandon">Abandon</string>
+    <string name="carnet_exporter">Exporter le carnet</string>
+    <string name="carnet_importer">Importer</string>
+    <string name="carnet_importees">%1$d parties ajoutées au carnet.</string>
+    <string name="carnet_exporte">Carnet exporté.</string>
 </resources>

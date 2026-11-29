@@ -18,3 +18,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "Jeu4X"
 include(":app")
+include(":donnees")

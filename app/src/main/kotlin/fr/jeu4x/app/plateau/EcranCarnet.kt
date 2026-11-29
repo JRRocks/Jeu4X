@@ -33,13 +33,18 @@ import fr.jeu4x.app.R
 
 /** Carnet des parties finies : la plus récente en haut ; toucher une partie la revoit coup par coup. */
 @Composable
-fun EcranCarnet(fiches: List<FichePartie>, surRevoir: (FichePartie) -> Unit, surRetour: () -> Unit) {
+fun EcranCarnet(fiches: List<FichePartie>, surRevoir: (FichePartie) -> Unit, surRetour: () -> Unit, surExporter: () -> Unit = {}, surImporter: () -> Unit = {}) {
     val cs = MaterialTheme.colorScheme
     val noms = stringArrayResource(R.array.noms_clans)
     Column(Modifier.fillMaxSize().background(cs.background).padding(16.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.carnet_titre), fontSize = 26.sp, fontWeight = FontWeight.SemiBold, color = cs.onBackground, modifier = Modifier.weight(1f))
             OutlinedButton(onClick = surRetour) { Text(stringResource(R.string.menu_accueil)) }
+        }
+        Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = surExporter, enabled = fiches.isNotEmpty(), modifier = Modifier.testTag("carnet-exporter")) { Text(stringResource(R.string.carnet_exporter)) }
+            OutlinedButton(onClick = surImporter, modifier = Modifier.testTag("carnet-importer")) { Text(stringResource(R.string.carnet_importer)) }
         }
         Spacer(Modifier.height(12.dp))
         if (fiches.isEmpty()) Text(stringResource(R.string.carnet_vide), fontSize = 15.sp, color = cs.onBackground)
@@ -48,6 +53,7 @@ fun EcranCarnet(fiches: List<FichePartie>, surRevoir: (FichePartie) -> Unit, sur
                 val s = f.sauvegarde
                 val humain = s.niveaux.indexOfFirst { it < 0 }
                 val resultat = when {
+                    f.gagnant == -2 -> stringResource(R.string.carnet_abandon)
                     f.gagnant < 0 -> stringResource(R.string.fin_nulle)
                     s.niveaux.getOrElse(f.gagnant) { 0 } < 0 && s.niveaux.count { it < 0 } == 1 -> stringResource(R.string.fin_victoire)
                     s.niveaux.count { it < 0 } > 1 -> stringResource(R.string.fin_clan_gagne, noms[s.clans[f.gagnant].ordinal])

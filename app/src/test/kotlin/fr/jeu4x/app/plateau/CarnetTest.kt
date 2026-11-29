@@ -26,7 +26,12 @@ class CarnetTest {
         val f = fiches[0]
         assertEquals(fin.gagnant, f.gagnant)
         assertEquals(fin.tour, f.tours)
-        assertEquals(f, FichePartie.depuisTexte(f.versTexte()))
+        // Export puis import dans un autre carnet : la même partie, sans doublon.
+        val flux = java.io.ByteArrayOutputStream()
+        carnet.exporter(flux)
+        val autre = Carnet(File(dossier.root, "autre"))
+        assertEquals(1, autre.importer(flux.toByteArray().inputStream()))
+        assertEquals(f.sauvegarde.coups, autre.fiches()[0].sauvegarde.coups)
 
         vm.ouvrirCarnet()
         vm.revoir(f)

@@ -81,7 +81,16 @@ class PartieViewModel(
     private val dateDuJour: () -> String = { DefiDuJour.aujourdhui() },
     private val carnet: Carnet = Carnet(null),
     private val horloge: () -> Long = { System.currentTimeMillis() },
+    private val fichierPreferences: FichierPreferences = FichierPreferences(null),
 ) : ViewModel() {
+    var preferences by mutableStateOf(fichierPreferences.lire())
+        private set
+
+    fun changerPreferences(p: Preferences) {
+        preferences = p
+        fichierPreferences.ecrire(p)
+    }
+
     private var partie: Partie? = null
     private var numero = 0
     /** Qui tient chaque place : -1 un joueur humain, sinon le niveau de l'ordinateur. */
@@ -162,6 +171,11 @@ class PartieViewModel(
         revueEtat = null
         ouvrirCarnet()
     }
+
+    fun exporterCarnet(sortie: java.io.OutputStream) = carnet.exporter(sortie)
+
+    /** Relit un export de carnet ; rend le nombre de parties ajoutées. */
+    fun importerCarnet(entree: java.io.InputStream): Int = carnet.importer(entree).also { fiches = carnet.fiches() }
 
     fun effacerFiche(f: FichePartie) {
         carnet.effacer(f.id)
@@ -255,6 +269,7 @@ class PartieViewModel(
 
     /** Menu en jeu : on quitte la partie, qui ne pourra pas être reprise. */
     fun abandonner() {
+        if (!spectateur && !affichage.etat.finie) auCarnet(affichage.etat, abandon = true)
         numero++
         partie?.fermer()
         partie = null
@@ -279,6 +294,7 @@ class PartieViewModel(
         defi = d
         numero++
         nouveauRecord = false
+        if (coups.isEmpty()) debutPartie = horloge()
         val courant = p.etat(0).joueurCourant
         val premierHumain = niv.indexOfFirst { it < 0 }
         // Sans joueur humain (spectateur) : la vue sans brouillard (-1).
@@ -314,18 +330,34 @@ class PartieViewModel(
     }
 
     private var terminee = -1
+    private var debutPartie = 0L
+
+    /** Range la partie au carnet (module `:donnees` de S4) : finie, ou abandonnée. */
+    private fun auCarnet(e: Etat, abandon: Boolean) {
+        val p = partie ?: return
+        if (nbHumains() == 0 || p.coups.isEmpty()) return
+        val t = horloge()
+        val id = (if (defi != null) "defi_" else "p_") + String.format(java.util.Locale.ROOT, "%013d", t)
+        val date = java.time.Instant.ofEpochMilli(t).atZone(java.time.ZoneId.systemDefault()).toLocalDate().toString()
+        val sv = Sauvegarde(p.graine, p.clans, niveaux, p.coups.toList(), runCatching { versionRegles() }.getOrDefault(0), recommencements.toSet(), defi)
+        val fin = when {
+            abandon -> fr.jeu4x.donnees.Fin.ABANDON
+            e.gagnant < 0 -> fr.jeu4x.donnees.Fin.NULLE
+            (e.joueurs.getOrNull(e.gagnant)?.score ?: 0) >= e.seuil -> fr.jeu4x.donnees.Fin.VICTOIRE_POINTS
+            e.nbJoueurs > 2 -> fr.jeu4x.donnees.Fin.DERNIER_DEBOUT
+            else -> fr.jeu4x.donnees.Fin.VICTOIRE_CAPITALE
+        }
+        carnet.ajouter(
+            FichePartie(id, date, sv, if (abandon) -2 else e.gagnant, e.tour, if (defi != null) "defi" else "partie"),
+            e.joueurs.map { it.score }, fin, ((t - debutPartie) / 1000).toInt().coerceAtLeast(0), e.taille, e.limiteTours,
+        )
+    }
 
     /** Une fois par partie finie : au carnet, et record du défi du jour. */
     private fun terminer(e: Etat) {
         if (terminee == numero) return
         terminee = numero
-        partie?.let { p ->
-            val t = horloge()
-            val id = String.format(java.util.Locale.ROOT, "%013d", t)
-            val date = java.time.Instant.ofEpochMilli(t).atZone(java.time.ZoneId.systemDefault()).toLocalDateTime().withNano(0).toString().replace('T', ' ')
-            val sv = Sauvegarde(p.graine, p.clans, niveaux, p.coups.toList(), runCatching { versionRegles() }.getOrDefault(0), recommencements.toSet(), defi)
-            carnet.ajouter(FichePartie(id, date, sv, e.gagnant, e.tour, if (defi != null) "defi" else "partie"))
-        }
+        auCarnet(e, abandon = false)
         val d = defi
         if (d != null && e.gagnant >= 0 && humain(e.gagnant)) {
             nouveauRecord = records.noter(d, e.tour)
@@ -574,7 +606,7 @@ class PartieViewModel(
                     rafraichir(garder = false)
                     affichage = affichage.copy(iaJoue = true)
                     // Une pause seulement quand quelque chose se voit (unité ou ville adverse en vue).
-                    if (affichage.etat.unites != avant.unites || affichage.etat.villes != avant.villes) delay(if (spectateur) 120 else 220)
+                    if (affichage.etat.unites != avant.unites || affichage.etat.villes != avant.villes) delay(if (spectateur) minOf(120L, preferences.pause) else preferences.pause)
                 }
                 sauver()
             }

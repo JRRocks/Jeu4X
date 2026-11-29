@@ -106,7 +106,7 @@ jobs:
           ls -la "$d"
 
       - name: Tests de l'application (Kotlin, Robolectric, pont vers le moteur)
-        run: ./gradlew :app:testDebugUnitTest --stacktrace
+        run: ./gradlew :donnees:test :app:testDebugUnitTest --stacktrace
 
       - name: Compiler l'APK d'essai (Jeu4X essai, clé d'essai publique)
         run: |

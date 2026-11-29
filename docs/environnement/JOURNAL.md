@@ -2,6 +2,23 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-11-29 · Fusions des branches S2, S4, S5, S6 ; carnet sur le module de S4 ; écran Réglages
+
+Claude, session S1.
+
+- Fusionnées dans `s1-environnement`, sans conflit :
+  - `s4-donnees` : module `donnees/`, page `outils/tableau-ia/` ;
+  - `s5-veille` : `audio/` ;
+  - `s6-direction-artistique` : icônes, application, effets ;
+  - `s2-game-design` : textes d'aide et partie guidée.
+- Le carnet passe par le module `:donnees` de S4 (`include(":donnees")`, greffon Kotlin JVM 2.0.21, `implementation(project(":donnees"))`, `:donnees:test` en CI).
+  - Mon format de l'étape précédente est abandonné, à la demande de S4.
+  - Chaque partie finie ou abandonnée y est rangée : graine, joueurs (IA `utilite-r3-v3_n<niveau>`), actions, scores, fin (capitale, points, dernier debout, nulle, abandon), durée.
+  - Le carnet entier s'exporte et s'importe au format `.jeu4x` depuis l'écran Carnet.
+- La revue coup par coup ne change pas : elle rejoue les actions du carnet.
+- Choix non tranché : la cause de la fin se déduit de l'état final. Score au seuil : victoire aux points ; à 3 ou 4 joueurs : dernier debout ; sinon prise de la capitale. Le moteur ne l'expose pas.
+- Écran Réglages : bruitages, musique, animations du plateau, vitesse de l'ordinateur (posée, normale, rapide), à propos et licences. Fichier `reglages.txt`.
+
 ## 2026-11-29 · Bloc 4 : carnet des parties, revoir coup par coup, export
 
 Claude, session S1.

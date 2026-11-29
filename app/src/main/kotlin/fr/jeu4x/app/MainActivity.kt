@@ -25,6 +25,8 @@ import fr.jeu4x.app.plateau.EntreeAccueil
 import fr.jeu4x.app.plateau.Stockage
 import fr.jeu4x.app.plateau.Records
 import fr.jeu4x.app.plateau.Carnet
+import fr.jeu4x.app.plateau.EcranReglages
+import fr.jeu4x.app.plateau.FichierPreferences
 import fr.jeu4x.app.plateau.EcranCarnet
 import fr.jeu4x.app.plateau.EcranRevue
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -57,7 +59,7 @@ class MainActivity : ComponentActivity() {
                     val vm: PartieViewModel = viewModel {
                         PartieViewModel(
                             stockage = Stockage(File(dossier, "partie-en-cours.json")), records = Records(File(dossier, "defis.txt")),
-                            carnet = Carnet(File(dossier, "carnet")),
+                            carnet = Carnet(File(dossier, "carnet")), fichierPreferences = FichierPreferences(File(dossier, "reglages.txt")),
                         )
                     }
                     Jeu(vm)
@@ -92,26 +94,36 @@ fun Jeu(vm: PartieViewModel) {
                 EntreeAccueil(R.string.accueil_defi, "defi", vm::defiDuJour, vm.recordDuJour?.let { R.string.accueil_defi_record to it }),
                 EntreeAccueil(R.string.accueil_spectateur, "spectateur", vm::regarder),
                 EntreeAccueil(R.string.accueil_carnet, "carnet", vm::ouvrirCarnet),
+                EntreeAccueil(R.string.accueil_reglages, "reglages", { vm.ouvrirEcran(Ecran.REGLAGES) }),
             ),
         )
         Ecran.CARNET -> {
             BackHandler { vm.retourAccueil() }
-            EcranCarnet(vm.fiches, vm::revoir, vm::retourAccueil)
+            val contexte = LocalContext.current
+            // Export et import du carnet entier (format .jeu4x de S4), par le sélecteur de documents.
+            val exporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
+                if (uri != null) runCatching {
+                    contexte.contentResolver.openOutputStream(uri)?.use { vm.exporterCarnet(it) }
+                    Toast.makeText(contexte, R.string.carnet_exporte, Toast.LENGTH_SHORT).show()
+                }
+            }
+            val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+                if (uri != null) runCatching {
+                    val n = contexte.contentResolver.openInputStream(uri)?.use { vm.importerCarnet(it) } ?: 0
+                    Toast.makeText(contexte, contexte.getString(R.string.carnet_importees, n), Toast.LENGTH_SHORT).show()
+                }
+            }
+            EcranCarnet(vm.fiches, vm::revoir, vm::retourAccueil, { exporter.launch("jeu4x-carnet.jeu4x") }, { importer.launch(arrayOf("*/*")) })
         }
         Ecran.REVUE -> {
             BackHandler { vm.fermerRevue() }
-            val contexte = LocalContext.current
-            val fiche = vm.revueFiche
-            // Export : l'utilisateur choisit où enregistrer le fichier texte de la partie.
-            val exporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
-                if (uri != null && fiche != null) runCatching {
-                    contexte.contentResolver.openOutputStream(uri)?.use { it.write(fiche.versTexte().toByteArray()) }
-                    Toast.makeText(contexte, R.string.revue_exportee, Toast.LENGTH_SHORT).show()
-                }
-            }
-            EcranRevue(vm) { fiche?.let { exporter.launch("jeu4x-partie-${it.id}.txt") } }
+            EcranRevue(vm)
         }
-        Ecran.AIDE, Ecran.REGLAGES -> androidx.compose.runtime.LaunchedEffect(Unit) { vm.retourAccueil() }
+        Ecran.REGLAGES -> {
+            BackHandler { vm.retourAccueil() }
+            EcranReglages(vm.preferences, vm::changerPreferences, vm::retourAccueil)
+        }
+        Ecran.AIDE -> androidx.compose.runtime.LaunchedEffect(Unit) { vm.retourAccueil() }
         Ecran.REGLAGE -> {
             BackHandler { vm.retourAccueil() }
             EcranNouvellePartie(vm.reglage, vm::choisirReglage, vm::commencer)

@@ -5,8 +5,9 @@ import fr.jeu4x.app.moteur.Partie
 import java.io.File
 
 /**
- * Une partie finie, gardée au carnet : la sauvegarde complète (de quoi la rejouer coup par coup)
- * et son résultat. [gagnant] : -1 pour une nulle. [mode] : « partie » ou « defi ».
+ * Une partie du carnet, telle que l'écran la montre. Le carnet lui-même est le module `:donnees`
+ * de S4 ([fr.jeu4x.donnees.Carnet]) ; ceci n'en est que la lecture pour le jeu.
+ * [gagnant] : -1 pour une nulle, -2 pour un abandon. [mode] : « partie » ou « defi ».
  */
 data class FichePartie(
     val id: String,
@@ -15,51 +16,59 @@ data class FichePartie(
     val gagnant: Int,
     val tours: Int,
     val mode: String,
-) {
-    /** Texte du fichier : celui de la sauvegarde, plus le résultat. Format lisible, à exporter tel quel. */
-    fun versTexte(): String = buildString {
-        appendLine("# Jeu4X : partie du carnet (format ${Sauvegarde.FORMAT})")
-        appendLine("id=$id")
-        appendLine("date=$date")
-        appendLine("mode=$mode")
-        appendLine("gagnant=$gagnant")
-        appendLine("tours=$tours")
-        append(sauvegarde.versTexte())
-    }
+)
 
-    companion object {
-        fun depuisTexte(texte: String): FichePartie? = try {
-            val m = texte.lineSequence().filter { '=' in it && !it.startsWith("#") }.associate { it.substringBefore('=').trim() to it.substringAfter('=').trim() }
-            Sauvegarde.depuisTexte(texte)?.let { s ->
-                FichePartie(m.getValue("id"), m.getValue("date"), s, m.getValue("gagnant").toInt(), m.getValue("tours").toInt(), m["mode"] ?: "partie")
-            }
-        } catch (e: Exception) {
-            null
-        }
-    }
-}
+/** Nom de l'IA au carnet : l'IA en service de S3, avec son niveau (« utilite-r3-v3_n1 »). */
+const val NOM_IA = "utilite-r3-v3"
 
-/** Le carnet : un fichier par partie finie dans un dossier de l'application, les 100 dernières. */
-class Carnet(private val dossier: File?) {
-    fun fiches(): List<FichePartie> = dossier?.listFiles { f -> f.name.endsWith(".txt") }.orEmpty()
-        .mapNotNull { f -> runCatching { FichePartie.depuisTexte(f.readText()) }.getOrNull() }
-        .sortedByDescending { it.id }
+/**
+ * Le carnet des parties : passe par le module `:donnees` de S4 (un fichier par partie,
+ * export et import au format `.jeu4x`, statistiques).
+ */
+class Carnet(dossier: File?) {
+    private val d = dossier?.let { fr.jeu4x.donnees.Carnet(it) }
 
-    fun ajouter(f: FichePartie) {
-        val d = dossier ?: return
+    fun fiches(): List<FichePartie> = runCatching { d?.liste().orEmpty().mapNotNull { versFiche(it) } }.getOrDefault(emptyList())
+
+    /** Range une partie finie (ou abandonnée). [scores] : points de chaque joueur à la fin. */
+    fun ajouter(f: FichePartie, scores: List<Int>, fin: fr.jeu4x.donnees.Fin, dureeSecondes: Int, taille: Int, limiteTours: Int) {
+        val carnet = d ?: return
+        val s = f.sauvegarde
         runCatching {
-            d.mkdirs()
-            File(d, "${f.id}.txt").writeText(f.versTexte())
-            d.listFiles { x -> x.name.endsWith(".txt") }.orEmpty().sortedByDescending { it.name }.drop(MAX).forEach { it.delete() }
+            carnet.enregistrer(
+                fr.jeu4x.donnees.PartieJouee(
+                    id = f.id, jour = f.date.take(10), versionRegles = s.regles, versionCodage = 3,
+                    graine = s.graine, taille = taille, limiteTours = limiteTours,
+                    joueurs = s.clans.indices.map { j ->
+                        val n = s.niveaux[j]
+                        fr.jeu4x.donnees.Joueur(place = j, humain = n < 0, clan = s.clans[j].ordinal, ia = if (n < 0) null else "${NOM_IA}_n$n")
+                    },
+                    actions = s.coups.toIntArray(), gagnant = f.gagnant.takeIf { it >= 0 }, scores = scores, tours = f.tours,
+                    fin = fin, dureeSecondes = dureeSecondes,
+                ),
+            )
         }
     }
 
     fun effacer(id: String) {
-        dossier?.let { File(it, "$id.txt").delete() }
+        d?.effacer(id)
     }
 
-    companion object {
-        const val MAX = 100
+    fun exporter(sortie: java.io.OutputStream) {
+        d?.exporter(sortie)
+    }
+
+    fun importer(entree: java.io.InputStream): Int = d?.importer(entree) ?: 0
+
+    private fun versFiche(p: fr.jeu4x.donnees.PartieJouee): FichePartie? {
+        val clans = p.joueurs.sortedBy { it.place }.map { fr.jeu4x.app.moteur.Clan.entries.getOrNull(it.clan) ?: return null }
+        val niveaux = p.joueurs.sortedBy { it.place }.map { j -> if (j.humain) -1 else j.ia?.substringAfterLast("_n", "1")?.toIntOrNull() ?: 1 }
+        val s = Sauvegarde(p.graine, clans, niveaux, p.actions.toList(), p.versionRegles)
+        val gagnant = when (p.fin) {
+            fr.jeu4x.donnees.Fin.ABANDON -> -2
+            else -> p.gagnant ?: -1
+        }
+        return FichePartie(p.id, p.jour, s, gagnant, p.tours, if (p.id.startsWith("defi")) "defi" else "partie")
     }
 }
 
