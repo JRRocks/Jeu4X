@@ -502,8 +502,9 @@ def theme(p):
 
 
 def fleche(p):
-    barre(-0.4, 0, 0.12, 0, 0.16, SOMBRE, 0.0, 0.12)
-    pointe(0.2, 0, 0, 0.24, SOMBRE, 0.0, 0.12)
+    """Flèche d'or : elle doit se voir à 14 dp sur un panneau sombre comme sur un panneau clair (liseré sombre)."""
+    barre(-0.4, 0, 0.12, 0, 0.2, OR, 0.0, 0.12)
+    pointe(0.2, 0, 0, 0.28, OR, 0.0, 0.12)
 
 
 # ---------- Les 7 redessinées ----------
