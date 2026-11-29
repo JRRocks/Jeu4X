@@ -101,3 +101,5 @@ Valeurs retenues, à appliquer sur les règles 5 :
 | Trésor des Vents-Errants, Guetteur-planeur | 16 ; 6 PV, attaque 2 | inchangés |
 
 Texte d'aide ajusté (`aide_clans_texte`, Vents-Errants).
+
+Confirmation de S3 (graine 9, 1 200 parties par format) : 25,6 / 25,5 / 25,7 tours ; 3 / 2 / 1 % de nulles ; à deux, 50/51/43/50 % ; à quatre, 26/25/23/24 %. Toutes les cibles sont tenues.
