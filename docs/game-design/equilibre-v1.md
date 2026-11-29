@@ -56,3 +56,15 @@ Les trois cibles sont atteintes. À trois et à quatre joueurs, une part égale 
 - Le résultat varie selon la graine : jusqu'à 13 points pour un même clan sur 300 parties. Il faut au moins 1 200 parties pour trancher.
 - Texte d'aide ajusté : `aide/strings_aide.xml`, clans, « les avancées du dernier étage leur coûtent moins cher ».
 - `regles-v1.md` § 7 et § 12 restent la référence des règles, avec ces valeurs en plus (même principe que le § 17).
+
+## 5. Confirmation par S3 (2026-11-29)
+
+S3 a rejoué ces valeurs sur d'autres cartes (graine 5), avec son IA en service sans caractère de clan, sur 1 200 parties par format.
+
+| Joueurs | Durée (médiane) | Nulles | Crocs-Rouges | Murailliers | Veilleurs | Vents-Errants |
+|---|---|---|---|---|---|---|
+| 2 | 26,8 (25) | 4 % | 47 % | 52 % | 49 % | 44 % |
+| 3 | 26,8 | 5 % | 35 % | 34 % | 30 % | 27 % |
+| 4 | 26,3 | 4 % | 28 % | 26 % | 23 % | 20 % |
+
+Les valeurs sont confirmées. À surveiller : les nulles à 3 joueurs, juste à la limite de 5 %, et les Vents-Errants un peu bas à 4 joueurs.
