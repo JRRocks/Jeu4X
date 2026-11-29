@@ -1,0 +1,43 @@
+# Thèmes au choix du joueur (D-41)
+
+Le style du jeu est DB-006 Voxel (S6.2). Le joueur pourra choisir un autre thème ; S6 produit ici les deux qui viennent de sa série :
+
+| Dossier | Thème | D'après |
+|---|---|---|
+| `jouet-bois/` | Jouet de bois : pièces de bois peint et verni sur une table d'atelier | DA-039 |
+| `miniature-doree/` | Miniature dorée : une maquette sur un bureau, à l'heure dorée | DA-034 |
+
+Rien ici ne touche `art/sprites/` (D-37, encore dans le jeu) ni le code.
+
+## Contenu d'un thème
+
+| Chemin | Contenu |
+|---|---|
+| `style.py` | Le réglage du thème : palette, forme, matière, lumière de jour et de nuit, teinte, calques |
+| `theme.json` | Ce que lit l'application : sprites, fond du plateau, cadrage, couleurs de l'interface (jour et nuit), clans, polices, formes, icônes, contrastes mesurés |
+| `sprites/jour/`, `sprites/nuit/` | Toutes les pièces du jeu, 192 × 240 px, WebP sans perte (PE-04), et `sprites.json` |
+| `icones/` | Les icônes de l'interface (mêmes noms que `art/icones`), 96 px, WebP sans perte, et `icones.json` |
+| `polices/` | Les polices du thème en TTF (SIL OFL 1.1) |
+| `interface/` | Images de l'interface : veine du bois des panneaux (Jouet de bois), vignette des bords (Miniature dorée) |
+| `planche.png` | Toutes les pièces, de jour puis de nuit |
+
+## Contrat des sprites
+
+Celui de `art/README.md`, inchangé : image 192 × 240, ancre au centre du dessus de la case à (96 ; 163,2) px, même caméra, même ordre de dessin, mêmes noms que `art/sprites/*/sprites.json`. Ce qui change : la palette, la matière, la lumière, et la taille des pièces sur leur case (Jouet de bois).
+
+- Aube et soir : une teinte posée à l'affichage sur les sprites de jour (PE-04), pas d'autres images.
+- `calque`, `voile_nuit`, `lueur_ville` : comme dans D-37 et D-38, aux couleurs du thème.
+- Miniature dorée seulement : chaque pièce fixe (terrains, nuage, lieux, villes, merveilles, antre) a aussi une copie `<nom>_flou`. Le flou de maquette est figé dans ces images : dans les bandes haute et basse de l'écran (`theme.json`, `plateau.flou_bords`), on dessine la copie floue ; les unités et les monstres restent nets. Aucun effet n'est calculé sur le téléphone : cela marche d'Android 8 à 11.
+
+## Refaire un thème
+
+Avec le Python où `bpy` est installé (`art/README.md`), depuis `art/themes/outils/` :
+
+```
+python rendu_theme.py --theme jouet-bois                 # toutes les pièces, jour et nuit (--moment, --seul)
+python icones_theme.py --theme jouet-bois                # les icônes
+python theme.py --theme jouet-bois --polices <node_modules/@fontsource>   # theme.json, polices, images d'interface ; vérifie les contrastes
+python planche.py --theme jouet-bois                     # la planche
+```
+
+`habillage.py` applique la forme, la matière et la lumière du thème aux modèles de `art/blender` (sans les modifier) ; `finition.py` nettoie, teinte, ajoute le contour des monstres, enregistre en WebP et fabrique les calques et les copies floues.

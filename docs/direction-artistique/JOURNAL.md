@@ -2,6 +2,25 @@
 
 > Entrée la plus récente en haut. Gabarit de `docs/JOURNAL.md`.
 
+## 2026-11-29 · Mission 5 (D-41) : thèmes Jouet de bois et Miniature dorée produits
+
+- **Auteur** : Claude, session S6
+- **Réalisé** : main fusionnée (d2da1d5). Dans `art/themes/jouet-bois/` et `art/themes/miniature-doree/` : les 86 pièces du jeu (mêmes noms que `art/sprites/*/sprites.json`), de jour et de nuit, 192 × 240, WebP sans perte (PE-04), avec leur `sprites.json` ; 55 icônes 96 px dans la matière du thème ; polices TTF (Rubik ; Fraunces) ; `theme.json` pour S1 (fond, cadrage, couleurs jour et nuit, clans, polices, formes, icônes, contrastes) ; une planche de toutes les pièces. Outils communs dans `art/themes/outils/`, mode d'emploi dans `art/themes/README.md`.
+- **Retouches de S6.6** : Jouet de bois a une nuit nettement plus claire (lune plus forte, ciel plus présent), des pièces 20 % plus grosses (unités) et 10 % (lieux) et un cadrage de départ resserré (4,4 cases de large au lieu de 5,6, dans `theme.json`). Miniature dorée a le flou de maquette figé dans les images : 52 copies `_flou` des pièces fixes, à dessiner dans les bandes haute et basse de l'écran, plus une vignette ; rien n'est calculé sur le téléphone. « Nuit 1/2 » (texte secondaire sur le panneau de nuit) est à 8,8:1 et 10,1:1 ; chaque texte du thème est vérifié à 4,5:1 au moins par `theme.py`.
+- **Corrigé en route** : l'eau sortait noire avec le biseau (surface qui recouvrait l'eau) ; plus de biseau sur les cases d'eau.
+- **Choix faits seul** : format de `theme.json` (celui de S6.2 pour Voxel n'existait pas encore) ; icônes refaites dans la matière du thème ; aube et soir laissés à la teinte d'affichage (PE-04).
+- **Vérifié** : les deux planches regardées, jour et nuit ; contrastes calculés. Non vérifié : l'allure dans le jeu et sur un téléphone.
+- **Prochaine étape** : rapport à la session maître, puis intégration par S1.
+
+## 2026-11-29 · Mission 4 (D-39) : dix nouveaux styles, DA-034 à DA-043
+
+- **Auteur** : Claude, session S6
+- **Réalisé** : main fusionnée (3b9af48). Dix styles nettement différents, chacun avec `jour.png` et `nuit.png` (1080 × 2400, interface comprise) et `planche.png`, dans `styles/DA-034/` à `styles/DA-043/` : Miniature dorée, Pâte à modeler, Cubes, Encre et lavis, Gouache, Jouet de bois, Papier découpé, Ligne claire, Pixel, Gravure d'atlas. Fiches dans `styles/catalogue.md`, sources dans `sources.md` (section Mission 4), outils dans `styles/source/` (scène relevée, styles, rendu Blender, retouches, interface HTML).
+- **Comment** : les modèles de D-37 (`art/blender`, non modifiés) rendus en une seule scène par style, avec palette, forme (biseau, cubes, lissage), matière, lumière, trait Freestyle et retouche propres ; interface en HTML par style (police OFL, panneaux, boutons). Nuit par la lumière (lune, feux des villes), un Hurle-marée et son antre ajoutés.
+- **Choix faits seul** : scène témoin relevée case par case sur les captures 0.1.48 (le moteur ne la rejoue pas d'une graine) ; icônes de D-38 gardées telles quelles ; images réduites à 256 couleurs pour le poids du dépôt. Sans consulter la série de S6.2.
+- **Vérifié** : chaque image regardée ; contrastes des boutons calculés (4,6:1 au moins). Non vérifié : l'allure sur un vrai téléphone.
+- **Prochaine étape** : rapport à la session maître, puis attendre la comparaison de S6.6 et le choix de l'utilisateur.
+
 ## 2026-11-29 · Monstres et nuit du jeu (D-38, point 5)
 
 - **Auteur** : Claude, session S6
