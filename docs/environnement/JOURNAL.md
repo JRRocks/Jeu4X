@@ -2,6 +2,14 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-11-29 · Critère « solide » : 200 parties automatiques
+
+Claude, session S1.
+
+- `moteur/android/tests/parties_automatiques.rs` : 200 parties entre IA de S3, de 2 à 4 joueurs, niveaux 0 à 2 mêlés, clans tournants, coups appliqués par numéros comme dans l'appli.
+- Résultat : 200 parties sans erreur, 0 nulle, 18,8 tours en moyenne. Le niveau facile (au hasard tant que S3 n'a pas livré) raccourcit les parties.
+- Le test dure 40 s en release, 9 min en debug : la CI passe donc les tests Rust en `--release`.
+
 ## 2026-11-29 · Bloc 4 : « Comment jouer », partie guidée, confirmation de fin de tour
 
 Claude, session S1.
