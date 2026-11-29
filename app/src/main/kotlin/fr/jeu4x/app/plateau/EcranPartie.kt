@@ -34,6 +34,9 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.Text
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -157,7 +160,7 @@ fun EcranPartie(affichage: Affichage, vm: PartieViewModel) {
     val etat = affichage.etat
     Box(Modifier.fillMaxSize().background(Teintes.creme)) {
         Column(Modifier.fillMaxSize()) {
-            BarreHaut(affichage)
+            BarreHaut(affichage, vm)
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 Plateau(affichage, vm::toucherCase)
             }
@@ -165,20 +168,29 @@ fun EcranPartie(affichage: Affichage, vm: PartieViewModel) {
         }
         if (affichage.arbreOuvert) Arbre(affichage, vm)
         if (etat.finie) Fin(affichage, vm)
+        else if (affichage.passation != null) Passation(affichage, vm)
+        else if (affichage.menuOuvert) MenuEnJeu(affichage, vm)
     }
 }
 
 @Composable
-private fun BarreHaut(a: Affichage) {
+private fun BarreHaut(a: Affichage, vm: PartieViewModel) {
     val e = a.etat
     val nomCourant = nomJoueur(e, e.joueurCourant)
     val ui = teintesInterface()
     Column(Modifier.fillMaxWidth().background(ui.panneau).padding(horizontal = 12.dp, vertical = 6.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(
-                if (e.tour >= 70) stringResource(R.string.partie_tour_limite, e.tour, e.limiteTours) else stringResource(R.string.partie_tour, e.tour),
-                color = ui.texte, fontSize = 15.sp,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    "☰",
+                    color = ui.texte, fontSize = 22.sp,
+                    modifier = Modifier.clickable { vm.ouvrirMenu(true) }.padding(end = 10.dp).testTag("menu"),
+                )
+                Text(
+                    if (e.tour >= 70) stringResource(R.string.partie_tour_limite, e.tour, e.limiteTours) else stringResource(R.string.partie_tour, e.tour),
+                    color = ui.texte, fontSize = 15.sp,
+                )
+            }
             NomPastille(
                 if (e.joueurCourant == a.humain) stringResource(R.string.partie_votre_tour) else stringResource(R.string.partie_tour_de, nomCourant),
                 couleurJoueur(e, e.joueurCourant), ui.texte, 15.sp, FontWeight.Bold,
@@ -292,6 +304,11 @@ private fun PanneauBas(a: Affichage, vm: PartieViewModel) {
         }
         Spacer(Modifier.height(6.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (a.peutAnnuler) {
+                OutlinedButton(onClick = vm::annuler, modifier = Modifier.height(48.dp).testTag("annuler")) {
+                    Text("↶", fontSize = 20.sp)
+                }
+            }
             OutlinedButton(onClick = { vm.ouvrirArbre(true) }, enabled = a.tourHumain, modifier = Modifier.height(48.dp)) {
                 Text(stringResource(R.string.partie_evolution))
             }
@@ -432,6 +449,61 @@ private fun Fin(a: Affichage, vm: PartieViewModel) {
             Text(stringResource(R.string.reglage_carte, a.graine), fontSize = 12.sp, color = Color.Gray)
             Spacer(Modifier.height(12.dp))
             Button(onClick = vm::nouvellePartie) { Text(stringResource(R.string.partie_nouvelle)) }
+            TextButton(onClick = vm::retourAccueil) { Text(stringResource(R.string.menu_accueil)) }
+        }
+    }
+}
+
+/** Fenêtre au milieu de l'écran, sur un voile sombre. */
+@Composable
+private fun Fenetre(contenu: @Composable () -> Unit) {
+    val ui = teintesInterface()
+    Box(Modifier.fillMaxSize().background(Color(0x99000000)).clickable(enabled = false) {}, contentAlignment = Alignment.Center) {
+        Column(
+            Modifier.padding(24.dp).fillMaxWidth().background(ui.panneau, RoundedCornerShape(16.dp)).padding(20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            CompositionLocalProvider(LocalContentColor provides ui.texte) { contenu() }
+        }
+    }
+}
+
+/** Menu en jeu : reprendre, annuler, recommencer son tour, recommencer la partie, abandonner. */
+@Composable
+private fun MenuEnJeu(a: Affichage, vm: PartieViewModel) {
+    var confirmer by remember { mutableStateOf<String?>(null) }
+    Fenetre {
+        val c = confirmer
+        if (c == null) {
+            Text(stringResource(R.string.menu_titre), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Button(onClick = { vm.ouvrirMenu(false) }, modifier = Modifier.fillMaxWidth().testTag("menu-reprendre")) { Text(stringResource(R.string.menu_reprendre)) }
+            OutlinedButton(onClick = vm::annuler, enabled = a.peutAnnuler, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.menu_annuler)) }
+            OutlinedButton(onClick = vm::recommencerTour, enabled = a.peutRecommencer, modifier = Modifier.fillMaxWidth().testTag("menu-recommencer-tour")) {
+                Text(stringResource(R.string.menu_recommencer_tour))
+            }
+            OutlinedButton(onClick = { confirmer = "partie" }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.menu_recommencer_partie)) }
+            OutlinedButton(onClick = vm::retourAccueil, modifier = Modifier.fillMaxWidth().testTag("menu-accueil")) { Text(stringResource(R.string.menu_accueil)) }
+            TextButton(onClick = { confirmer = "abandon" }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.menu_abandonner)) }
+        } else {
+            Text(stringResource(if (c == "partie") R.string.menu_confirmer_recommencer else R.string.menu_confirmer_abandon), fontSize = 15.sp)
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedButton(onClick = { confirmer = null }) { Text(stringResource(R.string.menu_non)) }
+                Button(onClick = { confirmer = null; if (c == "partie") vm.recommencerPartie() else vm.abandonner() }) { Text(stringResource(R.string.menu_oui)) }
+            }
+        }
+    }
+}
+
+/** Plusieurs joueurs sur un téléphone : écran caché qui attend le joueur suivant. */
+@Composable
+private fun Passation(a: Affichage, vm: PartieViewModel) {
+    val j = a.passation ?: return
+    Box(Modifier.fillMaxSize().background(teintesInterface().panneau).clickable(enabled = false) {}, contentAlignment = Alignment.Center) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.padding(24.dp)) {
+            NomPastille(nomJoueur(a.etat, j), couleurJoueur(a.etat, j), teintesInterface().texte, 22.sp, FontWeight.Bold)
+            Text(stringResource(R.string.passation_texte), color = teintesInterface().texte, fontSize = 15.sp)
+            Button(onClick = vm::pret, modifier = Modifier.testTag("pret")) { Text(stringResource(R.string.passation_pret)) }
         }
     }
 }

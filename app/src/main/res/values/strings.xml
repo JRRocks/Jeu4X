@@ -159,4 +159,26 @@
     <string name="crash_copied">Rapport copié</string>
     <string name="crash_subject">Rapport de plantage Jeu4X</string>
     <string name="crash_none">Aucun rapport de plantage.</string>
+    <string name="menu_titre">Menu</string>
+    <string name="menu_reprendre">Reprendre</string>
+    <string name="menu_annuler">Annuler le dernier coup</string>
+    <string name="menu_recommencer_tour">Recommencer mon tour (une fois par partie)</string>
+    <string name="menu_recommencer_partie">Recommencer la partie</string>
+    <string name="menu_accueil">Accueil</string>
+    <string name="menu_abandonner">Abandonner la partie</string>
+    <string name="menu_confirmer_recommencer">Reprendre la même carte depuis le début ? La partie en cours sera perdue.</string>
+    <string name="menu_confirmer_abandon">Abandonner cette partie ? Elle ne pourra pas être reprise.</string>
+    <string name="menu_oui">Oui</string>
+    <string name="menu_non">Non</string>
+    <string name="passation_texte">À vous de jouer. Les autres ne regardent pas ?</string>
+    <string name="passation_pret">Je suis prêt</string>
+    <string name="accueil_continuer">Continuer la partie</string>
+    <string name="accueil_nouvelle">Nouvelle partie</string>
+    <string name="accueil_sous_titre">Clans, villes et savoir, sur une petite carte</string>
+    <string name="reglage_niveau">Niveau de l\'ordinateur</string>
+    <string-array name="niveaux">
+        <item>Facile</item>
+        <item>Normal</item>
+        <item>Difficile</item>
+    </string-array>
 </resources>

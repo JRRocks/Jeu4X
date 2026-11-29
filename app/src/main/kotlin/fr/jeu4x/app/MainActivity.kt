@@ -19,9 +19,15 @@ import fr.jeu4x.app.crash.CrashActivity
 import fr.jeu4x.app.crash.CrashReporter
 import fr.jeu4x.app.moteur.Moteur
 import fr.jeu4x.app.plateau.EcranNouvellePartie
+import fr.jeu4x.app.plateau.EcranMenuPrincipal
+import fr.jeu4x.app.plateau.Ecran
+import fr.jeu4x.app.plateau.EntreeAccueil
+import fr.jeu4x.app.plateau.Stockage
+import androidx.activity.compose.BackHandler
+import androidx.lifecycle.viewmodel.compose.viewModel
+import java.io.File
 import fr.jeu4x.app.plateau.EcranPartie
 import fr.jeu4x.app.plateau.PartieViewModel
-import androidx.lifecycle.viewmodel.compose.viewModel
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -39,9 +45,9 @@ class MainActivity : ComponentActivity() {
         setContent {
             MaterialTheme {
                 if (moteur is EtatMoteur.Ok) {
-                    val vm: PartieViewModel = viewModel()
-                    if (vm.enPartie) EcranPartie(vm.affichage, vm)
-                    else EcranNouvellePartie(vm.reglage, vm::choisirReglage, vm::commencer)
+                    val dossier = filesDir
+                    val vm: PartieViewModel = viewModel { PartieViewModel(stockage = Stockage(File(dossier, "partie-en-cours.json"))) }
+                    Jeu(vm)
                 } else {
                     // Moteur absent ou faux : l'écran de contrôle dit pourquoi, plutôt qu'un plantage.
                     EcranAccueil(EtatAccueil(BuildConfig.VERSION_NAME, moteur))
@@ -59,6 +65,25 @@ class MainActivity : ComponentActivity() {
         else EtatMoteur.Erreur("empreinte différente du PC")
     } catch (e: UnsatisfiedLinkError) {
         EtatMoteur.Erreur("bibliothèque introuvable")
+    }
+}
+
+/** Aiguillage entre les écrans du jeu ; le bouton retour du téléphone remonte d'un écran. */
+@Composable
+fun Jeu(vm: PartieViewModel) {
+    when (vm.ecran) {
+        Ecran.ACCUEIL -> EcranMenuPrincipal(
+            vm.reprisePossible, vm::continuer,
+            listOf(EntreeAccueil(R.string.accueil_nouvelle, "nouvelle-partie", vm::ouvrirReglage)),
+        )
+        Ecran.REGLAGE -> {
+            BackHandler { vm.retourAccueil() }
+            EcranNouvellePartie(vm.reglage, vm::choisirReglage, vm::commencer)
+        }
+        Ecran.PARTIE -> {
+            BackHandler { if (vm.affichage.menuOuvert) vm.ouvrirMenu(false) else vm.ouvrirMenu(true) }
+            EcranPartie(vm.affichage, vm)
+        }
     }
 }
 

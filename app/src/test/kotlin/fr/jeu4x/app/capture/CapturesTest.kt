@@ -41,17 +41,20 @@ class CapturesTest {
     @Test
     fun partie() {
         val vm = PartieViewModel({ 7L }, immediat = true)
-        compose.setContent {
-            MaterialTheme {
-                if (vm.enPartie) EcranPartie(vm.affichage, vm) else EcranNouvellePartie(vm.reglage, vm::choisirReglage, vm::commencer)
-            }
-        }
+        compose.setContent { MaterialTheme { fr.jeu4x.app.Jeu(vm) } }
+        compose.waitForIdle()
+        capturer("menu-principal")
+        vm.ouvrirReglage()
         vm.choisirReglage(Reglage(3, Clan.MURAILLIERS))
         compose.waitForIdle()
         capturer("reglage")
         vm.commencer()
         compose.onNodeWithText("Fin du tour").assertExists()
         capturer("plateau")
+        vm.ouvrirMenu(true)
+        compose.waitForIdle()
+        capturer("menu-en-jeu")
+        vm.ouvrirMenu(false)
         // Une unité choisie : pastilles blanches pour aller.
         val h = vm.affichage.humain
         vm.toucherCase(vm.affichage.etat.unites.first { it.joueur == h && it.type == TypeUnite.LANCIER }.case)

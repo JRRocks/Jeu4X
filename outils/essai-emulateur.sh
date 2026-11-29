@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # Vérifie l'APK d'essai sur un émulateur Android (CI, D-19) :
 #   1. il s'installe et s'ouvre ;
-#   2. l'écran « Nouvelle partie » s'affiche ; « Commencer » lance une partie contre
+#   2. l'accueil s'affiche ; « Nouvelle partie » puis « Commencer » lancent une partie contre
 #      l'ordinateur (plateau lu dans le moteur Rust : « Tour 1 », « Votre tour ») ;
 #      toucher « Fin du tour » fait jouer l'ordinateur, puis rend la main au tour 2 ;
-#   3. un plantage provoqué ouvre l'écran « … s'est arrêté ».
+#   3. l'appli fermée puis rouverte propose « Continuer la partie », qui reprend au même tour ;
+#   4. un plantage provoqué ouvre l'écran « … s'est arrêté ».
 # Usage : outils/essai-emulateur.sh <apk> <dossier de sortie>
 # Sortie : capture-accueil.png (plateau), capture-tour-rouge.png (début du tour 2), capture-nuit.png (mode sombre), capture-plantage.png, resume-emulateur.txt.
 set -uo pipefail
@@ -51,8 +52,12 @@ toucher() { # touche le centre du premier nœud qui porte ce texte
   adb shell input tap $(( (x1 + x2) / 2 )) $(( (y1 + y2) / 2 ))
 }
 
-if ecran_contient "Nouvelle partie" && toucher "Commencer"; then
-  note "OK  écran « Nouvelle partie », « Commencer » touché"
+if ecran_contient "Nouvelle partie"; then
+  adb exec-out screencap -p > "$SORTIE/capture-menu.png"
+  toucher "Nouvelle partie"; sleep 1
+fi
+if ecran_contient "Commencer" && toucher "Commencer"; then
+  note "OK  accueil, « Nouvelle partie » puis « Commencer » touchés"
 else
   note "ÉCHEC écran « Nouvelle partie » ou bouton « Commencer » absent"
   montrer_ecran "nouvelle partie"
@@ -83,6 +88,15 @@ if toucher "Fin du tour"; then
   adb exec-out screencap -p > "$SORTIE/capture-nuit.png"
   adb shell cmd uimode night no >/dev/null 2>&1
   sleep 2
+  # Sortie puis reprise : l'appli fermée net, rouverte, reprend la partie sauvegardée au même tour.
+  tour_sauve=$(( ${tour_avant:-1} + 1 ))
+  adb shell am force-stop "$PAQUET"
+  adb shell am start -W -n "$PAQUET/fr.jeu4x.app.MainActivity" >/dev/null
+  if ecran_contient "Continuer la partie" && toucher "Continuer la partie" && ecran_contient "Votre tour" && ecran_contient "Tour $tour_sauve"; then
+    note "OK  appli fermée puis rouverte : « Continuer la partie » reprend au tour $tour_sauve"
+  else
+    note "ÉCHEC reprise de la partie sauvegardée"; montrer_ecran "reprise"; echec=1
+  fi
 else
   note "ÉCHEC bouton « Fin du tour » introuvable"; echec=1
 fi

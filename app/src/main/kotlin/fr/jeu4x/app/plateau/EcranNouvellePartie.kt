@@ -44,6 +44,11 @@ fun EcranNouvellePartie(reglage: Reglage, surChoix: (Reglage) -> Unit, surCommen
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             for (n in 2..4) Pastille("$n", reglage.nbJoueurs == n, Modifier.testTag("joueurs-$n")) { surChoix(reglage.copy(nbJoueurs = n)) }
         }
+        Text(stringResource(R.string.reglage_niveau), fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        val niveaux = stringArrayResource(R.array.niveaux)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            for (n in 0..2) Pastille(niveaux[n], reglage.niveau == n, Modifier.testTag("niveau-$n")) { surChoix(reglage.copy(niveau = n)) }
+        }
         Text(stringResource(R.string.reglage_clan), fontSize = 16.sp, fontWeight = FontWeight.Bold)
         for (c in Clan.entries) {
             val choisi = reglage.clan == c
@@ -71,7 +76,7 @@ private fun Pastille(texte: String, choisie: Boolean, modifier: Modifier, surTou
     Column(
         modifier.background(if (choisie) Color(0xFF2F6FD0) else Color.White, RoundedCornerShape(24.dp))
             .border(2.dp, Color(0xFF2F6FD0), RoundedCornerShape(24.dp))
-            .clickable(onClick = surToucher).padding(horizontal = 22.dp, vertical = 10.dp),
+            .clickable(onClick = surToucher).padding(horizontal = 16.dp, vertical = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(texte, color = if (choisie) Color.White else Color(0xFF2F6FD0), fontSize = 18.sp, fontWeight = FontWeight.Bold)

@@ -155,16 +155,38 @@ data class Etat(
     }
 }
 
-/** Une partie tenue par le moteur Rust. À fermer par [fermer]. */
-class Partie(val graine: Long, val nbJoueurs: Int = 2, clans: List<Clan> = Clan.entries.take(nbJoueurs)) {
+/**
+ * Une partie tenue par le moteur Rust. À fermer par [fermer].
+ * Elle tient le journal des actions appliquées : graine, clans et journal suffisent à la
+ * rejouer à l'identique (sauvegarde, annulation, carnet).
+ */
+class Partie(val graine: Long, val nbJoueurs: Int = 2, val clans: List<Clan> = Clan.entries.take(nbJoueurs)) {
     private var poignee: Long = Moteur.nouvellePartie(graine, nbJoueurs, clans.map { it.ordinal }.toIntArray())
+    private val journal = ArrayList<Int>()
+
+    /** Numéros des actions appliquées depuis le début, dans l'ordre. */
+    val coups: List<Int> get() = journal
 
     fun etat(joueur: Int): Etat = Etat.depuisBloc(Moteur.etat(vivante(), joueur))
     fun permises(): List<ActionPermise> = ActionPermise.depuisBloc(Moteur.permises(vivante()))
-    fun appliquer(numero: Int): Boolean = Moteur.appliquer(vivante(), numero) == 0
+    fun appliquer(numero: Int): Boolean {
+        val ok = Moteur.appliquer(vivante(), numero) == 0
+        if (ok) journal.add(numero)
+        return ok
+    }
+
+    /** Applique une suite d'actions d'un seul appel ; rend le nombre appliqué (arrêt au premier refus). */
+    fun appliquerSuite(numeros: List<Int>): Int {
+        val k = Moteur.appliquerSuite(vivante(), numeros.toIntArray())
+        journal.addAll(numeros.subList(0, k))
+        return k
+    }
+
     fun annonce(depart: Int, cible: Int): Annonce? =
         Moteur.annonce(vivante(), depart, cible).takeIf { it.size == 4 }?.let { Annonce(it[0], it[1], it[2] != 0, it[3] != 0) }
-    fun tourIa(): IntArray = Moteur.tourIa(vivante())
+
+    /** Tour entier de l'ordinateur pour le joueur courant, au niveau donné (0 facile, 1 normal, 2 difficile). */
+    fun tourIa(niveau: Int = 1): IntArray = Moteur.tourIa(vivante(), niveau)
 
     fun fermer() {
         if (poignee != 0L) {

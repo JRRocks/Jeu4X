@@ -2,6 +2,21 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-11-29 · D-38, bloc 1 : accueil, menu en jeu, sauvegarde, annuler, recommencer
+
+Claude, session S1 (intégrateur de la version complète).
+
+- `main` fusionnée (plan `docs/VERSION-COMPLETE.md`). Demandes envoyées à S2 (aide, partie guidée), S3 (trois niveaux), S4 (format du carnet), S5 (sons), S6 (icônes, icône d'appli, effets).
+- Pont JNI : `tourIa(partie, niveau)` (0 facile, 1 normal, 2 difficile ; le niveau 2 vaut le normal tant que S3 n'a pas livré) et `appliquerSuite(partie, coups)` pour rejouer d'un appel.
+- `Partie` tient le journal des actions. `Sauvegarde` (texte « clé=valeur », format 1) garde graine, clans, niveaux par place (-1 humain), journal, recommencements, défi ; fichier `partie-en-cours.json` écrit après chaque coup humain et chaque tour de l'ordinateur (fichier temporaire puis renommage). Une sauvegarde d'une autre version des règles n'est pas reprise.
+- Annuler : le dernier coup du tour, tant qu'aucun coup du tour n'a révélé de case ni fouillé de ruine (on rejoue le journal moins un coup). Bouton « ↶ » dans le panneau et dans le menu.
+- Recommencer son tour : une fois par partie et par joueur humain.
+- Accueil (« Continuer la partie » si sauvegarde, « Nouvelle partie ») ; réglage avec le niveau de l'ordinateur ; menu en jeu (☰ ou bouton retour) : reprendre, annuler, recommencer mon tour, recommencer la partie (même carte), accueil, abandonner (avec confirmation).
+- Plusieurs joueurs sur un téléphone : passation prévue dans le modèle (écran « Je suis prêt »), réglage à venir au bloc 3.
+- Choix non tranché, pris au plus près des décisions : « annuler » ne traverse pas une découverte (VERSION-COMPLETE : « tant que rien de caché n'est révélé ») ; un combat, sans hasard et annoncé, reste annulable.
+- Essai à l'émulateur : passe maintenant par l'accueil, et vérifie la sortie puis la reprise (appli fermée, rouverte, « Continuer la partie » au même tour).
+- Tests Kotlin verts (nouveau `SauvegardeTest`) ; captures accueil, réglage et menu en jeu regardées.
+
 ## 2026-11-28 · Noms de clan lisibles : texte à l'encre et pastille (pas encore publié)
 
 Claude, session S1.
