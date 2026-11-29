@@ -6,6 +6,7 @@ Thème au choix du joueur, produit par S6.2 : des pièces en céramique émaill�
 |---|---|
 | `sprites/jour/192/`, `sprites/nuit/192/` | 86 sprites chacun, WebP sans perte, 192 × 240, et leur `sprites.json` |
 | `icones/96/` | 55 icônes de l'interface dans la matière du thème, WebP sans perte, mêmes noms qu'`art/icones/`, et `icones.json` |
+| `polices/` | Playfair Display SemiBold et Bold (lues par l'application) ; `petites-capitales/PlayfairDisplaySC-Bold.ttf` à part ; licence OFL dans `OFL.txt` |
 | `theme.json` | Interface : polices, couleurs jour et nuit, formes, éléments, icônes, contrastes |
 | `scripts/faience.py` | Palette, émail et variantes de forme du thème |
 

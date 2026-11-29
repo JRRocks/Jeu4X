@@ -6,6 +6,7 @@ Thème au choix du joueur, produit par S6.2 : une affiche de voyage des années 
 |---|---|
 | `sprites/jour/192/`, `sprites/nuit/192/` | 86 sprites chacun, WebP sans perte, 192 × 240, et leur `sprites.json` |
 | `icones/96/` | 55 icônes de l'interface dans la matière du thème, WebP sans perte, mêmes noms qu'`art/icones/`, et `icones.json` |
+| `polices/` | Josefin Sans SemiBold et Bold (lues par l'application) ; `titres/Limelight-Regular.ttf` à part ; licence OFL dans `OFL.txt` |
 | `theme.json` | Interface : polices, couleurs jour et nuit, formes, éléments, icônes, contrastes |
 | `scripts/formes.py` | Modèles communs aux thèmes lisses (Art déco, Faïence) : mêmes pièces que le jeu |
 | `scripts/art_deco.py` | Palette, matières (dégradé, or) et variantes de forme du thème |
