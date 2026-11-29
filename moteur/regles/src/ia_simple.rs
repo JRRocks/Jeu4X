@@ -37,8 +37,8 @@ pub fn jouer_tour(partie: &Partie) -> Vec<Action> {
 fn choisir(p: &Partie, j: u8, deja_bouge: &[Case]) -> Action {
     let permises = p.actions_permises();
     let vivres = p.vue(j).vivres;
-    // 1. Prendre ou rallier.
-    if let Some(&a) = permises.iter().find(|a| matches!(a, Action::Rallier { .. })) {
+    // 1. Prendre ou rallier, combler un antre (la nuit, règles 5).
+    if let Some(&a) = permises.iter().find(|a| matches!(a, Action::Rallier { .. } | Action::Combler { .. })) {
         return a;
     }
     // 2. Attaquer quand on fait plus de mal qu'on n'en reçoit, sans y laisser l'unité.
@@ -121,6 +121,11 @@ fn buts(p: &Partie, j: u8) -> Vec<Case> {
     let miennes: Vec<Case> = vue.unites.iter().filter(|u| u.joueur == j).map(|u| u.case).collect();
     let mut b: Vec<Case> = vue.villes.iter().filter(|v| v.joueur != Some(j) && !miennes.contains(&v.case)).map(|v| v.case).collect();
     b.extend(vue.unites.iter().filter(|u| u.joueur != j).map(|u| u.case));
+    // La nuit (vide sans nuits) : les monstres visibles, et de jour les antres connus libres.
+    b.extend(vue.monstres.iter().map(|m| m.case));
+    if !vue.nuit {
+        b.extend(vue.antres.iter().copied().filter(|c| !miennes.contains(c)));
+    }
     if b.is_empty() {
         let pl = p.plateau();
         let mut v = [0; 8];

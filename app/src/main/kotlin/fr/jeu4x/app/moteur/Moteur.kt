@@ -18,6 +18,7 @@ object Moteur {
     @JvmStatic external fun autoControle(graine: Long, n: Int): Long
 
     @JvmStatic external fun nouvellePartie(graine: Long, nbJoueurs: Int, clans: IntArray): Long
+    @JvmStatic external fun nouvellePartieNuits(graine: Long, nbJoueurs: Int, clans: IntArray, nuits: Boolean): Long
     @JvmStatic external fun liberer(partie: Long)
     @JvmStatic external fun etat(partie: Long, joueur: Int): IntArray
     @JvmStatic external fun permises(partie: Long): IntArray

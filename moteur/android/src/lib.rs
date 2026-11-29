@@ -5,7 +5,7 @@
 //! une `Box<Partie>`), qu'il libère par `liberer`.
 
 use jni::objects::{JClass, JIntArray};
-use jni::sys::{jint, jintArray, jlong};
+use jni::sys::{jboolean, jint, jintArray, jlong};
 use jni::JNIEnv;
 use regles::partie::{Action, Partie, Reglages};
 
@@ -40,7 +40,7 @@ fn tableau(env: &mut JNIEnv, v: &[i32]) -> jintArray {
 }
 
 /// Nouvelle partie de `nb_joueurs` joueurs (2 à 4), réglages de la V1, clans donnés
-/// dans l'ordre des joueurs (indices de `Clan`).
+/// dans l'ordre des joueurs (indices de `Clan`). Nuits activées (réglage par défaut).
 #[no_mangle]
 pub extern "system" fn Java_fr_jeu4x_app_moteur_Moteur_nouvellePartie(
     env: JNIEnv,
@@ -49,7 +49,25 @@ pub extern "system" fn Java_fr_jeu4x_app_moteur_Moteur_nouvellePartie(
     nb_joueurs: jint,
     clans: JIntArray,
 ) -> jlong {
+    creer_partie(env, graine, nb_joueurs, clans, true)
+}
+
+/// Comme `nouvellePartie`, avec le réglage des nuits (`nuit.md` ; faux pour la partie guidée).
+#[no_mangle]
+pub extern "system" fn Java_fr_jeu4x_app_moteur_Moteur_nouvellePartieNuits(
+    env: JNIEnv,
+    _c: JClass,
+    graine: jlong,
+    nb_joueurs: jint,
+    clans: JIntArray,
+    nuits: jboolean,
+) -> jlong {
+    creer_partie(env, graine, nb_joueurs, clans, nuits != 0)
+}
+
+fn creer_partie(env: JNIEnv, graine: jlong, nb_joueurs: jint, clans: JIntArray, nuits: bool) -> jlong {
     let mut r = Reglages::pour(nb_joueurs.clamp(2, regles::partie::JOUEURS_MAX as i32) as u8);
+    r.nuits = nuits;
     let mut c = [0i32; 4];
     if let Ok(n) = env.get_array_length(&clans) {
         let n = (n as usize).min(4);
@@ -75,8 +93,13 @@ pub extern "system" fn Java_fr_jeu4x_app_moteur_Moteur_liberer(_env: JNIEnv, _c:
 /// par joueur [clan, score, avancées (bits), annoncé, éliminé] ;
 /// par case : terrain (-1 inconnue), visibilité, joueur du territoire (-1), exploitation (-1), ruine (0/1) ;
 /// nombre d'unités, puis [joueur, case, type, pv, pv max, points, a bougé, a attaqué, peut agir] ;
+///   les monstres visibles suivent les unités dans cette liste (comptés dans le nombre), avec
+///   joueur = -2 (camp de la nuit), type = 100 + id du monstre (0 rôdeur de brume, 1 hurle-marée,
+///   2 mange-lueur), points = son mouvement, a bougé = a attaqué = peut agir = 0 ;
 /// nombre de villes, puis [case, joueur (-1), capitale, niveau, revenu, prix de croissance, bâtiments, rayon] ;
-/// par avancée [prix, ouverte] ; par merveille [prise].
+/// par avancée [prix, ouverte] ; par merveille [prise] ;
+/// règles 5, à la fin : [phase (0 jour, 1 nuit), tours avant le prochain changement (0 sans nuits),
+/// nombre d'antres connus], puis la case de chaque antre connu (non comblé).
 #[no_mangle]
 pub extern "system" fn Java_fr_jeu4x_app_moteur_Moteur_etat(mut env: JNIEnv, _c: JClass, h: jlong, joueur: jint) -> jintArray {
     let p = partie(h);
@@ -122,7 +145,7 @@ pub extern "system" fn Java_fr_jeu4x_app_moteur_Moteur_etat(mut env: JNIEnv, _c:
         ruines[c as usize] = 1;
     }
     v.extend(ruines);
-    v.push(vue.unites.len() as i32);
+    v.push((vue.unites.len() + vue.monstres.len()) as i32);
     for u in &vue.unites {
         v.extend([
             u.joueur as i32,
@@ -136,10 +159,15 @@ pub extern "system" fn Java_fr_jeu4x_app_moteur_Moteur_etat(mut env: JNIEnv, _c:
             u.peut_agir as i32,
         ]);
     }
+    for m in &vue.monstres {
+        v.extend([-2, m.case as i32, 100 + m.type_monstre as i32, m.pv, m.pv_max(), m.type_monstre.fiche().mouvement as i32, 0, 0, 0]);
+    }
     v.push(vue.villes.len() as i32);
     for vi in &vue.villes {
         let i = p.villes().iter().position(|w| w.case == vi.case).unwrap_or(0);
-        let mienne = vi.joueur == Some(j);
+        // Propriétaire réel, pas celui de la mémoire du joueur (vue.villes) : une ville vue
+        // autrefois peut être redevenue un village neutre (élimination à 3 ou 4 joueurs).
+        let mienne = p.villes().get(i).is_some_and(|w| w.joueur == Some(j));
         v.extend([
             vi.case as i32,
             vi.joueur.map_or(-1, |x| x as i32),
@@ -157,6 +185,8 @@ pub extern "system" fn Java_fr_jeu4x_app_moteur_Moteur_etat(mut env: JNIEnv, _c:
     for k in 0..3 {
         v.push(p.merveille_prise(k) as i32);
     }
+    v.extend([vue.nuit as i32, vue.tours_avant_changement as i32, vue.antres.len() as i32]);
+    v.extend(vue.antres.iter().map(|&c| c as i32));
     tableau(&mut env, &v)
 }
 
@@ -176,7 +206,7 @@ pub extern "system" fn Java_fr_jeu4x_app_moteur_Moteur_permises(mut env: JNIEnv,
 /// Genre et paramètres d'une action : 0 fin du tour, 1 déplacer (départ, arrivée),
 /// 2 attaquer (départ, cible), 3 lunette (départ, cible), 4 rallier (case), 5 renvoyer (case),
 /// 6 produire (ville, type), 7 agrandir (ville, 0 a / 1 b), 8 exploiter (case),
-/// 9 bâtir (ville, bâtiment), 10 rechercher (avancée).
+/// 9 bâtir (ville, bâtiment), 10 rechercher (avancée), 11 combler un antre (case).
 fn decrire(a: Action) -> [i32; 3] {
     match a {
         Action::FinDuTour => [0, 0, 0],
@@ -190,6 +220,7 @@ fn decrire(a: Action) -> [i32; 3] {
         Action::Exploiter { case } => [8, case as i32, 0],
         Action::Batir { ville, batiment } => [9, ville as i32, batiment as i32],
         Action::Rechercher { avancee } => [10, avancee as i32, 0],
+        Action::Combler { case } => [11, case as i32, 0],
     }
 }
 

@@ -156,6 +156,7 @@ private val CODE_CLAN = listOf("crocs", "mur", "veil", "vents")
 private val CODE_UNITE = listOf("eclaireur", "lancier", "archer", "cavalier", "catapulte", "coureur", "pavois", "astronome", "planeur")
 private val CODE_TERRAIN = listOf("P", "F", "C", "M", "E")
 private val CODE_EXPLOITATION = listOf("cueillette", "champ", "carriere")
+private val CODE_MONSTRE = listOf("mist_prowler", "tide_howler", "glow_eater")
 
 
 /** Couleurs des barres et panneaux (guide de S6, § 2, « Interface »), selon le mode du téléphone (D-33). */
@@ -175,8 +176,18 @@ fun EcranPartie(affichage: Affichage, vm: PartieViewModel) {
     // Disposition « Pouce » (D-27, guide de S6 § 10) : le plateau occupe tout l'écran, l'interface flotte.
     var haut by remember { mutableFloatStateOf(0f) }
     var bas by remember { mutableFloatStateOf(0f) }
+    // La nuit du jeu (D-32, guide S6 § 7) assombrit la table en 0,5 s : #4A4A5E (Jour franc), #05070D (Nuit).
+    val table by androidx.compose.animation.animateColorAsState(
+        when {
+            etat.nuit && nuit -> Color(0xFF05070D)
+            etat.nuit -> Color(0xFF4A4A5E)
+            nuit -> Teintes.fondNuit
+            else -> Teintes.fond
+        },
+        animationSpec = tween(500), label = "table",
+    )
     run {
-        Box(Modifier.fillMaxSize().background(if (nuit) Teintes.fondNuit else Teintes.fond)) {
+        Box(Modifier.fillMaxSize().background(table)) {
             Plateau(affichage, vm::toucherCase, haut, bas, vm.preferences.animations)
             Column(Modifier.align(Alignment.TopCenter).fillMaxWidth().onSizeChanged { haut = it.height.toFloat() }) {
                 BarreHaut(affichage, vm)
@@ -187,6 +198,7 @@ fun EcranPartie(affichage: Affichage, vm: PartieViewModel) {
                 PanneauBas(affichage, vm, Modifier.onSizeChanged { if (bas == 0f || affichage.choisie == null) bas = it.height.toFloat() })
             }
             BandeauTour(affichage, Modifier.align(Alignment.TopCenter).padding(top = 124.dp))
+            AnnonceNuit(affichage, Modifier.align(Alignment.Center))
             if (affichage.arbreOuvert) Arbre(affichage, vm)
             if (etat.finie) Fin(affichage, vm)
             else if (affichage.passation != null) Passation(affichage, vm)
@@ -217,7 +229,13 @@ fun EcranRevue(vm: PartieViewModel) {
     var haut by remember { mutableFloatStateOf(0f) }
     var bas by remember { mutableFloatStateOf(0f) }
     val a = Affichage(etat, numeroPartie = fiche.id.hashCode(), humain = -1)
-    Box(Modifier.fillMaxSize().background(if (nuit) Teintes.fondNuit else Teintes.fond)) {
+    val table = when {
+        etat.nuit && nuit -> Color(0xFF05070D)
+        etat.nuit -> Color(0xFF4A4A5E)
+        nuit -> Teintes.fondNuit
+        else -> Teintes.fond
+    }
+    Box(Modifier.fillMaxSize().background(table)) {
         Plateau(a, {}, haut, bas)
         Column(Modifier.align(Alignment.TopCenter).fillMaxWidth().onSizeChanged { haut = it.height.toFloat() }) {
             val forme = RoundedCornerShape(20.dp)
@@ -280,6 +298,39 @@ private fun BulleGuide(n: Int, a: Affichage, vm: PartieViewModel) {
     }
 }
 
+/** Annonces de la nuit (guide S6 § 7) : « Le soir tombe » un tour avant, « L'aube se lève » au premier tour de jour. */
+@Composable
+private fun AnnonceNuit(a: Affichage, modifier: Modifier) {
+    val e = a.etat
+    // Soir : dernier tour de jour avant la nuit. Aube : premier tour de jour après une nuit.
+    val genre = when {
+        e.toursAvantChangement == 0 || e.finie -> null
+        !e.nuit && e.toursAvantChangement == 1 -> "soir"
+        !e.nuit && e.toursAvantChangement == 6 && e.tour > 6 -> "aube"
+        else -> null
+    }
+    var visible by remember { mutableStateOf(false) }
+    LaunchedEffect(a.numeroPartie, e.tour, genre) {
+        if (genre == null || !a.tourHumain) return@LaunchedEffect
+        visible = true
+        kotlinx.coroutines.delay(2500)
+        visible = false
+    }
+    androidx.compose.animation.AnimatedVisibility(visible = visible && genre != null, modifier = modifier, enter = androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.fadeOut()) {
+        val ui = teintesInterface()
+        Column(
+            Modifier.padding(32.dp).shadow(10.dp, RoundedCornerShape(24.dp)).background(ui.panneau, RoundedCornerShape(24.dp))
+                .clickable { visible = false }.padding(24.dp).testTag("annonce-nuit"),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Icone(if (genre == "soir") "icone_soir" else "icone_aube", 96.dp)
+            Text(stringResource(if (genre == "soir") R.string.nuit_soir_titre else R.string.nuit_aube_titre), fontSize = 22.sp, fontWeight = FontWeight.SemiBold, color = ui.texte)
+            Text(stringResource(if (genre == "soir") R.string.nuit_soir_texte else R.string.nuit_aube_texte), fontSize = 15.sp, color = ui.texte, textAlign = TextAlign.Center)
+        }
+    }
+}
+
 /** Changement de tour : un bandeau « Tour 7 · Votre tour » qui apparaît puis s'efface. */
 @Composable
 private fun BandeauTour(a: Affichage, modifier: Modifier) {
@@ -329,8 +380,15 @@ private fun BarreHaut(a: Affichage, vm: PartieViewModel) {
             contentAlignment = Alignment.Center,
         ) { e.joueurs.getOrNull(e.joueurCourant)?.clan?.let { Icone("clan_" + CODE_CLAN[it.ordinal], 28.dp) } }
         Spacer(Modifier.width(10.dp))
+        if (e.nuit) {
+            Spacer(Modifier.width(6.dp))
+            Icone("icone_soir", 26.dp)
+        }
         Column {
-            Text(stringResource(R.string.pouce_tour), fontSize = 11.sp, color = ui.secondaire, lineHeight = 12.sp)
+            Text(
+                if (e.nuit) stringResource(R.string.nuit_barre, 3 - e.toursAvantChangement.coerceIn(1, 2)) else stringResource(R.string.pouce_tour),
+                fontSize = 11.sp, color = ui.secondaire, lineHeight = 12.sp,
+            )
             Text(
                 if (e.tour >= 70) "${e.tour}/${e.limiteTours}" else "${e.tour}",
                 fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = ui.texte, lineHeight = 22.sp,
@@ -477,15 +535,24 @@ private fun PanneauCombat(a: Affichage, moi: Unite, cible: Int, an: Annonce, vm:
     val ui = teintesInterface()
     val noms = stringArrayResource(R.array.noms_unites)
     val adverse = e.uniteSur(cible)
+    val monstre = e.monstreSur(cible)
+    val nomsMonstres = stringArrayResource(R.array.noms_monstres)
     val nuit = isSystemInDarkTheme()
     Text(
-        stringResource(R.string.combat_titre, adverse?.let { noms[it.type.ordinal] } ?: stringResource(R.string.pouce_ville)),
+        stringResource(R.string.combat_titre, adverse?.let { noms[it.type.ordinal] } ?: monstre?.let { nomsMonstres[it.id] } ?: stringResource(R.string.pouce_ville)),
         fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = ui.texte, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
     )
     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Combattant(e, moi, an.riposte, an.attaquantDetruit, stringResource(R.string.pouce_ton, noms[moi.type.ordinal]), Modifier.weight(1f))
         Icone("icone_attaquer", 28.dp)
         if (adverse != null) Combattant(e, adverse, an.degats, an.cibleDetruite, noms[adverse.type.ordinal], Modifier.weight(1f))
+        else if (monstre != null) Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+            val img = rememberSprites(isSystemInDarkTheme()).recadre("monstre_" + CODE_MONSTRE[monstre.id])
+            if (img != null) androidx.compose.foundation.Image(img, contentDescription = null, modifier = Modifier.size(56.dp))
+            Text(nomsMonstres[monstre.id], fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = teintesInterface().texte, maxLines = 1)
+            Text(stringResource(R.string.pouce_pv, monstre.pv, (monstre.pv - an.degats).coerceAtLeast(0)) + if (an.cibleDetruite) stringResource(R.string.pouce_detruit) else "", fontSize = 13.sp, color = teintesInterface().secondaire)
+            BarreVie(monstre.pv, an.degats, monstre.pvMax, 110.dp)
+        }
         else Spacer(Modifier.weight(1f))
     }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -588,7 +655,9 @@ private fun PanneauBas(a: Affichage, vm: PartieViewModel, modifier: Modifier) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             val rallier = choisie?.let { a.permise(ActionPermise.RALLIER, it.case) }
             val villeSous = choisie?.let { e.villeSur(it.case) }
+            val combler = choisie?.let { a.permise(ActionPermise.COMBLER, it.case) }
             when {
+                combler != null -> BoutonCarre("icone_combler", stringResource(R.string.unite_combler), true, Modifier.weight(1f).testTag("combler")) { vm.combler() }
                 rallier != null -> BoutonCarre(
                     if (villeSous?.joueur == -1) "icone_rallier" else "icone_prendre", stringResource(if (villeSous?.joueur == -1) R.string.unite_rallier else R.string.unite_prendre), true,
                     Modifier.weight(1f).testTag("rallier"),
@@ -1064,6 +1133,7 @@ private fun DrawScope.dessinerPlateau(p: Perspective, a: Affichage, s: Sprites, 
         val terrain = etat.terrains[case]
         if (terrain == null || etat.visibilite[case] == Visibilite.INCONNUE) {
             sprite(s, "nuage", cx, cy, dl)
+            if (etat.nuit) { sprite(s, "voile_nuit", cx, cy, dl); sprite(s, "voile_nuit", cx, cy, dl) }
             continue
         }
         val souvenir = etat.visibilite[case] == Visibilite.VUE_AUTREFOIS
@@ -1074,12 +1144,14 @@ private fun DrawScope.dessinerPlateau(p: Perspective, a: Affichage, s: Sprites, 
         etat.exploitations[case]?.let { sprite(s, CODE_EXPLOITATION[it.ordinal], cx, cy, dl) }
         val ville = etat.villeSur(case)
         val clanVille = ville?.joueur?.takeIf { it >= 0 }?.let { etat.joueurs.getOrNull(it)?.clan }
+        if (etat.nuit && ville != null) sprite(s, "lueur_ville", cx, cy, dl)
         if (ville != null && ville.a(Batiment.REMPARTS)) sprite(s, "remparts_arriere", cx, cy, dl)
         when {
             ville != null && clanVille != null -> sprite(s, "ville_${CODE_CLAN[clanVille.ordinal]}_${ville.niveau.coerceIn(1, 5)}", cx, cy, dl)
             ville != null -> sprite(s, "village", cx, cy, dl)
             etat.ruines[case] -> sprite(s, "ruine", cx, cy, dl)
         }
+        if (case in etat.antres) sprite(s, "antre", cx, cy, dl)
         if (ville != null) {
             if (ville.a(Batiment.REMPARTS)) sprite(s, "remparts_avant", cx, cy, dl)
             if (ville.a(Batiment.MARCHE)) sprite(s, "marche", cx, cy, dl)
@@ -1093,10 +1165,21 @@ private fun DrawScope.dessinerPlateau(p: Perspective, a: Affichage, s: Sprites, 
             if (ville.capitale && clanVille != null) sprite(s, "capitale_${CODE_CLAN[clanVille.ordinal]}", cx, cy, dl)
             if (clanVille != null) badgeNiveau(cx + dl * 0.55f, cy + dh * 0.35f, couleurClan(clanVille), ville.niveau)
         }
-        if (souvenir) sprite(s, "calque", cx, cy, dl)
+        // La nuit du jeu : voile bleu sur chaque case, deux fois hors de vue (à la place du calque).
+        if (etat.nuit) {
+            sprite(s, "voile_nuit", cx, cy, dl)
+            if (souvenir) sprite(s, "voile_nuit", cx, cy, dl)
+        } else if (souvenir) sprite(s, "calque", cx, cy, dl)
         if (case == a.villeChoisie || case == a.caseChoisie) drawPath(losange(sx, sy, dl, dh, retrait = 2f), Teintes.choix, style = Stroke(3f))
         // Pastilles (D-31) : blanches pour aller.
         if (case in a.portee) drawCircle(Teintes.portee, radius = 6f, center = Offset(cx, cy))
+        etat.monstreSur(case)?.let { m ->
+            // Monstre de nuit (ordre 8, sans anneau, contour clair compris).
+            sprite(s, "monstre_" + CODE_MONSTRE[m.id], cx, cy, dl)
+            barreVie(cx, cy + dh * 0.45f, m.pv, m.pvMax)
+            if (case in a.cibles) drawCircle(Teintes.cible, radius = SILHOUETTE_R, center = Offset(cx, cy - SILHOUETTE_Y), style = Stroke(3.5f))
+            if (a.attaque?.first == case) drawCircle(Teintes.cible, radius = SILHOUETTE_R + 4f, center = Offset(cx, cy - SILHOUETTE_Y), style = Stroke(5f))
+        }
         val u = etat.uniteSur(case) ?: continue
         // Déplacement animé : l'unité glisse de sa case de départ vers celle-ci.
         val (ux, uy) = ev.mouvements[case]?.takeIf { t < 1f }?.let { de ->

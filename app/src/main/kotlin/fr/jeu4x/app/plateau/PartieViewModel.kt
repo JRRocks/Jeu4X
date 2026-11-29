@@ -32,6 +32,8 @@ data class Reglage(
     val humains: Int = 1,
     /** Code de carte à rejouer (vide : carte nouvelle). */
     val code: String = "",
+    /** Nuits du jeu et monstres de nuit (D-32), activées par défaut. */
+    val nuits: Boolean = true,
 )
 
 /** Parties regardées en spectateur pendant cette session : victoires par clan, et nulles. */
@@ -101,6 +103,7 @@ class PartieViewModel(
     private var niveaux: List<Int> = emptyList()
     private var recommencements = mutableSetOf<Int>()
     private var defi: String? = null
+    private var nuits = true
     /** Index du journal au début du tour du joueur humain qui joue. */
     private var debutTour = 0
     /** On n'annule pas en deçà : début du tour, ou dernier coup qui a révélé quelque chose. */
@@ -145,7 +148,8 @@ class PartieViewModel(
     /** Première partie guidée : Murailliers contre les Crocs-Rouges au niveau facile, carte fixe. */
     fun partieGuidee() {
         spectateur = false
-        demarrer(Guide.GRAINE, listOf(Clan.MURAILLIERS, Clan.CROCS_ROUGES), listOf(-1, 0), emptyList(), emptySet(), null, emptySet())
+        // Sans nuits, pour garder l'apprentissage simple (nuit.md § 9.7).
+        demarrer(Guide.GRAINE, listOf(Clan.MURAILLIERS, Clan.CROCS_ROUGES), listOf(-1, 0), emptyList(), emptySet(), null, emptySet(), avecNuits = false)
     }
 
     fun guideCompris() {
@@ -258,7 +262,7 @@ class PartieViewModel(
         var k = 0
         val clans = List(nb) { j -> if (j == premier) reglage.clan else autres[k++ % autres.size] }
         spectateur = false
-        demarrer(g, clans, List(nb) { j -> if (j in places) -1 else reglage.niveau }, emptyList(), emptySet(), null)
+        demarrer(g, clans, List(nb) { j -> if (j in places) -1 else reglage.niveau }, emptyList(), emptySet(), null, null, reglage.nuits)
     }
 
     /** Défi du jour : carte, clans et place tirés de la date ; deux joueurs, ordinateur au niveau normal. */
@@ -299,14 +303,14 @@ class PartieViewModel(
     /** Reprend la partie sauvegardée. */
     fun continuer() {
         val s = lireSauvegarde() ?: run { reprisePossible = false; return }
-        demarrer(s.graine, s.clans, s.niveaux, s.coups, s.recommencements, s.defi, s.guide)
+        demarrer(s.graine, s.clans, s.niveaux, s.coups, s.recommencements, s.defi, s.guide, s.nuits)
     }
 
     /** Menu en jeu : la même carte, depuis le début. */
     fun recommencerPartie() {
         val p = partie ?: return
         nouveauRecord = false
-        demarrer(p.graine, p.clans, niveaux, emptyList(), emptySet(), defi, guide?.let { emptySet() })
+        demarrer(p.graine, p.clans, niveaux, emptyList(), emptySet(), defi, guide?.let { emptySet() }, nuits)
     }
 
     /** Menu en jeu : on quitte la partie, qui ne pourra pas être reprise. */
@@ -326,11 +330,12 @@ class PartieViewModel(
         ecran = Ecran.REGLAGE
     }
 
-    private fun demarrer(graine: Long, clans: List<Clan>, niv: List<Int>, coups: List<Int>, rec: Set<Int>, d: String?, guideFait: Set<Int>? = null) {
+    private fun demarrer(graine: Long, clans: List<Clan>, niv: List<Int>, coups: List<Int>, rec: Set<Int>, d: String?, guideFait: Set<Int>? = null, avecNuits: Boolean = true) {
+        nuits = avecNuits
         guide = guideFait?.let { Guide(it) }
         guideEtape = null
         partie?.fermer()
-        val p = Partie(graine, clans.size, clans)
+        val p = Partie(graine, clans.size, clans, avecNuits)
         if (coups.isNotEmpty()) p.appliquerSuite(coups)
         partie = p
         niveaux = niv
@@ -384,7 +389,7 @@ class PartieViewModel(
             return
         }
         val v = runCatching { versionRegles() }.getOrDefault(0)
-        stockage.ecrire(Sauvegarde(p.graine, p.clans, niveaux, p.coups.toList(), v, recommencements.toSet(), defi, guide?.etapesFaites?.toSet()))
+        stockage.ecrire(Sauvegarde(p.graine, p.clans, niveaux, p.coups.toList(), v, recommencements.toSet(), defi, guide?.etapesFaites?.toSet(), nuits))
         reprisePossible = true
     }
 
@@ -396,9 +401,10 @@ class PartieViewModel(
         val p = partie ?: return
         if (niveaux.none { it < 0 } || p.coups.isEmpty()) return
         val t = horloge()
-        val id = (if (defi != null) "defi_" else "p_") + String.format(java.util.Locale.ROOT, "%013d", t)
+        // L'identifiant porte « _sn » pour une partie sans nuits : la revue la rejoue avec le même réglage.
+        val id = (if (defi != null) "defi_" else "p_") + String.format(java.util.Locale.ROOT, "%013d", t) + if (nuits) "" else "_sn"
         val date = java.time.Instant.ofEpochMilli(t).atZone(java.time.ZoneId.systemDefault()).toLocalDate().toString()
-        val sv = Sauvegarde(p.graine, p.clans, niveaux, p.coups.toList(), runCatching { versionRegles() }.getOrDefault(0), recommencements.toSet(), defi)
+        val sv = Sauvegarde(p.graine, p.clans, niveaux, p.coups.toList(), runCatching { versionRegles() }.getOrDefault(0), recommencements.toSet(), defi, null, nuits)
         val fin = when {
             abandon -> fr.jeu4x.donnees.Fin.ABANDON
             e.gagnant < 0 -> fr.jeu4x.donnees.Fin.NULLE
@@ -487,7 +493,7 @@ class PartieViewModel(
         val p = partie ?: return
         val coups = p.coups.subList(0, longueur).toList()
         p.fermer()
-        val q = Partie(p.graine, p.nbJoueurs, p.clans)
+        val q = Partie(p.graine, p.nbJoueurs, p.clans, p.nuits)
         q.appliquerSuite(coups)
         partie = q
         limiteAnnuler = minOf(limiteAnnuler, longueur)
@@ -583,6 +589,12 @@ class PartieViewModel(
     fun batir(batiment: Int) {
         val v = affichage.villeChoisie ?: return
         faire(affichage.permise(ActionPermise.BATIR, v, batiment))
+    }
+
+    /** Combler l'antre sous l'unité choisie (D-32, nuit.md § 4.1). */
+    fun combler() {
+        val c = affichage.choisie ?: return
+        faire(affichage.permise(ActionPermise.COMBLER, c))
     }
 
     fun exploiter() {

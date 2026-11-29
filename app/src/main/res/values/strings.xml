@@ -247,4 +247,16 @@
     <string name="fin_ligne">%1$d villes · %2$d avancées</string>
     <string name="fin_revoir">Revoir la partie</string>
     <string name="fin_rejouer">Rejouer</string>
+    <string-array name="noms_monstres">
+        <item>Rôdeur de brume</item>
+        <item>Hurle-marée</item>
+        <item>Mange-lueur</item>
+    </string-array>
+    <string name="unite_combler">Combler</string>
+    <string name="nuit_barre">Nuit %1$d/2</string>
+    <string name="nuit_soir_titre">Le soir tombe</string>
+    <string name="nuit_soir_texte">Au prochain tour, la brume monte : on voit moins loin et les monstres sortent de leurs antres. Abritez vos unités.</string>
+    <string name="nuit_aube_titre">L\'aube se lève</string>
+    <string name="nuit_aube_texte">Les monstres se dissipent. Profitez du jour pour combler les antres.</string>
+    <string name="reglage_nuits">Nuits et monstres de nuit</string>
 </resources>

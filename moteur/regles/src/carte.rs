@@ -6,7 +6,7 @@
 //! départs équitables (§ 2.3). Entiers seulement.
 
 use crate::hasard::Hasard;
-use crate::donnees::{villages_ruines_seuil, Tresor};
+use crate::donnees::{villages_ruines_seuil, Tresor, ANTRE_DISTANCE_CAPITALE, ANTRE_DISTANCE_VILLAGE};
 use crate::plateau::{Case, Plateau, Terrain};
 
 /// Parts de la carte, en pour cent (§ 12.2) : eau, montagne, colline, forêt ; le reste en plaine.
@@ -244,6 +244,93 @@ pub fn essayer(taille: u8, nb_joueurs: u8, distance_min: u8, h: &mut Hasard) -> 
     }
     let ruines = libres[..nb_ruines].iter().map(|&c| (c, Tresor::tirer(h.sous(100)))).collect();
     Some(Carte { plateau: p, capitales, villages, ruines })
+}
+
+/// Essais de placement des antres par palier.
+const ESSAIS_ANTRES: u32 = 200;
+
+/// Paliers du placement des antres : (distance aux capitales, distance aux villages, écart
+/// entre antres). Le premier suit le document ; les suivants ne servent que si la carte est
+/// trop encombrée pour y mettre tous les antres (surtout à 4 joueurs sur 14 × 14).
+const PALIERS_ANTRES: [(u8, u8, u8); 6] = [
+    (ANTRE_DISTANCE_CAPITALE, ANTRE_DISTANCE_VILLAGE, 3),
+    (ANTRE_DISTANCE_CAPITALE, ANTRE_DISTANCE_VILLAGE, 2),
+    (ANTRE_DISTANCE_CAPITALE, ANTRE_DISTANCE_VILLAGE, 1),
+    (ANTRE_DISTANCE_CAPITALE, 1, 2),
+    (ANTRE_DISTANCE_CAPITALE, 1, 1),
+    (3, 1, 1),
+];
+
+/// Antres de la nuit (`nuit.md` § 4.1), placés APRÈS le choix de la carte, avec leur propre
+/// hasard (tiré d'une graine dérivée par l'appelant) : la carte, les capitales et le hasard de
+/// la partie ne changent pas. Sur une case franchissable reliée à la première capitale, sans
+/// ville ni ruine, à `ANTRE_DISTANCE_CAPITALE` au moins de toute capitale et
+/// `ANTRE_DISTANCE_VILLAGE` de tout village, et si possible à 3 au moins l'un de l'autre
+/// (choix de S1 : pas deux antres collés). Si la carte ne le permet pas, ou si l'équité n'est
+/// pas tenue, les distances se relâchent par paliers ([`PALIERS_ANTRES`]) : jamais sur une
+/// ville, à 3 au moins d'une capitale. Mesure sur 1000 graines : aucun relâchement à 2 joueurs ;
+/// à 3 joueurs 5 % des cartes ont un antre voisin d'un village ; à 4 joueurs 27 %, et 0,7 %
+/// un antre à 3 d'une capitale. Tous les antres sont posés et l'équité tenue sur ces 3000 cartes.
+///
+/// Équité (§ 4.1 : « distance au plus proche antre, à 2 près de la moyenne des joueurs ») :
+/// approchée ici comme une contrainte du placement des antres, pas des départs. On retente
+/// le tirage jusqu'à `ESSAIS_ANTRES` fois par palier ; si aucun ne la tient, on garde le
+/// tirage le plus équitable (écart le plus petit), pour ne jamais refuser une carte choisie.
+pub fn placer_antres(
+    p: &Plateau,
+    capitales: &[Case],
+    villages: &[Case],
+    ruines: &[Case],
+    nombre: usize,
+    h: &mut Hasard,
+) -> Vec<Case> {
+    let r = reliees(p, capitales[0]);
+    // Écart d'équité d'un tirage : max |n·d_j − somme| (en entiers), à comparer à 2n.
+    let ecart = |antres: &[Case]| -> i32 {
+        let d: Vec<i32> = capitales.iter().map(|&k| antres.iter().map(|&a| p.distance(k, a) as i32).min().unwrap_or(0)).collect();
+        let (n, somme) = (d.len() as i32, d.iter().sum::<i32>());
+        d.iter().map(|&x| (n * x - somme).abs()).max().unwrap_or(0)
+    };
+    let n = capitales.len() as i32;
+    let mut meilleur: Option<(i32, usize, Vec<Case>)> = None;
+    for (d_capitale, d_village, ecartement) in PALIERS_ANTRES {
+        // Le dernier palier (plus près des capitales) ne sert qu'à placer tous les antres, pas à l'équité.
+        let suffit = |me: i32| me <= 2 * n || d_capitale < ANTRE_DISTANCE_CAPITALE;
+        if meilleur.as_ref().is_some_and(|(me, ml, _)| *ml == nombre && suffit(*me)) {
+            break;
+        }
+        let mut candidates: Vec<Case> = (0..p.nb_cases() as Case)
+            .filter(|&c| {
+                r[c as usize]
+                    && p.terrain(c).cout().is_some()
+                    && !villages.contains(&c)
+                    && !ruines.contains(&c)
+                    && capitales.iter().all(|&k| p.distance(k, c) >= d_capitale)
+                    && villages.iter().all(|&k| p.distance(k, c) >= d_village)
+            })
+            .collect();
+        for _ in 0..ESSAIS_ANTRES {
+            melanger(&mut candidates, h);
+            let mut antres: Vec<Case> = Vec::with_capacity(nombre);
+            for &c in &candidates {
+                if antres.iter().all(|&a| p.distance(a, c) >= ecartement) {
+                    antres.push(c);
+                    if antres.len() == nombre {
+                        break;
+                    }
+                }
+            }
+            let e = ecart(&antres);
+            // Plus d'antres d'abord, puis l'écart le plus petit.
+            if meilleur.as_ref().is_none_or(|(me, ml, _)| antres.len() > *ml || (antres.len() == *ml && e < *me)) {
+                meilleur = Some((e, antres.len(), antres));
+            }
+            if meilleur.as_ref().is_some_and(|(me, ml, _)| *ml == nombre && *me <= 2 * n) {
+                break;
+            }
+        }
+    }
+    meilleur.map(|(_, _, a)| a).unwrap_or_default()
 }
 
 /// Villages (§ 2.3 et 2.4) : d'abord deux par capitale, à distance 2 à 4, plus proches

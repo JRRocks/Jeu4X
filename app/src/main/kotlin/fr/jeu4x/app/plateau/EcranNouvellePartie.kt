@@ -79,6 +79,10 @@ fun EcranNouvellePartie(reglage: Reglage, surChoix: (Reglage) -> Unit, surCommen
                 Text(resumes[c.ordinal], fontSize = 13.sp, color = cs.onSurface.copy(alpha = 0.75f))
             }
         }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.reglage_nuits), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = cs.onBackground, modifier = Modifier.weight(1f))
+            androidx.compose.material3.Switch(checked = reglage.nuits, onCheckedChange = { surChoix(reglage.copy(nuits = it)) }, modifier = Modifier.testTag("nuits"))
+        }
         Text(stringResource(R.string.reglage_code), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = cs.onBackground)
         OutlinedTextField(
             value = reglage.code,

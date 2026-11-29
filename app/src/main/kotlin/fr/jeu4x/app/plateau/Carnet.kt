@@ -63,7 +63,7 @@ class Carnet(dossier: File?) {
     private fun versFiche(p: fr.jeu4x.donnees.PartieJouee): FichePartie? {
         val clans = p.joueurs.sortedBy { it.place }.map { fr.jeu4x.app.moteur.Clan.entries.getOrNull(it.clan) ?: return null }
         val niveaux = p.joueurs.sortedBy { it.place }.map { j -> if (j.humain) -1 else j.ia?.substringAfterLast("_n", "1")?.toIntOrNull() ?: 1 }
-        val s = Sauvegarde(p.graine, clans, niveaux, p.actions.toList(), p.versionRegles)
+        val s = Sauvegarde(p.graine, clans, niveaux, p.actions.toList(), p.versionRegles, nuits = !p.id.endsWith("_sn"))
         val gagnant = when (p.fin) {
             fr.jeu4x.donnees.Fin.ABANDON -> -2
             else -> p.gagnant ?: -1
@@ -87,7 +87,7 @@ class Revue(val fiche: FichePartie) {
         private set
 
     private fun calculer(k: Int): Etat {
-        val p = Partie(s.graine, s.clans.size, s.clans)
+        val p = Partie(s.graine, s.clans.size, s.clans, s.nuits)
         try {
             if (k > 0) p.appliquerSuite(s.coups.subList(0, k))
             return p.etat(-1)

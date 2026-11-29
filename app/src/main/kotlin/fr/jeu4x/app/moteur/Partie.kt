@@ -72,10 +72,14 @@ data class ActionPermise(val numero: Int, val genre: Int, val a: Int, val b: Int
         const val EXPLOITER = 8
         const val BATIR = 9
         const val RECHERCHER = 10
+        const val COMBLER = 11
 
         fun depuisBloc(b: IntArray) = (0 until b.size / 4).map { ActionPermise(b[4 * it], b[4 * it + 1], b[4 * it + 2], b[4 * it + 3]) }
     }
 }
+
+/** Monstre de nuit visible (D-32, `nuit.md` § 4.4) : 0 Rôdeur de brume, 1 Hurle-marée, 2 Mange-lueur. */
+data class Monstre(val case: Int, val id: Int, val pv: Int, val pvMax: Int)
 
 data class Annonce(val degats: Int, val riposte: Int, val cibleDetruite: Boolean, val attaquantDetruit: Boolean)
 
@@ -111,7 +115,16 @@ data class Etat(
     val prixAvancees: List<Int> = List(15) { 0 },
     val avanceesOuvertes: List<Boolean> = List(15) { false },
     val merveillesPrises: List<Boolean> = List(3) { false },
+    /** Monstres de nuit visibles (camp « la nuit », à part des joueurs). */
+    val monstres: List<Monstre> = emptyList(),
+    /** Nuit du jeu (D-32) : vrai pendant les tours de nuit. */
+    val nuit: Boolean = false,
+    /** Tours avant le prochain changement de phase (0 si la partie est sans nuits). */
+    val toursAvantChangement: Int = 0,
+    /** Antres connus du joueur (cases). */
+    val antres: Set<Int> = emptySet(),
 ) {
+    fun monstreSur(case: Int) = monstres.firstOrNull { it.case == case }
     fun colonne(case: Int) = case % taille
     fun rangee(case: Int) = case / taille
     fun uniteSur(case: Int) = unites.firstOrNull { it.case == case }
@@ -132,11 +145,14 @@ data class Etat(
             val territoire = List(n) { lire() }
             val exploitations = List(n) { lire().let { e -> if (e < 0) null else Exploitation.entries[e] } }
             val ruines = List(n) { lire() != 0 }
-            val unites = List(lire()) {
-                Unite(
-                    joueur = lire(), case = lire(), type = TypeUnite.entries[lire()], pv = lire(), pvMax = lire(),
-                    pointsRestants = lire(), aBouge = lire() != 0, aAttaque = lire() != 0, peutAgir = lire() != 0,
-                )
+            // Les monstres visibles arrivent dans la même liste : joueur -2, type 100 + id du monstre.
+            val unites = ArrayList<Unite>()
+            val monstres = ArrayList<Monstre>()
+            repeat(lire()) {
+                val j = lire(); val c = lire(); val t = lire(); val pv = lire(); val pvMax = lire()
+                val pts = lire(); val bouge = lire() != 0; val attaque = lire() != 0; val agir = lire() != 0
+                if (j < 0 || t >= 100) monstres.add(Monstre(c, (t - 100).coerceIn(0, 2), pv, pvMax))
+                else unites.add(Unite(joueur = j, case = c, type = TypeUnite.entries[t], pv = pv, pvMax = pvMax, pointsRestants = pts, aBouge = bouge, aAttaque = attaque, peutAgir = agir))
             }
             val villes = List(lire()) {
                 Ville(case = lire(), joueur = lire(), capitale = lire() != 0, niveau = lire(), revenu = lire(), prixCroissance = lire(), batiments = lire(), rayon = lire())
@@ -144,12 +160,16 @@ data class Etat(
             val prix = ArrayList<Int>(); val ouvertes = ArrayList<Boolean>()
             repeat(15) { prix.add(lire()); ouvertes.add(lire() != 0) }
             val merveilles = List(3) { lire() != 0 }
+            val nuit = k < b.size && lire() == 1
+            val avant = if (k < b.size) lire() else 0
+            val antres = if (k < b.size) List(lire()) { lire() }.toSet() else emptySet()
             return Etat(
                 taille = taille, tour = tour, joueurCourant = courant, finie = finie, limiteTours = limite,
                 terrains = terrains, unites = unites, nbJoueurs = nb, visibilite = visibilite, villes = villes,
                 gagnant = gagnant, seuil = seuil, joueur = joueur, vivres = vivres, revenu = revenu, entretien = entretien,
                 nbMesUnites = nbMiennes, joueurs = joueurs, territoire = territoire, exploitations = exploitations, ruines = ruines,
                 prixAvancees = prix, avanceesOuvertes = ouvertes, merveillesPrises = merveilles,
+                monstres = monstres, nuit = nuit, toursAvantChangement = avant, antres = antres,
             )
         }
     }
@@ -160,8 +180,8 @@ data class Etat(
  * Elle tient le journal des actions appliquées : graine, clans et journal suffisent à la
  * rejouer à l'identique (sauvegarde, annulation, carnet).
  */
-class Partie(val graine: Long, val nbJoueurs: Int = 2, val clans: List<Clan> = Clan.entries.take(nbJoueurs)) {
-    private var poignee: Long = Moteur.nouvellePartie(graine, nbJoueurs, clans.map { it.ordinal }.toIntArray())
+class Partie(val graine: Long, val nbJoueurs: Int = 2, val clans: List<Clan> = Clan.entries.take(nbJoueurs), val nuits: Boolean = true) {
+    private var poignee: Long = Moteur.nouvellePartieNuits(graine, nbJoueurs, clans.map { it.ordinal }.toIntArray(), nuits)
     private val journal = ArrayList<Int>()
 
     /** Numéros des actions appliquées depuis le début, dans l'ordre. */

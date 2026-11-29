@@ -99,6 +99,12 @@ class CapturesTest {
         vm.revoir(vm.fiches.first())
         vm.revueAller(vm.revueNbCoups() / 2)
         capturer("revue")
+        // La nuit du jeu, revue sans brouillard : premier tour de nuit (tour 7).
+        vm.revueAller(0)
+        var k = 0
+        while (vm.revueEtat?.nuit != true && k++ < 40) vm.revueTour(1)
+        vm.revueTour(1)
+        capturer("revue-nuit")
     }
 
     @Test

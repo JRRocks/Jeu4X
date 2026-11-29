@@ -9,6 +9,11 @@
 //! brouillard qui se souvient, villes et villages, vivres, croissance avec cadeau,
 //! exploitations, bâtiments et merveilles, combat sans hasard, arbre en trois branches,
 //! quatre clans, ruines, victoire par la capitale ou le seuil, élimination, nulle au tour 80.
+//!
+//! La nuit et les monstres (`docs/game-design/nuit.md`, D-32), réglage [`Reglages::nuits`] :
+//! nuits aux tours 7-8, 15-16…, vision des unités réduite, antres posés à la création, monstres
+//! d'un camp neutre ([`NUIT`]) qui jouent une étape automatique après le dernier joueur, action
+//! [`Action::Combler`]. Réglage désactivé, la partie est exactement celle des règles 4.
 
 use crate::carte;
 use crate::donnees::*;
@@ -16,7 +21,7 @@ use crate::empreinte::Empreinte;
 use crate::hasard::Hasard;
 use crate::plateau::{Case, Plateau, Terrain, NB_TERRAINS, TAILLE_MAX};
 
-pub use crate::donnees::{Avancee, Batiment, Clan, Exploitation, TypeUnite};
+pub use crate::donnees::{Avancee, Batiment, Clan, Exploitation, TypeMonstre, TypeUnite};
 
 /// Nombre de joueurs le plus grand permis.
 pub const JOUEURS_MAX: u8 = 4;
@@ -24,6 +29,8 @@ pub const JOUEURS_MAX: u8 = 4;
 pub const VISION_VILLE: u8 = 2;
 const AUCUNE: u8 = 0xFF;
 const DETRUITE: u8 = 0xFE;
+/// Numéro du camp neutre de la nuit (les monstres), jamais un joueur (0..nb_joueurs).
+pub const NUIT: u8 = 0xFD;
 
 /// Réglages d'une partie (§ 12.1). Avec la graine, ils forment le code de carte (§ 2.7).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -38,6 +45,8 @@ pub struct Reglages {
     pub limite_tours: u16,
     /// Clan de chaque joueur (indices de [`Clan`]), dans l'ordre des joueurs.
     pub clans: [u8; 4],
+    /// La nuit et ses monstres (`nuit.md`, réglage `nights`). Faux : règles 4 exactement.
+    pub nuits: bool,
 }
 
 impl Reglages {
@@ -49,7 +58,7 @@ impl Reglages {
             4 => (14, 7),
             _ => panic!("2 à 4 joueurs, pas {nb_joueurs}"),
         };
-        Reglages { nb_joueurs, taille, distance_capitales, limite_tours: 80, clans: [0, 1, 2, 3] }
+        Reglages { nb_joueurs, taille, distance_capitales, limite_tours: 80, clans: [0, 1, 2, 3], nuits: true }
     }
 
     pub fn seuil(&self) -> i32 {
@@ -125,6 +134,36 @@ impl Joueur {
     }
 }
 
+/// Un antre de la nuit (`nuit.md` § 4.1). Les antres gardent leur numéro (ordre de création)
+/// même comblés : il sert au type des monstres (§ 4.2).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct Antre {
+    pub case: Case,
+    pub comble: bool,
+}
+
+/// Un monstre de nuit (`nuit.md` § 4), du camp [`NUIT`]. Il ne compte ni dans les limites
+/// d'unités ni dans le score ; il disparaît à l'aube.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct Monstre {
+    pub type_monstre: TypeMonstre,
+    pub case: Case,
+    pub pv: i32,
+    /// Numéro de son antre.
+    pub antre: u8,
+    /// Case d'apparition : centre de la laisse si l'antre a été comblé.
+    pub apparition: Case,
+}
+
+impl Monstre {
+    pub fn joueur(&self) -> u8 {
+        NUIT
+    }
+    pub fn pv_max(&self) -> i32 {
+        self.type_monstre.fiche().pv
+    }
+}
+
 /// État d'une case pour un joueur (§ 3.1).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 #[repr(u8)]
@@ -142,6 +181,8 @@ const VILLE_NEUTRE: u8 = 0xFE;
 struct Brouillard {
     cases: Vec<Visibilite>,
     villes: Vec<u8>,
+    /// Antres déjà vus (lieux remarquables, gardés en mémoire comme le terrain).
+    antres: Vec<bool>,
 }
 
 /// Une action, dans sa forme lisible. Son numéro fixe est donné par [`Action::numero`].
@@ -166,6 +207,8 @@ pub enum Action {
     Exploiter { case: Case },
     Batir { ville: Case, batiment: Batiment },
     Rechercher { avancee: Avancee },
+    /// L'unité posée sur `case` comble l'antre de sa case (`nuit.md` § 4.1).
+    Combler { case: Case },
 }
 
 /// Nombre de cases de l'espace d'actions (plateau le plus grand permis).
@@ -185,8 +228,10 @@ pub const B_AGRANDIR: u32 = B_PRODUIRE + CASES_MAX * NB_TYPES_UNITE as u32;
 pub const B_EXPLOITER: u32 = B_AGRANDIR + CASES_MAX * 2;
 pub const B_BATIR: u32 = B_EXPLOITER + CASES_MAX;
 pub const B_RECHERCHER: u32 = B_BATIR + CASES_MAX * NB_BATIMENTS as u32;
+/// Bloc ajouté par les règles 5 (la nuit), après tous les autres : aucun numéro ne bouge.
+pub const B_COMBLER: u32 = B_RECHERCHER + NB_AVANCEES as u32;
 /// Taille de l'espace d'actions.
-pub const NB_ACTIONS: u32 = B_RECHERCHER + NB_AVANCEES as u32;
+pub const NB_ACTIONS: u32 = B_COMBLER + CASES_MAX;
 
 fn decalage(depart: Case, cible: Case, taille: u8, portee: i32) -> Option<u32> {
     let t = taille as i32;
@@ -229,6 +274,7 @@ impl Action {
             Action::Exploiter { case } => B_EXPLOITER + g(case),
             Action::Batir { ville, batiment } => B_BATIR + g(ville) * NB_BATIMENTS as u32 + batiment as u32,
             Action::Rechercher { avancee } => B_RECHERCHER + avancee as u32,
+            Action::Combler { case } => B_COMBLER + g(case),
         }
     }
 
@@ -263,8 +309,10 @@ impl Action {
         } else if n < B_RECHERCHER {
             let k = n - B_BATIR;
             Action::Batir { ville: c(k / NB_BATIMENTS as u32)?, batiment: Batiment::TOUS[(k % NB_BATIMENTS as u32) as usize] }
-        } else if n < NB_ACTIONS {
+        } else if n < B_COMBLER {
             Action::Rechercher { avancee: Avancee::depuis_u8((n - B_RECHERCHER) as u8)? }
+        } else if n < NB_ACTIONS {
+            Action::Combler { case: c(n - B_COMBLER)? }
         } else {
             return None;
         })
@@ -293,6 +341,24 @@ pub struct Annonce {
     pub attaquant_detruit: bool,
 }
 
+/// Ce qui compte d'un combattant pour la formule du § 6.3 : unité de joueur ou monstre.
+#[derive(Clone, Copy)]
+struct Lutteur {
+    case: Case,
+    pv: i32,
+    attaque: i32,
+    defense: i32,
+    /// Classe du triangle ; `None` pour un monstre.
+    classe: Option<Classe>,
+    portee_min: u8,
+    portee: u8,
+    sans_attaque: bool,
+    /// Forge : +1 en attaque au contact.
+    forge: bool,
+    /// Défense de ville (remparts, capitale) et garde d'un Porte-pavois voisin.
+    defense_en_plus: i32,
+}
+
 /// Résultat du calcul des déplacements : points restants et case précédente sur le chemin.
 struct Chemins {
     reste: Vec<Option<u8>>,
@@ -318,6 +384,10 @@ pub struct Partie {
     merveilles: [u8; 3],
     /// Cases regardées à la lunette pendant ce tour (centres).
     lunettes: Vec<Case>,
+    /// Antres de la nuit, dans l'ordre de création (vide sans nuits).
+    antres: Vec<Antre>,
+    /// Monstres en vie (vide de jour et sans nuits).
+    monstres: Vec<Monstre>,
     joueur_courant: u8,
     tour: u16,
     hasard: Hasard,
@@ -342,6 +412,11 @@ pub fn essais_carte(reglages: Reglages, graine: u64) -> u64 {
             carte::essayer(reglages.taille, reglages.nb_joueurs, reglages.distance_capitales, &mut h).is_some()
         })
         .map_or(ESSAIS_CARTE, |k| k + 1)
+}
+
+/// Graine du hasard des antres, dérivée de la graine de la partie (jamais celle d'un essai de carte).
+fn graine_antres(graine: u64) -> u64 {
+    (graine ^ 0x4E55_4954_5321_A5A5).wrapping_mul(0xBF58_476D_1CE4_E5B9).rotate_left(29)
 }
 
 impl Partie {
@@ -386,6 +461,18 @@ impl Partie {
         for &(c, t) in &carte.ruines {
             ruines[c as usize] = t as u8;
         }
+        // Antres (nuit.md § 4.1) : après le choix de la carte, avec un hasard à part tiré d'une
+        // graine dérivée ; la carte, les capitales, les départs et `hasard` ne changent pas.
+        let antres: Vec<Antre> = if r.nuits {
+            let mut h = Hasard::new(graine_antres(graine));
+            let cases_ruines: Vec<Case> = carte.ruines.iter().map(|&(c, _)| c).collect();
+            carte::placer_antres(&plateau, &carte.capitales, &carte.villages, &cases_ruines, nb_antres(r.nb_joueurs), &mut h)
+                .into_iter()
+                .map(|case| Antre { case, comble: false })
+                .collect()
+        } else {
+            Vec::new()
+        };
         // Ordre des joueurs tiré par la graine (§ 2.6) : les capitales le sont déjà ;
         // le joueur de rang k reçoit 2k vivres de plus.
         let joueurs: Vec<Joueur> = (0..r.nb_joueurs)
@@ -399,7 +486,7 @@ impl Partie {
             })
             .collect();
         let brouillards = (0..r.nb_joueurs)
-            .map(|_| Brouillard { cases: vec![Visibilite::Inconnue; n], villes: vec![AUCUNE; villes.len()] })
+            .map(|_| Brouillard { cases: vec![Visibilite::Inconnue; n], villes: vec![AUCUNE; villes.len()], antres: vec![false; antres.len()] })
             .collect();
         let mut p = Partie {
             reglages: r,
@@ -414,6 +501,8 @@ impl Partie {
             ruines,
             merveilles: [AUCUNE; 3],
             lunettes: Vec::new(),
+            antres,
+            monstres: Vec::new(),
             joueur_courant: 0,
             tour: 1,
             hasard: Hasard::new(0),
@@ -473,6 +562,26 @@ impl Partie {
     pub fn est_finie(&self) -> bool {
         self.finie
     }
+    /// Antres de la nuit (comblés compris), dans l'ordre de création.
+    pub fn antres(&self) -> &[Antre] {
+        &self.antres
+    }
+    /// Monstres en vie.
+    pub fn monstres(&self) -> &[Monstre] {
+        &self.monstres
+    }
+    /// Le tour en cours est-il un tour de nuit (nuits activées) ?
+    pub fn nuit(&self) -> bool {
+        self.reglages.nuits && est_nuit(self.tour)
+    }
+    /// Tours avant le prochain changement de phase ; 0 sans nuits.
+    pub fn tours_avant_changement(&self) -> u16 {
+        if self.reglages.nuits {
+            tours_avant_changement(self.tour)
+        } else {
+            0
+        }
+    }
     /// Exploitation de la case, s'il y en a une.
     pub fn exploitation(&self, c: Case) -> Option<Exploitation> {
         match self.exploitations[c as usize] {
@@ -515,6 +624,17 @@ impl Partie {
         self.unites.iter().position(|u| u.case == c)
     }
 
+    /// Monstre en vie sur la case (pendant le tour des monstres, un monstre abattu reste
+    /// dans la liste avec 0 pv jusqu'à la fin de l'étape).
+    fn monstre_sur(&self, c: Case) -> Option<usize> {
+        self.monstres.iter().position(|m| m.case == c && m.pv > 0)
+    }
+
+    /// Antre non comblé sur la case.
+    fn antre_sur(&self, c: Case) -> Option<usize> {
+        self.antres.iter().position(|a| a.case == c && !a.comble)
+    }
+
     fn ville_sur(&self, c: Case) -> Option<usize> {
         self.villes.iter().position(|v| v.case == c)
     }
@@ -554,7 +674,9 @@ impl Partie {
             self.plateau
                 .carre(pres_de, r)
                 .filter(|&c| self.plateau.distance(c, pres_de) == r)
-                .find(|&c| self.unite_sur(c).is_none() && self.cout_entree(type_unite, 0, self.plateau.terrain(c)).is_some())
+                .find(|&c| {
+                    self.unite_sur(c).is_none() && self.monstre_sur(c).is_none() && self.cout_entree(type_unite, 0, self.plateau.terrain(c)).is_some()
+                })
         })
     }
 
@@ -575,10 +697,16 @@ impl Partie {
 
     fn vision_unite(&self, u: &Unite) -> u8 {
         let j = &self.joueurs[u.joueur as usize];
-        u.type_unite.vision()
+        let v = u.type_unite.vision()
             + self.plateau.terrain(u.case).bonus_vision()
             + (j.clan == Clan::VentsErrants) as u8
-            + j.possede(Avancee::Cartographes) as u8
+            + j.possede(Avancee::Cartographes) as u8;
+        // La nuit (nuit.md § 3) : −1, vision 1 au moins ; les Vents-Errants connaissent la brume.
+        if self.nuit() && j.clan != Clan::VentsErrants {
+            v.saturating_sub(NUIT_MALUS_VISION).max(1)
+        } else {
+            v
+        }
     }
 
     fn vision_ville(&self, v: &Ville) -> u8 {
@@ -618,6 +746,11 @@ impl Partie {
                 b.villes[i] = v.joueur.unwrap_or(VILLE_NEUTRE);
             }
         }
+        for (i, a) in self.antres.iter().enumerate() {
+            if b.cases[a.case as usize] == Visibilite::Visible {
+                b.antres[i] = true;
+            }
+        }
     }
 
     fn recalculer_toutes_les_visions(&mut self) {
@@ -640,6 +773,12 @@ impl Partie {
                 b.villes[i] = v.joueur.unwrap_or(VILLE_NEUTRE);
             }
         }
+        // Un antre est un lieu de la carte : révélé avec le terrain.
+        for (i, a) in self.antres.iter().enumerate() {
+            if b.cases[a.case as usize] != Visibilite::Inconnue {
+                b.antres[i] = true;
+            }
+        }
     }
 
     /// Unités adverses que `joueur` voit en ce moment (indices dans `unites`).
@@ -648,6 +787,12 @@ impl Partie {
         (0..self.unites.len())
             .filter(|&i| self.unites[i].joueur != joueur && b.cases[self.unites[i].case as usize] == Visibilite::Visible)
             .collect()
+    }
+
+    /// Monstres que `joueur` voit en ce moment (indices dans `monstres`).
+    fn monstres_visibles(&self, joueur: u8) -> Vec<usize> {
+        let b = &self.brouillards[joueur as usize];
+        (0..self.monstres.len()).filter(|&i| self.monstres[i].pv > 0 && b.cases[self.monstres[i].case as usize] == Visibilite::Visible).collect()
     }
 
     /// Le territoire de la ville `i` prend les cases libres à son rayon (§ 4.3).
@@ -664,9 +809,12 @@ impl Partie {
 
     // ---------- Économie ----------
 
-    /// Revenu d'une ville par tour (§ 5.1).
+    /// Revenu d'une ville par tour (§ 5.1) ; 0 pour un village que personne ne tient.
     pub fn revenu_ville(&self, i: usize) -> i32 {
         let v = &self.villes[i];
+        if v.joueur.is_none() {
+            return 0;
+        }
         let mut r = REVENU_NIVEAU[v.niveau as usize - 1] + v.bonus_revenu;
         if v.capitale() {
             r += BONUS_REVENU_CAPITALE;
@@ -744,9 +892,11 @@ impl Partie {
     }
 
     /// Prix de la prochaine croissance de la ville (Greniers : 2 de moins).
+    /// 0 pour un village que personne ne tient (jamais de panique : la vue d'un joueur peut
+    /// garder en mémoire un propriétaire qui a été éliminé depuis).
     pub fn prix_croissance(&self, i: usize) -> i32 {
         let v = &self.villes[i];
-        let j = v.joueur.expect("ville tenue");
+        let Some(j) = v.joueur else { return 0 };
         (COUT_NIVEAU[(v.niveau as usize).min(4)] - if self.possede(j, Avancee::Greniers) { 2 } else { 0 }).max(1)
     }
 
@@ -787,6 +937,15 @@ impl Partie {
             } else if b.cases[w.case as usize] == Visibilite::Visible {
                 occupe[w.case as usize] = true;
                 for c in self.plateau.carre(w.case, 1) {
+                    arret[c as usize] = true;
+                }
+            }
+        }
+        // Monstres (nuit.md § 4.3) : des adverses comme les autres, zone de contrôle comprise.
+        for m in self.monstres.iter().filter(|m| m.pv > 0) {
+            if b.cases[m.case as usize] == Visibilite::Visible {
+                occupe[m.case as usize] = true;
+                for c in self.plateau.carre(m.case, 1) {
                     arret[c as usize] = true;
                 }
             }
@@ -870,6 +1029,7 @@ impl Partie {
             .adverses_visibles(u.joueur)
             .into_iter()
             .map(|k| self.unites[k].case)
+            .chain(self.monstres_visibles(u.joueur).into_iter().map(|k| self.monstres[k].case))
             .filter(|&w| {
                 let d = self.plateau.distance(depart, w);
                 d >= f.portee_min && d <= f.portee
@@ -898,26 +1058,60 @@ impl Partie {
             as i32
     }
 
-    fn calculer_combat(&self, a: &Unite, d: &Unite) -> Annonce {
-        let (fa, fd) = (a.type_unite.fiche(), d.type_unite.fiche());
+    /// Combattant d'une unité de joueur (§ 6.3).
+    fn lutteur_unite(&self, u: &Unite) -> Lutteur {
+        let f = u.type_unite.fiche();
+        Lutteur {
+            case: u.case,
+            pv: u.pv,
+            attaque: f.attaque,
+            defense: f.defense,
+            classe: Some(f.classe),
+            portee_min: f.portee_min,
+            portee: f.portee,
+            sans_attaque: u.type_unite.sans_attaque(),
+            forge: self.possede(u.joueur, Avancee::Forge),
+            defense_en_plus: self.defense_ville(u) + self.garde_voisine(u),
+        }
+    }
+
+    /// Combattant d'un monstre (nuit.md § 4.3) : hors du triangle, jamais en ville.
+    fn lutteur_monstre(&self, m: &Monstre) -> Lutteur {
+        let f = m.type_monstre.fiche();
+        Lutteur {
+            case: m.case,
+            pv: m.pv,
+            attaque: f.attaque,
+            defense: f.defense,
+            classe: None,
+            portee_min: 1,
+            portee: f.portee,
+            sans_attaque: false,
+            forge: false,
+            defense_en_plus: 0,
+        }
+    }
+
+    fn calculer_combat(&self, a: &Lutteur, d: &Lutteur) -> Annonce {
+        // Triangle : seulement entre deux unités de joueur (les monstres n'y ont pas de place).
+        let bonus = |x: Option<Classe>, y: Option<Classe>| match (x, y) {
+            (Some(x), Some(y)) => x.bonus_contre(y),
+            _ => 0,
+        };
         let distance = self.plateau.distance(a.case, d.case);
-        let mut attaque = fa.attaque + fa.classe.bonus_contre(fd.classe);
-        if fa.classe == Classe::Siege && self.ville_sur(d.case).is_some() {
+        let mut attaque = a.attaque + bonus(a.classe, d.classe);
+        if a.classe == Some(Classe::Siege) && self.ville_sur(d.case).is_some() {
             attaque += 4;
         }
-        if distance == 1 && self.possede(a.joueur, Avancee::Forge) {
+        if distance == 1 && a.forge {
             attaque += 1;
         }
-        let defense = fd.defense
-            + fd.classe.bonus_contre(fa.classe)
-            + defense_terrain(self.plateau.terrain(d.case))
-            + self.defense_ville(d)
-            + self.garde_voisine(d);
+        let defense = d.defense + bonus(d.classe, a.classe) + defense_terrain(self.plateau.terrain(d.case)) + d.defense_en_plus;
         let degats = (4 + attaque - defense).max(1);
         let cible_detruite = degats >= d.pv;
-        let riposte = if !cible_detruite && !d.type_unite.sans_attaque() && distance >= fd.portee_min && distance <= fd.portee {
-            let att_d = fd.attaque + fd.classe.bonus_contre(fa.classe);
-            let def_a = fa.defense + fa.classe.bonus_contre(fd.classe) + defense_terrain(self.plateau.terrain(a.case));
+        let riposte = if !cible_detruite && !d.sans_attaque && distance >= d.portee_min && distance <= d.portee {
+            let att_d = d.attaque + bonus(d.classe, a.classe);
+            let def_a = a.defense + bonus(a.classe, d.classe) + defense_terrain(self.plateau.terrain(a.case));
             ((4 + att_d - def_a) / 2).max(0)
         } else {
             0
@@ -926,12 +1120,16 @@ impl Partie {
     }
 
     /// Annonce du combat (GD-007), sans rien changer ; `None` si l'attaque n'est pas permise.
+    /// La cible peut être une unité adverse ou un monstre.
     pub fn annonce_combat(&self, depart: Case, cible: Case) -> Option<Annonce> {
         if !self.cibles(depart).contains(&cible) {
             return None;
         }
-        let a = self.unites[self.unite_sur(depart)?];
-        let d = self.unites[self.unite_sur(cible)?];
+        let a = self.lutteur_unite(&self.unites[self.unite_sur(depart)?]);
+        let d = match self.unite_sur(cible) {
+            Some(i) => self.lutteur_unite(&self.unites[i]),
+            None => self.lutteur_monstre(&self.monstres[self.monstre_sur(cible)?]),
+        };
         Some(self.calculer_combat(&a, &d))
     }
 
@@ -1095,7 +1293,19 @@ impl Partie {
                 s.push(Action::Rechercher { avancee: a });
             }
         }
+        for &i in &miennes {
+            if self.comblement_permis(j, i) {
+                s.push(Action::Combler { case: self.unites[i].case });
+            }
+        }
         s
+    }
+
+    /// Combler un antre (nuit.md § 4.1) : de jour, sur l'antre depuis le début du tour, rien
+    /// fait encore (comme rallier).
+    fn comblement_permis(&self, j: u8, i: usize) -> bool {
+        let u = self.unites[i];
+        u.joueur == j && u.peut_agir && !u.a_bouge && !u.a_attaque && !self.nuit() && self.antre_sur(u.case).is_some()
     }
 
     /// Rallier ou prendre (§ 4.2) : sur la case depuis le début du tour, rien fait encore.
@@ -1131,7 +1341,7 @@ impl Partie {
         if t == AUCUNE || self.villes[t as usize].joueur != Some(j) || self.exploitations[c as usize] != AUCUNE {
             return false;
         }
-        if self.ville_sur(c).is_some() || self.unite_sur(c).is_some_and(|i| self.unites[i].joueur != j) {
+        if self.ville_sur(c).is_some() || self.unite_sur(c).is_some_and(|i| self.unites[i].joueur != j) || self.monstre_sur(c).is_some() {
             return false;
         }
         let Some(e) = Exploitation::pour_terrain(self.plateau.terrain(c)) else { return false };
@@ -1179,9 +1389,18 @@ impl Partie {
                 }
                 let an = self.annonce_combat(depart, cible).ok_or(ActionRefusee::NonPermise)?;
                 let ia = self.unite_sur(depart).unwrap();
-                let id = self.unite_sur(cible).unwrap();
-                let victime = self.unites[id].joueur;
-                self.unites[id].pv -= an.degats;
+                // Cible : une unité adverse, ou un monstre (camp NUIT, nuit.md § 4.5).
+                let victime = match self.unite_sur(cible) {
+                    Some(id) => {
+                        self.unites[id].pv -= an.degats;
+                        self.unites[id].joueur
+                    }
+                    None => {
+                        let im = self.monstre_sur(cible).unwrap();
+                        self.monstres[im].pv -= an.degats;
+                        NUIT
+                    }
+                };
                 self.unites[ia].pv -= an.riposte;
                 let a = &mut self.unites[ia];
                 a.a_attaque = true;
@@ -1190,11 +1409,16 @@ impl Partie {
                 }
                 if an.cible_detruite {
                     self.compter_destruction(j);
+                    if victime == NUIT {
+                        self.joueurs[j as usize].vivres += MONSTRE_VIVRES;
+                    }
                 }
-                if an.attaquant_detruit {
+                // Une unité abattue par un monstre ne rapporte rien : la nuit n'a pas de score.
+                if an.attaquant_detruit && victime != NUIT {
                     self.compter_destruction(victime);
                 }
                 self.unites.retain(|u| u.pv > 0);
+                self.monstres.retain(|m| m.pv > 0);
                 self.recalculer_toutes_les_visions();
                 Ok(())
             }
@@ -1320,6 +1544,21 @@ impl Partie {
                 self.recalculer_vision(j);
                 Ok(())
             }
+            Action::Combler { case } => {
+                let iu = self.unite_sur(case).ok_or(ActionRefusee::PasDUnite)?;
+                if !self.comblement_permis(j, iu) {
+                    return Err(ActionRefusee::NonPermise);
+                }
+                let ia = self.antre_sur(case).unwrap();
+                self.antres[ia].comble = true;
+                let u = &mut self.unites[iu];
+                u.points_restants = 0;
+                u.a_attaque = true;
+                let jo = &mut self.joueurs[j as usize];
+                jo.vivres += ANTRE_VIVRES;
+                jo.points_acquis += ANTRE_POINTS;
+                Ok(())
+            }
         }
     }
 
@@ -1344,9 +1583,10 @@ impl Partie {
         // Case par case (§ 6.1, surprise) : si une adverse apparaît, l'unité s'arrête sur la
         // dernière case atteinte et perd le reste de son mouvement. Une ruine l'arrête aussi.
         let avant = self.adverses_visibles(j);
+        let avant_monstres = self.monstres_visibles(j);
         let mut arretee = false;
         for c in chemin {
-            debug_assert!(self.unite_sur(c).is_none(), "le chemin passe par une case connue et libre");
+            debug_assert!(self.unite_sur(c).is_none() && self.monstre_sur(c).is_none(), "le chemin passe par une case connue et libre");
             self.unites[i].case = c;
             self.recalculer_vision(j);
             if self.ruines[c as usize] != AUCUNE {
@@ -1354,7 +1594,7 @@ impl Partie {
                 arretee = true;
                 break;
             }
-            if self.adverses_visibles(j).iter().any(|k| !avant.contains(k)) {
+            if self.adverses_visibles(j).iter().any(|k| !avant.contains(k)) || self.monstres_visibles(j).iter().any(|k| !avant_monstres.contains(k)) {
                 arretee = true;
                 break;
             }
@@ -1406,12 +1646,19 @@ impl Partie {
         loop {
             k = (k + 1) % n;
             if k == 0 {
+                // Après le dernier joueur d'un tour de nuit : les monstres jouent (nuit.md § 4.3).
+                if self.nuit() {
+                    self.tour_des_monstres();
+                }
                 if self.tour >= self.reglages.limite_tours {
                     self.finie = true;
                     self.gagnant = None;
                     return;
                 }
                 self.tour += 1;
+                if self.reglages.nuits {
+                    self.changer_de_phase();
+                }
             }
             if self.vivant(k) {
                 break;
@@ -1419,6 +1666,241 @@ impl Partie {
         }
         self.joueur_courant = k;
         self.debut_tour(k);
+    }
+
+    // ---------- La nuit (nuit.md) ----------
+
+    /// Début d'un nouveau tour, nuits activées : à l'aube les monstres disparaissent ; à chaque
+    /// tour de nuit, les antres en font apparaître (§ 4.2). Étapes automatiques, sans hasard.
+    fn changer_de_phase(&mut self) {
+        let (avant, maintenant) = (est_nuit(self.tour - 1), est_nuit(self.tour));
+        if !maintenant {
+            self.monstres.clear();
+        } else {
+            self.faire_apparaitre();
+        }
+        if avant != maintenant {
+            // La vision des unités change pour tous (malus de nuit).
+            self.recalculer_toutes_les_visions();
+        }
+    }
+
+    /// Un monstre peut-il se tenir sur la case (hors de son propre déplacement) ? Libre
+    /// d'unité et de monstre, franchissable, sans ville ni ruine (choix de S1 : les monstres
+    /// ne fouillent pas les ruines).
+    fn case_pour_monstre(&self, c: Case) -> bool {
+        self.plateau.terrain(c).cout().is_some()
+            && self.unite_sur(c).is_none()
+            && self.monstre_sur(c).is_none()
+            && self.ville_sur(c).is_none()
+            && self.ruines[c as usize] == AUCUNE
+    }
+
+    /// Apparition (§ 4.2) : chaque antre non comblé fait apparaître un monstre sur sa case si
+    /// elle est libre, sinon sur la voisine libre la plus basse dans l'ordre des cases ; pas
+    /// plus de `ANTRE_MONSTRES_MAX` en vie par antre. Type = (n + i) mod 3.
+    fn faire_apparaitre(&mut self) {
+        let n = numero_nuit(self.tour) as usize;
+        let mut v = [0; 8];
+        for i in 0..self.antres.len() {
+            let a = self.antres[i];
+            if a.comble || self.monstres.iter().filter(|m| m.antre as usize == i).count() >= ANTRE_MONSTRES_MAX {
+                continue;
+            }
+            let case = if self.case_pour_monstre(a.case) {
+                Some(a.case)
+            } else {
+                let nv = self.plateau.voisines(a.case, &mut v);
+                let mut voisines = v[..nv].to_vec();
+                voisines.sort_unstable();
+                voisines.into_iter().find(|&c| self.case_pour_monstre(c))
+            };
+            if let Some(case) = case {
+                let type_monstre = TypeMonstre::TOUS[(n + i) % NB_TYPES_MONSTRE];
+                self.monstres.push(Monstre { type_monstre, case, pv: type_monstre.fiche().pv, antre: i as u8, apparition: case });
+            }
+        }
+    }
+
+    /// Centre de la laisse d'un monstre : son antre, ou sa case d'apparition si l'antre est comblé.
+    fn ancre(&self, m: &Monstre) -> Case {
+        let a = self.antres[m.antre as usize];
+        if a.comble {
+            m.apparition
+        } else {
+            a.case
+        }
+    }
+
+    /// Le tour des monstres (§ 4.3), dans l'ordre de leurs cases au début de l'étape.
+    fn tour_des_monstres(&mut self) {
+        let mut ordre: Vec<usize> = (0..self.monstres.len()).collect();
+        ordre.sort_unstable_by_key(|&i| self.monstres[i].case);
+        for i in ordre {
+            if self.monstres[i].pv > 0 && !self.finie {
+                self.jouer_monstre(i);
+            }
+        }
+        self.monstres.retain(|m| m.pv > 0);
+        self.recalculer_toutes_les_visions();
+    }
+
+    /// Un monstre joue : cible, approche, attaque, puis vol de vivres du Mange-lueur.
+    fn jouer_monstre(&mut self, im: usize) {
+        let m = self.monstres[im];
+        let f = *m.type_monstre.fiche();
+        let ancre = self.ancre(&m);
+        let pl = &self.plateau;
+        // 1. Cible : l'unité de joueur la plus proche (visible ou non), puis la moins vaillante,
+        // puis la case la plus basse ; seulement à `MONSTRE_LAISSE` ou moins de l'ancre.
+        let cible = self
+            .unites
+            .iter()
+            .filter(|u| pl.distance(u.case, ancre) <= MONSTRE_LAISSE)
+            .min_by_key(|u| (pl.distance(m.case, u.case), u.pv, u.case))
+            .map(|u| u.case);
+        if let Some(tc) = cible {
+            // 2. Avancer, puis attaquer si la cible est à portée.
+            if self.plateau.distance(m.case, tc) > f.portee {
+                self.avancer_monstre(im, tc);
+            }
+            let m = self.monstres[im];
+            if self.plateau.distance(m.case, tc) <= f.portee {
+                self.monstre_attaque(im, tc);
+            }
+        }
+        // Mange-lueur (`steal_food`) : voisin d'une ville à la fin de son tour, il vole des vivres
+        // à son propriétaire (la ville de la case la plus basse s'il y en a plusieurs).
+        let m = self.monstres[im];
+        if f.vol_vivres > 0 && m.pv > 0 {
+            let proie = self
+                .villes
+                .iter()
+                .filter(|v| v.joueur.is_some() && self.plateau.distance(v.case, m.case) == 1)
+                .min_by_key(|v| v.case)
+                .and_then(|v| v.joueur);
+            if let Some(x) = proie {
+                let jo = &mut self.joueurs[x as usize];
+                jo.vivres = (jo.vivres - f.vol_vivres).max(0);
+            }
+        }
+    }
+
+    /// Approche du monstre `im` vers la case `tc` (§ 4.3, § 9.4) : chemin le moins cher vers
+    /// une case d'où il attaque, en suivant les règles de déplacement (coûts des terrains,
+    /// zone de contrôle des unités, premier pas toujours permis), sans entrer en ville, sur
+    /// une ruine ni à plus de `MONSTRE_LAISSE` de son ancre. Sans chemin, il se rapproche
+    /// autant que ses points le permettent, sinon il reste sur place.
+    fn avancer_monstre(&mut self, im: usize, tc: Case) {
+        let m = self.monstres[im];
+        let f = m.type_monstre.fiche();
+        let ancre = self.ancre(&m);
+        let n = self.plateau.nb_cases();
+        let pl = &self.plateau;
+        let mut interdite = vec![false; n];
+        let mut arret = vec![false; n];
+        for c in 0..n as Case {
+            interdite[c as usize] = pl.terrain(c).cout().is_none() || pl.distance(c, ancre) > MONSTRE_LAISSE || self.ruines[c as usize] != AUCUNE;
+        }
+        for v in &self.villes {
+            interdite[v.case as usize] = true;
+        }
+        for (k, w) in self.monstres.iter().enumerate() {
+            if k != im && w.pv > 0 {
+                interdite[w.case as usize] = true;
+            }
+        }
+        for u in &self.unites {
+            interdite[u.case as usize] = true;
+            for c in pl.carre(u.case, 1) {
+                arret[c as usize] = true;
+            }
+        }
+        // Dijkstra sans limite de budget (au plus 256 cases) : coût et case précédente.
+        let mut cout = vec![u32::MAX; n];
+        let mut precedente = vec![m.case; n];
+        let mut fait = vec![false; n];
+        cout[m.case as usize] = 0;
+        let mut v = [0; 8];
+        while let Some(c) = (0..n).filter(|&c| !fait[c] && cout[c] != u32::MAX).min_by_key(|&c| (cout[c], c)) {
+            fait[c] = true;
+            if c as Case != m.case && arret[c] {
+                continue;
+            }
+            let nv = pl.voisines(c as Case, &mut v);
+            for &w in &v[..nv] {
+                if interdite[w as usize] {
+                    continue;
+                }
+                let nd = cout[c] + pl.terrain(w).cout().unwrap() as u32;
+                if nd < cout[w as usize] {
+                    cout[w as usize] = nd;
+                    precedente[w as usize] = c as Case;
+                }
+            }
+        }
+        let budget = f.mouvement as u32;
+        let chemin_vers = |but: Case| {
+            let mut ch = vec![but];
+            while *ch.last().unwrap() != m.case {
+                ch.push(precedente[*ch.last().unwrap() as usize]);
+            }
+            ch.pop();
+            ch.reverse();
+            ch
+        };
+        // Case d'attaque la moins chère (puis la plus basse).
+        let but = (0..n as Case)
+            .filter(|&c| c != m.case && cout[c as usize] != u32::MAX && pl.distance(c, tc) <= f.portee)
+            .min_by_key(|&c| (cout[c as usize], c));
+        let chemin = match but {
+            Some(b) => chemin_vers(b),
+            None => {
+                // Pas de chemin jusqu'à la cible : la case atteignable ce tour la plus proche d'elle.
+                let d0 = pl.distance(m.case, tc);
+                let atteignable = |c: Case| {
+                    let k = cout[c as usize];
+                    k != u32::MAX && (k <= budget || (precedente[c as usize] == m.case && budget > 0))
+                };
+                match (0..n as Case)
+                    .filter(|&c| c != m.case && atteignable(c) && pl.distance(c, tc) < d0)
+                    .min_by_key(|&c| (pl.distance(c, tc), cout[c as usize], c))
+                {
+                    Some(b) => chemin_vers(b),
+                    None => Vec::new(),
+                }
+            }
+        };
+        // Le long du chemin, dans la limite des points (le premier pas est toujours permis).
+        let mut depense = 0;
+        let mut case = m.case;
+        for (k, &c) in chemin.iter().enumerate() {
+            let pas = pl.terrain(c).cout().unwrap() as u32;
+            if depense + pas > budget && !(k == 0 && budget > 0) {
+                break;
+            }
+            depense += pas;
+            case = c;
+            if depense >= budget {
+                break;
+            }
+        }
+        self.monstres[im].case = case;
+    }
+
+    /// Le monstre `im` attaque l'unité de la case `tc` (§ 6.3, riposte comprise). S'il tombe
+    /// sous la riposte, le défenseur gagne le point et les vivres (§ 9.5).
+    fn monstre_attaque(&mut self, im: usize, tc: Case) {
+        let Some(iu) = self.unite_sur(tc) else { return };
+        let an = self.calculer_combat(&self.lutteur_monstre(&self.monstres[im]), &self.lutteur_unite(&self.unites[iu]));
+        let defenseur = self.unites[iu].joueur;
+        self.unites[iu].pv -= an.degats;
+        self.monstres[im].pv -= an.riposte;
+        if an.attaquant_detruit {
+            self.compter_destruction(defenseur);
+            self.joueurs[defenseur as usize].vivres += MONSTRE_VIVRES;
+        }
+        self.unites.retain(|u| u.pv > 0);
     }
 
     /// Applique l'action de numéro `n` (forme utilisée par l'entraînement et les replays).
@@ -1465,6 +1947,11 @@ impl Partie {
             revenu: self.revenu(joueur),
             scores: self.scores(),
             joueurs: self.joueurs.iter().map(|jo| Joueur { vivres: 0, ..*jo }).collect(),
+            nuits: self.reglages.nuits,
+            nuit: self.nuit(),
+            tours_avant_changement: self.tours_avant_changement(),
+            monstres: self.monstres_visibles(joueur).into_iter().map(|i| self.monstres[i]).collect(),
+            antres: self.antres.iter().enumerate().filter(|&(i, a)| b.antres[i] && !a.comble).map(|(_, a)| a.case).collect(),
         }
     }
 
@@ -1479,6 +1966,8 @@ impl Partie {
         vue.villes = self.villes.clone();
         vue.ruines = (0..n).filter(|&c| self.ruines[c] != AUCUNE).map(|c| c as Case).collect();
         vue.exploitations = (0..n).filter_map(|c| self.exploitation(c as Case).map(|e| (c as Case, e))).collect();
+        vue.monstres = self.monstres.clone();
+        vue.antres = self.antres.iter().filter(|a| !a.comble).map(|a| a.case).collect();
         vue
     }
 
@@ -1540,6 +2029,28 @@ impl Partie {
         e.ajouter_u32(self.tour as u32);
         e.ajouter_octet(self.finie as u8);
         e.ajouter_octet(self.gagnant.unwrap_or(AUCUNE));
+        // La nuit (règles 5) : ajoutée seulement si elle est activée, pour que l'empreinte d'une
+        // partie sans nuits reste celle des règles 4.
+        if self.reglages.nuits {
+            e.ajouter_octet(0x4E);
+            for a in &self.antres {
+                e.ajouter_u32(a.case as u32);
+                e.ajouter_octet(a.comble as u8);
+            }
+            e.ajouter_u32(self.monstres.len() as u32);
+            for m in &self.monstres {
+                e.ajouter_octet(m.type_monstre as u8);
+                e.ajouter_u32(m.case as u32);
+                e.ajouter_u32(m.pv as u32);
+                e.ajouter_octet(m.antre);
+                e.ajouter_u32(m.apparition as u32);
+            }
+            for b in &self.brouillards {
+                for &x in &b.antres {
+                    e.ajouter_octet(x as u8);
+                }
+            }
+        }
         e.valeur()
     }
 
@@ -1607,6 +2118,17 @@ pub struct Vue {
     pub scores: Vec<i32>,
     /// Informations publiques des joueurs (clan, avancées, annonce, élimination ; vivres à 0).
     pub joueurs: Vec<Joueur>,
+    /// Réglage des nuits de la partie.
+    pub nuits: bool,
+    /// Le tour en cours est un tour de nuit.
+    pub nuit: bool,
+    /// Tours avant le prochain changement de phase (0 sans nuits).
+    pub tours_avant_changement: u16,
+    /// Monstres visibles (camp [`NUIT`]). Champ à part de `unites`, pour qu'aucun code qui
+    /// lit `unites` n'indexe un joueur avec `NUIT`.
+    pub monstres: Vec<Monstre>,
+    /// Antres connus (vus au moins une fois) et pas encore comblés.
+    pub antres: Vec<Case>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -1620,14 +2142,15 @@ pub enum ActionRefusee {
 }
 
 /// Codage pour un réseau de neurones (E7), version du codage.
-pub const VERSION_CODAGE: u32 = 3;
+pub const VERSION_CODAGE: u32 = 4; // 4 : la nuit (monstres visibles, antres connus, phase)
 /// Canaux : 5 terrains (cases connues), inconnue, visible, mes unités, unités adverses
 /// visibles, mes points restants, points de vie (fraction), ma ville, villes adverses,
-/// villages neutres, ruines, exploitations, mon territoire, case hors carte.
-pub const NB_CANAUX: usize = NB_TERRAINS + 13;
+/// villages neutres, ruines, exploitations, mon territoire, case hors carte, monstres
+/// visibles (85 rôdeur, 170 hurle-marée, 255 mange-lueur), antres connus.
+pub const NB_CANAUX: usize = NB_TERRAINS + 15;
 /// Vecteur : tour, mon tour, joueurs, limite, mes vivres, mon revenu, mon score,
-/// meilleur score adverse, seuil.
-pub const TAILLE_VECTEUR: usize = 9;
+/// meilleur score adverse, seuil, nuit (0/1), tours avant le prochain changement de phase.
+pub const TAILLE_VECTEUR: usize = 11;
 
 /// Codage de la vue de `joueur` : plans `NB_CANAUX × 16 × 16` en octets, plus un petit
 /// vecteur. Rien de caché n'y entre. Le plateau est retourné (gauche-droite, haut-bas)
@@ -1693,6 +2216,15 @@ pub fn coder(partie: &Partie, joueur: u8) -> (Vec<u8>, [i32; TAILLE_VECTEUR]) {
         let (x, y) = orienter(c);
         plans[idx(c_expl, x, y)] = 255;
     }
+    let (c_monstres, c_antres) = (k + 13, k + 14);
+    for m in &vue.monstres {
+        let (x, y) = orienter(m.case);
+        plans[idx(c_monstres, x, y)] = 85 * (m.type_monstre as u8 + 1);
+    }
+    for &c in &vue.antres {
+        let (x, y) = orienter(c);
+        plans[idx(c_antres, x, y)] = 255;
+    }
     let meilleur_adverse = (0..vue.nb_joueurs).filter(|&j| j != joueur).map(|j| vue.scores[j as usize]).max().unwrap_or(0);
     let vecteur = [
         vue.tour as i32,
@@ -1704,6 +2236,8 @@ pub fn coder(partie: &Partie, joueur: u8) -> (Vec<u8>, [i32; TAILLE_VECTEUR]) {
         vue.scores[joueur as usize],
         meilleur_adverse,
         vue.seuil,
+        vue.nuit as i32,
+        vue.tours_avant_changement as i32,
     ];
     (plans, vecteur)
 }

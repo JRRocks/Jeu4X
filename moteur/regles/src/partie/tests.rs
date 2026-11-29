@@ -259,3 +259,399 @@ fn codage_du_point_de_vue_de_chaque_joueur() {
         assert_eq!(v[2], 4);
     }
 }
+
+// ---------- La nuit et les monstres (nuit.md, règles 5) ----------
+
+/// Références calculées avec le moteur des règles 4, AVANT l'ajout de la nuit : (joueurs,
+/// graine, empreinte finale IA simple, dernier tour, empreinte finale au hasard (graine
+/// joueur = graine + 3), nombre d'actions au hasard). Clans (graine + k) mod 4.
+const REFERENCES_REGLES_4: [(u8, u64, u64, u16, u64, usize); 15] = [
+    (2, 0, 6500894072349994306, 16, 16272009031456536522, 696),
+    (2, 1, 16788850152100046825, 24, 489447067846378119, 608),
+    (2, 5, 7040813588228840827, 23, 3572950684797489518, 606),
+    (2, 17, 6626036702283887447, 20, 4476298525832143607, 586),
+    (2, 42, 7059770783185706664, 21, 6466651672863245520, 583),
+    (3, 0, 15743353425145136708, 23, 15999313514289744277, 1035),
+    (3, 1, 5666474886617761295, 21, 10647396099984465984, 928),
+    (3, 5, 11889235237219919930, 21, 7754215977670612186, 895),
+    (3, 17, 10550280300219946797, 20, 17769785376385142570, 905),
+    (3, 42, 10400158275490115453, 15, 2879638345776321049, 909),
+    (4, 0, 4989266930940530836, 18, 2811352436975076279, 1270),
+    (4, 1, 1369672116330617239, 20, 14259055275997532507, 1275),
+    (4, 5, 16859768821521123502, 21, 6388472476151785883, 1221),
+    (4, 17, 3231921921042389218, 19, 9122022875101600675, 1238),
+    (4, 42, 3204576238030153701, 18, 10503645224855305230, 1183),
+];
+
+fn reglages_essai(nb: u8, g: u64, nuits: bool) -> Reglages {
+    let mut r = Reglages::pour(nb);
+    for k in 0..nb as usize {
+        r.clans[k] = ((g as usize + k) % 4) as u8;
+    }
+    r.nuits = nuits;
+    r
+}
+
+fn jouer_ia_simple(r: Reglages, g: u64) -> Partie {
+    let mut p = Partie::nouvelle(r, g);
+    while !p.est_finie() {
+        for a in crate::ia_simple::jouer_tour(&p) {
+            p.appliquer(a).expect("l'IA simple ne joue que des actions permises");
+        }
+    }
+    p
+}
+
+#[test]
+fn sans_nuits_la_partie_est_celle_des_regles_4() {
+    for &(nb, g, e_ia, tour_ia, e_hasard, nb_hasard) in &REFERENCES_REGLES_4 {
+        let r = reglages_essai(nb, g, false);
+        let p = jouer_ia_simple(r, g);
+        assert_eq!((p.empreinte(), p.tour()), (e_ia, tour_ia), "IA simple, {nb} joueurs, graine {g}");
+        let (q, actions) = crate::aleatoire::jouer_au_hasard(r, g, g + 3);
+        assert_eq!((q.empreinte(), actions.len()), (e_hasard, nb_hasard), "hasard, {nb} joueurs, graine {g}");
+        assert!(p.antres().is_empty() && q.monstres().is_empty());
+    }
+}
+
+#[test]
+fn les_nuits_ne_changent_ni_la_carte_ni_les_departs() {
+    for nb in 2..=4 {
+        for g in 0..30 {
+            let a = Partie::nouvelle(reglages_essai(nb, g, true), g);
+            let b = Partie::nouvelle(reglages_essai(nb, g, false), g);
+            assert_eq!(a.plateau, b.plateau);
+            assert_eq!(a.villes, b.villes);
+            assert_eq!(a.unites, b.unites);
+            assert_eq!(a.ruines, b.ruines);
+            assert_eq!(a.hasard, b.hasard);
+            assert_ne!(a.empreinte(), b.empreinte());
+        }
+    }
+}
+
+#[test]
+fn antres_conformes() {
+    for nb in 2..=4u8 {
+        let (mut equitables, mut stricts) = (0, 0);
+        for g in 0..100 {
+            let p = Partie::nouvelle(Reglages::pour(nb), g);
+            assert_eq!(p.antres().len(), nb_antres(nb), "{nb} joueurs, graine {g}");
+            let caps: Vec<Case> = (0..nb).map(|j| p.capitale(j)).collect();
+            let mut strict = true;
+            for a in p.antres() {
+                assert!(p.plateau.terrain(a.case).cout().is_some());
+                assert!(!p.ruine(a.case));
+                assert!(p.villes().iter().all(|v| v.case != a.case));
+                assert!(caps.iter().all(|&c| p.plateau.distance(c, a.case) >= 3));
+                strict &= caps.iter().all(|&c| p.plateau.distance(c, a.case) >= ANTRE_DISTANCE_CAPITALE)
+                    && p.villes().iter().all(|v| p.plateau.distance(v.case, a.case) >= ANTRE_DISTANCE_VILLAGE);
+            }
+            stricts += strict as i32;
+            let d: Vec<i32> = caps.iter().map(|&c| p.antres().iter().map(|a| p.plateau.distance(c, a.case) as i32).min().unwrap()).collect();
+            let (n, s) = (d.len() as i32, d.iter().sum::<i32>());
+            if d.iter().all(|&x| (n * x - s).abs() <= 2 * n) {
+                equitables += 1;
+            }
+        }
+        assert!(equitables >= 98, "{nb} joueurs : {equitables} cartes équitables sur 100");
+        // Distances du document tenues sur la plupart des cartes (paliers relâchés sinon).
+        assert!(stricts >= if nb == 4 { 60 } else { 90 }, "{nb} joueurs : {stricts} cartes aux distances du document");
+    }
+}
+
+#[test]
+fn cycle_jour_nuit() {
+    let nuits: Vec<u16> = (1..=40).filter(|&t| est_nuit(t)).collect();
+    assert_eq!(nuits, [7, 8, 15, 16, 23, 24, 31, 32, 39, 40]);
+    assert_eq!((1..=10).map(tours_avant_changement).collect::<Vec<_>>(), [6, 5, 4, 3, 2, 1, 2, 1, 6, 5]);
+    assert_eq!(tours_avant_changement(14), 1);
+    assert_eq!((numero_nuit(6), numero_nuit(7), numero_nuit(8), numero_nuit(15)), (0, 1, 1, 2));
+    let mut p = Partie::nouvelle(Reglages::pour(3), 5);
+    while p.tour() < 7 {
+        assert!(!p.nuit());
+        p.appliquer(Action::FinDuTour).unwrap();
+    }
+    assert!(p.nuit() && p.vue(0).nuit);
+    assert_eq!(p.vue(1).tours_avant_changement, 2);
+    let mut q = Partie::nouvelle(Reglages { nuits: false, ..Reglages::pour(3) }, 5);
+    for _ in 0..3 * 7 {
+        q.appliquer(Action::FinDuTour).unwrap();
+    }
+    assert_eq!(q.tour(), 8);
+    assert!(!q.nuit() && !q.vue(0).nuit);
+    assert_eq!(q.vue(0).tours_avant_changement, 0);
+}
+
+#[test]
+fn apparition_au_tour_7_et_disparition_au_tour_9() {
+    for nb in 2..=4u8 {
+        for g in 0..10 {
+            let mut p = Partie::nouvelle(Reglages::pour(nb), g);
+            while p.tour() < 7 {
+                assert!(p.monstres().is_empty());
+                p.appliquer(Action::FinDuTour).unwrap();
+            }
+            // Au début du tour 7, avant le premier joueur : un monstre par antre, type (1 + i) mod 3.
+            assert_eq!(p.joueur_courant(), 0);
+            assert_eq!(p.monstres().len(), p.antres().len());
+            for m in p.monstres() {
+                assert_eq!(m.type_monstre as usize, (1 + m.antre as usize) % 3);
+                assert_eq!(m.pv, m.pv_max());
+                assert!(p.plateau.distance(m.case, p.antres()[m.antre as usize].case) <= 1);
+            }
+            for _ in 0..nb {
+                p.appliquer(Action::FinDuTour).unwrap();
+            }
+            assert_eq!(p.tour(), 8);
+            assert!(!p.monstres().is_empty());
+            assert!(p.antres().iter().enumerate().all(|(i, _)| p.monstres().iter().filter(|m| m.antre as usize == i).count() <= ANTRE_MONSTRES_MAX));
+            for _ in 0..nb {
+                p.appliquer(Action::FinDuTour).unwrap();
+            }
+            assert_eq!(p.tour(), 9);
+            assert!(p.monstres().is_empty(), "les monstres disparaissent à l'aube");
+            while p.tour() < 15 {
+                p.appliquer(Action::FinDuTour).unwrap();
+            }
+            // Deuxième nuit : type (2 + i) mod 3.
+            for m in p.monstres() {
+                assert_eq!(m.type_monstre as usize, (2 + m.antre as usize) % 3);
+            }
+        }
+    }
+}
+
+/// Partie de plaine sans villages, capitales dans les coins, avec un seul antre sur `antre`, sans monstres.
+fn partie_nuit(unites: &[(u8, u8, u8, TypeUnite)], antre: (u8, u8)) -> Partie {
+    let mut p = partie_plaine(unites);
+    let nb = p.reglages.nb_joueurs as usize;
+    let t = p.plateau.taille() - 1;
+    p.villes.truncate(nb);
+    // Capitales dans les coins, pour laisser le milieu libre.
+    for (j, (x, y)) in [(0, 0), (t, t), (t, 0), (0, t)].into_iter().take(nb).enumerate() {
+        p.villes[j].case = p.plateau.case(x, y);
+    }
+    p.territoire = vec![AUCUNE; p.plateau.nb_cases()];
+    for j in 0..nb {
+        p.etendre_territoire(j);
+    }
+    let c = p.plateau.case(antre.0, antre.1);
+    p.antres = vec![Antre { case: c, comble: false }];
+    for b in p.brouillards.iter_mut() {
+        b.villes.truncate(nb);
+        b.antres = vec![false];
+    }
+    p.monstres.clear();
+    p.recalculer_toutes_les_visions();
+    p
+}
+
+/// Une zone de 7 × 7 sans ville, loin des capitales : centre (x, y).
+fn zone_libre(p: &Partie) -> (u8, u8) {
+    let t = p.plateau.taille();
+    for y in 3..t - 3 {
+        for x in 3..t - 3 {
+            let c = p.plateau.case(x, y);
+            if p.villes.iter().all(|v| p.plateau.distance(v.case, c) > 4) {
+                return (x, y);
+            }
+        }
+    }
+    panic!("pas de zone libre");
+}
+
+fn monstre(p: &mut Partie, t: TypeMonstre, (x, y): (u8, u8)) {
+    let case = p.plateau.case(x, y);
+    p.monstres.push(Monstre { type_monstre: t, case, pv: t.fiche().pv, antre: 0, apparition: case });
+}
+
+#[test]
+fn combler_un_antre() {
+    let q = partie_nuit(&[], (0, 0));
+    let (x, y) = zone_libre(&q);
+    let mut p = partie_nuit(&[(0, x, y, TypeUnite::Lancier), (1, x + 2, y, TypeUnite::Lancier)], (x, y));
+    let c = p.plateau.case(x, y);
+    let (vivres, points) = (p.joueurs[0].vivres, p.joueurs[0].points_acquis);
+    assert!(p.actions_permises().contains(&Action::Combler { case: c }));
+    // De nuit, c'est interdit.
+    p.tour = 7;
+    assert!(!p.actions_permises().contains(&Action::Combler { case: c }));
+    assert_eq!(p.appliquer(Action::Combler { case: c }), Err(ActionRefusee::NonPermise));
+    p.tour = 6;
+    p.appliquer(Action::Combler { case: c }).unwrap();
+    assert!(p.antres()[0].comble);
+    assert_eq!(p.joueurs[0].vivres, vivres + ANTRE_VIVRES);
+    assert_eq!(p.joueurs[0].points_acquis, points + ANTRE_POINTS);
+    assert!(p.vue(0).antres.is_empty());
+    assert!(!p.actions_permises().iter().any(|a| matches!(a, Action::Combler { .. })));
+    // Plus de monstre de cet antre la nuit suivante.
+    p.tour = 7;
+    p.faire_apparaitre();
+    assert!(p.monstres().is_empty());
+    // Une unité qui a bougé ne comble pas.
+    let mut r = partie_nuit(&[(0, x + 1, y, TypeUnite::Lancier)], (x, y));
+    r.appliquer(Action::Deplacer { depart: r.plateau.case(x + 1, y), arrivee: c }).unwrap();
+    assert!(!r.actions_permises().contains(&Action::Combler { case: c }));
+    // Numéro dans le nouveau bloc, après tous les autres.
+    let t = p.reglages.taille;
+    let n = Action::Combler { case: c }.numero(t);
+    assert!((B_COMBLER..NB_ACTIONS).contains(&n));
+    assert_eq!(B_COMBLER, B_RECHERCHER + NB_AVANCEES as u32);
+    assert_eq!(Action::depuis_numero(n, t), Some(Action::Combler { case: c }));
+    assert_eq!(p.texte_vers_action(&p.action_vers_texte(Action::Combler { case: c })), Some(Action::Combler { case: c }));
+}
+
+#[test]
+fn un_monstre_attaque_une_unite_proche() {
+    let q = partie_nuit(&[], (0, 0));
+    let (x, y) = zone_libre(&q);
+    // Hurle-marée contre Lancier voisin, en plaine : 4 + 4 − 3 = 5 dégâts, riposte (4 + 3 − 3) / 2 = 2.
+    let mut p = partie_nuit(&[(1, x + 1, y, TypeUnite::Lancier)], (x, y));
+    p.tour = 7;
+    monstre(&mut p, TypeMonstre::HurleMaree, (x, y));
+    p.tour_des_monstres();
+    assert_eq!(p.unites[0].pv, 5);
+    assert_eq!(p.monstres[0].pv, 10);
+    assert_eq!(p.monstres[0].case, p.plateau.case(x, y), "à portée : il ne bouge pas");
+    // Rôdeur à 3 cases : il avance de 2 et attaque (4 + 3 − 3 = 4), riposte (4 + 3 − 1) / 2 = 3.
+    let mut p = partie_nuit(&[(1, x + 3, y, TypeUnite::Lancier)], (x, y));
+    p.tour = 7;
+    monstre(&mut p, TypeMonstre::RodeurDeBrume, (x, y));
+    p.tour_des_monstres();
+    let c = p.monstres[0].case;
+    let a = p.plateau.case(x + 3, y);
+    assert_eq!((p.plateau.distance(c, p.plateau.case(x, y)), p.plateau.distance(c, a)), (2, 1));
+    assert_eq!((p.unites[0].pv, p.monstres[0].pv), (6, 3));
+    // Le joueur l'achève : 1 point, +2 vivres.
+    p.joueur_courant = 1;
+    let (vivres, points) = (p.joueurs[1].vivres, p.joueurs[1].points_acquis);
+    assert!(p.actions_permises().contains(&Action::Attaquer { depart: a, cible: c }));
+    p.appliquer(Action::Attaquer { depart: a, cible: c }).unwrap();
+    assert!(p.monstres().is_empty());
+    assert_eq!(p.joueurs[1].points_acquis, points + 1);
+    let razzia = if p.joueurs[1].clan == Clan::CrocsRouges { 2 } else { 0 };
+    assert_eq!(p.joueurs[1].vivres, vivres + MONSTRE_VIVRES + razzia);
+    // Hors laisse (à plus de 5 de l'antre), pas de cible : il reste sur place.
+    let mut p = partie_nuit(&[(1, x + 3, y, TypeUnite::Lancier)], (x - 3, y));
+    p.tour = 7;
+    monstre(&mut p, TypeMonstre::RodeurDeBrume, (x, y));
+    p.tour_des_monstres();
+    assert_eq!((p.monstres[0].case, p.unites[0].pv), (p.plateau.case(x, y), 10));
+    // Mange-lueur voisin d'une ville : son propriétaire perd 2 vivres.
+    let mut p = partie_nuit(&[], (0, 0));
+    let cap = p.capitale(0);
+    p.antres[0].case = cap;
+    p.tour = 7;
+    let mut vs = [0; 8];
+    let nv = p.plateau.voisines(cap, &mut vs);
+    let voisine = vs[..nv].iter().copied().find(|&c| p.plateau.terrain(c).cout().is_some()).unwrap();
+    p.monstres.push(Monstre { type_monstre: TypeMonstre::MangeLueur, case: voisine, pv: 8, antre: 0, apparition: voisine });
+    p.joueurs[0].vivres = 5;
+    p.tour_des_monstres();
+    assert_eq!(p.joueurs[0].vivres, 3);
+    assert!(p.ville_sur(p.monstres[0].case).is_none(), "jamais en ville");
+}
+
+#[test]
+fn vision_reduite_la_nuit_sauf_vents_errants() {
+    let q = partie_nuit(&[], (0, 0));
+    let (x, y) = zone_libre(&q);
+    let mut p = partie_nuit(&[(0, x, y, TypeUnite::Lancier)], (0, 0));
+    p.joueurs[0].clan = Clan::CrocsRouges;
+    cacher(&mut p, 0);
+    let loin = p.plateau.case(x + 2, y);
+    assert_eq!(p.visibilite(0, loin), Visibilite::Visible);
+    p.tour = 7;
+    p.recalculer_vision(0);
+    assert_eq!(p.visibilite(0, loin), Visibilite::VueAutrefois);
+    p.joueurs[0].clan = Clan::VentsErrants;
+    p.recalculer_vision(0);
+    assert_eq!(p.visibilite(0, p.plateau.case(x + 3, y)), Visibilite::Visible);
+}
+
+#[test]
+fn monstres_et_antres_dans_la_vue() {
+    let q = partie_nuit(&[], (0, 0));
+    let (x, y) = zone_libre(&q);
+    let mut p = partie_nuit(&[(0, x, y, TypeUnite::Lancier)], (x + 2, y));
+    cacher(&mut p, 0);
+    p.brouillards[0].antres = vec![false];
+    p.tour = 7;
+    monstre(&mut p, TypeMonstre::RodeurDeBrume, (x + 2, y));
+    p.recalculer_vision(0);
+    // Vision 1 la nuit : ni le monstre ni l'antre ne sont vus ; le spectateur voit tout.
+    assert!(p.vue(0).monstres.is_empty());
+    assert!(p.vue(0).antres.is_empty());
+    assert_eq!(p.vue_spectateur(0).monstres.len(), 1);
+    assert_eq!(p.vue_spectateur(0).antres, vec![p.plateau.case(x + 2, y)]);
+    p.tour = 6;
+    p.recalculer_vision(0);
+    assert_eq!(p.vue(0).monstres.len(), 1);
+    assert_eq!(p.vue(0).antres, vec![p.plateau.case(x + 2, y)]);
+    // L'antre reste connu hors de vue.
+    p.unites[0].case = p.plateau.case(x - 3, y);
+    p.recalculer_vision(0);
+    assert!(p.vue(0).monstres.is_empty());
+    assert_eq!(p.vue(0).antres, vec![p.plateau.case(x + 2, y)]);
+    let (plans, v) = coder(&p, 0);
+    let tm = TAILLE_MAX as usize;
+    assert_eq!(plans[(NB_TERRAINS + 14) * tm * tm..(NB_TERRAINS + 15) * tm * tm].iter().filter(|&&o| o == 255).count(), 1);
+    assert_eq!((v[9], v[10]), (0, 1));
+}
+
+#[test]
+fn avec_nuits_meme_graine_memes_coups_meme_partie() {
+    for nb in 2..=4 {
+        for g in [3u64, 11] {
+            let r = reglages_essai(nb, g, true);
+            let a = jouer_ia_simple(r, g);
+            let b = jouer_ia_simple(r, g);
+            assert_eq!(a.empreinte(), b.empreinte());
+            let (c, actions) = crate::aleatoire::jouer_au_hasard(r, g, 7);
+            let mut d = Partie::nouvelle(r, g);
+            for &n in &actions {
+                d.appliquer_numero(n).unwrap();
+            }
+            assert_eq!(c.empreinte(), d.empreinte());
+        }
+    }
+}
+
+/// Défaut de la CI (« ville tenue ») : après une élimination, la vue d'un joueur peut garder une
+/// ville sous son ancien propriétaire alors qu'elle est redevenue neutre. Les fonctions que le
+/// pont JNI appelle pour chaque ville de la vue ne doivent jamais paniquer.
+#[test]
+fn apres_une_elimination_les_villes_de_la_vue_ne_font_pas_paniquer() {
+    let (mut eliminations, mut perimees) = (0, 0);
+    for nb in 3..=4u8 {
+        for g in 0..40u64 {
+            let mut p = Partie::nouvelle(reglages_essai(nb, g, g % 2 == 0), g);
+            let mut vue_perimee = false;
+            while !p.est_finie() {
+                for a in crate::ia_simple::jouer_tour(&p) {
+                    p.appliquer(a).unwrap();
+                    if p.joueurs.iter().any(|jo| jo.elimine) {
+                        for j in 0..nb {
+                            for vi in &p.vue(j).villes {
+                                let i = p.villes().iter().position(|w| w.case == vi.case).unwrap();
+                                let _ = (p.prix_croissance(i), p.revenu_ville(i));
+                                vue_perimee |= vi.joueur.is_some() && p.villes()[i].joueur.is_none();
+                            }
+                        }
+                    }
+                    if p.est_finie() {
+                        break;
+                    }
+                }
+            }
+            eliminations += p.joueurs.iter().any(|jo| jo.elimine) as i32;
+            perimees += vue_perimee as i32;
+        }
+    }
+    assert!(eliminations > 0 && perimees > 0, "cas non exercé : {eliminations} éliminations, {perimees} vues périmées");
+    // Cas direct : un village neutre.
+    let p = Partie::nouvelle(Reglages::pour(3), 1);
+    let i = p.villes().iter().position(|v| v.joueur.is_none()).unwrap();
+    assert_eq!((p.prix_croissance(i), p.revenu_ville(i)), (0, 0));
+}

@@ -2,6 +2,38 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-11-29 · La nuit du jeu (D-32) : moteur, pont et écran ; correctif « ville tenue »
+
+Claude, session S1. La partie moteur a été écrite par un sous-agent de cette session, à qui je l'avais confiée ; je l'ai relue, testée et intégrée.
+
+- Moteur (`nuit.md` de S2), `VERSION_REGLES` 5, codage 4, replay 4 :
+  - cycle de 6 tours de jour et 2 de nuit à partir du tour 7 ; vision -1 la nuit, sauf pour les Vents-Errants ;
+  - antres placés après le choix de la carte, avec une graine dérivée : cartes et capitales sont inchangées ;
+  - monstres du camp `NUIT` (Rôdeur de brume, Hurle-marée, Mange-lueur), tour automatique après le dernier joueur, disparition à l'aube ;
+  - action « Combler » dans un nouveau bloc en fin de numérotation, de jour seulement : +8 vivres et 2 points ;
+  - réglage `Reglages.nuits`. Sans nuits, la partie est identique à avant : empreintes de 15 parties comparées.
+- Mesure du § 10 avec l'IA de S3, 100 parties par format :
+  - 19 à 23 tours, 0 % de nulles ;
+  - 0,18 à 0,23 unité perdue par nuit et par joueur ;
+  - 0,5 à 1,8 antre comblé par partie ;
+  - la durée reste sous les 25 tours visés, avec ou sans nuits.
+- Correctif de la CI n° 36 et 38 (panique « ville tenue » par le JNI) : la vue d'un joueur gardait en mémoire une ville redevenue village après une élimination. `etat` lit maintenant le vrai propriétaire, et `prix_croissance` et `revenu_ville` rendent 0 pour un village, avec un test.
+- Pont : `nouvellePartieNuits(…, nuits)`. Dans `etat`, les monstres arrivent dans la liste des unités (joueur -2, type 100 + id), puis en fin de bloc : phase, tours avant le changement, antres connus. Genre d'action 11 : Combler.
+- Application :
+  - `Etat.monstres`, `nuit`, `toursAvantChangement`, `antres` ;
+  - plateau d'après le guide S6 § 7 : table #4A4A5E ou #05070D en 0,5 s, `voile_nuit`, `lueur_ville`, `antre`, monstres avec barre de vie ;
+  - barre « Nuit 1/2 » avec `icone_soir` ; annonces « Le soir tombe » et « L'aube se lève » (2,5 s ou au toucher) ;
+  - bouton « Combler » (`icone_combler`) ; panneau de combat contre un monstre ;
+  - réglage « Nuits et monstres de nuit », activé par défaut. La partie guidée se joue sans nuits (§ 9.7).
+  - Le réglage est gardé dans la sauvegarde. Au carnet, une partie sans nuits porte le suffixe d'identifiant `_sn`, pour que la revue la rejoue à l'identique.
+- Écarts avec `nuit.md`, choisis au plus près :
+  - les distances des antres sont relâchées sur les cartes encombrées (4 joueurs : 27 % des cartes ont un antre voisin d'un village) ;
+  - l'équité tient par le placement des antres ;
+  - les monstres n'entrent pas sur une ruine ;
+  - à l'aube, les monstres s'effacent sans l'effet `detruit`.
+- S3 doit requalifier son IA pour les règles 5 ; d'ici là, son secours tourne.
+- Tests : 41 tests de règles, les 200 parties automatiques avec nuits, `NuitTest` côté Kotlin (cycle 7-8, 15-16, monstres et antres à l'écran, rien sans nuits). Capture de la revue au tour 7 regardée.
+
 ## 2026-11-29 · Bloc 3 : trois niveaux de l'IA (S3), équilibre V1 (S2), règles version 4
 
 Claude, session S1.

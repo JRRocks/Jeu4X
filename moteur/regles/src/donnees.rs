@@ -338,3 +338,101 @@ pub fn villages_ruines_seuil(nb_joueurs: u8) -> (usize, usize, i32) {
         _ => (14, 7, 56),
     }
 }
+
+// ---------- La nuit et les monstres (`docs/game-design/nuit.md`, D-32, tables du § 8) ----------
+
+/// Premier tour de nuit (`night_first_turn`).
+pub const NUIT_PREMIER_TOUR: u16 = 7;
+/// Tours de jour puis de nuit de chaque cycle (`night_day_turns`, `night_night_turns`).
+pub const NUIT_TOURS_JOUR: u16 = 6;
+pub const NUIT_TOURS_NUIT: u16 = 2;
+/// Malus de vision des unités la nuit, vision minimale 1 (`night_unit_vision_malus`).
+pub const NUIT_MALUS_VISION: u8 = 1;
+/// Distances minimales d'un antre à une capitale et à un village (`lair_min_distance_*`).
+pub const ANTRE_DISTANCE_CAPITALE: u8 = 4;
+pub const ANTRE_DISTANCE_VILLAGE: u8 = 2;
+/// Monstres en vie au plus par antre (`lair_max_monsters`).
+pub const ANTRE_MONSTRES_MAX: usize = 2;
+/// Laisse des monstres : cibles et déplacements à 5 au plus de l'antre (`monster_leash`).
+pub const MONSTRE_LAISSE: u8 = 5;
+/// Vivres pour qui abat un monstre, en plus du point acquis (`monster_food`).
+pub const MONSTRE_VIVRES: i32 = 2;
+/// Gain pour qui comble un antre (`lair_fill_food`, `lair_fill_points`).
+pub const ANTRE_VIVRES: i32 = 8;
+pub const ANTRE_POINTS: i32 = 2;
+
+/// Nombre d'antres (`lair_count`) : 2, 3 ou 4 selon le nombre de joueurs.
+pub fn nb_antres(nb_joueurs: u8) -> usize {
+    nb_joueurs as usize
+}
+
+/// Le tour `tour` est-il un tour de nuit ? Nuits aux tours 7-8, 15-16, 23-24…
+pub fn est_nuit(tour: u16) -> bool {
+    tour >= NUIT_PREMIER_TOUR && (tour - NUIT_PREMIER_TOUR) % (NUIT_TOURS_JOUR + NUIT_TOURS_NUIT) < NUIT_TOURS_NUIT
+}
+
+/// Numéro de la nuit du tour (1 pour la première), 0 avant la première nuit.
+pub fn numero_nuit(tour: u16) -> u16 {
+    if tour < NUIT_PREMIER_TOUR {
+        0
+    } else {
+        (tour - NUIT_PREMIER_TOUR) / (NUIT_TOURS_JOUR + NUIT_TOURS_NUIT) + 1
+    }
+}
+
+/// Tours avant le prochain changement de phase : 1 au tour 6 (« Le soir tombe ») et au
+/// tour 8 (l'aube vient au tour 9).
+pub fn tours_avant_changement(tour: u16) -> u16 {
+    if tour < NUIT_PREMIER_TOUR {
+        return NUIT_PREMIER_TOUR - tour;
+    }
+    let r = (tour - NUIT_PREMIER_TOUR) % (NUIT_TOURS_JOUR + NUIT_TOURS_NUIT);
+    if r < NUIT_TOURS_NUIT {
+        NUIT_TOURS_NUIT - r
+    } else {
+        NUIT_TOURS_JOUR + NUIT_TOURS_NUIT - r
+    }
+}
+
+/// Les trois monstres de nuit (§ 4.4). Le numéro est l'`id` du document.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
+#[repr(u8)]
+pub enum TypeMonstre {
+    /// `mist_prowler`
+    RodeurDeBrume = 0,
+    /// `tide_howler`
+    HurleMaree = 1,
+    /// `glow_eater`
+    MangeLueur = 2,
+}
+
+pub const NB_TYPES_MONSTRE: usize = 3;
+
+/// Fiche d'un monstre (§ 4.4). Les monstres n'ont pas de place dans le triangle.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct FicheMonstre {
+    pub pv: i32,
+    pub attaque: i32,
+    pub defense: i32,
+    pub mouvement: u8,
+    pub portee: u8,
+    pub vision: u8,
+    /// Vivres volés au propriétaire d'une ville voisine à la fin de son tour (`steal_food`).
+    pub vol_vivres: i32,
+}
+
+const FICHES_MONSTRES: [FicheMonstre; NB_TYPES_MONSTRE] = [
+    FicheMonstre { pv: 6, attaque: 3, defense: 1, mouvement: 2, portee: 1, vision: 2, vol_vivres: 0 },
+    FicheMonstre { pv: 12, attaque: 4, defense: 3, mouvement: 1, portee: 1, vision: 2, vol_vivres: 0 },
+    FicheMonstre { pv: 8, attaque: 2, defense: 2, mouvement: 1, portee: 1, vision: 2, vol_vivres: 2 },
+];
+
+impl TypeMonstre {
+    pub const TOUS: [TypeMonstre; NB_TYPES_MONSTRE] = [TypeMonstre::RodeurDeBrume, TypeMonstre::HurleMaree, TypeMonstre::MangeLueur];
+    pub fn depuis_u8(v: u8) -> Option<TypeMonstre> {
+        TypeMonstre::TOUS.get(v as usize).copied()
+    }
+    pub fn fiche(self) -> &'static FicheMonstre {
+        &FICHES_MONSTRES[self as usize]
+    }
+}
