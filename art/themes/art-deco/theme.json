@@ -280,7 +280,7 @@
   },
   "icones": {
     "dossier": "icones/96",
-    "format": "WebP sans perte, 96 × 96, 55 icônes, mêmes noms qu'art/icones/ (icones.json)",
+    "format": "WebP sans perte, 96 × 96, 119 icônes (celles d'art/icones/, les 62 des menus D-43 et les 7 redessinées) ; icones.json donne pour chacune son nom pour TalkBack (« noms ») et la liste de celles qui se lisent à 24 dp (« se_lit_a_24dp »)",
     "style": "les modèles des icônes du jeu habillés de la matière du thème : dégradé vertical, or métallique ; liseré bleu nuit compris",
     "emblemes_des_clans": {
       "crocs": "deux cornes",

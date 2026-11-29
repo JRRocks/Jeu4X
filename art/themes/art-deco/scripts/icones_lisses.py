@@ -14,9 +14,11 @@ THEMES = os.path.abspath(os.path.join(ICI, '..', '..'))
 RACINE = os.path.abspath(os.path.join(THEMES, '..', '..'))
 sys.path.insert(0, os.path.join(RACINE, 'art', 'blender'))
 sys.path.insert(0, ICI)
+sys.path.insert(0, os.path.join(THEMES, 'voxel', 'scripts'))
 import bpy  # noqa: E402
 import lib  # noqa: E402
-from icones import ICONES  # noqa: E402
+import icones_d43  # noqa: E402  (icônes du jeu, plus celles des menus D-43)
+ICONES = {n: v[0] for n, v in icones_d43.toutes().items()}
 import formes as F  # noqa: E402
 
 ORS = {'#F3B01D', '#C99A3A', '#E8C65A', '#D9A93A', '#FFE14A', '#F7CF5A'}   # tons dorés des icônes du jeu
@@ -98,7 +100,9 @@ def main():
         print('ok', nom, flush=True)
     if not o.seul:
         with open(os.path.join(d, 'icones.json'), 'w', encoding='utf-8') as f:
-            json.dump({'theme': o.theme, 'format': 'webp sans perte', 'taille': o.taille, 'icones': faits}, f, ensure_ascii=False, indent=1)
+            tout = icones_d43.toutes()
+            json.dump({'theme': o.theme, 'format': 'webp sans perte', 'taille': o.taille, 'icones': faits,
+                       'noms': {n: tout[n][1] for n in faits}, 'se_lit_a_24dp': [n for n in faits if tout[n][2]]}, f, ensure_ascii=False, indent=1)
 
 
 main()

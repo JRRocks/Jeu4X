@@ -17,7 +17,8 @@ import bpy  # noqa: E402
 from mathutils import Vector  # noqa: E402
 from mathutils.bvhtree import BVHTree  # noqa: E402
 import lib  # noqa: E402
-from icones import ICONES  # noqa: E402
+import icones_d43  # noqa: E402  (icônes du jeu, plus celles des menus D-43)
+ICONES = {n: v[0] for n, v in icones_d43.toutes().items()}
 import voxel as V  # noqa: E402
 
 
@@ -35,6 +36,10 @@ def couleur_matiere(m):
     return hexa(b.inputs['Base Color'].default_value) if b else '#888888'
 
 
+from mathutils import Matrix  # noqa: E402
+ROT_INV = Matrix.Rotation(math.radians(-45), 4, 'Z')
+
+
 def voxeliser(n_cubes):
     """Remplace les maillages de la scène par une seule grille de voxels."""
     dg = bpy.context.evaluated_depsgraph_get()
@@ -43,7 +48,7 @@ def voxeliser(n_cubes):
     for ob in obs:
         ev = ob.evaluated_get(dg)
         me = ev.to_mesh()
-        mw = ob.matrix_world
+        mw = ROT_INV @ ob.matrix_world   # grille alignée sur le plan des pictogrammes (face au joueur)
         base = len(verts)
         verts += [mw @ v.co for v in me.vertices]
         mats = [couleur_matiere(s.material) for s in ob.material_slots] or ['#888888']
@@ -73,21 +78,12 @@ def voxeliser(n_cubes):
                 loc, nrm, idx, dist = arbre.find_nearest(c)
                 if idx is None:
                     continue
-                dedans = dist < g * 0.55
-                if not dedans:   # parité des traversées vers le haut : à l'intérieur d'une forme fermée
-                    n, o = 0, c.copy()
-                    while True:
-                        hit = arbre.ray_cast(o, haut)
-                        if hit[0] is None:
-                            break
-                        n += 1
-                        o = hit[0] + haut * 1e-5
-                        if n > 40:
-                            break
-                    dedans = n % 2 == 1 and dist < g * 3
+                dedans = dist < g * 0.6   # coque des formes : l'intérieur, caché, reste vide
                 if dedans:
                     gr.pose(i, j, k, V.varie(cols[idx], 0.06, rnd))
-    V.construire(gr, 'icone')
+    ob = V.construire(gr, 'icone')
+    if ob:
+        ob.rotation_euler = (0, 0, math.radians(45))
 
 
 def liseré(im, t):
@@ -135,7 +131,9 @@ def main():
         print('ok', nom, flush=True)
     if not o.seul:
         with open(os.path.join(d, 'icones.json'), 'w', encoding='utf-8') as f:
-            json.dump({'theme': 'voxel', 'format': 'webp sans perte', 'taille': o.taille, 'icones': faits}, f, ensure_ascii=False, indent=1)
+            tout = icones_d43.toutes()
+            json.dump({'theme': 'voxel', 'format': 'webp sans perte', 'taille': o.taille, 'icones': faits,
+                       'noms': {n: tout[n][1] for n in faits}, 'se_lit_a_24dp': [n for n in faits if tout[n][2]]}, f, ensure_ascii=False, indent=1)
 
 
 main()
