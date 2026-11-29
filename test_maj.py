@@ -77,10 +77,39 @@ class TestMaj(unittest.TestCase):
         # Ordre corrigé à la main : conservé.
         with open(os.path.join(self.dossier, "index.json"), "w", encoding="utf-8") as f:
             json.dump({"tournois": ["b.json", "a.json"]}, f)
+        with open(os.path.join(self.dossier, "e.json"), "w", encoding="utf-8") as f:
+            json.dump({"format": maj.FORMAT_EQUILIBRE, "date": "2026-01-03", "formats": [{}]}, f)
         self._ecrire("c.json", "2025-12-31")
-        self.assertEqual(maj.faire_index(), ["b.json", "a.json", "c.json"])
+        self.assertEqual(maj.faire_index(), ["b.json", "a.json", "c.json", "e.json"])
         os.remove(os.path.join(self.dossier, "a.json"))
-        self.assertEqual(maj.faire_index(), ["b.json", "c.json"])
+        self.assertEqual(maj.faire_index(), ["b.json", "c.json", "e.json"])
+
+
+class TestTerrain(unittest.TestCase):
+    def test_tournoi_du_terrain(self):
+        d = {"format": 1, "type": "tournoi", "regles": 3, "graine": 1, "parties_par_paire": 200, "plateau": 11,
+             "ia": [{"nom": "a", "elo": 1500.4, "points_pct": 75.0, "parties": 200, "description": "x", "en_service": True},
+                    {"nom": "hasard-r3", "elo": 1000, "points_pct": 25.0, "parties": 200, "description": "", "en_service": False}],
+             "face_a_face": [{"a": "a", "b": "hasard-r3", "victoires": 150, "egalites": 0, "defaites": 50}]}
+        sorte, nom, t = maj.depuis_terrain(d, "2026-12-01", "docs/ia/resultats/tournoi-r3.json")
+        self.assertEqual((sorte, nom), ("tournoi", "2026-12-01-tournoi-r3.json"))
+        self.assertEqual(t["ia"][0]["elo"], 1500)
+        self.assertEqual(t["ia"][0]["points"], 0.75)
+        self.assertEqual(t["parties"], 200)
+        self.assertEqual(maj.verifier(t), [])
+
+    def test_equilibre_du_terrain(self):
+        d = {"format": 1, "type": "equilibre", "regles": 3, "ia": "a",
+             "formats": [{"joueurs": 2, "parties": 200, "tours_moyenne": 30.5,
+                          "clans": [{"clan": 0, "jouees": 100, "victoires_pct": 52.0}]}]}
+        sorte, nom, e = maj.depuis_terrain(d, "2026-12-01", "duree.json")
+        self.assertEqual(sorte, "equilibre")
+        self.assertEqual(e["format"], maj.FORMAT_EQUILIBRE)
+        self.assertEqual(maj.verifier(e), [])
+
+    def test_format_inconnu(self):
+        with self.assertRaises(maj.ErreurRapport):
+            maj.depuis_terrain({"format": 2, "type": "tournoi"}, "2026-12-01", "x.json")
 
 
 if __name__ == "__main__":

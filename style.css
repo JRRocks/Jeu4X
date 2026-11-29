@@ -80,6 +80,7 @@ select {
 .graphe .cible { fill: transparent; cursor: pointer; }
 .graphe .cible:hover + .point, .graphe .actif { stroke: var(--texte); }
 
+.sous-graphe { font-size: 0.95rem; margin: 12px 0 4px; }
 details { margin-top: 10px; }
 summary { cursor: pointer; color: var(--accent); min-height: 32px; }
 .defile { overflow-x: auto; -webkit-overflow-scrolling: touch; }

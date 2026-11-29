@@ -11,6 +11,12 @@
         (session 3) au format JSON `jeu4x-tournoi 1`, les range dans tournois/, puis
         régénère l'index. Sert tant que le terrain d'essai n'écrit pas lui-même le JSON.
 
+    python3 outils/tableau-ia/maj.py importer-json [--date AAAA-MM-JJ] <fichier.json>...
+        Convertit les fichiers JSON écrits par le terrain d'essai de S3
+        (`tournoi --json`, type « tournoi » ; `duree --json`, type « equilibre »)
+        au format de la page, en ajoutant la date (aujourd'hui par défaut), puis
+        régénère l'index.
+
     python3 outils/tableau-ia/maj.py verifier
         Vérifie chaque fichier de tournois/ (format, champs obligatoires).
 
@@ -24,6 +30,7 @@ import sys
 ICI = os.path.dirname(os.path.abspath(__file__))
 DOSSIER = os.path.join(ICI, "tournois")
 FORMAT = "jeu4x-tournoi 1"
+FORMAT_EQUILIBRE = "jeu4x-equilibre 1"
 
 
 class ErreurRapport(Exception):
@@ -117,9 +124,44 @@ def _chercher(lignes, titre):
     raise ErreurRapport(f"section « {titre} » introuvable")
 
 
+def depuis_terrain(d, date, nom):
+    """Fichier JSON du terrain d'essai (S3, format 1) → (dossier, nom, dictionnaire de la page)."""
+    if d.get("format") != 1:
+        raise ErreurRapport(f"{nom} : format du terrain d'essai attendu 1, reçu {d.get('format')!r}")
+    base = os.path.splitext(os.path.basename(nom))[0]
+    if d.get("type") == "tournoi":
+        ia = [{
+            "nom": x["nom"],
+            "description": x.get("description", ""),
+            "elo": int(round(x["elo"])),
+            "points": round(x.get("points_pct", 0) / 100, 4),
+            "sorte": "en service" if x.get("en_service") else "candidate",
+        } for x in d.get("ia", [])]
+        parties = sum(x.get("parties", 0) for x in d.get("ia", [])) // 2 or None
+        t = {
+            "format": FORMAT, "date": date, "regles": d.get("regles"),
+            "commande": f"terrain tournoi --graine {d.get('graine')} --parties {d.get('parties_par_paire')}",
+            "reglages": {"joueurs": 2, "taille": d.get("plateau"), "limite_tours": None},
+            "parties_par_paire": d.get("parties_par_paire"), "parties": parties, "forfaits": 0,
+            "ia": ia, "face_a_face": d.get("face_a_face", []),
+        }
+        return "tournoi", f"{date}-{base}.json", t
+    if d.get("type") == "equilibre":
+        e = {"format": FORMAT_EQUILIBRE, "date": date, "regles": d.get("regles"), "ia": d.get("ia"),
+             "formats": d.get("formats", [])}
+        return "equilibre", f"{date}-{base}.json", e
+    raise ErreurRapport(f"{nom} : type inconnu {d.get('type')!r}")
+
+
 def verifier(t):
     """Liste des problèmes d'un tournoi (vide si tout va bien)."""
     pb = []
+    if t.get("format") == FORMAT_EQUILIBRE:
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(t.get("date", ""))):
+            pb.append("date AAAA-MM-JJ manquante")
+        if not isinstance(t.get("formats"), list) or not t["formats"]:
+            pb.append("liste « formats » vide")
+        return pb
     if t.get("format") != FORMAT:
         pb.append(f"format attendu « {FORMAT} »")
     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(t.get("date", ""))):
@@ -147,24 +189,31 @@ def charger(nom):
 
 def faire_index():
     """Garde l'ordre de l'index existant (on peut le corriger à la main) et ajoute à la fin
-    les nouveaux fichiers, triés par date puis par nom."""
-    noms = [n for n in os.listdir(DOSSIER) if n.endswith(".json") and n != "index.json"]
-    ancien = []
+    les nouveaux fichiers, triés par date puis par nom. Rend la liste des tournois."""
     chemin = os.path.join(DOSSIER, "index.json")
+    ancien = {}
     if os.path.exists(chemin):
         with open(chemin, encoding="utf-8") as f:
-            ancien = [n for n in json.load(f).get("tournois", []) if n in noms]
-    nouveaux = sorted((n for n in noms if n not in ancien), key=lambda n: (charger(n).get("date", ""), n))
-    liste = ancien + nouveaux
+            ancien = json.load(f)
+    tous = sorted(n for n in os.listdir(DOSSIER) if n.endswith(".json") and n != "index.json")
+    sortes = {"tournois": [], "equilibres": []}
+    for n in tous:
+        cle = "equilibres" if charger(n).get("format") == FORMAT_EQUILIBRE else "tournois"
+        sortes[cle].append(n)
+    index = {"format": "jeu4x-tournois-index 1"}
+    for cle, noms in sortes.items():
+        garde = [n for n in ancien.get(cle, []) if n in noms]
+        nouveaux = sorted((n for n in noms if n not in garde), key=lambda n: (charger(n).get("date", ""), n))
+        index[cle] = garde + nouveaux
     with open(chemin, "w", encoding="utf-8") as f:
-        json.dump({"format": "jeu4x-tournois-index 1", "tournois": liste}, f, ensure_ascii=False, indent=1)
+        json.dump(index, f, ensure_ascii=False, indent=1)
         f.write("\n")
-    return liste
+    return index["tournois"] + index["equilibres"]
 
 
 def main(args):
     os.makedirs(DOSSIER, exist_ok=True)
-    if not args or args[0] not in ("index", "importer", "verifier"):
+    if not args or args[0] not in ("index", "importer", "importer-json", "verifier"):
         print(__doc__)
         return 2
     if args[0] == "importer":
@@ -180,6 +229,23 @@ def main(args):
                 json.dump(t, f, ensure_ascii=False, indent=1)
                 f.write("\n")
             print(f"{chemin} → tournois/{sortie}")
+    if args[0] == "importer-json":
+        import datetime
+        reste = args[1:]
+        date = datetime.date.today().isoformat()
+        if len(reste) >= 2 and reste[0] == "--date":
+            date, reste = reste[1], reste[2:]
+        for chemin in reste:
+            with open(chemin, encoding="utf-8") as f:
+                _, sortie, t = depuis_terrain(json.load(f), date, chemin)
+            pb = verifier(t)
+            if pb:
+                print(f"{chemin} : " + " ; ".join(pb), file=sys.stderr)
+                return 1
+            with open(os.path.join(DOSSIER, sortie), "w", encoding="utf-8") as f:
+                json.dump(t, f, ensure_ascii=False, indent=1)
+                f.write("\n")
+            print(f"{chemin} → tournois/{sortie}")
     if args[0] == "verifier":
         echecs = 0
         for n in faire_index():
@@ -187,10 +253,10 @@ def main(args):
             if pb:
                 echecs += 1
                 print(f"{n} : " + " ; ".join(pb), file=sys.stderr)
-        print(f"{len(faire_index())} tournoi(s), {echecs} en erreur")
+        print(f"{len(faire_index())} fichier(s), {echecs} en erreur")
         return 1 if echecs else 0
     noms = faire_index()
-    print(f"index : {len(noms)} tournoi(s)")
+    print(f"index : {len(noms)} fichier(s)")
     return 0
 
 
