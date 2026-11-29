@@ -1,0 +1,167 @@
+{
+ "version": 1,
+ "format": "OGG Vorbis, 44,1 kHz ; bruitages en mono, musique en stéréo",
+ "volume_note": "Volumes déjà homogènes dans les fichiers (bruitages -18 LUFS, musique -23 LUFS). « volume » est le gain conseillé (0 à 1), à multiplier par le réglage du joueur.",
+ "sons": [
+  {
+   "nom": "bouton",
+   "fichier": "audio/sons/bouton.ogg",
+   "type": "bruitage",
+   "usage": "Toucher un bouton ou un élément de menu",
+   "volume": 0.5,
+   "boucle": false
+  },
+  {
+   "nom": "bouton_retour",
+   "fichier": "audio/sons/bouton_retour.ogg",
+   "type": "bruitage",
+   "usage": "Retour, fermer un panneau",
+   "volume": 0.5,
+   "boucle": false
+  },
+  {
+   "nom": "bouton_refus",
+   "fichier": "audio/sons/bouton_refus.ogg",
+   "type": "bruitage",
+   "usage": "Action impossible (case hors de portée, pas assez d'étoiles…)",
+   "volume": 0.6,
+   "boucle": false
+  },
+  {
+   "nom": "unite_selection",
+   "fichier": "audio/sons/unite_selection.ogg",
+   "type": "bruitage",
+   "usage": "Choisir une unité",
+   "volume": 0.7,
+   "boucle": false
+  },
+  {
+   "nom": "unite_deplacement",
+   "fichier": "audio/sons/unite_deplacement.ogg",
+   "type": "bruitage",
+   "usage": "Une unité se déplace",
+   "volume": 0.6,
+   "boucle": false
+  },
+  {
+   "nom": "unite_attaque",
+   "fichier": "audio/sons/unite_attaque.ogg",
+   "type": "bruitage",
+   "usage": "Une unité attaque",
+   "volume": 0.8,
+   "boucle": false
+  },
+  {
+   "nom": "unite_degats",
+   "fichier": "audio/sons/unite_degats.ogg",
+   "type": "bruitage",
+   "usage": "Une unité reçoit des dégâts",
+   "volume": 0.8,
+   "boucle": false
+  },
+  {
+   "nom": "unite_detruite",
+   "fichier": "audio/sons/unite_detruite.ogg",
+   "type": "bruitage",
+   "usage": "Une unité est détruite",
+   "volume": 0.85,
+   "boucle": false
+  },
+  {
+   "nom": "ville_prise",
+   "fichier": "audio/sons/ville_prise.ogg",
+   "type": "bruitage",
+   "usage": "Prendre une ville",
+   "volume": 0.9,
+   "boucle": false
+  },
+  {
+   "nom": "village_pris",
+   "fichier": "audio/sons/village_pris.ogg",
+   "type": "bruitage",
+   "usage": "Prendre un village",
+   "volume": 0.8,
+   "boucle": false
+  },
+  {
+   "nom": "construction",
+   "fichier": "audio/sons/construction.ogg",
+   "type": "bruitage",
+   "usage": "Construire (bâtiment, amélioration de case, unité formée)",
+   "volume": 0.7,
+   "boucle": false
+  },
+  {
+   "nom": "ville_grandit",
+   "fichier": "audio/sons/ville_grandit.ogg",
+   "type": "bruitage",
+   "usage": "Une ville grandit d'un niveau",
+   "volume": 0.8,
+   "boucle": false
+  },
+  {
+   "nom": "ruine_decouverte",
+   "fichier": "audio/sons/ruine_decouverte.ogg",
+   "type": "bruitage",
+   "usage": "Découvrir une ruine",
+   "volume": 0.8,
+   "boucle": false
+  },
+  {
+   "nom": "recherche",
+   "fichier": "audio/sons/recherche.ogg",
+   "type": "bruitage",
+   "usage": "Une évolution (recherche) est apprise",
+   "volume": 0.75,
+   "boucle": false
+  },
+  {
+   "nom": "fin_tour",
+   "fichier": "audio/sons/fin_tour.ogg",
+   "type": "bruitage",
+   "usage": "Fin du tour (on passe la main)",
+   "volume": 0.7,
+   "boucle": false
+  },
+  {
+   "nom": "victoire",
+   "fichier": "audio/sons/victoire.ogg",
+   "type": "bruitage",
+   "usage": "Victoire, à l'ouverture du résumé de fin",
+   "volume": 1.0,
+   "boucle": false
+  },
+  {
+   "nom": "defaite",
+   "fichier": "audio/sons/defaite.ogg",
+   "type": "bruitage",
+   "usage": "Défaite, à l'ouverture du résumé de fin",
+   "volume": 1.0,
+   "boucle": false
+  },
+  {
+   "nom": "musique_accueil",
+   "fichier": "audio/musique/musique_accueil.ogg",
+   "type": "musique",
+   "usage": "Écran d'accueil et menus (boucle)",
+   "volume": 0.6,
+   "boucle": true
+  },
+  {
+   "nom": "musique_partie",
+   "fichier": "audio/musique/musique_partie.ogg",
+   "type": "musique",
+   "usage": "Pendant la partie (boucle, discrète)",
+   "volume": 0.45,
+   "boucle": true
+  },
+  {
+   "nom": "musique_fin",
+   "fichier": "audio/musique/musique_fin.ogg",
+   "type": "musique",
+   "usage": "Résumé de fin de partie, après le son de victoire ou de défaite (boucle calme)",
+   "volume": 0.55,
+   "boucle": true
+  }
+ ]
+}

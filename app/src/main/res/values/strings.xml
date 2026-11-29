@@ -159,4 +159,88 @@
     <string name="crash_copied">Rapport copié</string>
     <string name="crash_subject">Rapport de plantage Jeu4X</string>
     <string name="crash_none">Aucun rapport de plantage.</string>
+    <string name="menu_titre">Menu</string>
+    <string name="menu_reprendre">Reprendre</string>
+    <string name="menu_annuler">Annuler le dernier coup</string>
+    <string name="menu_recommencer_tour">Recommencer mon tour (une fois par partie)</string>
+    <string name="menu_recommencer_partie">Recommencer la partie</string>
+    <string name="menu_accueil">Accueil</string>
+    <string name="menu_abandonner">Abandonner la partie</string>
+    <string name="menu_confirmer_recommencer">Reprendre la même carte depuis le début ? La partie en cours sera perdue.</string>
+    <string name="menu_confirmer_abandon">Abandonner cette partie ? Elle ne pourra pas être reprise.</string>
+    <string name="menu_oui">Oui</string>
+    <string name="menu_non">Non</string>
+    <string name="passation_texte">À vous de jouer. Les autres ne regardent pas ?</string>
+    <string name="passation_pret">Je suis prêt</string>
+    <string name="accueil_continuer">Continuer la partie</string>
+    <string name="accueil_nouvelle">Nouvelle partie</string>
+    <string name="accueil_sous_titre">Clans, villes et savoir, sur une petite carte</string>
+    <string name="reglage_niveau">Niveau de l\'ordinateur</string>
+    <string-array name="niveaux">
+        <item>Facile</item>
+        <item>Normal</item>
+        <item>Difficile</item>
+    </string-array>
+    <string name="pouce_tour">Tour</string>
+    <string name="pouce_tour_de">%1$s joue…</string>
+    <string name="pouce_fiche">PV %1$d/%2$d · Attaque %3$d · Défense %4$d · Pas %5$d</string>
+    <string name="pouce_pv">PV %1$d ➜ %2$d</string>
+    <string name="pouce_detruit"> · détruit</string>
+    <string name="pouce_ton">Votre %1$s</string>
+    <string name="pouce_ville">Ville</string>
+    <string name="pouce_capitale">Capitale</string>
+    <string name="pouce_annuler">Annuler</string>
+    <string name="spectateur_titre">Spectateur : l\'ordinateur joue contre lui-même.</string>
+    <string name="spectateur_compteur">%1$d parties : %2$s · nulles %3$d</string>
+    <string name="spectateur_suivante">Partie suivante</string>
+    <string name="fin_clan_gagne">%1$s gagne</string>
+    <string name="fin_code">Code de la carte : %1$s</string>
+    <string name="defi_record">Nouveau record du jour : %1$d tours</string>
+    <string name="defi_meilleur">Votre record du jour : %1$d tours</string>
+    <string name="defi_rate">Le défi se gagne : retentez votre chance aujourd\'hui.</string>
+    <string name="accueil_defi">Défi du jour</string>
+    <string name="accueil_defi_record">Défi du jour · record %1$d tours</string>
+    <string name="accueil_spectateur">Spectateur</string>
+    <string name="reglage_humains">Joueurs sur ce téléphone</string>
+    <string name="reglage_code">Code de carte (facultatif)</string>
+    <string name="reglage_code_faux">Code inconnu : une nouvelle carte sera tirée.</string>
+    <string name="reglage_code_bon">Carte retrouvée : %1$d joueurs.</string>
+    <string name="carnet_titre">Carnet</string>
+    <string name="carnet_vide">Aucune partie finie pour l\'instant. Elles s\'inscrivent ici à la fin de chaque partie.</string>
+    <string name="carnet_tours">%1$d tours</string>
+    <string name="accueil_carnet">Carnet des parties</string>
+    <string name="revue_titre">Tour %1$d</string>
+    <string name="revue_coup">Coup %1$d sur %2$d</string>
+    <string name="revue_tour_prec">Tour</string>
+    <string name="revue_coup_prec">Coup</string>
+    <string name="revue_coup_suiv">Coup</string>
+    <string name="revue_tour_suiv">Tour</string>
+    <string name="revue_exporter">Exporter</string>
+    <string name="revue_retour">Carnet</string>
+    <string name="revue_exportee">Partie exportée.</string>
+    <string name="reglages_titre">Réglages</string>
+    <string name="reglages_bruitages">Bruitages</string>
+    <string name="reglages_musique">Musique</string>
+    <string name="reglages_animations">Animations du plateau</string>
+    <string name="reglages_vitesse">Vitesse de l\'ordinateur</string>
+    <string-array name="vitesses">
+        <item>Posée</item>
+        <item>Normale</item>
+        <item>Rapide</item>
+    </string-array>
+    <string name="reglages_apropos">Jeu4X, version %1$s. Jeu original : clans, noms et dessins faits pour ce jeu.</string>
+    <string name="reglages_licences">Police Fredoka (SIL Open Font License). Sons : voir la liste des sources dans le dépôt du jeu.</string>
+    <string name="accueil_reglages">Réglages</string>
+    <string name="accueil_aide">Comment jouer</string>
+    <string name="carnet_abandon">Abandon</string>
+    <string name="carnet_exporter">Exporter le carnet</string>
+    <string name="carnet_importer">Importer</string>
+    <string name="carnet_importees">%1$d parties ajoutées au carnet.</string>
+    <string name="carnet_exporte">Carnet exporté.</string>
+    <plurals name="fin_unites_actives">
+        <item quantity="one">Une unité peut encore agir. Finir le tour quand même ?</item>
+        <item quantity="other">%1$d unités peuvent encore agir. Finir le tour quand même ?</item>
+    </plurals>
+    <string name="fin_tour_finir">Finir le tour</string>
+    <string name="fin_tour_retour">Retour</string>
 </resources>

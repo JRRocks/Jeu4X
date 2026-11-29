@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Fond de table pendant l'ouverture, avant le premier écran du jeu. -->
+    <style name="Theme.Jeu4X" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/table</item>
+    </style>
+</resources>

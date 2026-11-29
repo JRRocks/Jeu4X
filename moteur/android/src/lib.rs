@@ -69,7 +69,7 @@ pub extern "system" fn Java_fr_jeu4x_app_moteur_Moteur_liberer(_env: JNIEnv, _c:
     }
 }
 
-/// Vue de `joueur` en un seul bloc (rien de ce qu'il ne sait pas). Ordre :
+/// Vue de `joueur` en un seul bloc (rien de ce qu'il ne sait pas ; `joueur` < 0 : spectateur). Ordre :
 /// en-tête [taille, tour, joueur courant, finie, gagnant (-1), limite, seuil, joueurs,
 /// joueur qui regarde, vivres, revenu, entretien, nombre de ses unités] ;
 /// par joueur [clan, score, avancées (bits), annoncé, éliminé] ;
@@ -80,8 +80,10 @@ pub extern "system" fn Java_fr_jeu4x_app_moteur_Moteur_liberer(_env: JNIEnv, _c:
 #[no_mangle]
 pub extern "system" fn Java_fr_jeu4x_app_moteur_Moteur_etat(mut env: JNIEnv, _c: JClass, h: jlong, joueur: jint) -> jintArray {
     let p = partie(h);
-    let j = joueur.clamp(0, p.reglages().nb_joueurs as i32 - 1) as u8;
-    let vue = p.vue(j);
+    // joueur < 0 : spectateur, toute la carte sans brouillard, chiffres du joueur courant.
+    let spectateur = joueur < 0;
+    let j = if spectateur { p.vue(0).joueur_courant } else { joueur.clamp(0, p.reglages().nb_joueurs as i32 - 1) as u8 };
+    let vue = if spectateur { p.vue_spectateur(j) } else { p.vue(j) };
     let n = p.plateau().nb_cases();
     let mut v = vec![
         vue.taille as i32,
@@ -211,13 +213,32 @@ pub extern "system" fn Java_fr_jeu4x_app_moteur_Moteur_annonce(mut env: JNIEnv, 
 }
 
 /// Tour entier de l'adversaire tenu par l'ordinateur pour le joueur courant (numéros
-/// d'actions, fin du tour comprise) : l'IA de la session 3 (`ia::adversaire`, niveau
-/// normal). Ne change rien : l'application les applique une à une.
+/// d'actions, fin du tour comprise) : l'IA de la session 3 (`ia::adversaire`), au niveau
+/// donné (0 facile, 1 normal, 2 difficile). Ne change rien : l'application les applique une à une.
 #[no_mangle]
-pub extern "system" fn Java_fr_jeu4x_app_moteur_Moteur_tourIa(mut env: JNIEnv, _c: JClass, h: jlong) -> jintArray {
+pub extern "system" fn Java_fr_jeu4x_app_moteur_Moteur_tourIa(mut env: JNIEnv, _c: JClass, h: jlong, niveau: jint) -> jintArray {
     let p = partie(h);
-    let v: Vec<i32> = ia::adversaire::jouer_tour_numeros(p, ia::adversaire::Niveau::depuis_u8(1)).into_iter().map(|n| n as i32).collect();
+    let n = niveau.clamp(0, 255) as u8;
+    let v: Vec<i32> = ia::adversaire::jouer_tour_numeros(p, ia::adversaire::Niveau::depuis_u8(n)).into_iter().map(|n| n as i32).collect();
     tableau(&mut env, &v)
+}
+
+/// Applique une suite d'actions d'un coup (reprise d'une partie sauvegardée, annulation) :
+/// rend le nombre d'actions appliquées, et s'arrête à la première refusée.
+#[no_mangle]
+pub extern "system" fn Java_fr_jeu4x_app_moteur_Moteur_appliquerSuite(env: JNIEnv, _c: JClass, h: jlong, coups: JIntArray) -> jint {
+    let n = env.get_array_length(&coups).unwrap_or(0).max(0) as usize;
+    let mut v = vec![0i32; n];
+    if n > 0 && env.get_int_array_region(&coups, 0, &mut v).is_err() {
+        return 0;
+    }
+    let p = partie(h);
+    for (k, c) in v.iter().enumerate() {
+        if *c < 0 || p.appliquer_numero(*c as u32).is_err() {
+            return k as jint;
+        }
+    }
+    n as jint
 }
 
 fn code(r: Result<(), regles::partie::ActionRefusee>) -> jint {

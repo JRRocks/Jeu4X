@@ -23,7 +23,8 @@ object Moteur {
     @JvmStatic external fun permises(partie: Long): IntArray
     @JvmStatic external fun appliquer(partie: Long, numero: Int): Int
     @JvmStatic external fun annonce(partie: Long, depart: Int, cible: Int): IntArray
-    @JvmStatic external fun tourIa(partie: Long): IntArray
+    @JvmStatic external fun tourIa(partie: Long, niveau: Int): IntArray
+    @JvmStatic external fun appliquerSuite(partie: Long, coups: IntArray): Int
 
     /** Vrai si le moteur chargé donne la même empreinte que sur le PC. */
     fun controleReussi(): Boolean = autoControle(GRAINE_CONTROLE, LONGUEUR_CONTROLE) == EMPREINTE_ATTENDUE

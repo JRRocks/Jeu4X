@@ -19,11 +19,48 @@ import fr.jeu4x.app.crash.CrashActivity
 import fr.jeu4x.app.crash.CrashReporter
 import fr.jeu4x.app.moteur.Moteur
 import fr.jeu4x.app.plateau.EcranNouvellePartie
+import fr.jeu4x.app.plateau.EcranMenuPrincipal
+import fr.jeu4x.app.plateau.Ecran
+import fr.jeu4x.app.plateau.EntreeAccueil
+import fr.jeu4x.app.plateau.Stockage
+import fr.jeu4x.app.plateau.Records
+import fr.jeu4x.app.plateau.Carnet
+import fr.jeu4x.app.plateau.EcranAide
+import fr.jeu4x.app.plateau.LocalSons
+import fr.jeu4x.app.plateau.Sons
+import fr.jeu4x.app.plateau.SonsAndroid
+import fr.jeu4x.app.plateau.EcranReglages
+import fr.jeu4x.app.plateau.FichierPreferences
+import fr.jeu4x.app.plateau.EcranCarnet
+import fr.jeu4x.app.plateau.EcranRevue
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
+import android.widget.Toast
+import androidx.activity.compose.BackHandler
+import androidx.lifecycle.viewmodel.compose.viewModel
+import java.io.File
 import fr.jeu4x.app.plateau.EcranPartie
 import fr.jeu4x.app.plateau.PartieViewModel
-import androidx.lifecycle.viewmodel.compose.viewModel
 
 class MainActivity : ComponentActivity() {
+    private var sons: Sons? = null
+
+    override fun onStart() {
+        super.onStart()
+        sons?.reprise()
+    }
+
+    override fun onStop() {
+        sons?.pause()
+        super.onStop()
+    }
+
+    override fun onDestroy() {
+        sons?.liberer()
+        super.onDestroy()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (CrashReporter.hasPending(this)) {
@@ -36,17 +73,24 @@ class MainActivity : ComponentActivity() {
             throw IllegalStateException("Plantage de test demandé")
         }
         val moteur = lireMoteur()
+        val sons = SonsAndroid(this)
+        this.sons = sons
         setContent {
-            MaterialTheme {
+            androidx.compose.runtime.CompositionLocalProvider(LocalSons provides sons) { fr.jeu4x.app.plateau.ThemeJeu {
                 if (moteur is EtatMoteur.Ok) {
-                    val vm: PartieViewModel = viewModel()
-                    if (vm.enPartie) EcranPartie(vm.affichage, vm)
-                    else EcranNouvellePartie(vm.reglage, vm::choisirReglage, vm::commencer)
+                    val dossier = filesDir
+                    val vm: PartieViewModel = viewModel {
+                        PartieViewModel(
+                            stockage = Stockage(File(dossier, "partie-en-cours.json")), records = Records(File(dossier, "defis.txt")),
+                            carnet = Carnet(File(dossier, "carnet")), fichierPreferences = FichierPreferences(File(dossier, "reglages.txt")),
+                        )
+                    }
+                    Jeu(vm)
                 } else {
                     // Moteur absent ou faux : l'écran de contrôle dit pourquoi, plutôt qu'un plantage.
                     EcranAccueil(EtatAccueil(BuildConfig.VERSION_NAME, moteur))
                 }
-            }
+            } }
         }
     }
 
@@ -59,6 +103,69 @@ class MainActivity : ComponentActivity() {
         else EtatMoteur.Erreur("empreinte différente du PC")
     } catch (e: UnsatisfiedLinkError) {
         EtatMoteur.Erreur("bibliothèque introuvable")
+    }
+}
+
+/** Aiguillage entre les écrans du jeu ; le bouton retour du téléphone remonte d'un écran. */
+@Composable
+fun Jeu(vm: PartieViewModel) {
+    val sons = LocalSons.current
+    androidx.compose.runtime.LaunchedEffect(vm.preferences) { sons.preferences(vm.preferences) }
+    // Musique de S5 : celle de l'accueil hors partie, celle de la partie en jeu (la fin a la sienne).
+    val enJeu = vm.ecran == Ecran.PARTIE
+    androidx.compose.runtime.LaunchedEffect(enJeu, vm.affichage.etat.finie) {
+        if (!vm.affichage.etat.finie || !enJeu) sons.musique(if (enJeu) "musique_partie" else "musique_accueil")
+    }
+    when (vm.ecran) {
+        Ecran.ACCUEIL -> EcranMenuPrincipal(
+            vm.reprisePossible, vm::continuer,
+            listOf(
+                EntreeAccueil(R.string.accueil_nouvelle, "nouvelle-partie", vm::ouvrirReglage),
+                EntreeAccueil(R.string.accueil_defi, "defi", vm::defiDuJour, vm.recordDuJour?.let { R.string.accueil_defi_record to it }),
+                EntreeAccueil(R.string.accueil_spectateur, "spectateur", vm::regarder),
+                EntreeAccueil(R.string.accueil_carnet, "carnet", vm::ouvrirCarnet),
+                EntreeAccueil(R.string.accueil_reglages, "reglages", { vm.ouvrirEcran(Ecran.REGLAGES) }),
+                EntreeAccueil(R.string.accueil_aide, "aide", { vm.ouvrirEcran(Ecran.AIDE) }),
+            ),
+        )
+        Ecran.CARNET -> {
+            BackHandler { vm.retourAccueil() }
+            val contexte = LocalContext.current
+            // Export et import du carnet entier (format .jeu4x de S4), par le sélecteur de documents.
+            val exporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
+                if (uri != null) runCatching {
+                    contexte.contentResolver.openOutputStream(uri)?.use { vm.exporterCarnet(it) }
+                    Toast.makeText(contexte, R.string.carnet_exporte, Toast.LENGTH_SHORT).show()
+                }
+            }
+            val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+                if (uri != null) runCatching {
+                    val n = contexte.contentResolver.openInputStream(uri)?.use { vm.importerCarnet(it) } ?: 0
+                    Toast.makeText(contexte, contexte.getString(R.string.carnet_importees, n), Toast.LENGTH_SHORT).show()
+                }
+            }
+            EcranCarnet(vm.fiches, vm::revoir, vm::retourAccueil, { exporter.launch("jeu4x-carnet.jeu4x") }, { importer.launch(arrayOf("*/*")) })
+        }
+        Ecran.REVUE -> {
+            BackHandler { vm.fermerRevue() }
+            EcranRevue(vm)
+        }
+        Ecran.REGLAGES -> {
+            BackHandler { vm.retourAccueil() }
+            EcranReglages(vm.preferences, vm::changerPreferences, vm::retourAccueil)
+        }
+        Ecran.AIDE -> {
+            BackHandler { vm.retourAccueil() }
+            EcranAide(vm::partieGuidee, vm::retourAccueil)
+        }
+        Ecran.REGLAGE -> {
+            BackHandler { vm.retourAccueil() }
+            EcranNouvellePartie(vm.reglage, vm::choisirReglage, vm::commencer)
+        }
+        Ecran.PARTIE -> {
+            BackHandler { if (vm.affichage.menuOuvert) vm.ouvrirMenu(false) else vm.ouvrirMenu(true) }
+            EcranPartie(vm.affichage, vm)
+        }
     }
 }
 

@@ -6,6 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import fr.jeu4x.app.EcranAccueil
 import fr.jeu4x.app.EtatAccueil
 import fr.jeu4x.app.EtatMoteur
@@ -40,18 +41,24 @@ class CapturesTest {
 
     @Test
     fun partie() {
-        val vm = PartieViewModel({ 7L }, immediat = true)
-        compose.setContent {
-            MaterialTheme {
-                if (vm.enPartie) EcranPartie(vm.affichage, vm) else EcranNouvellePartie(vm.reglage, vm::choisirReglage, vm::commencer)
-            }
-        }
+        val dossierCarnet = kotlin.io.path.createTempDirectory("carnet").toFile()
+        val vm = PartieViewModel({ 7L }, immediat = true, carnet = fr.jeu4x.app.plateau.Carnet(dossierCarnet), versionRegles = { 3 })
+        compose.setContent { fr.jeu4x.app.plateau.ThemeJeu { fr.jeu4x.app.Jeu(vm) } }
+        compose.waitForIdle()
+        capturer("menu-principal")
+        vm.ouvrirReglage()
         vm.choisirReglage(Reglage(3, Clan.MURAILLIERS))
         compose.waitForIdle()
         capturer("reglage")
         vm.commencer()
         compose.onNodeWithText("Fin du tour").assertExists()
+        // Ce que l'essai à l'émulateur lit dans la barre du haut.
+        compose.onNodeWithContentDescription("Tour 1 · Votre tour").assertExists()
         capturer("plateau")
+        vm.ouvrirMenu(true)
+        compose.waitForIdle()
+        capturer("menu-en-jeu")
+        vm.ouvrirMenu(false)
         // Une unité choisie : pastilles blanches pour aller.
         val h = vm.affichage.humain
         vm.toucherCase(vm.affichage.etat.unites.first { it.joueur == h && it.type == TypeUnite.LANCIER }.case)
@@ -80,6 +87,24 @@ class CapturesTest {
         n = 0
         while (!vm.affichage.etat.finie && n++ < 200) vm.jouerAMaPlace()
         capturer("fin")
+        vm.ouvrirCarnet()
+        capturer("carnet")
+        vm.revoir(vm.fiches.first())
+        vm.revueAller(vm.revueNbCoups() / 2)
+        capturer("revue")
+    }
+
+    @Test
+    fun aideEtGuide() {
+        val vm = PartieViewModel({ 7L }, immediat = true)
+        compose.setContent { fr.jeu4x.app.plateau.ThemeJeu { fr.jeu4x.app.Jeu(vm) } }
+        vm.ouvrirEcran(fr.jeu4x.app.plateau.Ecran.AIDE)
+        capturer("aide")
+        vm.partieGuidee()
+        compose.waitForIdle()
+        capturer("guide")
+        vm.ouvrirEcran(fr.jeu4x.app.plateau.Ecran.REGLAGES)
+        capturer("reglages")
     }
 
     /** Le plateau en mode sombre du téléphone : sprites de Nuit (D-33). */
@@ -87,7 +112,7 @@ class CapturesTest {
     @Config(qualifiers = "+night")
     fun plateauDeNuit() {
         val vm = PartieViewModel({ 7L }, immediat = true)
-        compose.setContent { MaterialTheme { if (vm.enPartie) EcranPartie(vm.affichage, vm) else EcranNouvellePartie(vm.reglage, vm::choisirReglage, vm::commencer) } }
+        compose.setContent { fr.jeu4x.app.plateau.ThemeJeu { fr.jeu4x.app.Jeu(vm) } }
         vm.choisirReglage(Reglage(2, Clan.VEILLEURS))
         vm.commencer()
         compose.waitForIdle()

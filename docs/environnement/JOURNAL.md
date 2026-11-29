@@ -2,6 +2,128 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-11-29 · Bloc 4 : « Comment jouer », partie guidée, confirmation de fin de tour
+
+Claude, session S1.
+
+- Textes de S2 (344094c) repris tels quels dans `res/values/strings_aide.xml`.
+- « Comment jouer » : 12 pages, Précédent et Suivant, avec le seuil à deux joueurs (58) dans la page « Gagner ». Le bouton « Jouer la partie guidée » est en bas de chaque page. On y accède depuis l'accueil.
+- Partie guidée (`Guide.kt`, d'après `partie-guidee.json`) : Murailliers contre les Crocs-Rouges au niveau facile, joueur en premier.
+  - Une bulle à la fois, la plus petite étape d'abord, aucune pendant le tour de l'ordinateur.
+  - Les étapes 14 à 17 sont facultatives et expirent au tour 10. Annuler ne fait pas reculer le guide.
+  - Les étapes faites sont gardées dans la sauvegarde (clé `guide`). Boutons « Compris » et « Passer le guide », « À vous de jouer » à la fin.
+- Graine de la partie guidée : 0, trouvée par `moteur/regles/examples/graine_guidee.rs`.
+  - Critère 4 de S2 adapté : capitales à 6 et non 7, car le moteur les place à 6 à deux joueurs. Signalé à S2.
+- Choix non tranchés, au plus près du document de S2 :
+  - pas de mise en surbrillance des cases et des boutons, la bulle seule ;
+  - une étape bloquante ne bloque pas le reste du jeu ;
+  - une étape qu'on ne peut pas faire est sautée au bout de 1 ou 2 tours (rallier, grandir, produire, avancée), selon la règle « skip_blocking_step_if_impossible ».
+- « Fin du tour » avec des unités qui peuvent encore agir : le jeu demande confirmation (« 2 unités peuvent encore agir… »), comme l'annonce l'aide de S2. Le script de l'émulateur confirme.
+- Tests : `GuideTest` (étapes 1 à 5 sur le vrai moteur, sauvegarde du guide, fin du guide, confirmation de fin de tour). Captures de l'aide, du guide et des réglages regardées.
+
+## 2026-11-29 · Sons de S5, icônes, icône d'application, lancement et effets de S6
+
+Claude, session S1.
+
+- Sons (S5, d103dc7, tout fait par nous) : `assets/audio/`. Les bruitages passent par SoundPool, chargés au démarrage ; les musiques bouclent en MediaPlayer. Les volumes conseillés de `sons.json` sont repris, et les réglages du joueur s'appliquent (bruitages, musique).
+  - Bruitages joués depuis l'écran : choix d'une unité, attaque, fin du tour, recherche.
+  - Bruitages joués depuis les animations, pour les coups de l'ordinateur aussi : déplacement, dégâts, unité détruite, ville ou village pris, croissance, construction, ruine.
+  - Musique de l'accueil hors partie, de la partie en jeu. À la fin : la musique se coupe, victoire ou défaite, puis la musique de fin au bout de 4 s. Pause quand l'appli passe en arrière-plan.
+  - Signalé à S5 : « pas assez d'étoiles » dans `sons.json`, terme d'un autre jeu (D-03), à remplacer par « vivres ».
+- Icônes 3D de S6 (96 px, `assets/icones/`) partout :
+  - barre du haut (emblème du clan, vivres, points, menu) ;
+  - boutons carrés (prendre ou rallier, ville, renvoyer, évolution, annuler) ;
+  - « Fin du tour », combat, et les avancées de l'arbre (correspondance avec les identifiants de regles-v1 § 12.6).
+- Icône de l'application adaptative, avec monochrome et fond #E2C9A0. Écran de lancement Android 12+ (`Theme.Jeu4X`, icône 3D, table de jour ou de nuit). Décor 3D de l'accueil.
+- Effets de S6 (`assets/effets/`, 8 images à 16 images/s, ordre 9) : dégâts, détruit, capture, croissance, construction ; le chiffre des dégâts reste.
+
+## 2026-11-29 · Fusions des branches S2, S4, S5, S6 ; carnet sur le module de S4 ; écran Réglages
+
+Claude, session S1.
+
+- Fusionnées dans `s1-environnement`, sans conflit :
+  - `s4-donnees` : module `donnees/`, page `outils/tableau-ia/` ;
+  - `s5-veille` : `audio/` ;
+  - `s6-direction-artistique` : icônes, application, effets ;
+  - `s2-game-design` : textes d'aide et partie guidée.
+- Le carnet passe par le module `:donnees` de S4 (`include(":donnees")`, greffon Kotlin JVM 2.0.21, `implementation(project(":donnees"))`, `:donnees:test` en CI).
+  - Mon format de l'étape précédente est abandonné, à la demande de S4.
+  - Chaque partie finie ou abandonnée y est rangée : graine, joueurs (IA `utilite-r3-v3_n<niveau>`), actions, scores, fin (capitale, points, dernier debout, nulle, abandon), durée.
+  - Le carnet entier s'exporte et s'importe au format `.jeu4x` depuis l'écran Carnet.
+- La revue coup par coup ne change pas : elle rejoue les actions du carnet.
+- Choix non tranché : la cause de la fin se déduit de l'état final. Score au seuil : victoire aux points ; à 3 ou 4 joueurs : dernier debout ; sinon prise de la capitale. Le moteur ne l'expose pas.
+- Écran Réglages : bruitages, musique, animations du plateau, vitesse de l'ordinateur (posée, normale, rapide), à propos et licences. Fichier `reglages.txt`.
+
+## 2026-11-29 · Bloc 4 : carnet des parties, revoir coup par coup, export
+
+Claude, session S1.
+
+- Chaque partie finie, contre l'ordinateur, à plusieurs ou en défi, s'inscrit au carnet. Les parties en spectateur n'y vont pas.
+- Le carnet est un fichier texte par partie dans `carnet/`, et garde les 100 dernières. Un fichier contient la sauvegarde complète et le résultat : gagnant, tours, mode et date.
+- Écran Carnet : la partie la plus récente en haut, avec le résultat, les clans, la date et le code de carte.
+- Revoir une partie : plateau sans brouillard, coup par coup ou tour par tour, avec une barre pour aller à un coup précis. On rejoue le journal jusqu'au coup voulu, puisque le moteur est reproductible.
+- Exporter : l'utilisateur choisit où enregistrer le fichier texte (sélecteur de documents d'Android), lisible et rejouable.
+- S4 n'a pas encore répondu sur son module `donnees/`. Faute de réponse, j'ai pris un format texte « clé=valeur » minimal, que S4 pourra reprendre.
+- Tests : `CarnetTest` vérifie la partie finie au carnet, la relecture du fichier et la revue jusqu'à la fin avec le même gagnant. Captures du carnet et de la revue regardées.
+
+## 2026-11-29 · Bloc 2 : animations
+
+Claude, session S1.
+
+- `Animations.kt` compare deux états vus par le même joueur et en tire les animations : déplacements (même joueur et même type, la plus proche), dégâts, unité détruite, capture, croissance, construction. C'est un calcul pur, testé sur le vrai moteur (`AnimationsTest`).
+- Sur le plateau :
+  - l'unité glisse vers sa case en 220 ms, avec un petit saut ;
+  - les dégâts montrent un chiffre rouge qui monte et un éclair ;
+  - une unité détruite part en éclats gris ;
+  - une capture, une croissance ou une construction fait un anneau à la couleur du clan (▲ ou ✦), en 520 ms.
+- Changement de tour : un bandeau « Tour 7 · Votre tour » (ou le clan qui joue) apparaît 1,1 s sous la barre du haut.
+- Les effets de S6 (sprites d'animation) remplaceront ces dessins s'ils arrivent.
+
+## 2026-11-29 · Bloc 3 (ma part) : plusieurs joueurs sur un téléphone, spectateur, défi du jour, code de carte
+
+Claude, session S1.
+
+- Réglage : choix du nombre de joueurs humains sur le téléphone (1 au nombre de joueurs) ; ils prennent des places qui se suivent à partir de celle tirée de la graine. Entre deux joueurs humains, un écran caché « Je suis prêt » passe le téléphone.
+- Spectateur : l'ordinateur contre lui-même au niveau choisi, vue sans brouillard (nouvelle `Partie::vue_spectateur`, JNI `etat(h, -1)`), compteur des victoires par clan et des nulles, partie suivante seule après 4 s. Rien n'est sauvegardé, et la partie en cours du joueur reste intacte.
+- Défi du jour : la carte, les clans et la place viennent de la date (graine FNV de « jeu4x-defi-AAAA-MM-JJ »), à deux joueurs, ordinateur au niveau normal. Record (moins de tours pour gagner) gardé par jour dans `defis.txt`, affiché à l'accueil et à la fin.
+- Code de carte : graine et nombre de joueurs en 8 signes (alphabet sans 0/O/1/I), avec un signe de contrôle (« K7QM-4XPA »). Il est montré à la fin et dans le menu en jeu, et se tape dans le réglage pour rejouer la carte.
+- CI n° 21 rouge : le pot Robolectric n'a pas pu être téléchargé, panne réseau et pas de code. Parade (skill `depannage-ci`) : cache `actions/cache` et préchargement avec reprises.
+- Tests verts (nouveaux `ModesTest` et `CodeCarteTest`).
+- Choix non tranché : le défi du jour se joue à deux joueurs, ordinateur au niveau normal, clans tirés de la date. C'est le cadre le plus simple pour comparer les tours (D-30).
+
+## 2026-11-29 · Bloc 2 (début) : disposition « Pouce », police Fredoka, thème du guide
+
+Claude, session S1.
+
+- Disposition « Pouce » (D-27, guide S6 § 10 et image DA-028) : le plateau occupe tout l'écran. Par-dessus flottent :
+  - une barre du haut en carte de 62 dp (emblème du clan, tour, vivres et revenu, points et seuil, menu) et les scores des joueurs en pastilles ;
+  - un panneau du bas aux coins arrondis : poignée, carte de l'unité (portrait 3D recadré, nom, PV, attaque, défense, pas, barre de vie), trois boutons carrés, puis « Fin du tour » sur toute la largeur.
+- Les trois boutons carrés :
+  - le premier change selon le contexte : Prendre ou Rallier, Ville, Renvoyer, ou Capitale quand rien n'est choisi ;
+  - le deuxième ouvre l'évolution ;
+  - le troisième annule le dernier coup.
+- Panneau du combat (§ 11) : face-à-face des deux unités, « PV 10 ➜ 9 », barres vert et rose, « Annuler » sur un tiers et « Attaquer » sur deux tiers.
+- Cadrage dans la zone libre, entre la barre et le panneau.
+- Police Fredoka (SIL OFL, fichier variable de google/fonts via jsDelivr), licence dans `docs/environnement/licences/`. Thème `ThemeJeu` : couleurs Jour franc et Nuit du guide, police appliquée partout.
+- Accueil, réglage, arbre et fin repris aux couleurs du guide.
+- Choix non tranché : DA-028 montre « Fortifier / Soigner / Plus », absents des règles V1 ; on garde trois boutons, aux actions de nos règles. « Ton lancier » devient « Votre Lancier », pour rester au vouvoiement comme le reste de l'interface.
+- Icônes : symboles provisoires (●, ⚑, ✦, ↶, ⌂) en attendant les icônes 3D de S6.
+
+## 2026-11-29 · D-38, bloc 1 : accueil, menu en jeu, sauvegarde, annuler, recommencer
+
+Claude, session S1 (intégrateur de la version complète).
+
+- `main` fusionnée (plan `docs/VERSION-COMPLETE.md`). Demandes envoyées à S2 (aide, partie guidée), S3 (trois niveaux), S4 (format du carnet), S5 (sons), S6 (icônes, icône d'appli, effets).
+- Pont JNI : `tourIa(partie, niveau)` (0 facile, 1 normal, 2 difficile ; le niveau 2 vaut le normal tant que S3 n'a pas livré) et `appliquerSuite(partie, coups)` pour rejouer d'un appel.
+- `Partie` tient le journal des actions. `Sauvegarde` (texte « clé=valeur », format 1) garde graine, clans, niveaux par place (-1 humain), journal, recommencements, défi ; fichier `partie-en-cours.json` écrit après chaque coup humain et chaque tour de l'ordinateur (fichier temporaire puis renommage). Une sauvegarde d'une autre version des règles n'est pas reprise.
+- Annuler : le dernier coup du tour, tant qu'aucun coup du tour n'a révélé de case ni fouillé de ruine (on rejoue le journal moins un coup). Bouton « ↶ » dans le panneau et dans le menu.
+- Recommencer son tour : une fois par partie et par joueur humain.
+- Accueil (« Continuer la partie » si sauvegarde, « Nouvelle partie ») ; réglage avec le niveau de l'ordinateur ; menu en jeu (☰ ou bouton retour) : reprendre, annuler, recommencer mon tour, recommencer la partie (même carte), accueil, abandonner (avec confirmation).
+- Plusieurs joueurs sur un téléphone : passation prévue dans le modèle (écran « Je suis prêt »), réglage à venir au bloc 3.
+- Choix non tranché, pris au plus près des décisions : « annuler » ne traverse pas une découverte (VERSION-COMPLETE : « tant que rien de caché n'est révélé ») ; un combat, sans hasard et annoncé, reste annulable.
+- Essai à l'émulateur : passe maintenant par l'accueil, et vérifie la sortie puis la reprise (appli fermée, rouverte, « Continuer la partie » au même tour).
+- Tests Kotlin verts (nouveau `SauvegardeTest`) ; captures accueil, réglage et menu en jeu regardées.
+
 ## 2026-11-28 · Noms de clan lisibles : texte à l'encre et pastille (pas encore publié)
 
 Claude, session S1.

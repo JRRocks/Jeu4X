@@ -9,12 +9,31 @@ import fr.jeu4x.app.moteur.ActionPermise
 import fr.jeu4x.app.moteur.Annonce
 import fr.jeu4x.app.moteur.Clan
 import fr.jeu4x.app.moteur.Etat
+import fr.jeu4x.app.moteur.Moteur
 import fr.jeu4x.app.moteur.Partie
+import fr.jeu4x.app.moteur.Visibilite
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-/** Choix d'une nouvelle partie : nombre de joueurs et clan du joueur humain. */
-data class Reglage(val nbJoueurs: Int = 2, val clan: Clan = Clan.CROCS_ROUGES)
+/** Écrans de l'application. */
+enum class Ecran { ACCUEIL, REGLAGE, PARTIE, CARNET, REVUE, AIDE, REGLAGES }
+
+/**
+ * Choix d'une nouvelle partie : nombre de joueurs, clan du joueur humain et niveau de l'ordinateur
+ * (0 facile, 1 normal, 2 difficile).
+ */
+data class Reglage(
+    val nbJoueurs: Int = 2,
+    val clan: Clan = Clan.CROCS_ROUGES,
+    val niveau: Int = 1,
+    /** Joueurs humains sur ce téléphone (1 à nbJoueurs), les autres places à l'ordinateur. */
+    val humains: Int = 1,
+    /** Code de carte à rejouer (vide : carte nouvelle). */
+    val code: String = "",
+)
+
+/** Parties regardées en spectateur pendant cette session : victoires par clan, et nulles. */
+data class Compteur(val parties: Int = 0, val victoires: Map<Clan, Int> = emptyMap(), val nulles: Int = 0)
 
 /**
  * État affiché : ce que voit le joueur humain, ce qu'il peut faire, et ce qu'il a choisi
@@ -34,63 +53,368 @@ data class Affichage(
     val arbreOuvert: Boolean = false,
     val iaJoue: Boolean = false,
     val graine: Long = 0,
+    val menuOuvert: Boolean = false,
+    /** On peut annuler le dernier coup : il est de ce tour et n'a rien révélé de caché. */
+    val peutAnnuler: Boolean = false,
+    /** On peut recommencer son tour : une fois par partie et par joueur humain. */
+    val peutRecommencer: Boolean = false,
+    /** Plusieurs joueurs sur le même téléphone : le téléphone passe à ce joueur. */
+    val passation: Int? = null,
+    /** Fin du tour demandée alors que des unités peuvent encore agir : nombre de ces unités. */
+    val confirmerFin: Int? = null,
 ) {
-    val tourHumain get() = !etat.finie && etat.joueurCourant == humain && !iaJoue
+    val tourHumain get() = !etat.finie && etat.joueurCourant == humain && !iaJoue && passation == null
     fun permise(genre: Int, a: Int = -1, b: Int = -1) =
         permises.firstOrNull { it.genre == genre && (a < 0 || it.a == a) && (b < 0 || it.b == b) }
 }
 
 /**
- * Logique d'écran d'une partie contre l'ordinateur. Les règles restent dans le moteur
- * Rust : ici, seulement les choix du joueur, l'envoi des actions et le tour de l'IA.
- * `immediat` : l'IA joue sans pause (tests).
+ * Logique d'écran d'une partie. Les règles restent dans le moteur Rust : ici, seulement les
+ * choix des joueurs, l'envoi des actions, le tour de l'ordinateur, la sauvegarde automatique,
+ * l'annulation d'un coup et le recommencement d'un tour.
+ * `immediat` : l'ordinateur joue sans pause (tests). `stockage` : fichier de la partie en cours.
  */
 class PartieViewModel(
     private val nouvelleGraine: () -> Long = { System.nanoTime() and 0x7FFF_FFFF },
     private val immediat: Boolean = false,
+    private val stockage: Stockage = Stockage(null),
+    private val versionRegles: () -> Int = { Moteur.versionRegles() },
+    private val records: Records = Records(null),
+    private val dateDuJour: () -> String = { DefiDuJour.aujourdhui() },
+    private val carnet: Carnet = Carnet(null),
+    private val horloge: () -> Long = { System.currentTimeMillis() },
+    private val fichierPreferences: FichierPreferences = FichierPreferences(null),
 ) : ViewModel() {
+    var preferences by mutableStateOf(fichierPreferences.lire())
+        private set
+
+    fun changerPreferences(p: Preferences) {
+        preferences = p
+        fichierPreferences.ecrire(p)
+    }
+
     private var partie: Partie? = null
     private var numero = 0
+    /** Qui tient chaque place : -1 un joueur humain, sinon le niveau de l'ordinateur. */
+    private var niveaux: List<Int> = emptyList()
+    private var recommencements = mutableSetOf<Int>()
+    private var defi: String? = null
+    /** Index du journal au début du tour du joueur humain qui joue. */
+    private var debutTour = 0
+    /** On n'annule pas en deçà : début du tour, ou dernier coup qui a révélé quelque chose. */
+    private var limiteAnnuler = 0
+
+    var ecran by mutableStateOf(Ecran.ACCUEIL)
+        private set
+    val enPartie get() = ecran == Ecran.PARTIE
     var reglage by mutableStateOf(Reglage())
         private set
-    var enPartie by mutableStateOf(false)
+    /** Une partie sauvegardée peut être reprise depuis l'accueil. */
+    var reprisePossible by mutableStateOf(false)
         private set
-    var affichage by mutableStateOf(Affichage(Etat(11, 1, 0, false, 80, List(121) { null }, emptyList())))
+    /** Mode spectateur : l'ordinateur contre lui-même, partie après partie. */
+    var spectateur by mutableStateOf(false)
         private set
+    var compteur by mutableStateOf(Compteur())
+        private set
+    /** Défi du jour en cours (date), et record du jour. */
+    val defiEnCours get() = defi
+    var recordDuJour by mutableStateOf<Int?>(null)
+        private set
+    /** Vrai quand la partie qui vient de finir bat le record du défi du jour. */
+    var nouveauRecord by mutableStateOf(false)
+        private set
+    private var etatAffichage by mutableStateOf(Affichage(Etat(11, 1, 0, false, 80, List(121) { null }, emptyList())))
+    var affichage: Affichage
+        get() = etatAffichage
+        private set(v) {
+            etatAffichage = v
+            guide?.let { g -> g.observer(v); guideEtape = g.etape }
+        }
+
+    // --- Partie guidée (S2) ---
+    private var guide: Guide? = null
+    /** L'étape du guide affichée, ou `null`. */
+    var guideEtape by mutableStateOf<Int?>(null)
+        private set
+    fun guideTexte(n: Int) = guide?.texte(n) ?: 0
+    fun guideParAccuse(n: Int) = guide?.parAccuse(n) == true
+
+    /** Première partie guidée : Murailliers contre les Crocs-Rouges au niveau facile, carte fixe. */
+    fun partieGuidee() {
+        spectateur = false
+        demarrer(Guide.GRAINE, listOf(Clan.MURAILLIERS, Clan.CROCS_ROUGES), listOf(-1, 0), emptyList(), emptySet(), null, emptySet())
+    }
+
+    fun guideCompris() {
+        guide?.let { it.compris(); it.observer(affichage); guideEtape = it.etape }
+        sauver()
+    }
+
+    fun guidePasser() {
+        guide?.let { it.passer(); guideEtape = null }
+        sauver()
+    }
+
+    init {
+        reprisePossible = lireSauvegarde() != null
+        recordDuJour = records.lire()[dateDuJour()]
+    }
+
+    /** Le code de la carte en cours, à partager. */
+    val codeCarte get() = partie?.let { CodeCarte.coder(it.graine, it.nbJoueurs) } ?: ""
+
+    private fun lireSauvegarde(): Sauvegarde? = stockage.lire()?.takeIf { runCatching { it.regles == versionRegles() }.getOrDefault(false) }
+
+    // --- Carnet des parties ---
+    var fiches by mutableStateOf<List<FichePartie>>(emptyList())
+        private set
+    private var revue: Revue? = null
+    var revueEtat by mutableStateOf<Etat?>(null)
+        private set
+    var revueIndex by mutableStateOf(0)
+        private set
+    val revueFiche get() = revue?.fiche
+
+    fun ouvrirCarnet() {
+        fiches = carnet.fiches()
+        ecran = Ecran.CARNET
+    }
+
+    fun revoir(f: FichePartie) {
+        revue = Revue(f)
+        majRevue()
+        ecran = Ecran.REVUE
+    }
+
+    private fun majRevue() {
+        revueEtat = revue?.etat
+        revueIndex = revue?.index ?: 0
+    }
+
+    fun revueCoup(sens: Int) { revue?.let { if (sens > 0) it.coupSuivant() else it.coupPrecedent() }; majRevue() }
+    fun revueTour(sens: Int) { revue?.let { if (sens > 0) it.tourSuivant() else it.tourPrecedent() }; majRevue() }
+    fun revueAller(k: Int) { revue?.aller(k); majRevue() }
+    fun revueNbCoups() = revue?.nbCoups ?: 0
+
+    fun fermerRevue() {
+        revue = null
+        revueEtat = null
+        ouvrirCarnet()
+    }
+
+    fun exporterCarnet(sortie: java.io.OutputStream) = carnet.exporter(sortie)
+
+    /** Relit un export de carnet ; rend le nombre de parties ajoutées. */
+    fun importerCarnet(entree: java.io.InputStream): Int = carnet.importer(entree).also { fiches = carnet.fiches() }
+
+    fun effacerFiche(f: FichePartie) {
+        carnet.effacer(f.id)
+        fiches = carnet.fiches()
+    }
+
+    fun ouvrirEcran(e: Ecran) {
+        ecran = e
+    }
 
     fun choisirReglage(r: Reglage) {
         reglage = r
     }
 
+    fun ouvrirReglage() {
+        ecran = Ecran.REGLAGE
+    }
+
+    fun retourAccueil() {
+        if (ecran == Ecran.PARTIE) sauver()
+        if (spectateur) { numero++; spectateur = false }
+        recordDuJour = records.lire()[dateDuJour()]
+        reprisePossible = lireSauvegarde() != null
+        affichage = affichage.copy(menuOuvert = false)
+        ecran = Ecran.ACCUEIL
+    }
+
     /** Lance une partie avec le réglage choisi. La place du joueur humain est tirée de la graine. */
     fun commencer() {
-        partie?.fermer()
-        val g = nouvelleGraine()
-        val nb = reglage.nbJoueurs
-        val humain = (g % nb).toInt().let { if (it < 0) it + nb else it }
+        val lu = CodeCarte.lire(reglage.code)
+        val g = lu?.first ?: nouvelleGraine()
+        val nb = lu?.second ?: reglage.nbJoueurs
+        val premier = (g % nb).toInt().let { if (it < 0) it + nb else it }
+        val humains = reglage.humains.coerceIn(1, nb)
+        // Les joueurs humains prennent des places qui se suivent, à partir de celle tirée de la graine.
+        val places = List(humains) { (premier + it) % nb }.toSet()
         val autres = Clan.entries.filter { it != reglage.clan }
         var k = 0
-        val clans = List(nb) { j -> if (j == humain) reglage.clan else autres[k++ % autres.size] }
-        val p = Partie(g, nb, clans)
-        partie = p
+        val clans = List(nb) { j -> if (j == premier) reglage.clan else autres[k++ % autres.size] }
+        spectateur = false
+        demarrer(g, clans, List(nb) { j -> if (j in places) -1 else reglage.niveau }, emptyList(), emptySet(), null)
+    }
+
+    /** Défi du jour : carte, clans et place tirés de la date ; deux joueurs, ordinateur au niveau normal. */
+    fun defiDuJour() {
+        val date = dateDuJour()
+        val g = DefiDuJour.graine(date)
+        val humain = (g % 2).toInt()
+        val c1 = Clan.entries[((g ushr 3) % 4).toInt()]
+        val c2 = Clan.entries.filter { it != c1 }[((g ushr 7) % 3).toInt()]
+        spectateur = false
+        demarrer(g, listOf(c1, c2), List(2) { if (it == humain) -1 else 1 }, emptyList(), emptySet(), date)
+    }
+
+    /** Spectateur : l'ordinateur contre lui-même, avec le nombre de joueurs du réglage. */
+    fun regarder() {
+        val g = nouvelleGraine()
+        val nb = reglage.nbJoueurs
+        val clans = Clan.entries.shuffled(java.util.Random(g)).take(nb)
+        spectateur = true
+        demarrer(g, clans, List(nb) { reglage.niveau }, emptyList(), emptySet(), null)
+    }
+
+    /** Spectateur : la partie suivante, en comptant le résultat de celle qui vient de finir. */
+    fun partieSuivante() {
+        if (!spectateur) return
+        regarder()
+    }
+
+    private fun compter(e: Etat) {
+        val c = compteur
+        compteur = if (e.gagnant < 0) c.copy(parties = c.parties + 1, nulles = c.nulles + 1)
+        else {
+            val clan = e.joueurs[e.gagnant].clan
+            c.copy(parties = c.parties + 1, victoires = c.victoires + (clan to (c.victoires[clan] ?: 0) + 1))
+        }
+    }
+
+    /** Reprend la partie sauvegardée. */
+    fun continuer() {
+        val s = lireSauvegarde() ?: run { reprisePossible = false; return }
+        demarrer(s.graine, s.clans, s.niveaux, s.coups, s.recommencements, s.defi, s.guide)
+    }
+
+    /** Menu en jeu : la même carte, depuis le début. */
+    fun recommencerPartie() {
+        val p = partie ?: return
+        nouveauRecord = false
+        demarrer(p.graine, p.clans, niveaux, emptyList(), emptySet(), defi, guide?.let { emptySet() })
+    }
+
+    /** Menu en jeu : on quitte la partie, qui ne pourra pas être reprise. */
+    fun abandonner() {
+        if (!spectateur && !affichage.etat.finie) auCarnet(affichage.etat, abandon = true)
         numero++
-        affichage = Affichage(p.etat(humain), numeroPartie = numero, humain = humain, graine = g)
-        enPartie = true
-        rafraichir()
+        partie?.fermer()
+        partie = null
+        stockage.effacer()
+        reprisePossible = false
+        affichage = affichage.copy(menuOuvert = false)
+        ecran = Ecran.ACCUEIL
+    }
+
+    /** Retour à l'écran de réglage (après une partie finie). */
+    fun nouvellePartie() {
+        ecran = Ecran.REGLAGE
+    }
+
+    private fun demarrer(graine: Long, clans: List<Clan>, niv: List<Int>, coups: List<Int>, rec: Set<Int>, d: String?, guideFait: Set<Int>? = null) {
+        guide = guideFait?.let { Guide(it) }
+        guideEtape = null
+        partie?.fermer()
+        val p = Partie(graine, clans.size, clans)
+        if (coups.isNotEmpty()) p.appliquerSuite(coups)
+        partie = p
+        niveaux = niv
+        recommencements = rec.toMutableSet()
+        defi = d
+        numero++
+        nouveauRecord = false
+        if (coups.isEmpty()) debutPartie = horloge()
+        val courant = p.etat(0).joueurCourant
+        val premierHumain = niv.indexOfFirst { it < 0 }
+        // Sans joueur humain (spectateur) : la vue sans brouillard (-1).
+        val vue = when {
+            premierHumain < 0 -> -1
+            niv.getOrElse(courant) { 0 } < 0 -> courant
+            else -> premierHumain
+        }
+        affichage = Affichage(p.etat(vue), numeroPartie = numero, humain = vue, graine = graine)
+        ecran = Ecran.PARTIE
+        debutTourHumain()
+        rafraichir(garder = false)
+        sauver()
         jouerIa()
     }
 
-    /** Retour à l'écran de réglage. */
-    fun nouvellePartie() {
-        enPartie = false
+    private fun humain(j: Int) = niveaux.getOrElse(j) { 0 } < 0
+    private fun nbHumains() = niveaux.count { it < 0 }
+
+    private fun sauver() {
+        val p = partie ?: return
+        val e = affichage.etat
+        if (nbHumains() == 0) return
+        if (e.finie) {
+            stockage.effacer()
+            reprisePossible = false
+            terminer(e)
+            return
+        }
+        val v = runCatching { versionRegles() }.getOrDefault(0)
+        stockage.ecrire(Sauvegarde(p.graine, p.clans, niveaux, p.coups.toList(), v, recommencements.toSet(), defi, guide?.etapesFaites?.toSet()))
+        reprisePossible = true
+    }
+
+    private var terminee = -1
+    private var debutPartie = 0L
+
+    /** Range la partie au carnet (module `:donnees` de S4) : finie, ou abandonnée. */
+    private fun auCarnet(e: Etat, abandon: Boolean) {
+        val p = partie ?: return
+        if (nbHumains() == 0 || p.coups.isEmpty()) return
+        val t = horloge()
+        val id = (if (defi != null) "defi_" else "p_") + String.format(java.util.Locale.ROOT, "%013d", t)
+        val date = java.time.Instant.ofEpochMilli(t).atZone(java.time.ZoneId.systemDefault()).toLocalDate().toString()
+        val sv = Sauvegarde(p.graine, p.clans, niveaux, p.coups.toList(), runCatching { versionRegles() }.getOrDefault(0), recommencements.toSet(), defi)
+        val fin = when {
+            abandon -> fr.jeu4x.donnees.Fin.ABANDON
+            e.gagnant < 0 -> fr.jeu4x.donnees.Fin.NULLE
+            (e.joueurs.getOrNull(e.gagnant)?.score ?: 0) >= e.seuil -> fr.jeu4x.donnees.Fin.VICTOIRE_POINTS
+            e.nbJoueurs > 2 -> fr.jeu4x.donnees.Fin.DERNIER_DEBOUT
+            else -> fr.jeu4x.donnees.Fin.VICTOIRE_CAPITALE
+        }
+        carnet.ajouter(
+            FichePartie(id, date, sv, if (abandon) -2 else e.gagnant, e.tour, if (defi != null) "defi" else "partie"),
+            e.joueurs.map { it.score }, fin, ((t - debutPartie) / 1000).toInt().coerceAtLeast(0), e.taille, e.limiteTours,
+        )
+    }
+
+    /** Une fois par partie finie : au carnet, et record du défi du jour. */
+    private fun terminer(e: Etat) {
+        if (terminee == numero) return
+        terminee = numero
+        auCarnet(e, abandon = false)
+        val d = defi
+        if (d != null && e.gagnant >= 0 && humain(e.gagnant)) {
+            nouveauRecord = records.noter(d, e.tour)
+            if (d == dateDuJour()) recordDuJour = records.lire()[d]
+        }
+    }
+
+    private fun debutTourHumain() {
+        val n = partie?.coups?.size ?: 0
+        debutTour = n
+        limiteAnnuler = n
     }
 
     private fun rafraichir(garder: Boolean = true) {
         val p = partie ?: return
         val a = affichage
         val etat = p.etat(a.humain)
-        val permises = if (!etat.finie && etat.joueurCourant == a.humain) p.permises() else emptyList()
-        var nouveau = a.copy(etat = etat, permises = permises, attaque = null)
+        val sonTour = !etat.finie && etat.joueurCourant == a.humain && a.passation == null
+        val permises = if (sonTour) p.permises() else emptyList()
+        var nouveau = a.copy(
+            etat = etat, permises = permises, attaque = null,
+            peutAnnuler = sonTour && !a.iaJoue && p.coups.size > maxOf(debutTour, limiteAnnuler),
+            peutRecommencer = sonTour && !a.iaJoue && a.humain !in recommencements && p.coups.size > debutTour,
+        )
         if (!garder) nouveau = nouveau.copy(choisie = null, villeChoisie = null, caseChoisie = null, portee = emptySet(), cibles = emptySet())
         affichage = nouveau.choisie?.let { c -> if (etat.uniteSur(c)?.joueur == a.humain) choisirUnite(nouveau, c) else nouveau.copy(choisie = null, portee = emptySet(), cibles = emptySet()) } ?: nouveau
     }
@@ -103,12 +427,59 @@ class PartieViewModel(
         cibles = a.permises.filter { it.genre == ActionPermise.ATTAQUER && it.a == case }.map { it.b }.toSet(),
     )
 
+    /** Une action révèle quelque chose de caché : une case découverte, une ruine fouillée. */
+    private fun revele(avant: Etat, apres: Etat): Boolean =
+        avant.ruines != apres.ruines ||
+            avant.visibilite.indices.any { avant.visibilite[it] != Visibilite.VISIBLE && apres.visibilite.getOrNull(it) == Visibilite.VISIBLE }
+
     private fun faire(action: ActionPermise?): Boolean {
         val p = partie ?: return false
         if (action == null || !affichage.tourHumain) return false
+        val avant = affichage.etat
         val ok = p.appliquer(action.numero)
+        if (ok && revele(avant, p.etat(affichage.humain))) limiteAnnuler = p.coups.size
         rafraichir()
+        if (ok) sauver()
         return ok
+    }
+
+    /** Annule le dernier coup du tour, s'il n'a rien révélé. */
+    fun annuler() {
+        if (!affichage.peutAnnuler) return
+        val p = partie ?: return
+        reconstruire(p.coups.size - 1)
+    }
+
+    /** Recommence le tour du joueur humain depuis son début ; une fois par partie. */
+    fun recommencerTour() {
+        if (!affichage.peutRecommencer) return
+        recommencements += affichage.humain
+        reconstruire(debutTour)
+    }
+
+    private fun reconstruire(longueur: Int) {
+        val p = partie ?: return
+        val coups = p.coups.subList(0, longueur).toList()
+        p.fermer()
+        val q = Partie(p.graine, p.nbJoueurs, p.clans)
+        q.appliquerSuite(coups)
+        partie = q
+        limiteAnnuler = minOf(limiteAnnuler, longueur)
+        affichage = affichage.copy(menuOuvert = false, attaque = null)
+        rafraichir(garder = false)
+        sauver()
+    }
+
+    fun ouvrirMenu(ouvert: Boolean) {
+        affichage = affichage.copy(menuOuvert = ouvert)
+    }
+
+    /** Plusieurs joueurs sur un téléphone : le joueur suivant a pris le téléphone. */
+    fun pret() {
+        val j = affichage.passation ?: return
+        affichage = affichage.copy(humain = j, passation = null)
+        debutTourHumain()
+        rafraichir(garder = false)
     }
 
     fun toucherCase(case: Int) {
@@ -202,40 +573,79 @@ class PartieViewModel(
         affichage = affichage.copy(arbreOuvert = ouvert)
     }
 
+    /** Bouton « Fin du tour » : prévient s'il reste des unités qui peuvent agir (aide de S2). */
+    fun demanderFinDuTour() {
+        val a = affichage
+        if (!a.tourHumain) return
+        val actives = a.etat.unites.count { u ->
+            u.joueur == a.humain && u.peutAgir && a.permises.any { (it.genre == ActionPermise.DEPLACER || it.genre == ActionPermise.ATTAQUER) && it.a == u.case }
+        }
+        if (actives > 0) affichage = a.copy(confirmerFin = actives) else finDuTour()
+    }
+
+    fun annulerFinDuTour() {
+        affichage = affichage.copy(confirmerFin = null)
+    }
+
     fun finDuTour() {
+        affichage = affichage.copy(confirmerFin = null)
         if (!affichage.tourHumain) return
         faire(affichage.permise(ActionPermise.FIN))
-        rafraichir(garder = false)
-        jouerIa()
+        apresTour()
     }
 
     /** Débogage et captures : l'ordinateur joue le tour du joueur humain à sa place. */
     internal fun jouerAMaPlace() {
         val p = partie ?: return
         if (!affichage.tourHumain) return
-        p.tourIa().forEach { p.appliquer(it) }
-        rafraichir(garder = false)
-        jouerIa()
+        p.tourIa(1).forEach { p.appliquer(it) }
+        apresTour()
     }
 
-    /** Fait jouer l'ordinateur tant que ce n'est pas au joueur humain, action par action. */
+    /** Après la fin d'un tour humain : l'ordinateur, ou le joueur humain suivant. */
+    private fun apresTour() {
+        rafraichir(garder = false)
+        sauver()
+        if (!passerAuSuivant()) jouerIa()
+    }
+
+    /** Si c'est à un autre joueur humain : passation du téléphone (ou reprise directe s'il est seul). */
+    private fun passerAuSuivant(): Boolean {
+        val e = affichage.etat
+        if (e.finie || !humain(e.joueurCourant)) return false
+        if (e.joueurCourant != affichage.humain && nbHumains() > 1) {
+            affichage = affichage.copy(passation = e.joueurCourant, choisie = null, villeChoisie = null, caseChoisie = null, portee = emptySet(), cibles = emptySet(), arbreOuvert = false)
+            rafraichir(garder = false)
+        } else {
+            affichage = affichage.copy(humain = e.joueurCourant)
+            debutTourHumain()
+            rafraichir(garder = false)
+        }
+        return true
+    }
+
+    /** Fait jouer l'ordinateur tant que ce n'est pas à un joueur humain, action par action. */
     private fun jouerIa() {
         val p = partie ?: return
-        if (affichage.etat.finie || affichage.etat.joueurCourant == affichage.humain) return
+        fun courantIa() = !affichage.etat.finie && !humain(p.etat(affichage.humain).joueurCourant)
+        if (!courantIa()) return
         if (immediat) {
-            while (!affichage.etat.finie && affichage.etat.joueurCourant != affichage.humain) {
-                val nums = p.tourIa()
+            while (courantIa()) {
+                val nums = p.tourIa(niveaux[p.etat(affichage.humain).joueurCourant])
                 if (nums.isEmpty()) break
-                nums.forEach { p.appliquer(it) }
+                p.appliquerSuite(nums.toList())
                 rafraichir(garder = false)
             }
+            sauver()
+            if (spectateur && affichage.etat.finie && terminee != numero) { terminee = numero; compter(affichage.etat) }
+            passerAuSuivant()
             return
         }
         val numeroLance = numero
         affichage = affichage.copy(iaJoue = true)
         viewModelScope.launch {
-            while (numeroLance == numero && !affichage.etat.finie && affichage.etat.joueurCourant != affichage.humain) {
-                val nums = p.tourIa()
+            while (numeroLance == numero && courantIa()) {
+                val nums = p.tourIa(niveaux[affichage.etat.joueurCourant])
                 if (nums.isEmpty()) break
                 for (n in nums) {
                     if (numeroLance != numero) return@launch
@@ -244,12 +654,21 @@ class PartieViewModel(
                     rafraichir(garder = false)
                     affichage = affichage.copy(iaJoue = true)
                     // Une pause seulement quand quelque chose se voit (unité ou ville adverse en vue).
-                    if (affichage.etat.unites != avant.unites || affichage.etat.villes != avant.villes) delay(220)
+                    if (affichage.etat.unites != avant.unites || affichage.etat.villes != avant.villes) delay(if (spectateur) minOf(120L, preferences.pause) else preferences.pause)
                 }
+                sauver()
             }
             if (numeroLance == numero) {
                 affichage = affichage.copy(iaJoue = false)
                 rafraichir(garder = false)
+                if (spectateur && affichage.etat.finie && terminee != numero) {
+                    terminee = numero
+                    compter(affichage.etat)
+                    // La partie suivante démarre seule après quelques secondes.
+                    delay(4000)
+                    if (numeroLance == numero && ecran == Ecran.PARTIE) partieSuivante()
+                }
+                passerAuSuivant()
             }
         }
     }

@@ -1,0 +1,79 @@
+{
+ "format": "jeu4x-tournoi 1",
+ "date": "2026-11-27",
+ "commande": "cargo run --release -p ia -- tournoi --ia hasard-r3,simple-r3,utilite-r3-v1 --parties 200 --graine 1 --taille 11",
+ "regles": 3,
+ "reglages": {
+  "joueurs": 2,
+  "taille": 11,
+  "limite_tours": 80
+ },
+ "parties_par_paire": 200,
+ "parties": 600,
+ "forfaits": 0,
+ "ia": [
+  {
+   "nom": "utilite-r3-v1",
+   "description": "utilité : issue 100000, mon score 100, meilleur score adverse -60, vivres 2, revenu 15, mon armée 8, armée adverse vue -8, mes villes 150, approche 6, exploration 3, prêtes à rallier 120",
+   "elo": 2077,
+   "points": 0.798
+  },
+  {
+   "nom": "simple-r3",
+   "description": "adversaire provisoire des règles (S1)",
+   "elo": 2011,
+   "points": 0.702
+  },
+  {
+   "nom": "hasard-r3",
+   "description": "au hasard",
+   "elo": 1000,
+   "points": 0.0
+  }
+ ],
+ "face_a_face": [
+  {
+   "a": "utilite-r3-v1",
+   "b": "simple-r3",
+   "victoires": 119,
+   "egalites": 0,
+   "defaites": 81
+  },
+  {
+   "a": "utilite-r3-v1",
+   "b": "hasard-r3",
+   "victoires": 200,
+   "egalites": 0,
+   "defaites": 0
+  },
+  {
+   "a": "simple-r3",
+   "b": "utilite-r3-v1",
+   "victoires": 81,
+   "egalites": 0,
+   "defaites": 119
+  },
+  {
+   "a": "simple-r3",
+   "b": "hasard-r3",
+   "victoires": 200,
+   "egalites": 0,
+   "defaites": 0
+  },
+  {
+   "a": "hasard-r3",
+   "b": "utilite-r3-v1",
+   "victoires": 0,
+   "egalites": 0,
+   "defaites": 200
+  },
+  {
+   "a": "hasard-r3",
+   "b": "simple-r3",
+   "victoires": 0,
+   "egalites": 0,
+   "defaites": 200
+  }
+ ],
+ "actions_par_partie": 92.6
+}

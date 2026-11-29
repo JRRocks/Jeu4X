@@ -82,8 +82,31 @@ jobs:
           } > app/keystore-release/keystore.properties
           echo "presente=oui" >> "$GITHUB_OUTPUT"
 
+      # Robolectric télécharge son Android à l'exécution : un échec réseau faisait tomber les tests
+      # (CI n° 21). On le garde en cache et on le précharge, avec des reprises.
+      - name: Cache du pot Robolectric
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric/android-all-instrumented
+          key: robolectric-android-all-15-robolectric-12650502-i7
+
+      - name: Précharger le pot Robolectric
+        run: |
+          set -euo pipefail
+          v=15-robolectric-12650502-i7
+          d="$HOME/.m2/repository/org/robolectric/android-all-instrumented/$v"
+          f="$d/android-all-instrumented-$v.jar"
+          if [ ! -s "$f" ]; then
+            mkdir -p "$d"
+            curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors -o "$f" \
+              "https://repo1.maven.org/maven2/org/robolectric/android-all-instrumented/$v/android-all-instrumented-$v.jar"
+            curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors -o "$d/android-all-instrumented-$v.pom" \
+              "https://repo1.maven.org/maven2/org/robolectric/android-all-instrumented/$v/android-all-instrumented-$v.pom"
+          fi
+          ls -la "$d"
+
       - name: Tests de l'application (Kotlin, Robolectric, pont vers le moteur)
-        run: ./gradlew :app:testDebugUnitTest --stacktrace
+        run: ./gradlew :donnees:test :app:testDebugUnitTest --stacktrace
 
       - name: Compiler l'APK d'essai (Jeu4X essai, clé d'essai publique)
         run: |
@@ -125,6 +148,7 @@ jobs:
           mv "$e/capture-tour-rouge.png" "$e/Jeu4X-essai.$nom.emulateur-tour-rouge.png"
           mv "$e/capture-plantage.png" "$e/Jeu4X-essai.$nom.emulateur-plantage.png"
           [ -f "$e/capture-nuit.png" ] && mv "$e/capture-nuit.png" "$e/Jeu4X-essai.$nom.emulateur-nuit.png"
+          [ -f "$e/capture-menu.png" ] && mv "$e/capture-menu.png" "$e/Jeu4X-essai.$nom.emulateur-accueil.png"
           mv "$e/resume-emulateur.txt" "$e/Jeu4X-essai.$nom.emulateur-resume.txt"
           gh release create "$balise" "$apk" "$e"/Jeu4X-essai.$nom.emulateur-* \
             --repo "$GITHUB_REPOSITORY" \
