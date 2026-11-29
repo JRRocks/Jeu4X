@@ -2,6 +2,12 @@
 
 > Entrée la plus récente en haut. Gabarit de `docs/JOURNAL.md`.
 
+## 2026-11-29 · Thèmes intégrés par S1 (essai 0.1.56)
+
+- **Auteur** : Claude, session S6
+- **Réalisé** : S1 a intégré Jouet de bois et Miniature dorée tels que livrés (fe312cc) dans l'essai 0.1.56 ; les contrastes passent le test de l'application ; S1 a fait suivre au liseré les coins arrondis des boutons de Jouet de bois. Les clés facultatives de `plateau` (`cases_par_largeur`, `flou_bords`, `vignette`) ne sont pas encore lues : signalé par S1 à la session maître pour plus tard. Tant qu'elles ne le sont pas, Miniature dorée s'affiche sans son flou des bords.
+- **Prochaine étape** : attendre la suite.
+
 ## 2026-11-29 · Thèmes alignés sur le format du Voxel (demande de S1)
 
 - **Auteur** : Claude, session S6
