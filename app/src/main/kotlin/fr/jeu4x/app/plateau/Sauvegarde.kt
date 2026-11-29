@@ -72,3 +72,26 @@ class Stockage(private val fichier: File?) {
         fichier?.delete()
     }
 }
+
+/** Meilleurs résultats du défi du jour : « date=tours » (victoire la plus rapide), une ligne par jour. */
+class Records(private val fichier: File?) {
+    fun lire(): Map<String, Int> = fichier?.takeIf { it.exists() }?.let { f ->
+        runCatching {
+            f.readLines().filter { '=' in it }.associate { it.substringBefore('=') to it.substringAfter('=').trim().toInt() }
+        }.getOrNull()
+    } ?: emptyMap()
+
+    /** Garde le meilleur (le plus petit nombre de tours) ; rend vrai si c'est un nouveau record. */
+    fun noter(date: String, tours: Int): Boolean {
+        val f = fichier ?: return false
+        val m = lire().toMutableMap()
+        val avant = m[date]
+        if (avant != null && avant <= tours) return false
+        m[date] = tours
+        runCatching {
+            f.parentFile?.mkdirs()
+            f.writeText(m.entries.sortedBy { it.key }.takeLast(400).joinToString("\n") { "${it.key}=${it.value}" })
+        }
+        return true
+    }
+}

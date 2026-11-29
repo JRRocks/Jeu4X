@@ -23,6 +23,7 @@ import fr.jeu4x.app.plateau.EcranMenuPrincipal
 import fr.jeu4x.app.plateau.Ecran
 import fr.jeu4x.app.plateau.EntreeAccueil
 import fr.jeu4x.app.plateau.Stockage
+import fr.jeu4x.app.plateau.Records
 import androidx.activity.compose.BackHandler
 import androidx.lifecycle.viewmodel.compose.viewModel
 import java.io.File
@@ -46,7 +47,9 @@ class MainActivity : ComponentActivity() {
             fr.jeu4x.app.plateau.ThemeJeu {
                 if (moteur is EtatMoteur.Ok) {
                     val dossier = filesDir
-                    val vm: PartieViewModel = viewModel { PartieViewModel(stockage = Stockage(File(dossier, "partie-en-cours.json"))) }
+                    val vm: PartieViewModel = viewModel {
+                        PartieViewModel(stockage = Stockage(File(dossier, "partie-en-cours.json")), records = Records(File(dossier, "defis.txt")))
+                    }
                     Jeu(vm)
                 } else {
                     // Moteur absent ou faux : l'écran de contrôle dit pourquoi, plutôt qu'un plantage.
@@ -74,7 +77,11 @@ fun Jeu(vm: PartieViewModel) {
     when (vm.ecran) {
         Ecran.ACCUEIL -> EcranMenuPrincipal(
             vm.reprisePossible, vm::continuer,
-            listOf(EntreeAccueil(R.string.accueil_nouvelle, "nouvelle-partie", vm::ouvrirReglage)),
+            listOf(
+                EntreeAccueil(R.string.accueil_nouvelle, "nouvelle-partie", vm::ouvrirReglage),
+                EntreeAccueil(R.string.accueil_defi, "defi", vm::defiDuJour, vm.recordDuJour?.let { R.string.accueil_defi_record to it }),
+                EntreeAccueil(R.string.accueil_spectateur, "spectateur", vm::regarder),
+            ),
         )
         Ecran.REGLAGE -> {
             BackHandler { vm.retourAccueil() }

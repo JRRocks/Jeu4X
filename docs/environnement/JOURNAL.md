@@ -2,6 +2,18 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-11-29 · Bloc 3 (ma part) : plusieurs joueurs sur un téléphone, spectateur, défi du jour, code de carte
+
+Claude, session S1.
+
+- Réglage : choix du nombre de joueurs humains sur le téléphone (1 au nombre de joueurs) ; ils prennent des places qui se suivent à partir de celle tirée de la graine. Entre deux joueurs humains, un écran caché « Je suis prêt » passe le téléphone.
+- Spectateur : l'ordinateur contre lui-même au niveau choisi, vue sans brouillard (nouvelle `Partie::vue_spectateur`, JNI `etat(h, -1)`), compteur des victoires par clan et des nulles, partie suivante seule après 4 s. Rien n'est sauvegardé, et la partie en cours du joueur reste intacte.
+- Défi du jour : la carte, les clans et la place viennent de la date (graine FNV de « jeu4x-defi-AAAA-MM-JJ »), à deux joueurs, ordinateur au niveau normal. Record (moins de tours pour gagner) gardé par jour dans `defis.txt`, affiché à l'accueil et à la fin.
+- Code de carte : graine et nombre de joueurs en 8 signes (alphabet sans 0/O/1/I), avec un signe de contrôle (« K7QM-4XPA »). Il est montré à la fin et dans le menu en jeu, et se tape dans le réglage pour rejouer la carte.
+- CI n° 21 rouge : le pot Robolectric n'a pas pu être téléchargé, panne réseau et pas de code. Parade (skill `depannage-ci`) : cache `actions/cache` et préchargement avec reprises.
+- Tests verts (nouveaux `ModesTest` et `CodeCarteTest`).
+- Choix non tranché : le défi du jour se joue à deux joueurs, ordinateur au niveau normal, clans tirés de la date. C'est le cadre le plus simple pour comparer les tours (D-30).
+
 ## 2026-11-29 · Bloc 2 (début) : disposition « Pouce », police Fredoka, thème du guide
 
 Claude, session S1.

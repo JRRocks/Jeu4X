@@ -69,7 +69,7 @@ pub extern "system" fn Java_fr_jeu4x_app_moteur_Moteur_liberer(_env: JNIEnv, _c:
     }
 }
 
-/// Vue de `joueur` en un seul bloc (rien de ce qu'il ne sait pas). Ordre :
+/// Vue de `joueur` en un seul bloc (rien de ce qu'il ne sait pas ; `joueur` < 0 : spectateur). Ordre :
 /// en-tête [taille, tour, joueur courant, finie, gagnant (-1), limite, seuil, joueurs,
 /// joueur qui regarde, vivres, revenu, entretien, nombre de ses unités] ;
 /// par joueur [clan, score, avancées (bits), annoncé, éliminé] ;
@@ -80,8 +80,10 @@ pub extern "system" fn Java_fr_jeu4x_app_moteur_Moteur_liberer(_env: JNIEnv, _c:
 #[no_mangle]
 pub extern "system" fn Java_fr_jeu4x_app_moteur_Moteur_etat(mut env: JNIEnv, _c: JClass, h: jlong, joueur: jint) -> jintArray {
     let p = partie(h);
-    let j = joueur.clamp(0, p.reglages().nb_joueurs as i32 - 1) as u8;
-    let vue = p.vue(j);
+    // joueur < 0 : spectateur, toute la carte sans brouillard, chiffres du joueur courant.
+    let spectateur = joueur < 0;
+    let j = if spectateur { p.vue(0).joueur_courant } else { joueur.clamp(0, p.reglages().nb_joueurs as i32 - 1) as u8 };
+    let vue = if spectateur { p.vue_spectateur(j) } else { p.vue(j) };
     let n = p.plateau().nb_cases();
     let mut v = vec![
         vue.taille as i32,

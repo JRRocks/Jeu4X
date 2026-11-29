@@ -190,4 +190,19 @@
     <string name="pouce_ville">Ville</string>
     <string name="pouce_capitale">Capitale</string>
     <string name="pouce_annuler">Annuler</string>
+    <string name="spectateur_titre">Spectateur : l\'ordinateur joue contre lui-même.</string>
+    <string name="spectateur_compteur">%1$d parties : %2$s · nulles %3$d</string>
+    <string name="spectateur_suivante">Partie suivante</string>
+    <string name="fin_clan_gagne">%1$s gagne</string>
+    <string name="fin_code">Code de la carte : %1$s</string>
+    <string name="defi_record">Nouveau record du jour : %1$d tours</string>
+    <string name="defi_meilleur">Votre record du jour : %1$d tours</string>
+    <string name="defi_rate">Le défi se gagne : retentez votre chance aujourd\'hui.</string>
+    <string name="accueil_defi">Défi du jour</string>
+    <string name="accueil_defi_record">Défi du jour · record %1$d tours</string>
+    <string name="accueil_spectateur">Spectateur</string>
+    <string name="reglage_humains">Joueurs sur ce téléphone</string>
+    <string name="reglage_code">Code de carte (facultatif)</string>
+    <string name="reglage_code_faux">Code inconnu : une nouvelle carte sera tirée.</string>
+    <string name="reglage_code_bon">Carte retrouvée : %1$d joueurs.</string>
 </resources>

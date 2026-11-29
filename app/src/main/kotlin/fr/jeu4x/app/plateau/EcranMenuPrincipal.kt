@@ -29,7 +29,7 @@ import fr.jeu4x.app.BuildConfig
 import fr.jeu4x.app.R
 
 /** Une entrée de l'accueil : texte, étiquette de test et action. */
-data class EntreeAccueil(val texte: Int, val etiquette: String, val action: () -> Unit)
+data class EntreeAccueil(val texte: Int, val etiquette: String, val action: () -> Unit, val variante: Pair<Int, Int>? = null)
 
 /**
  * Accueil du jeu : « Continuer » si une partie est sauvegardée, puis les autres entrées.
@@ -74,7 +74,7 @@ fun EcranMenuPrincipal(reprise: Boolean, surContinuer: () -> Unit, entrees: List
                     modifier = Modifier.fillMaxWidth().height(52.dp).testTag(e.etiquette),
                     shape = RoundedCornerShape(26.dp),
                     colors = ButtonDefaults.outlinedButtonColors(containerColor = carte, contentColor = encre),
-                ) { Text(stringResource(e.texte), fontSize = 16.sp) }
+                ) { Text(e.variante?.let { (r, n) -> stringResource(r, n) } ?: stringResource(e.texte), fontSize = 16.sp) }
             }
         }
         Spacer(Modifier.height(16.dp))

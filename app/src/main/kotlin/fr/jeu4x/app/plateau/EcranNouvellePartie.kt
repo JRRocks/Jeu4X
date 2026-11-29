@@ -14,6 +14,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
@@ -49,7 +50,11 @@ fun EcranNouvellePartie(reglage: Reglage, surChoix: (Reglage) -> Unit, surCommen
         Text(stringResource(R.string.reglage_titre), fontSize = 26.sp, fontWeight = FontWeight.SemiBold, color = cs.onBackground)
         Text(stringResource(R.string.reglage_joueurs), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = cs.onBackground)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            for (n in 2..4) Pastille("$n", reglage.nbJoueurs == n, Modifier.testTag("joueurs-$n")) { surChoix(reglage.copy(nbJoueurs = n)) }
+            for (n in 2..4) Pastille("$n", reglage.nbJoueurs == n, Modifier.testTag("joueurs-$n")) { surChoix(reglage.copy(nbJoueurs = n, humains = reglage.humains.coerceAtMost(n))) }
+        }
+        Text(stringResource(R.string.reglage_humains), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = cs.onBackground)
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            for (n in 1..reglage.nbJoueurs) Pastille("$n", reglage.humains == n, Modifier.testTag("humains-$n")) { surChoix(reglage.copy(humains = n)) }
         }
         Text(stringResource(R.string.reglage_niveau), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = cs.onBackground)
         val niveaux = stringArrayResource(R.array.niveaux)
@@ -73,6 +78,22 @@ fun EcranNouvellePartie(reglage: Reglage, surChoix: (Reglage) -> Unit, surCommen
                 }
                 Text(resumes[c.ordinal], fontSize = 13.sp, color = cs.onSurface.copy(alpha = 0.75f))
             }
+        }
+        Text(stringResource(R.string.reglage_code), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = cs.onBackground)
+        OutlinedTextField(
+            value = reglage.code,
+            onValueChange = { surChoix(reglage.copy(code = it.take(12))) },
+            singleLine = true,
+            placeholder = { Text("K7QM-4XPA") },
+            modifier = Modifier.fillMaxWidth().testTag("code"),
+            shape = RoundedCornerShape(16.dp),
+        )
+        if (reglage.code.isNotBlank()) {
+            val lu = CodeCarte.lire(reglage.code)
+            Text(
+                if (lu == null) stringResource(R.string.reglage_code_faux) else stringResource(R.string.reglage_code_bon, lu.second),
+                fontSize = 13.sp, color = cs.onBackground,
+            )
         }
         Text(stringResource(R.string.reglage_adversaires), fontSize = 13.sp, color = cs.onBackground.copy(alpha = 0.8f))
     }

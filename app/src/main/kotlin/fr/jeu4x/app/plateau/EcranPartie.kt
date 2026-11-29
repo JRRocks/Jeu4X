@@ -13,6 +13,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -402,6 +403,7 @@ private fun PanneauBas(a: Affichage, vm: PartieViewModel, modifier: Modifier) {
     val attaque = a.attaque
     val choisie = a.choisie?.let { e.uniteSur(it) }
     val ville = a.villeChoisie?.let { e.villeSur(it) }
+    val nomsClans = stringArrayResource(R.array.noms_clans)
     Column(
         modifier.fillMaxWidth().shadow(10.dp, forme).background(ui.panneau, forme)
             .padding(start = 14.dp, end = 14.dp, top = 8.dp, bottom = 14.dp),
@@ -414,6 +416,11 @@ private fun PanneauBas(a: Affichage, vm: PartieViewModel, modifier: Modifier) {
         }
         Column(Modifier.fillMaxWidth().heightIn(min = 64.dp)) {
             when {
+                vm.spectateur -> {
+                    val c = vm.compteur
+                    Texte(stringResource(R.string.spectateur_titre))
+                    Texte(stringResource(R.string.spectateur_compteur, c.parties, Clan.entries.joinToString(" · ") { "${nomsClans[it.ordinal]} ${c.victoires[it] ?: 0}" }, c.nulles))
+                }
                 !a.tourHumain && !e.finie -> Texte(stringResource(R.string.partie_ia_joue))
                 choisie != null -> CarteUnite(
                     a, choisie,
@@ -438,6 +445,14 @@ private fun PanneauBas(a: Affichage, vm: PartieViewModel, modifier: Modifier) {
                 }
                 else -> Texte(stringResource(R.string.partie_choisir_unite))
             }
+        }
+        if (vm.spectateur) {
+            Button(
+                onClick = vm::retourAccueil,
+                modifier = Modifier.fillMaxWidth().height(58.dp).testTag("spectateur-accueil"),
+                shape = RoundedCornerShape(29.dp),
+            ) { Text(stringResource(R.string.menu_accueil), fontSize = 21.sp, fontWeight = FontWeight.SemiBold) }
+            return@Column
         }
         // Trois boutons carrés : l'action de l'unité (ou la ville), l'évolution, annuler.
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -586,37 +601,54 @@ private fun Arbre(a: Affichage, vm: PartieViewModel) {
 @Composable
 private fun Fin(a: Affichage, vm: PartieViewModel) {
     val e = a.etat
+    val ui = teintesInterface()
     Box(Modifier.fillMaxSize().background(Color(0x99000000)).clickable(enabled = false) {}, contentAlignment = Alignment.Center) {
         Column(
-            Modifier.padding(24.dp).background(teintesInterface().panneau, RoundedCornerShape(24.dp)).padding(24.dp),
+            Modifier.padding(24.dp).background(ui.panneau, RoundedCornerShape(24.dp)).padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Text(
-                stringResource(
-                    when (e.gagnant) {
-                        -1 -> R.string.fin_nulle
-                        a.humain -> R.string.fin_victoire
-                        else -> R.string.fin_defaite
-                    },
-                ),
-                fontSize = 28.sp, fontWeight = FontWeight.SemiBold, color = teintesInterface().texte,
+                when {
+                    e.gagnant < 0 -> stringResource(R.string.fin_nulle)
+                    vm.spectateur -> stringResource(R.string.fin_clan_gagne, nomJoueur(e, e.gagnant))
+                    e.gagnant == a.humain -> stringResource(R.string.fin_victoire)
+                    else -> stringResource(R.string.fin_defaite)
+                },
+                fontSize = 28.sp, fontWeight = FontWeight.SemiBold, color = ui.texte, textAlign = TextAlign.Center,
             )
             Text(
                 if (e.gagnant < 0) stringResource(R.string.fin_nulle_detail, e.limiteTours)
                 else stringResource(R.string.fin_gagnant, nomJoueur(e, e.gagnant), e.tour),
-                fontSize = 15.sp, color = teintesInterface().texte,
+                fontSize = 15.sp, color = ui.texte, textAlign = TextAlign.Center,
             )
-            Text(stringResource(R.string.reglage_carte, a.graine), fontSize = 12.sp, color = Color.Gray)
-            Spacer(Modifier.height(12.dp))
-            Button(onClick = vm::nouvellePartie) { Text(stringResource(R.string.partie_nouvelle)) }
-            TextButton(onClick = vm::retourAccueil) { Text(stringResource(R.string.menu_accueil)) }
+            if (vm.defiEnCours != null) {
+                Text(
+                    when {
+                        vm.nouveauRecord -> stringResource(R.string.defi_record, e.tour)
+                        vm.recordDuJour != null -> stringResource(R.string.defi_meilleur, vm.recordDuJour ?: 0)
+                        else -> stringResource(R.string.defi_rate)
+                    },
+                    fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = ui.texte,
+                )
+            }
+            if (vm.spectateur) {
+                val c = vm.compteur
+                val noms = stringArrayResource(R.array.noms_clans)
+                Text(stringResource(R.string.spectateur_compteur, c.parties, Clan.entries.joinToString(" · ") { "${noms[it.ordinal]} ${c.victoires[it] ?: 0}" }, c.nulles), fontSize = 13.sp, color = ui.secondaire, textAlign = TextAlign.Center)
+            }
+            Text(stringResource(R.string.fin_code, vm.codeCarte), fontSize = 13.sp, color = ui.secondaire)
+            Spacer(Modifier.height(10.dp))
+            if (vm.spectateur) Button(onClick = vm::partieSuivante, modifier = Modifier.testTag("partie-suivante")) { Text(stringResource(R.string.spectateur_suivante)) }
+            else if (vm.defiEnCours == null) Button(onClick = vm::nouvellePartie) { Text(stringResource(R.string.partie_nouvelle)) }
+            TextButton(onClick = vm::retourAccueil, modifier = Modifier.testTag("fin-accueil")) { Text(stringResource(R.string.menu_accueil)) }
         }
     }
 }
 
 /** Fenêtre au milieu de l'écran, sur un voile sombre. */
 @Composable
-private fun Fenetre(contenu: @Composable () -> Unit) {
+private fun Fenetre(contenu: @Composable ColumnScope.() -> Unit) {
     val ui = teintesInterface()
     Box(Modifier.fillMaxSize().background(Color(0x99000000)).clickable(enabled = false) {}, contentAlignment = Alignment.Center) {
         Column(
@@ -638,6 +670,11 @@ private fun MenuEnJeu(a: Affichage, vm: PartieViewModel) {
         if (c == null) {
             Text(stringResource(R.string.menu_titre), fontSize = 20.sp, fontWeight = FontWeight.Bold)
             Button(onClick = { vm.ouvrirMenu(false) }, modifier = Modifier.fillMaxWidth().testTag("menu-reprendre")) { Text(stringResource(R.string.menu_reprendre)) }
+            if (vm.spectateur) {
+                OutlinedButton(onClick = vm::retourAccueil, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.menu_accueil)) }
+                return@Fenetre
+            }
+            Text(stringResource(R.string.fin_code, vm.codeCarte), fontSize = 13.sp)
             OutlinedButton(onClick = vm::annuler, enabled = a.peutAnnuler, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.menu_annuler)) }
             OutlinedButton(onClick = vm::recommencerTour, enabled = a.peutRecommencer, modifier = Modifier.fillMaxWidth().testTag("menu-recommencer-tour")) {
                 Text(stringResource(R.string.menu_recommencer_tour))

@@ -22,7 +22,18 @@ enum class Ecran { ACCUEIL, REGLAGE, PARTIE }
  * Choix d'une nouvelle partie : nombre de joueurs, clan du joueur humain et niveau de l'ordinateur
  * (0 facile, 1 normal, 2 difficile).
  */
-data class Reglage(val nbJoueurs: Int = 2, val clan: Clan = Clan.CROCS_ROUGES, val niveau: Int = 1)
+data class Reglage(
+    val nbJoueurs: Int = 2,
+    val clan: Clan = Clan.CROCS_ROUGES,
+    val niveau: Int = 1,
+    /** Joueurs humains sur ce téléphone (1 à nbJoueurs), les autres places à l'ordinateur. */
+    val humains: Int = 1,
+    /** Code de carte à rejouer (vide : carte nouvelle). */
+    val code: String = "",
+)
+
+/** Parties regardées en spectateur pendant cette session : victoires par clan, et nulles. */
+data class Compteur(val parties: Int = 0, val victoires: Map<Clan, Int> = emptyMap(), val nulles: Int = 0)
 
 /**
  * État affiché : ce que voit le joueur humain, ce qu'il peut faire, et ce qu'il a choisi
@@ -66,6 +77,8 @@ class PartieViewModel(
     private val immediat: Boolean = false,
     private val stockage: Stockage = Stockage(null),
     private val versionRegles: () -> Int = { Moteur.versionRegles() },
+    private val records: Records = Records(null),
+    private val dateDuJour: () -> String = { DefiDuJour.aujourdhui() },
 ) : ViewModel() {
     private var partie: Partie? = null
     private var numero = 0
@@ -86,12 +99,28 @@ class PartieViewModel(
     /** Une partie sauvegardée peut être reprise depuis l'accueil. */
     var reprisePossible by mutableStateOf(false)
         private set
+    /** Mode spectateur : l'ordinateur contre lui-même, partie après partie. */
+    var spectateur by mutableStateOf(false)
+        private set
+    var compteur by mutableStateOf(Compteur())
+        private set
+    /** Défi du jour en cours (date), et record du jour. */
+    val defiEnCours get() = defi
+    var recordDuJour by mutableStateOf<Int?>(null)
+        private set
+    /** Vrai quand la partie qui vient de finir bat le record du défi du jour. */
+    var nouveauRecord by mutableStateOf(false)
+        private set
     var affichage by mutableStateOf(Affichage(Etat(11, 1, 0, false, 80, List(121) { null }, emptyList())))
         private set
 
     init {
         reprisePossible = lireSauvegarde() != null
+        recordDuJour = records.lire()[dateDuJour()]
     }
+
+    /** Le code de la carte en cours, à partager. */
+    val codeCarte get() = partie?.let { CodeCarte.coder(it.graine, it.nbJoueurs) } ?: ""
 
     private fun lireSauvegarde(): Sauvegarde? = stockage.lire()?.takeIf { runCatching { it.regles == versionRegles() }.getOrDefault(false) }
 
@@ -105,6 +134,8 @@ class PartieViewModel(
 
     fun retourAccueil() {
         if (ecran == Ecran.PARTIE) sauver()
+        if (spectateur) { numero++; spectateur = false }
+        recordDuJour = records.lire()[dateDuJour()]
         reprisePossible = lireSauvegarde() != null
         affichage = affichage.copy(menuOuvert = false)
         ecran = Ecran.ACCUEIL
@@ -112,13 +143,53 @@ class PartieViewModel(
 
     /** Lance une partie avec le réglage choisi. La place du joueur humain est tirée de la graine. */
     fun commencer() {
-        val g = nouvelleGraine()
-        val nb = reglage.nbJoueurs
-        val humain = (g % nb).toInt().let { if (it < 0) it + nb else it }
+        val lu = CodeCarte.lire(reglage.code)
+        val g = lu?.first ?: nouvelleGraine()
+        val nb = lu?.second ?: reglage.nbJoueurs
+        val premier = (g % nb).toInt().let { if (it < 0) it + nb else it }
+        val humains = reglage.humains.coerceIn(1, nb)
+        // Les joueurs humains prennent des places qui se suivent, à partir de celle tirée de la graine.
+        val places = List(humains) { (premier + it) % nb }.toSet()
         val autres = Clan.entries.filter { it != reglage.clan }
         var k = 0
-        val clans = List(nb) { j -> if (j == humain) reglage.clan else autres[k++ % autres.size] }
-        demarrer(g, clans, List(nb) { j -> if (j == humain) -1 else reglage.niveau }, emptyList(), emptySet(), null)
+        val clans = List(nb) { j -> if (j == premier) reglage.clan else autres[k++ % autres.size] }
+        spectateur = false
+        demarrer(g, clans, List(nb) { j -> if (j in places) -1 else reglage.niveau }, emptyList(), emptySet(), null)
+    }
+
+    /** Défi du jour : carte, clans et place tirés de la date ; deux joueurs, ordinateur au niveau normal. */
+    fun defiDuJour() {
+        val date = dateDuJour()
+        val g = DefiDuJour.graine(date)
+        val humain = (g % 2).toInt()
+        val c1 = Clan.entries[((g ushr 3) % 4).toInt()]
+        val c2 = Clan.entries.filter { it != c1 }[((g ushr 7) % 3).toInt()]
+        spectateur = false
+        demarrer(g, listOf(c1, c2), List(2) { if (it == humain) -1 else 1 }, emptyList(), emptySet(), date)
+    }
+
+    /** Spectateur : l'ordinateur contre lui-même, avec le nombre de joueurs du réglage. */
+    fun regarder() {
+        val g = nouvelleGraine()
+        val nb = reglage.nbJoueurs
+        val clans = Clan.entries.shuffled(java.util.Random(g)).take(nb)
+        spectateur = true
+        demarrer(g, clans, List(nb) { reglage.niveau }, emptyList(), emptySet(), null)
+    }
+
+    /** Spectateur : la partie suivante, en comptant le résultat de celle qui vient de finir. */
+    fun partieSuivante() {
+        if (!spectateur) return
+        regarder()
+    }
+
+    private fun compter(e: Etat) {
+        val c = compteur
+        compteur = if (e.gagnant < 0) c.copy(parties = c.parties + 1, nulles = c.nulles + 1)
+        else {
+            val clan = e.joueurs[e.gagnant].clan
+            c.copy(parties = c.parties + 1, victoires = c.victoires + (clan to (c.victoires[clan] ?: 0) + 1))
+        }
     }
 
     /** Reprend la partie sauvegardée. */
@@ -130,6 +201,7 @@ class PartieViewModel(
     /** Menu en jeu : la même carte, depuis le début. */
     fun recommencerPartie() {
         val p = partie ?: return
+        nouveauRecord = false
         demarrer(p.graine, p.clans, niveaux, emptyList(), emptySet(), defi)
     }
 
@@ -158,9 +230,15 @@ class PartieViewModel(
         recommencements = rec.toMutableSet()
         defi = d
         numero++
+        nouveauRecord = false
         val courant = p.etat(0).joueurCourant
         val premierHumain = niv.indexOfFirst { it < 0 }
-        val vue = if (niv.getOrElse(courant) { 0 } < 0) courant else maxOf(premierHumain, 0)
+        // Sans joueur humain (spectateur) : la vue sans brouillard (-1).
+        val vue = when {
+            premierHumain < 0 -> -1
+            niv.getOrElse(courant) { 0 } < 0 -> courant
+            else -> premierHumain
+        }
         affichage = Affichage(p.etat(vue), numeroPartie = numero, humain = vue, graine = graine)
         ecran = Ecran.PARTIE
         debutTourHumain()
@@ -175,14 +253,29 @@ class PartieViewModel(
     private fun sauver() {
         val p = partie ?: return
         val e = affichage.etat
+        if (nbHumains() == 0) return
         if (e.finie) {
             stockage.effacer()
             reprisePossible = false
+            terminer(e)
             return
         }
         val v = runCatching { versionRegles() }.getOrDefault(0)
         stockage.ecrire(Sauvegarde(p.graine, p.clans, niveaux, p.coups.toList(), v, recommencements.toSet(), defi))
         reprisePossible = true
+    }
+
+    private var terminee = -1
+
+    /** Une fois par partie finie : record du défi du jour. */
+    private fun terminer(e: Etat) {
+        if (terminee == numero) return
+        terminee = numero
+        val d = defi
+        if (d != null && e.gagnant >= 0 && humain(e.gagnant)) {
+            nouveauRecord = records.noter(d, e.tour)
+            if (d == dateDuJour()) recordDuJour = records.lire()[d]
+        }
     }
 
     private fun debutTourHumain() {
@@ -409,6 +502,7 @@ class PartieViewModel(
                 rafraichir(garder = false)
             }
             sauver()
+            if (spectateur && affichage.etat.finie && terminee != numero) { terminee = numero; compter(affichage.etat) }
             passerAuSuivant()
             return
         }
@@ -425,13 +519,20 @@ class PartieViewModel(
                     rafraichir(garder = false)
                     affichage = affichage.copy(iaJoue = true)
                     // Une pause seulement quand quelque chose se voit (unité ou ville adverse en vue).
-                    if (affichage.etat.unites != avant.unites || affichage.etat.villes != avant.villes) delay(220)
+                    if (affichage.etat.unites != avant.unites || affichage.etat.villes != avant.villes) delay(if (spectateur) 120 else 220)
                 }
                 sauver()
             }
             if (numeroLance == numero) {
                 affichage = affichage.copy(iaJoue = false)
                 rafraichir(garder = false)
+                if (spectateur && affichage.etat.finie && terminee != numero) {
+                    terminee = numero
+                    compter(affichage.etat)
+                    // La partie suivante démarre seule après quelques secondes.
+                    delay(4000)
+                    if (numeroLance == numero && ecran == Ecran.PARTIE) partieSuivante()
+                }
                 passerAuSuivant()
             }
         }

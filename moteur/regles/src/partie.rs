@@ -1467,6 +1467,20 @@ impl Partie {
         }
     }
 
+    /// Vue d'un spectateur : toute la carte, sans brouillard (mode spectateur, carnet). Les vivres
+    /// et le revenu sont ceux de `joueur`.
+    pub fn vue_spectateur(&self, joueur: u8) -> Vue {
+        let n = self.plateau.nb_cases();
+        let mut vue = self.vue(joueur);
+        vue.cases = vec![Visibilite::Visible; n];
+        vue.terrains = (0..n).map(|c| Some(self.plateau.terrain(c as Case))).collect();
+        vue.unites = self.unites.clone();
+        vue.villes = self.villes.clone();
+        vue.ruines = (0..n).filter(|&c| self.ruines[c] != AUCUNE).map(|c| c as Case).collect();
+        vue.exploitations = (0..n).filter_map(|c| self.exploitation(c as Case).map(|e| (c as Case, e))).collect();
+        vue
+    }
+
     /// Empreinte de 64 bits de tout l'état, brouillards compris (E3).
     pub fn empreinte(&self) -> u64 {
         let mut e = Empreinte::new();
