@@ -2,6 +2,20 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-11-29 · D-43 : audit, inventaire, premiers aperçus
+
+Claude, session S1.
+
+- Audit Impeccable : `docs/environnement/d43/audit.md`. Il a été fait par un sous-agent, à partir des fichiers du skill, et je l'ai relu.
+  - Critique : 23/40. Audit natif : 9/20.
+  - Problèmes les plus graves (P1) : insets bord à bord ignorés ; Back mal géré en partie ; TalkBack muet sur les icônes ; boutons à contour vert sur bleu nuit (2,7:1) ; « Annuler » à deux sens.
+- Inventaire des textes à changer en icônes : `docs/environnement/d43/inventaire-icones.md`. 191 lignes, 62 icônes à dessiner, 7 à redessiner. Envoyé à S6.2 et à S6 (priorité : Voxel et Art déco).
+- Aperçus (`ApercuMenusTest`, maquettes de test, rien dans l'application) : `docs/environnement/apercus/d43/`.
+  - Cartes de la navigation : la carte actuelle, et les variantes A (N1 + N4 + N5, recommandée), B (barre du bas) et C (un seul « Jouer »).
+  - Écrans en Voxel et en Art déco : accueil A, B et C ; nouvelle partie ; Réglages ; carnet ; unité ; ville ; combat ; menu en jeu en tiroir ; fin en écran plein ; arbre A (trois colonnes) et B (tiroir à onglets).
+  - Les captures « avant » s'appellent `avant-*`.
+- Les icônes pas encore dessinées apparaissent en pointillé, avec leur nom en abrégé. Les aperçus seront refaits quand S6.2 aura livré son premier lot.
+
 ## 2026-11-29 · D-43 : début (Impeccable, PRODUCT.md, audit)
 
 Claude, session S1.
