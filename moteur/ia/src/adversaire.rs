@@ -23,6 +23,8 @@ pub const ACTIONS_PAR_TOUR_MAX: usize = 200;
 pub const DISTRACTION_FACILE: u32 = 3;
 /// Niveau difficile : nombre de débuts de tour joués en pensée à chaque décision.
 pub const LARGEUR_DIFFICILE: usize = 6;
+/// Niveau difficile : états notés au plus par tour (borne le temps de réflexion).
+pub const BUDGET_DIFFICILE: u64 = 2_500;
 
 /// Niveau de l'adversaire. Aucun niveau ne triche : tous ne lisent que la vue du joueur.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -66,7 +68,7 @@ pub fn fabriquer(base: &Profil, niveau: Niveau, partie: &Partie, avec_caractere:
     match niveau {
         Niveau::Facile => Box::new(JoueurDistrait::new(utilite, DISTRACTION_FACILE, graine)),
         Niveau::Normal => Box::new(utilite),
-        Niveau::Difficile => Box::new(JoueurPlanifie::new(utilite, LARGEUR_DIFFICILE)),
+        Niveau::Difficile => Box::new(JoueurPlanifie::new(utilite, LARGEUR_DIFFICILE, BUDGET_DIFFICILE)),
     }
 }
 

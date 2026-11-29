@@ -39,11 +39,13 @@ impl Joueur for JoueurHasard {
 pub struct JoueurUtilite {
     version: u32,
     poids: Vec<i32>,
+    /// Nombre d'états notés depuis la création (mesure du calcul, pour les budgets).
+    pub evaluations: u64,
 }
 
 impl JoueurUtilite {
     pub fn new(version: u32, poids: Vec<i32>) -> Self {
-        JoueurUtilite { version, poids }
+        JoueurUtilite { version, poids, evaluations: 0 }
     }
 }
 
@@ -51,6 +53,7 @@ impl Joueur for JoueurUtilite {
     fn choisir(&mut self, partie: &Partie) -> Action {
         let moi = partie.joueur_courant();
         let mut meilleure = Action::FinDuTour;
+        self.evaluations += 1;
         let mut note_max = noter(partie, moi, self.version, &self.poids);
         for a in partie.actions_permises() {
             if a == Action::FinDuTour {
@@ -60,6 +63,7 @@ impl Joueur for JoueurUtilite {
             if essai.appliquer(a).is_err() {
                 continue;
             }
+            self.evaluations += 1;
             let note = noter(&essai, moi, self.version, &self.poids);
             if note > note_max {
                 note_max = note;
@@ -128,20 +132,28 @@ impl Joueur for JoueurDistrait {
 pub struct JoueurPlanifie {
     base: JoueurUtilite,
     largeur: usize,
+    /// Nombre d'états notés au plus pendant la vie du joueur (un tour, dans l'application) :
+    /// au-delà, il joue comme l'IA de base. Le temps de réflexion reste ainsi borné, sans
+    /// horloge, donc reproductible.
+    budget: u64,
 }
 
 /// Actions au plus dans un tour joué en pensée.
 const SUITE_MAX: usize = 80;
 
 impl JoueurPlanifie {
-    pub fn new(base: JoueurUtilite, largeur: usize) -> Self {
-        JoueurPlanifie { base, largeur: largeur.max(1) }
+    pub fn new(base: JoueurUtilite, largeur: usize, budget: u64) -> Self {
+        JoueurPlanifie { base, largeur: largeur.max(1), budget }
+    }
+
+    fn epuise(&self) -> bool {
+        self.base.evaluations >= self.budget
     }
 
     /// Note de l'état à la fin du tour de `moi`, en finissant le tour avec l'IA de base.
     fn fin_de_tour(&mut self, mut p: Partie, moi: u8) -> i64 {
         for _ in 0..SUITE_MAX {
-            if p.est_finie() || p.joueur_courant() != moi {
+            if p.est_finie() || p.joueur_courant() != moi || self.epuise() {
                 break;
             }
             let a = self.base.choisir(&p);
@@ -155,6 +167,9 @@ impl JoueurPlanifie {
 
 impl Joueur for JoueurPlanifie {
     fn choisir(&mut self, partie: &Partie) -> Action {
+        if self.epuise() {
+            return self.base.choisir(partie);
+        }
         let moi = partie.joueur_courant();
         let mut candidates: Vec<(i64, Action, Partie)> = Vec::new();
         for a in partie.actions_permises() {
@@ -165,6 +180,7 @@ impl Joueur for JoueurPlanifie {
             if essai.appliquer(a).is_err() {
                 continue;
             }
+            self.base.evaluations += 1;
             let note = noter(&essai, moi, self.base.version, &self.base.poids);
             candidates.push((note, a, essai));
         }

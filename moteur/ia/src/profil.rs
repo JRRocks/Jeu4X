@@ -101,7 +101,7 @@ impl Profil {
         match &self.sorte {
             Sorte::Hasard | Sorte::Perimee { .. } => Box::new(JoueurHasard::new(graine)),
             Sorte::Simple => Box::new(JoueurSimple::new()),
-            Sorte::Niveau { niveau, caractere } => Box::new(JoueurNiveau { niveau: *niveau, caractere: *caractere, graine }),
+            Sorte::Niveau { niveau, caractere } => Box::new(JoueurNiveau { niveau: *niveau, caractere: *caractere, graine, courant: None }),
             Sorte::Utilite { version, poids } => Box::new(JoueurUtilite::new(*version, poids.clone())),
         }
     }
@@ -157,12 +157,19 @@ pub struct JoueurNiveau {
     niveau: u8,
     caractere: bool,
     graine: u64,
+    /// Le joueur du tour en cours (tour, joueur) : refait à chaque tour, comme dans l'application.
+    courant: Option<(u16, u8, Box<dyn Joueur>)>,
 }
 
 impl Joueur for JoueurNiveau {
     fn choisir(&mut self, partie: &regles::partie::Partie) -> regles::partie::Action {
         use crate::adversaire::{fabriquer, ia_en_service, Niveau};
-        self.graine = crate::melanger(self.graine);
-        fabriquer(&ia_en_service(), Niveau::depuis_u8(self.niveau), partie, self.caractere, self.graine).choisir(partie)
+        let cle = (partie.tour(), partie.joueur_courant());
+        if !matches!(&self.courant, Some((t, j, _)) if (*t, *j) == cle) {
+            self.graine = crate::melanger(self.graine);
+            let ia = fabriquer(&ia_en_service(), Niveau::depuis_u8(self.niveau), partie, self.caractere, self.graine);
+            self.courant = Some((cle.0, cle.1, ia));
+        }
+        self.courant.as_mut().expect("joueur du tour").2.choisir(partie)
     }
 }
