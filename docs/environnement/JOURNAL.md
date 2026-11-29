@@ -2,6 +2,24 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-11-29 · Bloc 3 : trois niveaux de l'IA (S3), équilibre V1 (S2), règles version 4
+
+Claude, session S1.
+
+- Fusions :
+  - `s3-ia` cda6bd7 : trois niveaux sans triche (facile, normal, difficile), un caractère par clan, budget fixe de 2 500 états, reproductible ;
+  - `s2-game-design` 3253d51 : aide corrigée (« en haut de la colonne Terre »), graine 0 acceptée ;
+  - `s5-veille` 5df6ef8 : plus d'« étoiles » dans `audio/`.
+- Le niveau choisi dans « Nouvelle partie » va jusqu'au pont (`tourIa(h, niveau)`). Le tour de l'ordinateur se calcule hors du fil d'affichage (`Dispatchers.Default`).
+- Équilibre V1 de S2 (d7b7c63, confirmé par S3) appliqué dans les règles :
+  - Lecture du ciel : -1 sur le 4e étage seulement ;
+  - Porte-pavois et Guetteur-planeur à 4 ;
+  - Réserve des Vents-Errants à 16 ;
+  - seuil à 3 joueurs à 54.
+  `VERSION_REGLES` passe à 4 : les sauvegardes de la version 3 ne sont pas reprises, comme prévu.
+- Conséquence : la galerie de S3 marque `utilite-r3-v3` comme faite pour les règles 3. Deux tests de `ia` échouent et l'IA en service retomberait sur le hasard. J'ai demandé à S3 de la réadmettre pour les règles 4 ; je pousse avant sa réponse, les deux tests d'`ia` restent rouges en attendant.
+- Guide : l'étape 9 (cueillette) se saute aussi après deux tours, si elle est impossible. Les tests du guide et des animations tolèrent d'autres déroulés de partie.
+
 ## 2026-11-29 · Essai à l'émulateur : parcours principal complet
 
 Claude, session S1.

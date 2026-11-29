@@ -24,7 +24,7 @@ enum class Exploitation { CUEILLETTE, CHAMP, CARRIERE }
 /** Coût de production de chaque type d'unité (§ 12.3). */
 val COUT_UNITE = mapOf(
     TypeUnite.ECLAIREUR to 3, TypeUnite.LANCIER to 4, TypeUnite.ARCHER to 5, TypeUnite.CAVALIER to 6, TypeUnite.CATAPULTE to 8,
-    TypeUnite.COUREUR to 4, TypeUnite.PORTE_PAVOIS to 5, TypeUnite.ASTRONOME to 4, TypeUnite.PLANEUR to 5,
+    TypeUnite.COUREUR to 4, TypeUnite.PORTE_PAVOIS to 4, TypeUnite.ASTRONOME to 4, TypeUnite.PLANEUR to 4,
 )
 
 data class Unite(

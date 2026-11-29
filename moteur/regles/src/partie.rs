@@ -725,8 +725,9 @@ impl Partie {
     /// Prix d'une avancée pour le joueur (§ 7, § 8.3 : Lecture du ciel, Écoles), 1 au moins.
     pub fn prix_avancee(&self, j: u8, a: Avancee) -> i32 {
         let mut p = a.prix_de_base();
-        if self.joueurs[j as usize].clan == Clan::VeilleursAstres {
-            p = p * 4 / 5;
+        // Lecture du ciel (équilibre V1 de S2, d7b7c63) : -1 sur les avancées du 4e étage seulement.
+        if self.joueurs[j as usize].clan == Clan::VeilleursAstres && p >= 14 {
+            p -= 1;
         }
         if self.possede(j, Avancee::Ecoles) {
             p -= 2;
@@ -1371,7 +1372,7 @@ impl Partie {
         self.ruines[c as usize] = AUCUNE;
         self.joueurs[j as usize].points_acquis += 1;
         let reserve = |p: &mut Partie| {
-            let gain = if p.joueurs[j as usize].clan == Clan::VentsErrants { 12 } else { 6 };
+            let gain = if p.joueurs[j as usize].clan == Clan::VentsErrants { 16 } else { 6 }; // équilibre V1 de S2 : 16 au lieu de 12
             p.joueurs[j as usize].vivres += gain;
         };
         match tresor {

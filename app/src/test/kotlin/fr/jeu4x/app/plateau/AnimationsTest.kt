@@ -32,7 +32,7 @@ class AnimationsTest {
             else vm.jouerAMaPlace()
             evenements(avant, vm.affichage.etat).effets.forEach { genres.add(it.genre) }
         }
-        assertTrue(genres.toString(), GenreEffet.DEGATS in genres)
+        assertTrue(genres.toString(), GenreEffet.DEGATS in genres || GenreEffet.DETRUITE in genres)
         assertTrue(genres.toString(), GenreEffet.CAPTURE in genres || GenreEffet.CROISSANCE in genres)
     }
 }

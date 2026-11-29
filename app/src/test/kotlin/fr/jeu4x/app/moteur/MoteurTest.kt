@@ -8,7 +8,7 @@ import org.junit.Test
 class MoteurTest {
     @Test
     fun `la version des regles traverse le pont`() {
-        assertEquals(3, Moteur.versionRegles())
+        assertEquals(4, Moteur.versionRegles())
     }
 
     @Test

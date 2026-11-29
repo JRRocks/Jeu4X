@@ -21,7 +21,7 @@ pub mod plateau;
 pub mod replay;
 
 /// Version des règles, inscrite dans chaque replay et chaque modèle d'IA (E10).
-pub const VERSION_REGLES: u32 = 3;
+pub const VERSION_REGLES: u32 = 4; // 4 : équilibre V1 de S2 (d7b7c63)
 
 /// Auto-contrôle : tire `n` nombres depuis `graine` et rend l'empreinte de la suite.
 /// Sert au test de la frontière (même valeur sur le PC et sur le téléphone).

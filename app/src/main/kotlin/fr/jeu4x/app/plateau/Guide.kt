@@ -110,7 +110,8 @@ class Guide(faites: Set<Int> = emptySet()) {
             6 -> e.villes.count { it.joueur == a.humain } > avant.villes.count { it.joueur == a.humain } ||
                 // Impossible pour l'instant (aucun village à rallier en vue) : l'étape est sautée.
                 (e.tour > tourDebut + 2)
-            9 -> e.exploitations.count { it == Exploitation.CUEILLETTE } > avant.exploitations.count { it == Exploitation.CUEILLETTE }
+            9 -> e.exploitations.count { it == Exploitation.CUEILLETTE } > avant.exploitations.count { it == Exploitation.CUEILLETTE } ||
+                e.tour > tourDebut + 2
             10 -> a.arbreOuvert
             11 -> e.joueurs.getOrNull(a.humain)?.possede(Avancee.CHAMPS) == true || !a.arbreOuvert && e.tour > tourDebut
             12 -> (capitale(a)?.niveau ?: 0) >= 2 || e.tour > tourDebut + 1

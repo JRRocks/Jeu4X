@@ -44,7 +44,7 @@
     <string name="aide_evolution_texte">Touchez « Évolution » pour voir l’arbre en trois colonnes : Fer pour la force, Terre pour la croissance, Souffle pour le savoir et les déplacements. Chaque avancée débloque une unité, un bâtiment ou un savoir-faire. Au troisième étage, choisissez bien : prendre une avancée ferme l’autre. Au quatrième, une merveille unique attend le premier qui la bâtit.</string>
 
     <string name="aide_clans_titre">Les clans</string>
-    <string name="aide_clans_texte">Crocs-Rouges : chaque ennemi abattu leur rapporte des vivres, et leur Coureur de crête frappe puis se replie.\nMurailliers : leur capitale commence avec des remparts, et leur Porte-pavois protège ses voisins.\nVeilleurs d’Astres : leurs grandes avancées coûtent moins cher, et leur Astronome observe au loin.\nVents-Errants : ils voient plus loin, tirent plus des ruines, et leur Guetteur-planeur franchit les montagnes.</string>
+    <string name="aide_clans_texte">Crocs-Rouges : chaque ennemi abattu leur rapporte des vivres, et leur Coureur de crête frappe puis se replie.\nMurailliers : leur capitale commence avec des remparts, et leur Porte-pavois protège ses voisins.\nVeilleurs d’Astres : les avancées du dernier étage leur coûtent moins cher, et leur Astronome observe au loin.\nVents-Errants : ils voient plus loin, tirent plus des ruines, et leur Guetteur-planeur franchit les montagnes.</string>
 
     <string name="aide_gagner_titre">Gagner</string>
     <string name="aide_gagner_texte">Deux chemins. Prenez la capitale adverse ; à trois ou quatre joueurs, celui qui perd sa capitale est éliminé, et le dernier debout gagne. Ou atteignez %1$d points : villes et leur taille, merveilles, avancées, ennemis abattus et ruines fouillées. Celui qui atteint le seuil est annoncé à tous et gagne au début de son tour suivant s’il le garde : les autres ont un tour pour lui prendre des villes. Si personne n’a gagné au tour 80, la partie est nulle.</string>
@@ -67,7 +67,7 @@
     <string name="guide_08_vivres">En haut, vos vivres : le chiffre entre parenthèses est ce que vous recevrez au prochain tour.</string>
     <string name="guide_09_exploiter">Touchez la forêt en surbrillance, à côté de votre capitale, puis « Cueillette » : elle rapportera 1 vivre de plus par tour.</string>
     <string name="guide_10_evolution">Touchez « Évolution » pour voir l’arbre des avancées.</string>
-    <string name="guide_11_avancee">Chaque colonne a son style. Prenez « Champs », en bas de la colonne Terre : vous pourrez cultiver les plaines.</string>
+    <string name="guide_11_avancee">Chaque colonne a son style. Prenez « Champs », en haut de la colonne Terre : vous pourrez cultiver les plaines.</string>
     <string name="guide_12_grandir">Vous avez assez de vivres pour faire grandir votre capitale. Touchez-la, puis « Grandir », et choisissez un des deux cadeaux.</string>
     <string name="guide_13_produire">Touchez votre capitale et produisez un lancier : il gardera la ville pendant que les autres explorent.</string>
     <string name="guide_14_ruine">Une ruine ! Entrez-y avec une unité pour découvrir son trésor.</string>

@@ -64,9 +64,9 @@ const FICHES: [FicheUnite; NB_TYPES_UNITE] = [
     fiche(6, 10, 4, 2, 2, 1, 1, 2, Classe::Cheval),
     fiche(8, 6, 5, 0, 1, 3, 2, 1, Classe::Siege),
     fiche(4, 8, 3, 1, 2, 1, 1, 2, Classe::Aucune),
-    fiche(5, 12, 1, 4, 1, 1, 1, 2, Classe::Aucune),
+    fiche(4, 12, 1, 4, 1, 1, 1, 2, Classe::Aucune), // Porte-pavois : 4 (équilibre V1 de S2)
     fiche(4, 6, 0, 1, 2, 0, 0, 3, Classe::Aucune),
-    fiche(5, 6, 2, 1, 3, 1, 1, 3, Classe::Aucune),
+    fiche(4, 6, 2, 1, 3, 1, 1, 3, Classe::Aucune), // Guetteur-planeur : 4 (équilibre V1 de S2)
 ];
 
 impl TypeUnite {
@@ -334,7 +334,7 @@ impl Tresor {
 pub fn villages_ruines_seuil(nb_joueurs: u8) -> (usize, usize, i32) {
     match nb_joueurs {
         2 => (8, 4, 58),
-        3 => (10, 5, 56),
+        3 => (10, 5, 54), // équilibre V1 de S2 : 54 au lieu de 56
         _ => (14, 7, 56),
     }
 }

@@ -12,7 +12,9 @@ import fr.jeu4x.app.moteur.Etat
 import fr.jeu4x.app.moteur.Moteur
 import fr.jeu4x.app.moteur.Partie
 import fr.jeu4x.app.moteur.Visibilite
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 
 /** Écrans de l'application. */
@@ -666,7 +668,10 @@ class PartieViewModel(
         affichage = affichage.copy(iaJoue = true)
         viewModelScope.launch {
             while (numeroLance == numero && courantIa()) {
-                val nums = p.tourIa(niveaux[affichage.etat.joueurCourant].coerceAtLeast(1))
+                // Le niveau difficile prépare son tour en entier (S3 : 200 ms au pire sur téléphone) :
+                // le calcul se fait hors du fil d'affichage. Rien ne modifie la partie pendant ce temps.
+                val niveau = if (finAutomatique) niveaux[affichage.etat.joueurCourant].coerceAtLeast(1) else niveaux[affichage.etat.joueurCourant]
+                val nums = withContext(Dispatchers.Default) { p.tourIa(niveau) }
                 if (nums.isEmpty()) break
                 for (n in nums) {
                     if (numeroLance != numero) return@launch

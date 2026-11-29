@@ -41,7 +41,13 @@ class GuideTest {
         var n = 0
         while (!vm.affichage.etat.finie && vm.guideEtape != 19 && n++ < 60) {
             val g = vm.guideEtape
-            if (g != null && vm.guideParAccuse(g)) vm.guideCompris() else vm.jouerAMaPlace()
+            when {
+                g != null && vm.guideParAccuse(g) -> vm.guideCompris()
+                // Étape 10 : ouvrir l'évolution ; étape 11 : prendre « Champs » si on peut.
+                g == 10 -> vm.ouvrirArbre(true)
+                g == 11 -> { vm.rechercher(fr.jeu4x.app.moteur.Avancee.CHAMPS.ordinal); vm.ouvrirArbre(false); vm.jouerAMaPlace() }
+                else -> { vm.ouvrirArbre(false); vm.jouerAMaPlace() }
+            }
         }
         if (!vm.affichage.etat.finie) {
             assertEquals(19, vm.guideEtape)
