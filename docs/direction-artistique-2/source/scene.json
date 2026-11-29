@@ -1,0 +1,67 @@
+{
+  "_note": "Scène témoin relevée sur les captures de l'essai 0.1.48 (plateau 8 × 8). i monte vers la gauche, j monte vers la droite ; la case (0,0) est le coin avant. P plaine, F forêt, C colline, M montagne, E eau.",
+  "terrain": [
+    "PPPMMFPE",
+    "PPCFFEPC",
+    "CPFEEEFM",
+    "CPPEEEPF",
+    "PPEPEPCF",
+    "PPPPEPFP",
+    "EEEFFCMP",
+    "EFPMCPFM"
+  ],
+  "jour": {
+    "texte": {"heure": "10:16", "tour": "Tour", "n": "1", "vivres": "7", "gain": "+4", "terres": "1", "sur": "/64",
+              "chips": [["mur", "Murailliers 1/64"], ["crocs", "Crocs-Rouges (vous) 1/64"]]},
+    "visibles": ["0,0","0,1","0,2","0,3","1,0","1,1","1,2","1,3","1,4","2,0","2,1","2,2","2,3","2,4",
+                 "3,0","3,1","3,2","3,3","3,4","4,0","4,1","4,2","4,3","4,4","5,0","5,1","5,2","5,3","5,4",
+                 "6,0","6,1","6,2","6,3"],
+    "lieux": [
+      {"case": "0,0", "type": "village"},
+      {"case": "3,0", "type": "village"},
+      {"case": "6,3", "type": "ruine"},
+      {"case": "3,2", "type": "ville", "clan": "crocs", "taille": 1, "capitale": true}
+    ],
+    "unites": [
+      {"case": "2,1", "clan": "crocs", "type": "lancier"},
+      {"case": "4,1", "clan": "crocs", "type": "lancier"}
+    ]
+  },
+  "nuit": {
+    "texte": {"heure": "10:17", "tour": "Nuit 1/2", "n": "7", "vivres": "9", "gain": "+9", "terres": "10", "sur": "/64",
+              "chips": [["mur", "Murailliers 16/64"], ["crocs", "Crocs-Rouges (vous) 10/64"]]},
+    "cachees": ["7,5","7,6","7,7","6,6","6,7","5,7","4,7","3,7","6,5"],
+    "lieux": [
+      {"case": "0,0", "type": "ville", "clan": "crocs", "taille": 1},
+      {"case": "3,0", "type": "village"},
+      {"case": "6,3", "type": "ruine"},
+      {"case": "3,2", "type": "ville", "clan": "crocs", "taille": 3, "capitale": true},
+      {"case": "7,2", "type": "ville", "clan": "mur", "taille": 2, "capitale": true},
+      {"case": "5,5", "type": "antre"}
+    ],
+    "unites": [
+      {"case": "5,0", "clan": "crocs", "type": "lancier"},
+      {"case": "5,1", "clan": "crocs", "type": "lancier"},
+      {"case": "5,2", "clan": "crocs", "type": "archer"},
+      {"case": "6,3", "clan": "crocs", "type": "lancier"},
+      {"case": "3,0", "clan": "crocs", "type": "cavalier"},
+      {"case": "3,2", "clan": "crocs", "type": "lancier"},
+      {"case": "1,1", "clan": "crocs", "type": "lancier"},
+      {"case": "6,4", "clan": "mur", "type": "pavois"}
+    ],
+    "monstres": [
+      {"case": "4,5", "type": "mist_prowler", "nom": "Rôdeur de brume"}
+    ]
+  },
+  "interface": {
+    "consigne": "Touchez une de vos unités ou une de vos villes.",
+    "boutons": ["Capitale", "Évolution", "Annuler"],
+    "fin": "Fin du tour"
+  },
+  "clans": {
+    "crocs": "Crocs-Rouges",
+    "mur": "Murailliers",
+    "veil": "Veilleurs d’Astres",
+    "vents": "Vents-Errants"
+  }
+}
