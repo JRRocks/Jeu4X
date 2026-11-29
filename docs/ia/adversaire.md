@@ -18,11 +18,15 @@ ia::adversaire::jouer_tour_numeros(&partie, Niveau::depuis_u8(n)) -> Vec<u32>   
 
 ## Les niveaux
 
-| `n` | Niveau | Ce qu'il fait | Force (100 parties par paire, `tournois/2026-11-29-niveaux.md`) | Temps par tour sur PC |
+| `n` | Niveau | Ce qu'il fait | Force (règles 5, 100 parties par paire, `tournois/2026-11-29-niveaux-nuit.md`) | Temps par tour sur PC |
 |---|---|---|---|---|
-| 0 | facile | l'IA en service, distraite une décision sur trois (action permise au hasard) | battu par tous les autres | ≈ 2 ms |
-| 1 | normal | l'IA en service de la galerie, avec le caractère de son clan | 71 % contre l'adversaire provisoire de S1 | ≈ 3 ms, 28 ms au pire |
-| 2 | difficile | le tour préparé en entier (IA-005) : les 6 meilleurs débuts de tour sont joués en pensée jusqu'au bout du tour, on garde le meilleur ; au plus 2 500 états notés par tour | 66 % contre normal, 74 % contre l'adversaire provisoire | ≈ 15 à 20 ms, 55 ms au pire |
+| 0 | facile | l'IA en service, distraite une décision sur trois (action permise au hasard) | 77 % contre le hasard, 23 % contre l'adversaire provisoire de S1 | ≈ 2 ms |
+| 1 | normal | l'IA admise juste avant l'IA en service, avec le caractère de son clan | 82 % contre l'adversaire provisoire, 96 % contre facile | ≈ 4 ms, 30 ms au pire |
+| 2 | difficile | l'IA en service, qui prépare son tour en entier (IA-005) : les 6 meilleurs débuts de tour sont joués en pensée jusqu'au bout du tour ; au plus 2 500 états notés par tour | 79 % contre normal, 90 % contre l'adversaire provisoire | ≈ 17 à 20 ms, 64 ms au pire |
+
+Pourquoi le normal prend l'IA précédente : avec une IA en service forte, préparer son tour n'ajoute
+presque rien (51 % contre la même IA sans préparation). Les niveaux restent bien espacés en prenant
+pour le normal l'IA admise juste avant, que la règle d'admission garantit nettement plus faible.
 
 Sur un téléphone, compter environ quatre fois plus lent qu'un PC : le tour le plus long du niveau
 difficile devrait rester vers 200 ms (demande de S1). **Non mesuré sur téléphone.** Le budget se

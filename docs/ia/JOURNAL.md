@@ -2,6 +2,21 @@
 
 > Entrée la plus récente en haut. Gabarit de `docs/JOURNAL.md`.
 
+## 2026-11-29 · IA de nuit admise, niveaux réespacés
+
+- **Auteur** : Claude, session S3
+- **Branche et commit** : `s3-ia`
+- **Réalisé** :
+  - Évolution courte des poids, à critères 5 (nuit) : 25 générations, 24 minutes sur le PC de session. Elle donne `utilite-r5-v8`, admise et en service : 78,7 % contre `utilite-r5-v1`, 85,5 % contre `simple-r5`, 99,8 % contre le hasard, sur 400 parties.
+  - Avec une IA aussi forte, le tour préparé n'ajoutait plus rien : le difficile ne gagnait que 51 % contre la même IA sans préparation. Le niveau normal prend donc maintenant l'IA admise juste avant l'IA en service (`ia_du_niveau`).
+  - Notice de l'adversaire mise à jour ; nouveau rapport d'équilibre de nuit.
+- **Décisions** : développeur, normal = l'IA admise juste avant l'IA en service, pour garder trois niveaux espacés.
+- **Vérifications** :
+  - Tournoi des niveaux : 2 100 parties rejouées et conformes. Difficile contre normal : 79 parties gagnées sur 100. Normal contre facile : 96 sur 100.
+  - `chrono` sur PC : normal 30 ms au pire, difficile 64 ms au pire.
+  - Équilibre (1 200 parties par format) : 0 % de nulles, 21,6 à 22,6 tours, sous la cible de 25. À deux, les victoires sont de 54/58/51/37 % : les Vents-Errants passent sous 40 %. Transmis à S2.
+  - Tests `ia` verts.
+
 ## 2026-11-29 · IA requalifiée pour les règles 5 (la nuit)
 
 - **Auteur** : Claude, session S3

@@ -163,11 +163,12 @@ pub struct JoueurNiveau {
 
 impl Joueur for JoueurNiveau {
     fn choisir(&mut self, partie: &regles::partie::Partie) -> regles::partie::Action {
-        use crate::adversaire::{fabriquer, ia_en_service, Niveau};
+        use crate::adversaire::{fabriquer, ia_du_niveau, Niveau};
         let cle = (partie.tour(), partie.joueur_courant());
         if !matches!(&self.courant, Some((t, j, _)) if (*t, *j) == cle) {
             self.graine = crate::melanger(self.graine);
-            let ia = fabriquer(&ia_en_service(), Niveau::depuis_u8(self.niveau), partie, self.caractere, self.graine);
+            let n = Niveau::depuis_u8(self.niveau);
+            let ia = fabriquer(&ia_du_niveau(n), n, partie, self.caractere, self.graine);
             self.courant = Some((cle.0, cle.1, ia));
         }
         self.courant.as_mut().expect("joueur du tour").2.choisir(partie)
