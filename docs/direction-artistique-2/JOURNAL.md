@@ -2,6 +2,19 @@
 
 > Entrée la plus récente en haut. Gabarit de `docs/JOURNAL.md`.
 
+## 2026-11-29 · Thème Faïence produit : mission 2 terminée (D-41)
+
+- **Agent** : Claude, session S6.2.
+- **Réalisé** :
+  - `art/themes/faience/` : 86 sprites de jour et 86 de nuit en WebP sans perte de 192 px, avec `sprites.json`, `theme.json`, `README.md` et `scripts/faience.py`.
+  - Le thème réutilise les modèles et le rendu d'Art déco (`formes.py`, `rendu.py --theme faience`). Matière en émail verni ; socle blanc à bande de cobalt, dessus d'émail coloré ; fleurs peintes, arbres à bouton d'or.
+  - Retouche de contraste : le gain du tour passe de l'or clair de l'aperçu (2,4:1) à un or foncé (6,4:1) de jour.
+  - Poids : 1,5 Mo pour le jour et la nuit.
+  - Planche : `themes/faience-planche.png`.
+- **Vérifié** : planche de jour et de nuit relue, et petit plateau monté avec les sprites.
+- **Non vérifié** : intégration et téléphone.
+- **Reste** : aucun thème n'a encore de jeu d'icônes à lui ; les `theme.json` gardent `art/icones/`, recolorées.
+
 ## 2026-11-29 · Thème Art déco produit (D-41)
 
 - **Agent** : Claude, session S6.2.
