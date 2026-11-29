@@ -1,0 +1,49 @@
+# Journal de la session S6.2
+
+> Entrée la plus récente en haut. Gabarit de `docs/JOURNAL.md`.
+
+## 2026-11-29 · Thème Art déco produit (D-41)
+
+- **Agent** : Claude, session S6.2.
+- **Réalisé** :
+  - Dans `art/themes/art-deco/` : 86 sprites de jour et 86 de nuit en WebP sans perte de 192 px, `sprites.json`, `theme.json`, `README.md`.
+  - Scripts : `formes.py`, modèles communs aux thèmes lisses, que Faïence réutilisera ; `art_deco.py`, palette, dégradé vertical, or métallique, cyprès, montagnes à facettes, nuages étagés ; `rendu.py`.
+  - Même contrat que les sprites du jeu, même distinction des clans par la forme. Le libellé « Nuit 1/2 », en or sur le bleu nuit, atteint 7,9:1.
+  - Poids : 1,6 Mo pour le jour et la nuit.
+  - Planche : `themes/art-deco-planche.png`.
+- **Corrigé en cours de route** : sur la case d'eau, le filet d'or du socle recouvrait la surface. L'erreur a été vue sur la planche ; le socle est maintenant plus bas sous l'eau.
+- **Vérifié** : planche de jour et de nuit relue, petit plateau monté avec les sprites.
+- **Non vérifié** : intégration et téléphone.
+
+## 2026-11-29 · Mission 2 : thème Voxel produit (D-41)
+
+- **Agent** : Claude, session S6.2.
+- **Demande** : produire en entier le style choisi, DB-006 Voxel, selon le contrat des sprites (`art/README.md`), au format PE-04 (192 px, WebP sans perte), avec un `theme.json` pour l'interface ; puis Art déco et Faïence.
+- **Réalisé** :
+  - `art/themes/voxel/` : 86 sprites de jour et 86 de nuit (la liste de `art/sprites/*/sprites.json`, mêmes noms), avec leurs `sprites.json`, `theme.json`, `README.md` et les scripts (`voxel.py` pour les modèles, `rendu_voxel.py` pour le rendu, `planche.py` pour la planche de contrôle).
+  - Caméra, ancre et soleil repris d'`art/blender/lib.py`. Les maillages ne gardent que les faces visibles, avec une matière par couleur.
+  - Les retouches de S6.6 sont appliquées. Les clans se distinguent par la forme : coiffe et monument de ville dès la taille 3. Le libellé « Nuit 1/2 » atteint 12,4:1. Contrastes dans `theme.json`.
+  - Le monstre a un contour clair. La nuit, les fenêtres sont allumées et les yeux brillent.
+  - Poids : 2,2 Mo de sprites pour le jour et la nuit, contre 2,6 Mo pour le seul 192 px de D-37 en PNG.
+  - Planche des pièces et petit plateau monté : `themes/voxel-planche.png`.
+- **Vérifié** : planche relue pièce par pièce, de jour et de nuit, et petit plateau monté avec les vrais sprites (ancre, ombres, anneau sous l'unité, surcouche de capitale).
+- **Non vérifié** : intégration dans l'application (S1) ; rien n'a été vu sur un téléphone.
+- **Reste** : il n'y a pas encore de jeu d'icônes en voxels ; l'interface garde `art/icones/`, recolorées. Viennent ensuite Art déco, puis Faïence.
+
+## 2026-11-29 · Dix styles visuels livrés (DB-001 à DB-010)
+
+- **Agent** : Claude, session S6.2.
+- **Demande** : créer 8 à 10 styles visuels nettement différents, inspirés de ce qui se fait de beau sur internet, montrés sur la scène témoin de l'essai 0.1.48 (D-39, `docs/STYLES.md`).
+- **Réalisé** :
+  - Scène témoin relevée sur les captures `essai-0.1.48` (plateau et nuit) et décrite dans `source/scene.json` : 8 × 8 cases, relief, villages, ruine, capitale des Crocs-Rouges, unités, brouillard ; la nuit ajoute la ville des Murailliers, un Rôdeur de brume et son antre (absents de la capture, demandés par `STYLES.md`). Le relevé est fait à l'œil sur des captures de 320 × 640 : la disposition est fidèle, pas chaque case.
+  - Deux chaînes de rendu, mêmes cadrage et projection 2:1 que le plateau (`Perspective.kt`) :
+    - dessin par le code en SVG (`source/iso.js`, `source/styles.js`), rendu par Playwright : DB-002 à DB-005, DB-007, DB-009 ;
+    - modèles Blender par script (`source/blender3d.py`, Blender 5.3 en module Python, Cycles sur processeur, 32 à 40 échantillons, débruitage) : DB-001, DB-006, DB-008, DB-010.
+  - Interface commune (`source/ui.js`, `source/page.html`) : mêmes éléments et mêmes textes que l'essai, habillés par chaque style (police libre de Google Fonts, couleurs, formes des boutons).
+  - Recherche : 25 sources citées dans `sources.md` ; aucune image venue d'internet dans le dépôt.
+  - Contrastes vérifiés par calcul (WCAG) : texte courant entre 5,7:1 et 16,5:1 ; gros boutons au moins 3:1 (règle des grands textes). Bouton « Fin du tour » assombri pour DB-005 et DB-006 après contrôle.
+- **Vérifié** : les 30 images regardées une à une après rendu (scène lisible, textes entiers, nuit avec voile, halos, monstre et antre).
+- **Non vérifié** : rien n'a été vu sur un téléphone ; la lisibilité au vrai zoom et la fluidité des effets (lavis, halo du vitrail) restent à juger sur l'appareil, à la production du style choisi.
+- **Limites connues** : unités, villes et monstres partagent la même silhouette d'un style à l'autre (seuls matière, trait et couleur changent) ; c'est voulu pour comparer les styles à scène égale, et chaque style redessinera ses pièces en production.
+- **Dépôt public** : contrôle `depot-public` passé ; un seul signalement, quatre octets « SEFT » tombés par hasard dans les données compressées de `DB-008/planche.png` (image générée, sans métadonnée) ; image réenregistrée avec une autre compression.
+- **Pour reprendre** : `node source/rendu.js DB-00x jour,nuit,planche <sortie> [dossier des rendus Blender]` (avec `NODE_PATH` vers les modules globaux) ; pour les styles 3D, d'abord `python source/blender3d.py DB-00x plateau_jour|plateau_nuit|pieces <dossier>`.

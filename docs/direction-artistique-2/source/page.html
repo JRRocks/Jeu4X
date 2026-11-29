@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Scène témoin S6.2</title>
+<style>
+  /* Mise en page commune : écran de téléphone 1080 × 2400, mêmes éléments que l'essai 0.1.48. */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 2400px; overflow: hidden; }
+  #ecran { position: relative; width: 1080px; height: 2400px; overflow: hidden; }
+  #fond, #plateau, #dessus, #ui { position: absolute; left: 0; top: 0; width: 1080px; height: 2400px; }
+  #plateau svg, #plateau img { position: absolute; left: 0; top: 0; }
+  .statut { position: absolute; left: 60px; right: 60px; top: 22px; height: 60px; display: flex; justify-content: space-between; align-items: center; font-size: 40px; }
+  .carte-haut { position: absolute; left: 40px; right: 40px; top: 118px; height: 200px; display: flex; align-items: center; gap: 34px; padding: 0 40px; }
+  .embleme { width: 120px; height: 120px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex: none; }
+  .embleme .ic { width: 74px; height: 74px; }
+  .tour { min-width: 150px; }
+  .tour-l { font-size: 38px; white-space: nowrap; display: flex; align-items: center; gap: 8px; }
+  .tour-l .ic { width: 38px; height: 38px; }
+  .tour-n { font-size: 74px; line-height: 0.95; }
+  .res { display: flex; align-items: baseline; gap: 10px; font-size: 64px; }
+  .res .ic { width: 62px; height: 62px; align-self: center; }
+  .res small { font-size: 34px; }
+  .menu { margin-left: auto; }
+  .menu .ic { width: 74px; height: 74px; }
+  .puces { position: absolute; left: 40px; top: 350px; display: flex; gap: 22px; white-space: nowrap; }
+  .puce { height: 92px; padding: 0 32px; display: flex; align-items: center; gap: 16px; font-size: 38px; }
+  .pt { width: 30px; height: 30px; border-radius: 50%; display: inline-block; flex: none; }
+  .puce em { font-style: normal; }
+  .panneau { position: absolute; left: 0; right: 0; top: 1520px; bottom: 0; padding: 0 44px; }
+  .poignee { width: 130px; height: 14px; margin: 26px auto 52px; border-radius: 7px; }
+  .consigne { font-size: 46px; line-height: 1.5; min-height: 150px; }
+  .boutons { display: flex; gap: 36px; margin-top: 60px; }
+  .btn { flex: 1; height: 196px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; font-size: 40px; }
+  .btn .ic { width: 70px; height: 70px; }
+  .fin { margin-top: 48px; height: 214px; display: flex; align-items: center; justify-content: center; gap: 28px; font-size: 66px; }
+  .fin .ic { width: 70px; height: 70px; }
+  /* planche */
+  .pl-titre { position: absolute; left: 60px; right: 60px; top: 50px; }
+  .pl-titre h1 { font-size: 72px; line-height: 1.1; } .pl-titre p { font-size: 31px; line-height: 1.2; margin-top: 4px; }
+  .pl-sec { position: absolute; left: 60px; font-size: 34px; letter-spacing: 2px; }
+  .pl-lab { position: absolute; font-size: 28px; text-align: center; width: 220px; }
+</style>
+</head>
+<body>
+<div id="ecran"><div id="fond"></div><div id="plateau"></div><div id="dessus"></div><div id="ui"></div></div>
+<script src="iso.js"></script>
+<script src="ui.js"></script>
+<script src="styles.js"></script>
+<script>
+// Dessine une vue : jour, nuit ou planche. boardImg : rendu Blender du plateau (styles 3D), sinon le plateau est dessiné en SVG.
+window.dessiner = async function (id, vue, scene, assets) {
+  const S = STYLES[id]; assets = assets || {};
+  if (S.fonts) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = S.fonts; document.head.appendChild(l); await new Promise(r => { l.onload = r; l.onerror = r; }); }
+  const st = document.createElement('style'); st.textContent = S.css(vue === 'nuit' ? 'nuit' : 'jour', vue); document.head.appendChild(st);
+  document.body.className = 'v-' + vue;
+  const moment = vue === 'nuit' ? 'nuit' : 'jour';
+  const fond = document.getElementById('fond'), plateau = document.getElementById('plateau'), ui = document.getElementById('ui'), dessus = document.getElementById('dessus');
+  if (S.fond) fond.innerHTML = S.fond(moment, vue);
+  const W = 1080, H = 2400;
+  if (vue !== 'planche') {
+    if (assets.board) {
+      plateau.innerHTML = `<img src="${assets.board}" width="1080" style="top:${assets.boardTop || 0}px">`;
+    } else {
+      const o = { hw: S.hw || 104, X0: S.X0 || 610, Y0: S.Y0 || 1300, moment };
+      const body = ISO.board(scene, moment, S, o);
+      plateau.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg"><defs>${S.defs ? S.defs(moment) : ''}</defs><g ${S.boardAttr ? S.boardAttr(moment) : ''}>${body}</g></svg>`;
+    }
+    if (S.dessus) dessus.innerHTML = S.dessus(moment, vue);
+    ui.innerHTML = UI.topbar(scene[moment].texte, S, moment) + UI.bottom(scene.interface, S);
+  } else {
+    planche(S, scene, assets);
+  }
+  await document.fonts.ready;
+  await new Promise(r => setTimeout(r, 300));
+  const imgs = [...document.images]; await Promise.all(imgs.map(i => i.complete ? 1 : new Promise(r => { i.onload = r; i.onerror = r; })));
+  return true;
+};
+
+// Planche des pièces : terrains, villes (deux tailles par clan), une unité par clan, monstre, antre, nuage, bouton, panneau.
+function planche(S, scene, assets) {
+  const ui = document.getElementById('ui'), plateau = document.getElementById('plateau');
+  const C = scene.clans;
+  let html = `<div class="pl-titre"><h1>${S.num} · ${S.nom}</h1><p>${S.idee}</p></div>`;
+  const items = [];
+  const terr = [['P', 'Plaine'], ['F', 'Forêt'], ['C', 'Colline'], ['M', 'Montagne'], ['E', 'Eau']];
+  terr.forEach(([t, n], k) => items.push({ kind: 'terrain', arg: t, lab: n, cx: 128 + k * 206, cy: 400, hw: 90 }));
+  const clans = ['crocs', 'mur', 'veil', 'vents'];
+  clans.forEach((c, k) => { items.push({ kind: 'ville', arg: { clan: c, taille: 1, cap: false }, lab: C[c] + ' · 1', cx: 150 + k * 260, cy: 700, hw: 100 });
+                             items.push({ kind: 'ville', arg: { clan: c, taille: 4, cap: true }, lab: C[c] + ' · 4', cx: 150 + k * 260, cy: 990, hw: 100 }); });
+  const types = { crocs: 'lancier', mur: 'pavois', veil: 'archer', vents: 'cavalier' };
+  clans.forEach((c, k) => items.push({ kind: 'unite', arg: { clan: c, type: types[c] }, lab: C[c], cx: 150 + k * 260, cy: 1330, hw: 104 }));
+  items.push({ kind: 'monstre', arg: null, lab: 'Rôdeur de brume (nuit)', cx: 190, cy: 1690, hw: 110, moment: 'nuit' });
+  items.push({ kind: 'antre', arg: null, lab: 'Antre (nuit)', cx: 540, cy: 1690, hw: 110, moment: 'nuit' });
+  items.push({ kind: 'nuage', arg: null, lab: 'Brouillard', cx: 890, cy: 1690, hw: 110 });
+  let svg = '';
+  items.forEach((it, q) => {
+    const lx = it.cx - 110, ly = it.cy + it.hw * 1.1;
+    html += `<div class="pl-lab" style="left:${lx}px;top:${ly}px">${it.lab}</div>`;
+    if (assets.pieces) return; // rendus Blender : posés plus bas
+    const o = { hw: it.hw, X0: it.cx, Y0: it.cy + it.hw * 0.25, moment: it.moment || 'jour' };
+    svg += `<g ${S.boardAttr ? S.boardAttr(o.moment) : ''}>` + ISO.piece(it.kind, it.arg, S, o) + '</g>';
+  });
+  if (assets.pieces) {
+    items.forEach((it, q) => { const a = assets.pieces[q]; if (a) plateau.innerHTML += `<img src="${a}" style="left:${it.cx - it.hw * 1.25}px;top:${it.cy - it.hw * 1.3}px;width:${it.hw * 2.5}px">`; });
+  } else {
+    plateau.innerHTML = `<svg width="1080" height="2400" xmlns="http://www.w3.org/2000/svg"><defs>${S.defs ? S.defs('jour') + (S.defsNuit ? S.defsNuit() : '') : ''}</defs>${svg}</svg>`;
+  }
+  html += `<div class="pl-sec" style="top:250px">TERRAINS</div><div class="pl-sec" style="top:560px">VILLES · TAILLE 1 ET TAILLE 4 (CAPITALE)</div>
+           <div class="pl-sec" style="top:1170px">UNITÉS DES QUATRE CLANS</div><div class="pl-sec" style="top:1510px">NUIT ET BROUILLARD</div>
+           <div class="pl-sec" style="top:1905px">INTERFACE</div>`;
+  html += `<div class="pl-ui" style="position:absolute;left:44px;right:44px;top:1970px;height:400px">
+     <div class="panneau" style="top:0;position:absolute;left:0;right:0;height:400px;padding:0 30px">
+       <p class="consigne" style="margin-top:34px;min-height:0">${scene.interface.consigne}</p>
+       <div class="boutons" style="margin-top:30px;width:620px"><div class="btn">${UI.icon('capitale', S)}<span>Capitale</span></div><div class="btn off">${UI.icon('annuler', S)}<span>Annuler</span></div></div>
+     </div></div>`;
+  ui.innerHTML = html;
+}
+</script>
+</body>
+</html>
