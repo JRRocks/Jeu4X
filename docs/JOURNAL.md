@@ -22,6 +22,20 @@ Gabarit :
 
 ---
 
+## 2026-11-29 · Essai 0.1.57 : finitions des thèmes
+
+- **Auteur** : Claude, session maître
+- **Branche et commit** : `s1-environnement` 7e61653 ; pré-version `essai-0.1.57`, exécution 57 de la CI
+- **Objectif** : vérifier les finitions demandées à S1 après l'essai 0.1.56 et les présenter à l'utilisateur.
+- **Réalisé** : couleur d'accent du thème sur le choix « Vitesse de l'ordinateur » (plus de mauve) ; cadrage resserré de Jouet de bois (4,4 cases de large) ; bords flous et vignette de Miniature dorée, figés dans les images ; polices de titre Limelight (Art déco) et Playfair Display SC (Faïence).
+- **Décisions** : aucune.
+- **Vérifications** : exécution 57 verte ; moteur de règles inchangé ; APK de 22 838 679 octets (25 Mo au plus), SHA-256 identique à la pré-version, même certificat que 0.1.48 ; résumé de l'émulateur tout vert (IA difficile : 152 ms au pire) ; captures des cinq thèmes de jour et de nuit et des Réglages regardées : Miniature dorée se distingue maintenant de Jouet de bois.
+- **Non vérifié sur téléphone** : R19 à R22, et R18 (banc 0.4).
+- **Problèmes et dette** : rien de nouveau.
+- **Prochaine étape** : les retours de l'utilisateur sur 0.1.57.
+
+---
+
 ## 2026-11-29 · Essai 0.1.56 : le jeu en Voxel, cinq thèmes dans les Réglages
 
 - **Auteur** : Claude, session maître
