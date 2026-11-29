@@ -95,7 +95,7 @@ function courbe(tournois) {
   }
   pts.forEach((p, k) => {
     const cx = x(p.i), cy = y(p.best.elo);
-    el("text", { x: cx, y: H - bas + 18, "text-anchor": "middle" }, svg).textContent = `${k + 1} · règles ${p.t.regles}`;
+    el("text", { x: cx, y: H - bas + 18, "text-anchor": "middle" }, svg).textContent = (L - g - d) / pts.length >= 100 ? `${k + 1} · règles ${p.t.regles}` : `n° ${k + 1}`;
     // Étiquettes directes : la première et la dernière seulement.
     if (k === 0 || k === pts.length - 1) {
       const dessous = k > 0 && pts[k - 1].best.elo > p.best.elo;

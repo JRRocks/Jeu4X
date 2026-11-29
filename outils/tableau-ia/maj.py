@@ -20,8 +20,9 @@
     python3 outils/tableau-ia/maj.py tout [dossier]
         Une seule commande pour remettre la page à jour : importe tous les JSON du
         terrain d'essai trouvés dans le dossier (par défaut docs/ia/resultats/), puis
-        vérifie et régénère l'index. Un fichier déjà importé garde sa date d'origine ;
-        un nouveau prend la date du jour.
+        vérifie et régénère l'index. Un fichier inchangé depuis le dernier import est
+        laissé tel quel ; un contenu nouveau devient un tournoi daté du jour (la
+        progression reste visible même si S3 réécrit ses fichiers sous le même nom).
 
     python3 outils/tableau-ia/maj.py verifier
         Vérifie chaque fichier de tournois/ (format, champs obligatoires).
@@ -217,15 +218,23 @@ def faire_index():
     return index["tournois"] + index["equilibres"]
 
 
+def _sans_date(t):
+    return {k: v for k, v in t.items() if k != "date"}
+
+
 def tout(dossier):
-    """Importe tous les JSON du terrain d'essai de `dossier`. Rend (importés, mis à jour)."""
+    """Importe tous les JSON du terrain d'essai de `dossier`. Rend (nouveaux, mis à jour).
+
+    S3 réécrit ses fichiers sous le même nom à chaque nouvelle IA : un contenu identique au
+    dernier import ne change rien ; un contenu nouveau devient un nouveau tournoi daté du jour
+    (ou remplace celui du jour s'il existe déjà), pour garder la progression dans le temps."""
     import datetime
     aujourdhui = datetime.date.today().isoformat()
-    deja = {}
-    for n in os.listdir(DOSSIER):
+    derniers = {}
+    for n in sorted(os.listdir(DOSSIER)):
         m = re.fullmatch(r"(\d{4}-\d{2}-\d{2})-(.+)\.json", n)
         if m:
-            deja[m.group(2)] = (m.group(1), n)
+            derniers[m.group(2)] = n  # trié : le plus récent l'emporte
     nouveaux = maj = 0
     for n in sorted(os.listdir(dossier)):
         if not n.endswith(".json"):
@@ -235,11 +244,13 @@ def tout(dossier):
         if d.get("type") not in ("tournoi", "equilibre"):
             continue  # galerie et autres : pas affichés
         base = os.path.splitext(n)[0]
-        date = deja.get(base, (aujourdhui, None))[0]
-        _, sortie, t = depuis_terrain(d, date, n)
+        _, sortie, t = depuis_terrain(d, aujourdhui, n)
         pb = verifier(t)
         if pb:
             raise ErreurRapport(f"{n} : " + " ; ".join(pb))
+        precedent = derniers.get(base)
+        if precedent and _sans_date(charger(precedent)) == _sans_date(t):
+            continue  # déjà importé, rien de neuf
         chemin = os.path.join(DOSSIER, sortie)
         if os.path.exists(chemin):
             maj += 1

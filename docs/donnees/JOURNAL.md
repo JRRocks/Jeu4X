@@ -4,6 +4,16 @@
 
 ---
 
+## 2026-11-29 · Premier tournoi JSON de S3 sur la page
+
+- **Auteur** : Claude, session S4
+- **Branche et commit** : `s4-donnees` (voir le dernier commit de la branche)
+- **Objectif** : importer `docs/ia/resultats/` de S3 (`s3-ia`, a93df03).
+- **Réalisé** : `tournoi.json` importé (7 IA, des niveaux de l'application au hasard ; « difficile » en tête à 2320). `maj.py tout` revu : comme S3 réécrit ses fichiers sous le même nom, un contenu inchangé est ignoré et un contenu nouveau devient un tournoi daté du jour (l'historique reste). Axe de la courbe en « n° 1… » quand la place manque.
+- **Vérifications** : 8 tests de `maj.py` OK ; second `tout` sur les mêmes fichiers : rien de neuf ; page à 390 et 1000 px, jour et nuit, sans erreur ni chevauchement d'étiquettes.
+- **Problèmes et dette** : le fichier d'équilibre des clans viendra après le réglage S2-S3.
+- **Prochaine étape** : réimporter à chaque nouvelle IA admise par S3.
+
 ## 2026-11-29 · Carnet branché par S1
 
 - **Auteur** : Claude, session S4
