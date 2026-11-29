@@ -135,6 +135,19 @@ jobs:
           disable-animations: true
           script: bash outils/essai-emulateur.sh app/build/outputs/apk/essai/Jeu4X-essai.0.1.${{ env.JEU4X_VERSION_CODE }}.apk app/build/emulateur
 
+      # Repli : l'APK et le résultat de l'émulateur restent téléchargeables dans l'exécution,
+      # même si la pré-version ne peut pas être créée (CI n° 29 et 30 : 403 sur les Releases).
+      - name: Garder l'APK et l'essai à l'émulateur dans l'exécution
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Jeu4X-essai-0.1.${{ env.JEU4X_VERSION_CODE }}
+          path: |
+            app/build/outputs/apk/essai/*.apk
+            app/build/emulateur/
+          retention-days: 30
+          if-no-files-found: ignore
+
       - name: Publier l'essai en pré-version (APK, captures, résumé)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
