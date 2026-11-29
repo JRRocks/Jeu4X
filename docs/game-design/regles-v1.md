@@ -504,3 +504,15 @@ Les valeurs suivantes remplacent celles des § 1.2, 2.6, 4.1, 12.1 et 12.4. Mesu
 | Seuil de points à 2 / 3 / 4 joueurs | 45 / 45 / 40 | 58 / 56 / 56 |
 | Vivres de départ en plus par rang | 1 | 2 |
 | Défense en plus pour une unité dans sa propre capitale (`capital_defense_bonus`), qui s'ajoute à la défense de ville du § 6.3 | — | 2 (capitale +4, avec remparts +6) |
+
+## 18. Équilibre du 2026-11-29 (D-38)
+
+Remplace les valeurs correspondantes des § 7, § 12.3 et § 12.1. Mesures et raisons : `equilibre-v1.md`.
+
+| Donnée | Ancienne valeur | Nouvelle valeur |
+|---|---|---|
+| Lecture du ciel (Veilleurs d'Astres) | avancées aux 4/5 du prix | −1 vivre sur les avancées du 4ᵉ étage |
+| Coût du Porte-pavois | 5 | 4 |
+| Coût du Guetteur-planeur | 5 | 4 |
+| Trésor « Réserve » pour les Vents-Errants | 12 | 16 |
+| Seuil de points à 3 joueurs | 56 | 54 |

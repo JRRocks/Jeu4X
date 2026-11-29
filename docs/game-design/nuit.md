@@ -125,3 +125,7 @@ Une unité qui se tient sur une colline ou dans une ville défend comme d'habitu
 - La durée des parties reste entre 25 et 35 tours, avec moins de 5 % de nulles.
 - L'équilibre entre clans reste entre 40 et 60 % à deux.
 - La nuit doit compter dans la partie sans en décider seule : moins d'une unité perdue par nuit et par joueur en moyenne, et au moins un antre comblé par partie.
+
+## 11. Suivi
+
+- 2026-11-29 : S6 a livré les modèles sur `s6-direction-artistique` (7b83bfc) : Rôdeur de brume, Hurle-marée, Mange-lueur, l'antre, le voile de la nuit, et les icônes du soir, de l'aube et de « combler ». Maquette : `docs/direction-artistique/apercus/DA-033-nuit-du-jeu.png`. Les noms des sprites reprennent les identifiants du § 4.4 (`monstre_<id>`, `antre`). C'est transmis à S1.

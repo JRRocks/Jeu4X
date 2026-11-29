@@ -6,7 +6,7 @@
     "human_clan": "wallers",
     "ai_clan": "red_fangs",
     "ai_level": "easy",
-    "seed": "à fixer par S1 (partie-guidee.md § 3)"
+    "seed": 0
   },
   "rules": {
     "one_bubble_at_a_time": true,

@@ -29,7 +29,7 @@ S1 cherche la plus petite graine qui remplit tous ces critères, au moyen d'un e
 1. Un village neutre à une distance de 2 ou 3 de la capitale du joueur, joignable par l'éclaireur en un tour (3 points de mouvement), par des cases connues dès le départ.
 2. Une forêt dans le territoire de la capitale, pour la cueillette.
 3. Une ruine à une distance de 4 à 6 de la capitale du joueur, plus proche de lui que de l'adversaire.
-4. Le joueur est le premier à jouer, et sa capitale est à une distance de 7 ou plus de la capitale adverse.
+4. Le joueur est le premier à jouer, et sa capitale est à une distance de 6 ou plus de la capitale adverse (le moteur les place à 6 à deux joueurs). Graine retenue par S1 : **0** (exemple `graine_guidee.rs`).
 
 ## 4. Les étapes
 

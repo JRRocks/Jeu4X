@@ -2,6 +2,27 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-11-29 · Version complète (D-38) : aide, partie guidée, équilibre, nuit
+
+- **Auteur** : Claude, session S2
+- **Branche et commit** : `s2-game-design`, après fusion de `main` (D-30 à D-38)
+- **Objectif** : la part de S2 dans `docs/VERSION-COMPLETE.md`.
+- **Réalisé** :
+  - `aide/strings_aide.xml` : 12 pages de « Comment jouer » et 19 bulles de guide, en ressources Android ;
+  - `aide/partie-guidee.md` et `.json` : cadre, critères de la graine, 19 étapes avec déclencheurs et conditions de fin ;
+  - `equilibre-v1.md` : mesures sur 200 à 1 200 parties, avec la commande `duree` de S3 sur une copie de travail hors dépôt ;
+  - `nuit.md` : cycle, antres, trois monstres originaux, comportement fixé, données, cas limites ;
+  - § 18 ajouté à `regles-v1.md` ;
+  - livraisons annoncées à S1 (aide puis équilibre), S6 (monstres) et S3 (nuit, puis confirmation de l'équilibre).
+- **Décisions** (prises sans question, D-38, au plus près des décisions existantes) :
+  - partie guidée à deux joueurs, Murailliers contre Crocs-Rouges au niveau facile, sans nuit ;
+  - nuit activée par défaut mais désactivable ; monstres d'une case chacun ;
+  - réduction des Veilleurs d'Astres limitée au 4ᵉ étage (changement d'effet, passé par S1).
+- **Vérifications** : équilibre retenu (c4, 1 200 parties par format) : 25,9 / 26,6 / 26,4 tours ; 3 / 4 / 4 % de nulles ; clans à deux de 46 à 52 %. XML et JSON validés par analyse.
+- **Non vérifié sur téléphone** : lisibilité des bulles et des pages d'aide.
+- **Problèmes et dette** : les Vents-Errants restent un peu faibles à 3 et 4 joueurs ; la nuit n'est pas mesurée (pas encore codée).
+- **Prochaine étape** : confirmation de S3, puis mesures de la nuit une fois codée par S1.
+
 ## 2026-11-27 · Mission 3 : réglage de la durée des parties
 
 - **Auteur** : Claude, session S2
