@@ -15,3 +15,12 @@ utilite-r3-v2 3 utilite/3 148951 113 -59 3 15 11 -2 91 7 3 201
 # utilite-r3-v3 : utilite-r3-v1 après 30 générations (graine 11, 6 enfants, 100 parties
 # contre simple-r3 et utilite-r3-v1).
 utilite-r3-v3 3 utilite/3 57899 113 -55 4 19 13 -4 185 6 1 138
+# --- Critères 4 (vivres plafonnées, pression, nombre d'unités) ---
+utilite-r3c4-a 3 utilite/4 57899 113 -55 4 19 13 -4 185 6 1 138 4 15
+utilite-r3c4-b 3 utilite/4 57899 113 -55 4 19 13 -10 185 6 1 138 8 15
+utilite-r3c4-c 3 utilite/4 57899 113 -55 4 19 10 -12 185 4 1 138 12 10
+# --- Niveaux de l'adversaire de l'application (pour les tournois, pas pour la galerie) ---
+facile 3 niveau/0
+normal 3 niveau/1
+normal-neutre 3 niveau/1/neutre
+difficile 3 niveau/2

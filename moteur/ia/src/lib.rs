@@ -17,6 +17,7 @@
 
 pub mod adversaire;
 pub mod archive;
+pub mod caractere;
 pub mod criteres;
 pub mod elo;
 pub mod evolution;

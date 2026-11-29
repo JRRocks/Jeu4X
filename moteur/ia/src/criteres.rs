@@ -4,20 +4,23 @@
 //! règles changent par étapes (S1) : à chaque changement, on revoit les critères ici et
 //! on monte `VERSION_CRITERES` ; les profils d'une autre version sont refusés par `profil`.
 //!
-//! Version 3 (règles 3, V1 complète) : victoire, score D-28, économie, armée, villes,
-//! approche des buts, exploration, unités prêtes à rallier.
+//! Plusieurs versions de critères vivent ensemble, pour que la galerie garde ses IA :
+//! - version 3 (règles 3) : issue, score D-28, meilleur score adverse, vivres, revenu,
+//!   armée, armée adverse vue, villes, approche des buts, exploration, prêtes à rallier ;
+//! - version 4 : la même liste, mais les vivres comptent jusqu'à `PLAFOND_VIVRES` seulement
+//!   (au-delà, dépenser ne coûte rien : l'IA ne thésaurise plus), plus la pression sur les
+//!   villes adverses connues et le nombre de ses unités (pour qu'acheter une unité vaille).
 
 use regles::partie::{Partie, Visibilite};
 use regles::plateau::Case;
 
-/// Version de la liste des critères (inscrite dans chaque profil : `utilite/<version>`).
-pub const VERSION_CRITERES: u32 = 3;
+/// Version des critères des nouveaux profils.
+pub const VERSION_CRITERES: u32 = 4;
 
-/// Nombre de critères, donc de poids d'un profil à utilité.
-pub const NB_CRITERES: usize = 11;
+/// Au-delà de ce stock, les vivres ne comptent plus (critères 4).
+pub const PLAFOND_VIVRES: i32 = 40;
 
-/// Noms des critères, dans l'ordre des poids (pour les rapports).
-pub const NOMS: [&str; NB_CRITERES] = [
+const NOMS_3: [&str; 11] = [
     "issue",
     "mon score",
     "meilleur score adverse",
@@ -30,15 +33,39 @@ pub const NOMS: [&str; NB_CRITERES] = [
     "exploration",
     "prêtes à rallier",
 ];
+const NOMS_4: [&str; 13] = [
+    "issue",
+    "mon score",
+    "meilleur score adverse",
+    "vivres (plafonnées)",
+    "revenu",
+    "mon armée",
+    "armée adverse vue",
+    "mes villes",
+    "approche",
+    "exploration",
+    "prêtes à rallier",
+    "pression",
+    "mes unités",
+];
 
-/// Poids d'essai pour les tests (ceux de la première IA à utilité des règles 3).
-pub const POIDS_ESSAI: [i32; NB_CRITERES] = [100_000, 100, -60, 2, 15, 8, -8, 150, 6, 3, 120];
+/// Noms des critères d'une version, dans l'ordre des poids ; `None` si la version est inconnue.
+pub fn noms(version: u32) -> Option<&'static [&'static str]> {
+    match version {
+        3 => Some(&NOMS_3),
+        4 => Some(&NOMS_4),
+        _ => None,
+    }
+}
+
+/// Poids d'essai pour les tests (critères en cours).
+pub const POIDS_ESSAI: [i32; 13] = [100_000, 100, -60, 2, 15, 8, -8, 150, 6, 3, 120, 4, 20];
 
 /// Poids absurdes pour les tests : l'IA fait tout à l'envers.
-pub const POIDS_RECUL: [i32; NB_CRITERES] = [-100_000, -100, 60, -2, -15, -8, 8, -150, -6, -3, -120];
+pub const POIDS_RECUL: [i32; 13] = [-100_000, -100, 60, -2, -15, -8, 8, -150, -6, -3, -120, -4, -20];
 
-/// Mesure les critères de `partie` pour `joueur`. Entiers seulement.
-pub fn mesurer(partie: &Partie, joueur: u8) -> [i32; NB_CRITERES] {
+/// Mesure les critères de la version `version` pour `joueur`. Entiers seulement.
+pub fn mesurer(partie: &Partie, joueur: u8, version: u32) -> Vec<i32> {
     let vue = partie.vue(joueur);
     let plateau = partie.plateau();
     let moi = joueur as usize;
@@ -85,10 +112,24 @@ pub fn mesurer(partie: &Partie, joueur: u8) -> [i32; NB_CRITERES] {
             exploration -= d as i32;
         }
     }
-    [issue, vue.scores[moi], adverse, vue.vivres, vue.revenu, armee, armee_adverse, mes_villes, approche, exploration, pretes]
+    let mut v3 = vec![issue, vue.scores[moi], adverse, vue.vivres, vue.revenu, armee, armee_adverse, mes_villes, approche, exploration, pretes];
+    if version == 3 {
+        return v3;
+    }
+    v3[3] = vue.vivres.min(PLAFOND_VIVRES);
+    let villes_adverses: Vec<Case> = vue.villes.iter().filter(|v| v.joueur.is_some_and(|j| j != joueur)).map(|v| v.case).collect();
+    let mut pression = 0;
+    for &c in &miennes {
+        if let Some(d) = villes_adverses.iter().map(|&b| plateau.distance(c, b)).min() {
+            pression -= d as i32;
+        }
+    }
+    v3.push(pression);
+    v3.push(miennes.len() as i32);
+    v3
 }
 
-/// Note d'un état : somme pondérée des critères.
-pub fn noter(partie: &Partie, joueur: u8, poids: &[i32; NB_CRITERES]) -> i64 {
-    mesurer(partie, joueur).iter().zip(poids).map(|(&c, &p)| c as i64 * p as i64).sum()
+/// Note d'un état : somme pondérée des critères de la version `version`.
+pub fn noter(partie: &Partie, joueur: u8, version: u32, poids: &[i32]) -> i64 {
+    mesurer(partie, joueur, version).iter().zip(poids).map(|(&c, &p)| c as i64 * p as i64).sum()
 }

@@ -11,29 +11,37 @@
 //! - même état, même niveau : mêmes actions (aucune horloge, aucun hasard extérieur) ;
 //! - le nombre d'actions d'un tour est borné ([`ACTIONS_PAR_TOUR_MAX`]).
 
-use crate::joueur::Joueur;
-use crate::profil::{lire_liste, Profil};
+use crate::caractere;
+use crate::joueur::{Joueur, JoueurDistrait, JoueurPlanifie, JoueurUtilite};
+use crate::profil::{lire_liste, Profil, Sorte};
 use regles::partie::{Action, Partie};
 
 /// Garde-fou : au-delà, l'IA finit son tour.
 pub const ACTIONS_PAR_TOUR_MAX: usize = 200;
 
-/// Niveau de l'adversaire.
+/// Niveau facile : une décision sur `DISTRACTION_FACILE` est prise au hasard.
+pub const DISTRACTION_FACILE: u32 = 3;
+/// Niveau difficile : nombre de débuts de tour joués en pensée à chaque décision.
+pub const LARGEUR_DIFFICILE: usize = 6;
+
+/// Niveau de l'adversaire. Aucun niveau ne triche : tous ne lisent que la vue du joueur.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Niveau {
-    /// Joue au hasard (pour débuter, ou pour tester l'écran).
+    /// L'IA en service, distraite une décision sur trois.
     Facile,
     /// L'IA en service de la galerie (`moteur/ia/galerie.txt`).
     Normal,
+    /// L'IA en service, qui prépare son tour en entier (IA-005).
+    Difficile,
 }
 
 impl Niveau {
-    /// Niveau depuis un entier (0 facile, 1 et plus normal), pratique pour le pont JNI.
+    /// Niveau depuis un entier (0 facile, 1 normal, 2 et plus difficile), pour le pont JNI.
     pub fn depuis_u8(n: u8) -> Niveau {
-        if n == 0 {
-            Niveau::Facile
-        } else {
-            Niveau::Normal
+        match n {
+            0 => Niveau::Facile,
+            1 => Niveau::Normal,
+            _ => Niveau::Difficile,
         }
     }
 }
@@ -43,14 +51,22 @@ impl Niveau {
 pub fn ia_en_service() -> Profil {
     lire_liste(include_str!("../galerie.txt"))
         .ok()
-        .and_then(|g| g.into_iter().rev().find(|p| p.a_jour()))
+        .and_then(|g| g.into_iter().rev().find(|p| p.a_jour() && matches!(p.sorte, Sorte::Utilite { .. })))
         .unwrap_or_else(|| Profil::hasard("hasard-secours"))
 }
 
-fn profil(niveau: Niveau) -> Profil {
+/// Le joueur IA d'un niveau, pour le joueur courant de `partie` : poids de `base` teintés du
+/// caractère de son clan (si `avec_caractere`), puis la façon de décider du niveau.
+pub fn fabriquer(base: &Profil, niveau: Niveau, partie: &Partie, avec_caractere: bool, graine: u64) -> Box<dyn Joueur> {
+    let Sorte::Utilite { version, poids } = &base.sorte else { return base.fabriquer(graine) };
+    let j = partie.joueur_courant() as usize;
+    let clan = partie.reglages().clans[j];
+    let poids = if avec_caractere { caractere::appliquer(*version, poids, clan) } else { poids.clone() };
+    let utilite = JoueurUtilite::new(*version, poids);
     match niveau {
-        Niveau::Facile => Profil::hasard("facile"),
-        Niveau::Normal => ia_en_service(),
+        Niveau::Facile => Box::new(JoueurDistrait::new(utilite, DISTRACTION_FACILE, graine)),
+        Niveau::Normal => Box::new(utilite),
+        Niveau::Difficile => Box::new(JoueurPlanifie::new(utilite, LARGEUR_DIFFICILE)),
     }
 }
 
@@ -58,7 +74,7 @@ fn profil(niveau: Niveau) -> Profil {
 pub fn jouer_tour(partie: &Partie, niveau: Niveau) -> Vec<Action> {
     // Graine du joueur tirée de l'état : reproductible, et différente à chaque tour.
     let graine = partie.empreinte();
-    let mut ia: Box<dyn Joueur> = profil(niveau).fabriquer(graine);
+    let mut ia = fabriquer(&ia_en_service(), niveau, partie, true, graine);
     let mut copie = partie.clone();
     let joueur = copie.joueur_courant();
     let mut actions = Vec::new();
@@ -118,6 +134,16 @@ mod tests {
             partie_complete(g, [Niveau::Facile, Niveau::Normal]);
             partie_complete(g, [Niveau::Normal, Niveau::Facile]);
         }
+        for g in 0..3 {
+            partie_complete(g, [Niveau::Difficile, Niveau::Normal]);
+        }
+    }
+
+    #[test]
+    fn les_trois_niveaux_se_lisent_depuis_un_entier() {
+        assert_eq!(Niveau::depuis_u8(0), Niveau::Facile);
+        assert_eq!(Niveau::depuis_u8(1), Niveau::Normal);
+        assert_eq!(Niveau::depuis_u8(2), Niveau::Difficile);
     }
 
     #[test]

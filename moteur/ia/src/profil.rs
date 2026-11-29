@@ -4,7 +4,7 @@
 //! Une ligne d'autres règles est gardée telle quelle (`Sorte::Perimee`), jamais jouée.
 //! Lignes vides et lignes commençant par `#` ignorées.
 
-use crate::criteres::{NB_CRITERES, VERSION_CRITERES};
+use crate::criteres::{noms, VERSION_CRITERES};
 use crate::joueur::{Joueur, JoueurHasard, JoueurSimple, JoueurUtilite};
 use regles::VERSION_REGLES;
 
@@ -13,7 +13,9 @@ pub enum Sorte {
     Hasard,
     /// L'adversaire provisoire écrit avec les règles (`regles::ia_simple`).
     Simple,
-    Utilite { poids: [i32; NB_CRITERES] },
+    Utilite { version: u32, poids: Vec<i32> },
+    /// L'adversaire de l'application à ce niveau (0, 1, 2), avec ou sans caractère de clan.
+    Niveau { niveau: u8, caractere: bool },
     /// Profil fait pour d'autres règles : gardé tel quel dans la galerie, jamais joué.
     Perimee { ligne: String },
 }
@@ -30,8 +32,9 @@ impl Profil {
         Profil { nom: nom.to_string(), version_regles: VERSION_REGLES, sorte: Sorte::Hasard }
     }
 
-    pub fn utilite(nom: &str, poids: [i32; NB_CRITERES]) -> Profil {
-        Profil { nom: nom.to_string(), version_regles: VERSION_REGLES, sorte: Sorte::Utilite { poids } }
+    /// IA à utilité sur les critères en cours (`VERSION_CRITERES`).
+    pub fn utilite(nom: &str, poids: &[i32]) -> Profil {
+        Profil { nom: nom.to_string(), version_regles: VERSION_REGLES, sorte: Sorte::Utilite { version: VERSION_CRITERES, poids: poids.to_vec() } }
     }
 
     /// Lit une ligne. Refuse un type inconnu ou des critères d'une autre version.
@@ -48,19 +51,25 @@ impl Profil {
         let sorte = match mots[2] {
             "hasard" => Sorte::Hasard,
             "simple" => Sorte::Simple,
+            t if t.starts_with("niveau/") => {
+                let reste = &t[7..];
+                let (n, caractere) = match reste.strip_suffix("/neutre") {
+                    Some(n) => (n, false),
+                    None => (reste, true),
+                };
+                Sorte::Niveau { niveau: n.parse().map_err(|_| format!("{nom} : niveau illisible"))?, caractere }
+            }
             t if t.starts_with("utilite/") => {
                 let v: u32 = t[8..].parse().map_err(|_| format!("{nom} : version des critères illisible"))?;
-                if v != VERSION_CRITERES {
-                    return Err(format!("{nom} : critères version {v}, attendue {VERSION_CRITERES}"));
+                let n = noms(v).ok_or(format!("{nom} : critères version {v} inconnue"))?.len();
+                if mots.len() != 3 + n {
+                    return Err(format!("{nom} : {n} poids attendus pour les critères {v}"));
                 }
-                if mots.len() != 3 + NB_CRITERES {
-                    return Err(format!("{nom} : {NB_CRITERES} poids attendus"));
-                }
-                let mut poids = [0; NB_CRITERES];
-                for (p, m) in poids.iter_mut().zip(&mots[3..]) {
-                    *p = m.parse().map_err(|_| format!("{nom} : poids illisible « {m} »"))?;
-                }
-                Sorte::Utilite { poids }
+                let poids = mots[3..]
+                    .iter()
+                    .map(|m| m.parse().map_err(|_| format!("{nom} : poids illisible « {m} »")))
+                    .collect::<Result<Vec<i32>, String>>()?;
+                Sorte::Utilite { version: v, poids }
             }
             t => return Err(format!("{nom} : type inconnu « {t} »")),
         };
@@ -71,10 +80,13 @@ impl Profil {
         match &self.sorte {
             Sorte::Hasard => format!("{} {} hasard", self.nom, self.version_regles),
             Sorte::Simple => format!("{} {} simple", self.nom, self.version_regles),
+            Sorte::Niveau { niveau, caractere } => {
+                format!("{} {} niveau/{niveau}{}", self.nom, self.version_regles, if *caractere { "" } else { "/neutre" })
+            }
             Sorte::Perimee { ligne } => ligne.clone(),
-            Sorte::Utilite { poids } => {
+            Sorte::Utilite { version, poids } => {
                 let p: Vec<String> = poids.iter().map(|x| x.to_string()).collect();
-                format!("{} {} utilite/{} {}", self.nom, self.version_regles, VERSION_CRITERES, p.join(" "))
+                format!("{} {} utilite/{} {}", self.nom, self.version_regles, version, p.join(" "))
             }
         }
     }
@@ -89,7 +101,8 @@ impl Profil {
         match &self.sorte {
             Sorte::Hasard | Sorte::Perimee { .. } => Box::new(JoueurHasard::new(graine)),
             Sorte::Simple => Box::new(JoueurSimple::new()),
-            Sorte::Utilite { poids } => Box::new(JoueurUtilite::new(*poids)),
+            Sorte::Niveau { niveau, caractere } => Box::new(JoueurNiveau { niveau: *niveau, caractere: *caractere, graine }),
+            Sorte::Utilite { version, poids } => Box::new(JoueurUtilite::new(*version, poids.clone())),
         }
     }
 }
@@ -110,7 +123,7 @@ mod tests {
 
     #[test]
     fn aller_retour_texte() {
-        let p = Profil::utilite("essai", [1, -2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+        let p = Profil::utilite("essai", &[1, -2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
         assert_eq!(Profil::depuis_ligne(&p.vers_ligne()).unwrap(), p);
         let h = Profil::hasard("h");
         assert_eq!(Profil::depuis_ligne(&h.vers_ligne()).unwrap(), h);
@@ -121,6 +134,8 @@ mod tests {
         let r = VERSION_REGLES;
         assert!(Profil::depuis_ligne(&format!("x {r} utilite/999 1 2 3 4")).is_err());
         assert!(Profil::depuis_ligne(&format!("x {r} utilite/{VERSION_CRITERES} 1 2")).is_err());
+        // Une ancienne version de critères reste lisible et jouable.
+        assert!(Profil::depuis_ligne(&format!("x {r} utilite/3 1 2 3 4 5 6 7 8 9 10 11")).is_ok());
         assert!(Profil::depuis_ligne(&format!("x {r} inconnu")).is_err());
         // Une ligne d'autres règles est gardée, mais pas jouable.
         let vieille = Profil::depuis_ligne("v 0 utilite/1 1 2 3 4").unwrap();
@@ -133,5 +148,21 @@ mod tests {
         let g = lire_liste(include_str!("../galerie.txt")).unwrap();
         assert!(!g.is_empty());
         lire_liste(include_str!("../candidats.txt")).unwrap();
+    }
+}
+
+/// L'adversaire de l'application (niveau, caractère), comme joueur de tournoi. Il se refait à
+/// chaque décision, pour prendre le clan du joueur courant.
+pub struct JoueurNiveau {
+    niveau: u8,
+    caractere: bool,
+    graine: u64,
+}
+
+impl Joueur for JoueurNiveau {
+    fn choisir(&mut self, partie: &regles::partie::Partie) -> regles::partie::Action {
+        use crate::adversaire::{fabriquer, ia_en_service, Niveau};
+        self.graine = crate::melanger(self.graine);
+        fabriquer(&ia_en_service(), Niveau::depuis_u8(self.niveau), partie, self.caractere, self.graine).choisir(partie)
     }
 }

@@ -165,9 +165,69 @@ pub fn rapport(nb: u8, b: &[Bilan]) -> String {
     s
 }
 
+/// Texte JSON entre guillemets (échappement minimal : guillemets, barres, retours).
+pub fn json_texte(t: &str) -> String {
+    let mut s = String::from("\"");
+    for c in t.chars() {
+        match c {
+            '"' => s += "\\\"",
+            '\\' => s += "\\\\",
+            '\n' => s += "\\n",
+            c if (c as u32) < 0x20 => s += &format!("\\u{:04x}", c as u32),
+            c => s.push(c),
+        }
+    }
+    s.push('"');
+    s
+}
+
+/// Mesures d'une série de parties à `nb` joueurs, en objet JSON (pour la page de S4).
+pub fn json(nb: u8, b: &[Bilan]) -> String {
+    let n = b.len().max(1) as f64;
+    let mut tours: Vec<u16> = b.iter().map(|x| x.tours).collect();
+    tours.sort_unstable();
+    let moy = tours.iter().map(|&t| t as f64).sum::<f64>() / n;
+    let pc = |f: Fin| 100.0 * b.iter().filter(|x| x.fin == f).count() as f64 / n;
+    let clans: Vec<String> = NOMS_CLANS
+        .iter()
+        .enumerate()
+        .filter_map(|(c, nom)| {
+            let jouees = b.iter().filter(|x| x.clans.contains(&(c as u8))).count();
+            let gagnees = b.iter().filter(|x| x.gagnant.is_some_and(|g| x.clans[g as usize] == c as u8)).count();
+            (jouees > 0).then(|| {
+                format!(
+                    "{{\"clan\":{},\"jouees\":{jouees},\"victoires_pct\":{:.1}}}",
+                    json_texte(nom),
+                    100.0 * gagnees as f64 / jouees as f64
+                )
+            })
+        })
+        .collect();
+    let places: Vec<String> =
+        (0..nb).map(|j| format!("{:.1}", 100.0 * b.iter().filter(|x| x.gagnant == Some(j)).count() as f64 / n)).collect();
+    format!(
+        "{{\"joueurs\":{nb},\"parties\":{},\"tours_moyenne\":{moy:.1},\"tours_mediane\":{},\"tours_min\":{},\"tours_max\":{},\"fins\":{{\"capitale\":{:.1},\"seuil\":{:.1},\"nulle\":{:.1}}},\"clans\":[{}],\"places\":[{}]}}",
+        b.len(),
+        tours.get(tours.len() / 2).copied().unwrap_or(0),
+        tours.first().copied().unwrap_or(0),
+        tours.last().copied().unwrap_or(0),
+        pc(Fin::Capitale),
+        pc(Fin::Points),
+        pc(Fin::Nulle),
+        clans.join(","),
+        places.join(",")
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn texte_json_echappe() {
+        assert_eq!(json_texte("a\"b\\c"), "\"a\\\"b\\\\c\"");
+        assert_eq!(json_texte("Veilleurs d'Astres"), "\"Veilleurs d'Astres\"");
+    }
 
     #[test]
     fn chaque_clan_occupe_chaque_place() {
@@ -186,7 +246,7 @@ mod tests {
 
     #[test]
     fn des_parties_a_trois_et_quatre_vont_au_bout() {
-        let p = Profil::utilite("u", crate::criteres::POIDS_ESSAI);
+        let p = Profil::utilite("u", &crate::criteres::POIDS_ESSAI);
         for nb in [3, 4] {
             for b in jouer_tout(&p, nb, 4, 1, 2) {
                 assert_ne!(b.fin, Fin::Bloquee);
