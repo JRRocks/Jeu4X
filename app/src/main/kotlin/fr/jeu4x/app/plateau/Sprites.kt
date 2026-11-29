@@ -121,5 +121,11 @@ fun rememberIcones(): Icones {
 @Composable
 fun Icone(nom: String, taille: androidx.compose.ui.unit.Dp, modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier) {
     val img = rememberIcones()[nom]
-    if (img != null) androidx.compose.foundation.Image(img, contentDescription = null, modifier = modifier.then(androidx.compose.ui.Modifier.size(taille)))
+    // Un thème peut teinter les icônes d'une seule couleur (Voxel : jaune), sauf les emblèmes et les avancées.
+    val teinte = LocalHabillage.current.couleurs(androidx.compose.foundation.isSystemInDarkTheme()).icone
+        ?.takeIf { nom.startsWith("icone_") }
+    if (img != null) androidx.compose.foundation.Image(
+        img, contentDescription = null, modifier = modifier.then(androidx.compose.ui.Modifier.size(taille)),
+        colorFilter = teinte?.let { androidx.compose.ui.graphics.ColorFilter.tint(it) },
+    )
 }

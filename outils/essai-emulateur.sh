@@ -39,7 +39,8 @@ ecran_contient() { # attend jusqu'à 30 s qu'un texte soit à l'écran
   for _ in $(seq 1 15); do
     adb shell uiautomator dump /sdcard/ecran.xml >/dev/null 2>&1
     ecarter_anr
-    if adb shell cat /sdcard/ecran.xml 2>/dev/null | grep -qF "$texte"; then return 0; fi
+    # Sans tenir compte de la casse : un thème peut écrire ses boutons en majuscules (Voxel, D-41).
+    if adb shell cat /sdcard/ecran.xml 2>/dev/null | grep -qiF "$texte"; then return 0; fi
     sleep 2
   done
   return 1
@@ -60,7 +61,7 @@ toucher() { # touche le centre du premier nœud qui porte ce texte
   adb shell uiautomator dump /sdcard/ecran.xml >/dev/null 2>&1
   ecarter_anr && adb shell uiautomator dump /sdcard/ecran.xml >/dev/null 2>&1
   local cadre
-  cadre=$(adb shell cat /sdcard/ecran.xml | tr '>' '\n' | grep -A2 "text=\"$1\"" | grep -o 'bounds="[^"]*"' | head -1)
+  cadre=$(adb shell cat /sdcard/ecran.xml | tr '>' '\n' | grep -i -A2 "text=\"$1\"" | grep -o 'bounds="[^"]*"' | head -1)
   read -r x1 y1 x2 y2 <<<"$(echo "$cadre" | grep -oE '[0-9]+' | tr '\n' ' ')"
   [ -n "${y2:-}" ] || return 1
   adb shell input tap $(( (x1 + x2) / 2 )) $(( (y1 + y2) / 2 ))
@@ -138,7 +139,7 @@ if toucher "Fin du tour"; then
       note "OK  partie jouée jusqu'à l'écran de fin"
       sleep 1; adb exec-out screencap -p > "$SORTIE/capture-fin.png"
       toucher "Accueil"; sleep 2
-      if ecran_contient "Nouvelle partie" && ! adb shell cat /sdcard/ecran.xml | grep -qF "Continuer la partie"; then
+      if ecran_contient "Nouvelle partie" && ! adb shell cat /sdcard/ecran.xml | grep -qiF "Continuer la partie"; then
         note "OK  retour à l'accueil : la partie finie n'est plus à reprendre"
       else
         note "ÉCHEC accueil après la fin"; montrer_ecran "après la fin"; echec=1

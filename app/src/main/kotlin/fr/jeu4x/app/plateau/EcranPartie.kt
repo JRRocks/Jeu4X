@@ -48,6 +48,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.draw.alpha
@@ -166,7 +167,51 @@ private val INTERFACE_JOUR = Interface(Color(0xFFFFFFFF), Color(0xFF1C1E24), Col
 private val INTERFACE_NUIT = Interface(Color(0xFF1C212A), Color(0xFFEEF1F5), Color(0xFFA9B1BD), Color(0xFFFFE14A))
 
 @Composable
-private fun teintesInterface() = if (isSystemInDarkTheme()) INTERFACE_NUIT else INTERFACE_JOUR
+private fun teintesInterface(): Interface {
+    val c = LocalHabillage.current.couleurs(isSystemInDarkTheme())
+    return Interface(c.panneau, c.texte, c.secondaire, c.vivres)
+}
+
+/**
+ * Fond sous le plateau, du haut vers le bas. Facettes : table kraft ou encre, assombrie pendant la nuit
+ * du jeu (#4A4A5E, #05070D, guide S6 § 7). Autres thèmes : ciel de jour, et ciel de nuit pendant la nuit du jeu.
+ */
+private fun fondTable(nuitDuJeu: Boolean, nuitTelephone: Boolean, h: Habillage): Pair<Color, Color> = when {
+    h.id == Themes.SECOURS && nuitDuJeu -> (if (nuitTelephone) Color(0xFF05070D) else Color(0xFF4A4A5E)).let { it to it }
+    nuitDuJeu -> h.nuit.fondHaut to h.nuit.fondBas
+    else -> h.couleurs(nuitTelephone).let { it.fondHaut to it.fondBas }
+}
+
+/** Couleurs du thème en cours, pour la palette du téléphone (D-33, D-41). */
+@Composable
+private fun couleursTheme() = LocalHabillage.current.couleurs(isSystemInDarkTheme())
+
+/** Forme d'un bloc d'interface : coins arrondis, ou carrés pour un thème sans rayon (Voxel). */
+@Composable
+internal fun forme(r: androidx.compose.ui.unit.Dp): androidx.compose.ui.graphics.Shape =
+    if (LocalHabillage.current.rayon.value <= 0f) androidx.compose.ui.graphics.RectangleShape else RoundedCornerShape(r)
+
+/** Pastilles et emblèmes : ronds, ou carrés pour un thème sans rayon (Voxel). */
+@Composable
+internal fun rond(): androidx.compose.ui.graphics.Shape =
+    if (LocalHabillage.current.rayon.value <= 0f) androidx.compose.ui.graphics.RectangleShape else CircleShape
+
+@Composable
+internal fun formeHaut(r: androidx.compose.ui.unit.Dp): androidx.compose.ui.graphics.Shape =
+    if (LocalHabillage.current.rayon.value <= 0f) androidx.compose.ui.graphics.RectangleShape else RoundedCornerShape(topStart = r, topEnd = r)
+
+/** Libellé d'un bouton : en majuscules si le thème le veut (Voxel). */
+@Composable
+internal fun libelle(t: String) = if (LocalHabillage.current.majuscules) t.uppercase(java.util.Locale.FRENCH) else t
+
+/** Biseau d'un bloc (Voxel) : liseré clair en haut et à gauche, sombre en bas et à droite. */
+internal fun Modifier.biseau(actif: Boolean, clair: Color, sombre: Color, epaisseur: Float = 8f): Modifier =
+    if (!actif) this else this.drawBehind {
+        drawRect(clair, size = Size(size.width, epaisseur))
+        drawRect(clair, size = Size(epaisseur, size.height))
+        drawRect(sombre, topLeft = Offset(0f, size.height - epaisseur), size = Size(size.width, epaisseur))
+        drawRect(sombre, topLeft = Offset(size.width - epaisseur, 0f), size = Size(epaisseur, size.height))
+    }
 
 @Composable
 fun EcranPartie(affichage: Affichage, vm: PartieViewModel) {
@@ -177,17 +222,11 @@ fun EcranPartie(affichage: Affichage, vm: PartieViewModel) {
     var haut by remember { mutableFloatStateOf(0f) }
     var bas by remember { mutableFloatStateOf(0f) }
     // La nuit du jeu (D-32, guide S6 § 7) assombrit la table en 0,5 s : #4A4A5E (Jour franc), #05070D (Nuit).
-    val table by androidx.compose.animation.animateColorAsState(
-        when {
-            etat.nuit && nuit -> Color(0xFF05070D)
-            etat.nuit -> Color(0xFF4A4A5E)
-            nuit -> Teintes.fondNuit
-            else -> Teintes.fond
-        },
-        animationSpec = tween(500), label = "table",
-    )
+    val (fondHaut, fondBas) = fondTable(etat.nuit, nuit, LocalHabillage.current)
+    val tableHaut by androidx.compose.animation.animateColorAsState(fondHaut, animationSpec = tween(500), label = "table-haut")
+    val tableBas by androidx.compose.animation.animateColorAsState(fondBas, animationSpec = tween(500), label = "table-bas")
     run {
-        Box(Modifier.fillMaxSize().background(table)) {
+        Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(tableHaut, tableBas)))) {
             Plateau(affichage, vm::toucherCase, haut, bas, vm.preferences.animations)
             Column(Modifier.align(Alignment.TopCenter).fillMaxWidth().onSizeChanged { haut = it.height.toFloat() }) {
                 BarreHaut(affichage, vm)
@@ -229,16 +268,11 @@ fun EcranRevue(vm: PartieViewModel) {
     var haut by remember { mutableFloatStateOf(0f) }
     var bas by remember { mutableFloatStateOf(0f) }
     val a = Affichage(etat, numeroPartie = fiche.id.hashCode(), humain = -1)
-    val table = when {
-        etat.nuit && nuit -> Color(0xFF05070D)
-        etat.nuit -> Color(0xFF4A4A5E)
-        nuit -> Teintes.fondNuit
-        else -> Teintes.fond
-    }
-    Box(Modifier.fillMaxSize().background(table)) {
+    val (fondHaut, fondBas) = fondTable(etat.nuit, nuit, LocalHabillage.current)
+    Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(fondHaut, fondBas)))) {
         Plateau(a, {}, haut, bas)
         Column(Modifier.align(Alignment.TopCenter).fillMaxWidth().onSizeChanged { haut = it.height.toFloat() }) {
-            val forme = RoundedCornerShape(20.dp)
+            val forme = forme(20.dp)
             Row(
                 Modifier.padding(start = 10.dp, end = 10.dp, top = 12.dp).fillMaxWidth().height(62.dp)
                     .shadow(6.dp, forme).background(ui.panneau, forme).padding(horizontal = 14.dp),
@@ -249,7 +283,7 @@ fun EcranRevue(vm: PartieViewModel) {
             }
             Scores(a)
         }
-        val forme = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+        val forme = formeHaut(24.dp)
         Column(
             Modifier.align(Alignment.BottomCenter).fillMaxWidth().onSizeChanged { bas = it.height.toFloat() }
                 .shadow(10.dp, forme).background(ui.panneau, forme).padding(14.dp),
@@ -279,7 +313,7 @@ fun EcranRevue(vm: PartieViewModel) {
 private fun BulleGuide(n: Int, a: Affichage, vm: PartieViewModel) {
     val ui = teintesInterface()
     val cs = MaterialTheme.colorScheme
-    val forme = RoundedCornerShape(20.dp)
+    val forme = forme(20.dp)
     Column(
         Modifier.padding(horizontal = 14.dp, vertical = 8.dp).fillMaxWidth().shadow(8.dp, forme)
             .background(ui.panneau, forme).border(2.dp, cs.primary, forme).padding(14.dp).testTag("guide-$n"),
@@ -319,7 +353,7 @@ private fun AnnonceNuit(a: Affichage, modifier: Modifier) {
     androidx.compose.animation.AnimatedVisibility(visible = visible && genre != null, modifier = modifier, enter = androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.fadeOut()) {
         val ui = teintesInterface()
         Column(
-            Modifier.padding(32.dp).shadow(10.dp, RoundedCornerShape(24.dp)).background(ui.panneau, RoundedCornerShape(24.dp))
+            Modifier.padding(32.dp).shadow(10.dp, forme(24.dp)).background(ui.panneau, forme(24.dp))
                 .clickable { visible = false }.padding(24.dp).testTag("annonce-nuit"),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -350,7 +384,7 @@ private fun BandeauTour(a: Affichage, modifier: Modifier) {
     ) {
         val ui = teintesInterface()
         Row(
-            Modifier.shadow(8.dp, RoundedCornerShape(24.dp)).background(ui.panneau, RoundedCornerShape(24.dp)).padding(horizontal = 20.dp, vertical = 12.dp),
+            Modifier.shadow(8.dp, forme(24.dp)).background(ui.panneau, forme(24.dp)).padding(horizontal = 20.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(stringResource(R.string.partie_tour, e.tour) + " · ", fontSize = 18.sp, color = ui.secondaire)
@@ -365,7 +399,7 @@ private fun BarreHaut(a: Affichage, vm: PartieViewModel) {
     val e = a.etat
     val ui = teintesInterface()
     val info = e.joueurs.getOrNull(a.humain)
-    val forme = RoundedCornerShape(20.dp)
+    val forme = forme(20.dp)
     // Lu par l'essai à l'émulateur et par les lecteurs d'écran : « Tour 2 · Votre tour ».
     val resume = (if (e.nuit) stringResource(R.string.nuit_barre, 3 - e.toursAvantChangement.coerceIn(1, 2)) + " · " else "") +
         stringResource(R.string.partie_tour, e.tour) + " · " +
@@ -377,7 +411,7 @@ private fun BarreHaut(a: Affichage, vm: PartieViewModel) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
-            Modifier.size(34.dp).background(couleurJoueur(e, e.joueurCourant), CircleShape),
+            Modifier.size(34.dp).background(couleurJoueur(e, e.joueurCourant), rond()),
             contentAlignment = Alignment.Center,
         ) { e.joueurs.getOrNull(e.joueurCourant)?.clan?.let { Icone("clan_" + CODE_CLAN[it.ordinal], 28.dp) } }
         Spacer(Modifier.width(10.dp))
@@ -431,7 +465,7 @@ private fun Scores(a: Affichage) {
     ) {
         e.joueurs.forEachIndexed { j, info ->
             val nom = nomJoueur(e, j) + if (j == a.humain) " (" + stringResource(R.string.partie_vous) + ")" else ""
-            Box(Modifier.background(ui.panneau.copy(alpha = 0.88f), RoundedCornerShape(12.dp)).padding(horizontal = 8.dp, vertical = 3.dp)) {
+            Box(Modifier.background(ui.panneau.copy(alpha = 0.88f), forme(12.dp)).padding(horizontal = 8.dp, vertical = 3.dp)) {
                 NomPastille(
                     "$nom ${info.score}/${e.seuil}" + if (info.annonce) " !" else "",
                     if (info.elimine) ui.secondaire else couleurJoueur(e, j),
@@ -443,7 +477,7 @@ private fun Scores(a: Affichage) {
         }
     }
     e.joueurs.indexOfFirst { it.annonce }.takeIf { it >= 0 }?.let { j ->
-        Box(Modifier.padding(horizontal = 14.dp).background(ui.panneau.copy(alpha = 0.92f), RoundedCornerShape(12.dp)).padding(8.dp)) {
+        Box(Modifier.padding(horizontal = 14.dp).background(ui.panneau.copy(alpha = 0.92f), forme(12.dp)).padding(8.dp)) {
             Text(stringResource(R.string.partie_annonce, nomJoueur(e, j)), color = ui.texte, fontSize = 12.sp, fontWeight = FontWeight.Bold)
         }
     }
@@ -456,7 +490,7 @@ private fun Scores(a: Affichage) {
 @Composable
 private fun NomPastille(texte: String, couleur: Color, encre: Color, taille: TextUnit, graisse: FontWeight) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(if (taille.value >= 14f) 12.dp else 10.dp).background(couleur, CircleShape))
+        Box(Modifier.size(if (taille.value >= 14f) 12.dp else 10.dp).background(couleur, rond()))
         Spacer(Modifier.width(4.dp))
         Text(texte, color = encre, fontSize = taille, fontWeight = graisse)
     }
@@ -465,21 +499,21 @@ private fun NomPastille(texte: String, couleur: Color, encre: Color, taille: Tex
 /** Bouton carré du panneau (guide § 10) : 56 dp, rayon 16, une icône et un mot. */
 @Composable
 private fun BoutonCarre(icone: String, mot: String, actif: Boolean, modifier: Modifier = Modifier, surToucher: () -> Unit) {
-    val nuit = isSystemInDarkTheme()
-    val fond = if (nuit) Color(0xFF101318) else Color(0xFFF7F4EC)
-    val trait = if (nuit) Color(0xFF2C3440) else Color(0xFFD9D3C4)
-    val ui = teintesInterface()
-    val forme = RoundedCornerShape(16.dp)
+    val h = LocalHabillage.current
+    val c = couleursTheme()
+    val fond = if (actif) c.bouton else c.boutonInactif
+    val forme = forme(16.dp)
     Column(
-        modifier.height(56.dp).background(fond, forme).border(1.dp, trait, forme)
+        modifier.height(56.dp).background(fond, forme)
+            .then(if (h.biseau) Modifier.biseau(true, c.boutonClair, c.boutonSombre) else Modifier.border(1.dp, c.boutonClair, forme))
             .clickable(enabled = actif, onClick = surToucher),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        val encre = if (actif) ui.texte else ui.secondaire.copy(alpha = 0.5f)
+        val encre = if (actif) c.texte else c.texteInactif
         if ('_' in icone) Icone(icone, 26.dp, Modifier.alpha(if (actif) 1f else 0.4f))
         else Text(icone, fontSize = 17.sp, color = encre, lineHeight = 18.sp)
-        Text(mot, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = encre, maxLines = 1)
+        Text(libelle(mot), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = encre, maxLines = 1)
     }
 }
 
@@ -495,9 +529,9 @@ private fun Personnage(clan: Clan, type: TypeUnite, taille: androidx.compose.ui.
 @Composable
 private fun BarreVie(pv: Int, perte: Int, pvMax: Int, largeur: androidx.compose.ui.unit.Dp) {
     val reste = (pv - perte).coerceAtLeast(0)
-    Box(Modifier.width(largeur).height(7.dp).background(Color(0x22000000), RoundedCornerShape(4.dp))) {
+    Box(Modifier.width(largeur).height(7.dp).background(Color(0x22000000), forme(4.dp))) {
         Row(Modifier.fillMaxSize()) {
-            if (reste > 0) Box(Modifier.weight(reste.toFloat()).fillMaxHeight().background(Color(0xFF2E8B57), RoundedCornerShape(4.dp)))
+            if (reste > 0) Box(Modifier.weight(reste.toFloat()).fillMaxHeight().background(Color(0xFF2E8B57), forme(4.dp)))
             if (pv - reste > 0) Box(Modifier.weight((pv - reste).toFloat()).fillMaxHeight().background(Color(0xFFF2B8B0)))
             if (pvMax - pv > 0) Spacer(Modifier.weight((pvMax - pv).toFloat()))
         }
@@ -561,12 +595,9 @@ private fun PanneauCombat(a: Affichage, moi: Unite, cible: Int, an: Annonce, vm:
         Button(
             onClick = { sonsActuels.jouer("unite_attaque"); vm.confirmerAttaque() },
             modifier = Modifier.weight(2f).height(58.dp).testTag("attaquer"),
-            shape = RoundedCornerShape(29.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = if (nuit) Color(0xFFFF8A80) else Color(0xFFB3261E),
-                contentColor = if (nuit) Color(0xFF0B1220) else Color.White,
-            ),
-        ) { Text(stringResource(R.string.combat_attaquer), fontSize = 21.sp, fontWeight = FontWeight.SemiBold) }
+            shape = forme(29.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = couleursTheme().attaque, contentColor = couleursTheme().surAttaque),
+        ) { Text(libelle(stringResource(R.string.combat_attaquer)), fontSize = 21.sp, fontWeight = FontWeight.SemiBold) }
     }
 }
 
@@ -597,7 +628,7 @@ private fun PanneauBas(a: Affichage, vm: PartieViewModel, modifier: Modifier) {
     val e = a.etat
     val ui = teintesInterface()
     val nuit = isSystemInDarkTheme()
-    val forme = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+    val forme = formeHaut(24.dp)
     val attaque = a.attaque
     val choisie = a.choisie?.let { e.uniteSur(it) }
     val ville = a.villeChoisie?.let { e.villeSur(it) }
@@ -607,7 +638,7 @@ private fun PanneauBas(a: Affichage, vm: PartieViewModel, modifier: Modifier) {
             .padding(start = 14.dp, end = 14.dp, top = 8.dp, bottom = 14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Box(Modifier.align(Alignment.CenterHorizontally).width(40.dp).height(5.dp).background(ui.secondaire.copy(alpha = 0.35f), RoundedCornerShape(3.dp)))
+        Box(Modifier.align(Alignment.CenterHorizontally).width(40.dp).height(5.dp).background(ui.secondaire.copy(alpha = 0.35f), forme(3.dp)))
         if (attaque != null && choisie != null) {
             PanneauCombat(a, choisie, attaque.first, attaque.second, vm)
             return@Column
@@ -648,7 +679,7 @@ private fun PanneauBas(a: Affichage, vm: PartieViewModel, modifier: Modifier) {
             Button(
                 onClick = vm::retourAccueil,
                 modifier = Modifier.fillMaxWidth().height(58.dp).testTag("spectateur-accueil"),
-                shape = RoundedCornerShape(29.dp),
+                shape = forme(29.dp),
             ) { Text(stringResource(R.string.menu_accueil), fontSize = 21.sp, fontWeight = FontWeight.SemiBold) }
             return@Column
         }
@@ -675,16 +706,14 @@ private fun PanneauBas(a: Affichage, vm: PartieViewModel, modifier: Modifier) {
         Button(
             onClick = { sonsActuels.jouer("fin_tour"); vm.demanderFinDuTour() },
             enabled = a.tourHumain,
-            modifier = Modifier.fillMaxWidth().height(58.dp).testTag("bouton-tour"),
-            shape = RoundedCornerShape(29.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = if (nuit) Color(0xFF7CC4FF) else Color(0xFF1F5FBF),
-                contentColor = if (nuit) Color(0xFF0B1220) else Color.White,
-            ),
+            modifier = Modifier.fillMaxWidth().height(58.dp).testTag("bouton-tour")
+                .biseau(LocalHabillage.current.biseau && a.tourHumain, couleursTheme().accentClair, couleursTheme().accentSombre),
+            shape = forme(29.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = couleursTheme().accent, contentColor = couleursTheme().surAccent),
         ) {
             Icone("icone_fin_tour", 26.dp)
             Spacer(Modifier.width(8.dp))
-            Text(stringResource(R.string.partie_fin_du_tour), fontSize = 21.sp, fontWeight = FontWeight.SemiBold)
+            Text(libelle(stringResource(R.string.partie_fin_du_tour)), fontSize = if (LocalHabillage.current.majuscules) 24.sp else 21.sp, fontWeight = FontWeight.SemiBold)
         }
     }
 }
@@ -709,12 +738,13 @@ private fun Texte(t: String) = Text(t, fontSize = 13.sp, color = teintesInterfac
 /** Une tuile du panneau de la ville : image, nom, prix en vivres. */
 @Composable
 private fun Tuile(image: @Composable () -> Unit, nom: String, prix: Int?, etiquette: String, surToucher: () -> Unit) {
-    val nuit = isSystemInDarkTheme()
     val ui = teintesInterface()
-    val forme = RoundedCornerShape(16.dp)
+    val c = couleursTheme()
+    val h = LocalHabillage.current
+    val forme = forme(16.dp)
     Column(
-        Modifier.width(92.dp).height(112.dp).background(if (nuit) Color(0xFF101318) else Color(0xFFF7F4EC), forme)
-            .border(1.dp, if (nuit) Color(0xFF2C3440) else Color(0xFFD9D3C4), forme)
+        Modifier.width(92.dp).height(112.dp).background(c.bouton, forme)
+            .then(if (h.biseau) Modifier.biseau(true, c.boutonClair, c.boutonSombre) else Modifier.border(1.dp, c.boutonClair, forme))
             .clickable(onClick = surToucher).padding(6.dp).testTag(etiquette),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.SpaceBetween,
@@ -821,7 +851,7 @@ private fun Arbre(a: Affichage, vm: PartieViewModel) {
                             else -> ui.texte.copy(alpha = if (ouverte) 1f else 0.6f)
                         }
                         Column(
-                            Modifier.fillMaxWidth().background(fond, RoundedCornerShape(12.dp))
+                            Modifier.fillMaxWidth().background(fond, forme(12.dp))
                                 .clickable(enabled = permise) { sonsArbre.jouer("recherche"); vm.rechercher(av.ordinal) }.padding(8.dp),
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -860,7 +890,7 @@ private fun Fin(a: Affichage, vm: PartieViewModel) {
     val ui = teintesInterface()
     Box(Modifier.fillMaxSize().background(Color(0x99000000)).clickable(enabled = false) {}, contentAlignment = Alignment.Center) {
         Column(
-            Modifier.padding(24.dp).background(ui.panneau, RoundedCornerShape(24.dp)).padding(24.dp),
+            Modifier.padding(24.dp).background(ui.panneau, forme(24.dp)).padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
@@ -935,7 +965,7 @@ private fun Fenetre(contenu: @Composable ColumnScope.() -> Unit) {
     val ui = teintesInterface()
     Box(Modifier.fillMaxSize().background(Color(0x99000000)).clickable(enabled = false) {}, contentAlignment = Alignment.Center) {
         Column(
-            Modifier.padding(24.dp).fillMaxWidth().background(ui.panneau, RoundedCornerShape(16.dp)).verticalScroll(rememberScrollState()).padding(20.dp),
+            Modifier.padding(24.dp).fillMaxWidth().background(ui.panneau, forme(16.dp)).verticalScroll(rememberScrollState()).padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {

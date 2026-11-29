@@ -2,6 +2,27 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-11-29 · D-41 : le Voxel devient l'allure du jeu
+
+Claude, session S1.
+
+- Fusions : `s6-2-styles` (Voxel 0d91d17, Art déco 236ea33) et `s6-direction-artistique` (Jouet de bois, Miniature dorée 1b9fe6a), dans `art/themes/`.
+- Dans l'APK pour l'instant : `voxel` (86 sprites jour et nuit en WebP, `theme.json` de S6.2, police Chakra Petch 600 et 700, SIL OFL, licence dans `docs/environnement/licences/`) et `facettes`, le thème de secours. Les autres thèmes y entreront avec le choix du thème, que l'utilisateur doit encore valider.
+- Thème par défaut : `voxel`.
+- Habillage (`Habillage.kt`), lu dans le `theme.json` du thème. Je prends le format de S6.2 comme référence :
+  - couleurs `fond_haut` et `fond_bas`, `panneau` et ses variantes `_clair` et `_sombre`, `texte`, `texte_secondaire`, `bouton` et ses variantes, `bouton_inactif`, `texte_inactif`, `fin_du_tour` et ses variantes, `texte_fin_du_tour`, `icone`, `gain` ;
+  - `formes.rayon_coins`, `formes.biseau`, `police.majuscules` ;
+  - polices dans `polices/*.ttf`.
+- Ce que l'habillage change à l'écran :
+  - ciel en dégradé sous le plateau, et ciel de nuit pendant la nuit du jeu ;
+  - panneaux bleu nuit, blocs carrés biseautés, « FIN DU TOUR » vert, libellés en majuscules ;
+  - icônes teintées en jaune, pastilles et emblèmes carrés, police Chakra Petch ;
+  - accueil, menus, carnet, réglages et aide aux couleurs du thème, par le jeu de couleurs Material.
+- Facettes garde exactement l'allure de l'essai 0.1.48.
+- Les recherches de texte de l'essai à l'émulateur et des captures ne tiennent plus compte de la casse, à cause des majuscules du Voxel.
+- Tests : `ContrastesThemesTest`, seuils WCAG pour chaque thème de l'APK, de jour et en mode sombre, tout passe. Captures regardées : accueil, plateau, combat, ville, nuit du jeu, mode sombre, fin. Le résultat est proche de la maquette DB-006.
+- Reste à faire : demander à S6 d'aligner le format du `theme.json` de Jouet de bois et de Miniature dorée (clés `surface`, `bouton`…) sur celui de S6.2.
+
 ## 2026-11-29 · Aperçu du choix du thème envoyé ; préchargement des sprites (avis de S7)
 
 Claude, session S1.

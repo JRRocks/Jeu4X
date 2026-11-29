@@ -34,18 +34,33 @@ private fun Typography.enFredoka() = Typography(
     labelSmall = labelSmall.copy(fontFamily = Fredoka),
 )
 
-/** Thème du jeu : couleurs du guide de S6 (Jour franc, Nuit) et police Fredoka. */
+private fun Typography.enPolice(f: FontFamily) = Typography(
+    displayLarge = displayLarge.copy(fontFamily = f), displayMedium = displayMedium.copy(fontFamily = f),
+    displaySmall = displaySmall.copy(fontFamily = f), headlineLarge = headlineLarge.copy(fontFamily = f),
+    headlineMedium = headlineMedium.copy(fontFamily = f), headlineSmall = headlineSmall.copy(fontFamily = f),
+    titleLarge = titleLarge.copy(fontFamily = f), titleMedium = titleMedium.copy(fontFamily = f),
+    titleSmall = titleSmall.copy(fontFamily = f), bodyLarge = bodyLarge.copy(fontFamily = f),
+    bodyMedium = bodyMedium.copy(fontFamily = f), bodySmall = bodySmall.copy(fontFamily = f),
+    labelLarge = labelLarge.copy(fontFamily = f), labelMedium = labelMedium.copy(fontFamily = f),
+    labelSmall = labelSmall.copy(fontFamily = f),
+)
+
+/**
+ * Thème du jeu : couleurs et police de l'habillage en cours (D-41 ; par défaut celui de « facettes »,
+ * guide de S6 : Jour franc, Nuit, Fredoka).
+ */
 @Composable
 fun ThemeJeu(contenu: @Composable () -> Unit) {
     val nuit = isSystemInDarkTheme()
-    val couleurs = if (nuit) darkColorScheme(
-        primary = Color(0xFF7CC4FF), onPrimary = Color(0xFF0B1220), surface = Color(0xFF1C212A), onSurface = Color(0xFFEEF1F5),
-        background = Color(0xFF0C1018), onBackground = Color(0xFFEEF1F5), outline = Color(0xFF2C3440),
-    ) else lightColorScheme(
-        primary = Color(0xFF1F5FBF), onPrimary = Color.White, surface = Color.White, onSurface = Color(0xFF1C1E24),
-        background = Color(0xFFE2C9A0), onBackground = Color(0xFF1C1E24), outline = Color(0xFFD9D3C4),
+    val h = LocalHabillage.current
+    val c = h.couleurs(nuit)
+    val base = if (nuit) darkColorScheme() else lightColorScheme()
+    val couleurs = base.copy(
+        primary = c.accent, onPrimary = c.surAccent, surface = c.panneau, onSurface = c.texte,
+        background = c.fondBas, onBackground = c.texteSurFond, outline = c.panneauSombre,
+        surfaceVariant = c.bouton, onSurfaceVariant = c.texte,
     )
-    MaterialTheme(colorScheme = couleurs, typography = Typography().enFredoka(), content = contenu)
+    MaterialTheme(colorScheme = couleurs, typography = Typography().enPolice(h.police ?: Fredoka), content = contenu)
 }
 
 /** Fond d'une avancée acquise dans l'arbre (texte blanc dessus : 4,5:1 au moins, `ContrastesTest`). */

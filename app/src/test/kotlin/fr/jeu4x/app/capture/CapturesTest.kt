@@ -35,7 +35,7 @@ class CapturesTest {
     @Test
     fun accueil() {
         compose.setContent { MaterialTheme { EcranAccueil(EtatAccueil("0.1.1", EtatMoteur.Ok(1))) } }
-        compose.onNodeWithText("Moteur de règles 1 : contrôle réussi").assertExists()
+        compose.onNodeWithText("Moteur de règles 1 : contrôle réussi", ignoreCase = true).assertExists()
         capturer("accueil")
     }
 
@@ -51,7 +51,7 @@ class CapturesTest {
         compose.waitForIdle()
         capturer("reglage")
         vm.commencer()
-        compose.onNodeWithText("Fin du tour").assertExists()
+        compose.onNodeWithText("Fin du tour", ignoreCase = true).assertExists()
         // Ce que l'essai à l'émulateur lit dans la barre du haut.
         compose.onNodeWithContentDescription("Tour 1 · Votre tour").assertExists()
         capturer("plateau")
@@ -127,7 +127,7 @@ class CapturesTest {
         vm.choisirReglage(Reglage(2, Clan.VEILLEURS, 1, humains = 2))
         vm.commencer()
         vm.finDuTour()
-        compose.onNodeWithText("À moi de jouer").assertExists()
+        compose.onNodeWithText("À moi de jouer", ignoreCase = true).assertExists()
         capturer("passation")
         vm.pret()
         compose.waitForIdle()

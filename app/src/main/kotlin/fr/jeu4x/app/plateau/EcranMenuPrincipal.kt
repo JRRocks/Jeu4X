@@ -39,13 +39,16 @@ data class EntreeAccueil(val texte: Int, val etiquette: String, val action: () -
 @Composable
 fun EcranMenuPrincipal(reprise: Boolean, surContinuer: () -> Unit, entrees: List<EntreeAccueil>) {
     val nuit = isSystemInDarkTheme()
-    val fond = if (nuit) Color(0xFF0C1018) else Color(0xFFE2C9A0)
-    val encre = if (nuit) Color(0xFFEEF1F5) else Color(0xFF1C1E24)
-    val principal = if (nuit) Color(0xFF7CC4FF) else Color(0xFF1F5FBF)
-    val surPrincipal = if (nuit) Color(0xFF0B1220) else Color.White
-    val carte = if (nuit) Color(0xFF1C212A) else Color.White
+    // Couleurs du thème en cours (D-41) : ciel ou table, encre sur le fond, bouton principal, cartes.
+    val h = LocalHabillage.current
+    val c = h.couleurs(nuit)
+    val encre = c.texteSurFond
+    val principal = c.accent
+    val surPrincipal = c.surAccent
+    val carte = c.panneau
     Column(
-        Modifier.fillMaxSize().background(fond).verticalScroll(rememberScrollState()).padding(24.dp),
+        Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(c.fondHaut, c.fondBas)))
+            .verticalScroll(rememberScrollState()).padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -69,24 +72,24 @@ fun EcranMenuPrincipal(reprise: Boolean, surContinuer: () -> Unit, entrees: List
             Button(
                 onClick = surContinuer,
                 modifier = Modifier.fillMaxWidth().height(56.dp).testTag("continuer"),
-                shape = RoundedCornerShape(28.dp),
+                shape = forme(28.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = principal, contentColor = surPrincipal),
-            ) { Text(stringResource(R.string.accueil_continuer), fontSize = 18.sp, fontWeight = FontWeight.Bold) }
+            ) { Text(libelle(stringResource(R.string.accueil_continuer)), fontSize = 18.sp, fontWeight = FontWeight.Bold) }
         }
         entrees.forEachIndexed { k, e ->
             if (k == 0 && !reprise) {
                 Button(
                     onClick = e.action,
                     modifier = Modifier.fillMaxWidth().height(56.dp).testTag(e.etiquette),
-                    shape = RoundedCornerShape(28.dp),
+                    shape = forme(28.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = principal, contentColor = surPrincipal),
-                ) { Text(stringResource(e.texte), fontSize = 18.sp, fontWeight = FontWeight.Bold) }
+                ) { Text(libelle(stringResource(e.texte)), fontSize = 18.sp, fontWeight = FontWeight.Bold) }
             } else {
                 OutlinedButton(
                     onClick = e.action,
                     modifier = Modifier.fillMaxWidth().height(52.dp).testTag(e.etiquette),
-                    shape = RoundedCornerShape(26.dp),
-                    colors = ButtonDefaults.outlinedButtonColors(containerColor = carte, contentColor = encre),
+                    shape = forme(26.dp),
+                    colors = ButtonDefaults.outlinedButtonColors(containerColor = carte, contentColor = c.texte),
                 ) { Text(e.variante?.let { (r, n) -> stringResource(r, n) } ?: stringResource(e.texte), fontSize = 16.sp) }
             }
         }

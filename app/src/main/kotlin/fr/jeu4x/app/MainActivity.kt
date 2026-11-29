@@ -120,7 +120,9 @@ fun Jeu(vm: PartieViewModel) {
     val contexteTheme = androidx.compose.ui.platform.LocalContext.current
     val themes = androidx.compose.runtime.remember { fr.jeu4x.app.plateau.Themes.disponibles(contexteTheme.assets).map { it.id } }
     val theme = vm.preferences.theme.takeIf { it in themes } ?: fr.jeu4x.app.plateau.Themes.PAR_DEFAUT.takeIf { it in themes } ?: fr.jeu4x.app.plateau.Themes.SECOURS
-    androidx.compose.runtime.CompositionLocalProvider(fr.jeu4x.app.plateau.LocalTheme provides theme) {
+    val habillage = androidx.compose.runtime.remember(theme) { fr.jeu4x.app.plateau.Habillage.lire(contexteTheme.assets, theme) }
+    androidx.compose.runtime.CompositionLocalProvider(fr.jeu4x.app.plateau.LocalTheme provides theme, fr.jeu4x.app.plateau.LocalHabillage provides habillage) {
+    fr.jeu4x.app.plateau.ThemeJeu {
     when (vm.ecran) {
         Ecran.ACCUEIL -> EcranMenuPrincipal(
             vm.reprisePossible, vm::continuer,
@@ -172,6 +174,7 @@ fun Jeu(vm: PartieViewModel) {
             EcranPartie(vm.affichage, vm)
         }
     }
+}
 }
 }
 
