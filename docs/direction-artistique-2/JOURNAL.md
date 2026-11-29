@@ -2,6 +2,21 @@
 
 > Entrée la plus récente en haut. Gabarit de `docs/JOURNAL.md`.
 
+## 2026-11-29 · Mission 2 : thème Voxel produit (D-41)
+
+- **Agent** : Claude, session S6.2.
+- **Demande** : produire en entier le style choisi, DB-006 Voxel, selon le contrat des sprites (`art/README.md`), au format PE-04 (192 px, WebP sans perte), avec un `theme.json` pour l'interface ; puis Art déco et Faïence.
+- **Réalisé** :
+  - `art/themes/voxel/` : 86 sprites de jour et 86 de nuit (la liste de `art/sprites/*/sprites.json`, mêmes noms), avec leurs `sprites.json`, `theme.json`, `README.md` et les scripts (`voxel.py` pour les modèles, `rendu_voxel.py` pour le rendu, `planche.py` pour la planche de contrôle).
+  - Caméra, ancre et soleil repris d'`art/blender/lib.py`. Les maillages ne gardent que les faces visibles, avec une matière par couleur.
+  - Les retouches de S6.6 sont appliquées. Les clans se distinguent par la forme : coiffe et monument de ville dès la taille 3. Le libellé « Nuit 1/2 » atteint 12,4:1. Contrastes dans `theme.json`.
+  - Le monstre a un contour clair. La nuit, les fenêtres sont allumées et les yeux brillent.
+  - Poids : 2,2 Mo de sprites pour le jour et la nuit, contre 2,6 Mo pour le seul 192 px de D-37 en PNG.
+  - Planche des pièces et petit plateau monté : `themes/voxel-planche.png`.
+- **Vérifié** : planche relue pièce par pièce, de jour et de nuit, et petit plateau monté avec les vrais sprites (ancre, ombres, anneau sous l'unité, surcouche de capitale).
+- **Non vérifié** : intégration dans l'application (S1) ; rien n'a été vu sur un téléphone.
+- **Reste** : il n'y a pas encore de jeu d'icônes en voxels ; l'interface garde `art/icones/`, recolorées. Viennent ensuite Art déco, puis Faïence.
+
 ## 2026-11-29 · Dix styles visuels livrés (DB-001 à DB-010)
 
 - **Agent** : Claude, session S6.2.
