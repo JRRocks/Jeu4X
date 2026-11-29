@@ -40,3 +40,12 @@ Skills `nouveau-projet` (§ 4 et 5) et `livraison` :
 ## Hors mission
 
 Clans, arbre d'évolution, combat, villes, IA, serveur, style définitif : d'autres sessions s'en occupent. Si le besoin se présente, demande à la session maître.
+
+## Mission : le style Voxel et les thèmes au choix (2026-11-29, D-41)
+
+L'utilisateur a validé l'essai 0.1.48 (16 points bons sur 16) et choisi un nouveau style : **DB-006 Voxel**. Il garde quatre autres styles comme **thèmes que le joueur pourra choisir** : DB-007 Art déco, DB-008 Faïence, DA-039 Jouet de bois, DA-034 Miniature dorée. Le plateau ne tourne pas : un seul angle.
+
+1. **Tout de suite, sans rien de visible** : prépare l'application à plusieurs thèmes. Un thème, c'est un jeu de sprites jour et nuit (`art/themes/<thème>/`, contrat de `art/README.md`, 192 px en WebP sans perte selon PE-04 de S7) et un `theme.json` (palette, police, formes de l'interface). Garde l'APK sous 25 Mo avec cinq thèmes, et demande l'avis de S7 (`s7-performances`) sur la mémoire et le chargement.
+2. **Aperçu d'abord** : le choix du thème est un nouvel élément visible. Fais deux ou trois variantes (par exemple dans les Réglages, sur l'accueil, au lancement d'une partie), en captures de l'application, avant et après, et envoie-les à la session maître. Ne code pas ce choix avant le « oui » de l'utilisateur.
+3. **Voxel** : dès que S6.2 livre `art/themes/voxel/`, fais-en l'allure du jeu, à la place des sprites actuels. Version d'essai comme d'habitude : tests, émulateur, captures de jour, de nuit et en mode sombre. Rapport à la session maître avec le lien.
+4. Les autres thèmes arriveront de S6 et S6.2 au fil de l'eau : ils entreront dans le choix du thème une fois celui-ci validé.

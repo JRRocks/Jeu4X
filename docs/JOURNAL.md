@@ -22,6 +22,79 @@ Gabarit :
 
 ---
 
+## 2026-11-29 · Le jeu sera en Voxel, avec quatre thèmes au choix
+
+- **Auteur** : Claude, session maître
+- **Branche et commit** : `main`
+- **Objectif** : noter le choix de l'utilisateur et lancer la production (D-41).
+- **Réalisé** :
+  - choix de l'utilisateur sur la page : style du jeu DB-006 Voxel ; thèmes au choix du joueur : DB-007 Art déco, DA-039 Jouet de bois, DB-008 Faïence, DA-034 Miniature dorée ; plateau sans rotation ;
+  - missions : S6.2 produit Voxel en entier, puis Art déco et Faïence ; S6 produit Jouet de bois et Miniature dorée, avec les retouches relevées par S6.6 ; S1 prépare l'application à plusieurs thèmes, intègre Voxel, et fait d'abord un aperçu du choix du thème ; S7 prévenue : pas de rotation ;
+  - document de travail `docs/STYLES.md` supprimé : le choix est fait ; il reste dans l'historique du dépôt.
+- **Décisions** : D-41 (remplace l'allure de D-37).
+- **Vérifications** : sans objet (organisation).
+- **Non vérifié sur téléphone** : la mesure du banc 0.4 (R18) attend toujours.
+- **Problèmes et dette** : rien de nouveau.
+- **Prochaine étape** : la planche complète de Voxel par S6.2, puis l'essai en Voxel par S1 ; l'aperçu du choix du thème.
+
+---
+
+## 2026-11-29 · Vingt styles créés, huit retenus : le choix est à l'utilisateur
+
+- **Auteur** : Claude, session maître
+- **Branche et commit** : `s6-direction-artistique` d0abffc puis 9d1d76d (DA-034 à DA-043) ; `s6-2-styles` de79d6b (DB-001 à DB-010) ; `s6-6-comparaison` 1ea3fd8 (`docs/comparaison-styles/comparaison.md`)
+- **Objectif** : réunir les deux séries de styles, les faire comparer par S6.6, présenter la sélection à l'utilisateur (D-39).
+- **Réalisé** :
+  - S6 et S6.2 ont livré chacune dix styles, sans voir l'autre série ; S6.6 les a notés avec sa grille (étalon : l'essai 0.1.48, 66,6 sur 100) ;
+  - huit styles retenus, classés : DB-007 Art déco 87,6 ; DB-003 Taille-douce 86,0 ; DB-002 Ligne claire 85,6 ; DB-008 Faïence 82,4 ; DB-006 Voxel 82,0 ; DB-004 Vitrail 71,0 ; DB-009 Aquarelle 70,2 ; DA-039 Jouet de bois 69,4. Recommandation de S6.6 : DB-007 ; plus sûr DB-002 ; plus rare DB-003 ;
+  - écartés : les doublons d'un style mieux noté (DA-041, DA-036, DA-043, DA-035) et les styles sous l'étalon ; DB-010 Feutrine (81,6), jumeau de DB-008, ajouté en neuvième pour élargir le choix, comme S6.6 le proposait ;
+  - constats de S6.6 : les clans se distinguent aussi par la coiffe et le socle ; le petit libellé « Nuit 1/2 » est sous 4,5:1 dans plusieurs styles, à corriger à la production ; le flou de DA-034 ne marche qu'à partir d'Android 12, d'où sa note ; les huit styles tiennent en sprites figés selon PE-04 de S7 ;
+  - page de choix publiée pour l'utilisateur (page privée, lien dans la conversation) : neuf styles de jour et de nuit, images en grand à la taille de l'écran, planche des pièces, le jeu actuel pour comparer, les vingt styles en planche ; la question de S7 sur la rotation du plateau y est posée aussi.
+- **Décisions** : aucune ; le choix revient à l'utilisateur.
+- **Vérifications** : planche de sélection de S6.6 regardée (huit styles, jour et nuit) ; page de choix testée dans Chromium à 390 et 760 px, en clair et en sombre : aucune erreur, aucun défilement de côté, images en grand chargées (1080 px), texte copié conforme.
+- **Non vérifié sur téléphone** : la lisibilité réelle des styles (hachures de DB-003, nuits) ; elle se verra à la production du style choisi.
+- **Problèmes et dette** : la question de la rotation est restée sans réponse deux fois, la fenêtre de question ayant été fermée par un redémarrage de la session ; elle est reposée sur la page.
+- **Prochaine étape** : le choix de l'utilisateur, puis la production complète du style choisi et son intégration par S1.
+
+---
+
+## 2026-11-29 · S7 : images rendues à l'avance ou 3D sur le téléphone
+
+- **Auteur** : Claude, session maître
+- **Branche et commit** : `s7-performances` 74c3b5d (`docs/performances/comparaison-rendu.md`) ; pré-version `banc-0.4` (APK de mesure `fr.jeu4x.banc`, commit b7d7585)
+- **Objectif** : vérifier la première mission de S7 (D-40) et la présenter à l'utilisateur.
+- **Réalisé** :
+  - réponse de S7 à la question de l'utilisateur : des images seules ne remplissent pas la mémoire vive si l'on ne charge que le moment affiché (15 Mio de sprites, 34 Mio avec les grandes tailles) ; ce qui explose, c'est le poids de l'APK (+108 Mo en WebP sans perte pour la matrice de 12 384 images) et la production (2,6 h de rendu par version des modèles, 12 384 images à vérifier) ;
+  - recommandation PE-04 : garder les sprites rendus dans Blender (jour, nuit, 192 px, WebP sans perte) et faire l'aube, le soir et les niveaux de lumière par une teinte posée à l'affichage (écart de 6 à 14 sur 255 avec un vrai rendu, contre 26 à 72 sans teinte) ; la 3D en direct (OpenGL ES sans moteur : +0,25 Mo ; Filament : +5,8 Mo) reste en réserve jusqu'aux mesures du téléphone ; Unreal Engine ne tourne pas en session cloud, Blender reste l'outil ;
+  - question de S7 à l'utilisateur : le plateau doit-il tourner ?
+- **Décisions** : aucune pour l'instant.
+- **Vérifications** :
+  - méthode : chaque chiffre dit où il est mesuré (PC, émulateur, calcul, à mesurer) ;
+  - calculs refaits par la session maître : 86 éléments × 48 combinaisons × 630 Kio décodés = 2,5 Gio ; un jeu affiché, 86 × 180 Kio = 15 Mio ; poids de la matrice cohérent avec les poids par image mesurés ;
+  - APK de mesure téléchargé : SHA-256 identique à la pré-version, signé par la clé d'essai (D-17), 2,0 Mo, sans bibliothèque native ; six mesures passées à l'émulateur (SwiftShader), captures regardées ; la batterie n'est pas mesurable à l'émulateur.
+- **Non vérifié sur téléphone** : temps d'image réel et consommation (R18).
+- **Problèmes et dette** : rien de nouveau.
+- **Prochaine étape** : réponse de l'utilisateur sur la rotation du plateau ; résultats du banc sur son téléphone, transmis à S7.
+
+---
+
+## 2026-11-29 · Session S7 : tests de performance
+
+- **Auteur** : Claude, session maître
+- **Branche et commit** : `main`
+- **Objectif** : répondre à la proposition de l'utilisateur sur les effets visuels, et créer la session de performance qu'il demande (D-40).
+- **Réalisé** :
+  - D-40 ; mission de S7 dans `docs/performances/MISSION.md` ; session S7 créée, branche `s7-performances` ;
+  - S6, S6.2 et S6.6 prévenues de l'idée de l'utilisateur : effets calculés à l'avance dans Blender ; pour leurs images, un angle, le jour et la nuit suffisent en attendant les chiffres de S7 ;
+  - S6.6 a rendu sa grille de comparaison (ab33091) : l'essai 0.1.48 y vaut 66,6 sur 100 ; grille transmise à S6 et S6.2. Défaut relevé sur 0.1.48 : sous deutéranopie, Crocs-Rouges et Murailliers se rapprochent, et seule la couleur distingue les clans ; S6 et S6.2 doivent aussi distinguer les clans par la forme.
+- **Décisions** : D-40.
+- **Vérifications** : sans objet (organisation).
+- **Non vérifié sur téléphone** : rien.
+- **Problèmes et dette** : rien de nouveau.
+- **Prochaine étape** : S7 mesure et recommande ; S6 et S6.2 créent leurs styles ; S6.6 compare quand les deux séries sont livrées.
+
+---
+
 ## 2026-11-29 · Essai 0.1.48 validé sur le téléphone ; nouveaux styles visuels lancés
 
 - **Auteur** : Claude, session maître

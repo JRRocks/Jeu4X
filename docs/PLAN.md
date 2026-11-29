@@ -30,7 +30,12 @@ Poser les fondations d'un jeu de stratégie 4X original pour Android : un platea
 | P1.6 | Version jouable complète (D-34) : toutes les règles de la première version, adversaire tenu par l'ordinateur, graphismes provisoires | Sur l'essai : une partie entière, de la nouvelle partie à la victoire, contre l'ordinateur | S1 et S3 | ✅ essai 0.1.48 : partie entière jouée sur le téléphone (R8) |
 | P1.7 | Intégrer le style 3D (sprites de S6, D-37), de jour et de nuit | Sur l'essai : plateau, unités et villes en 3D low poly ; captures de l'émulateur de jour et de nuit | S1 | ✅ essai 0.1.48, validé sur le téléphone ; le style est à refaire (P6.5, D-39) |
 | P9.1 | Version complète en autonomie (D-38) | Une version d'essai complète et solide, livrée en une fois | toutes | ✅ essai 0.1.48, validé sur le téléphone le 2026-11-29 (R2 à R17 bons) |
-| P6.5 | Nouveaux styles visuels (D-39, `docs/STYLES.md`) : S6 et S6.2 en créent chacune 8 à 10, S6.6 en retient une dizaine | L'utilisateur choisit son style parmi une dizaine, sur une page à toucher | S6, S6.2, S6.6 | 🔄 |
+| P6.5 | Nouveaux styles visuels (D-39) : S6 et S6.2 en créent chacune 8 à 10, S6.6 en retient une dizaine | L'utilisateur choisit son style parmi une dizaine, sur une page à toucher | S6, S6.2, S6.6 | ✅ choisi le 2026-11-29 : DB-006 Voxel, et quatre thèmes au choix (D-41) |
+| P7.1 | Images rendues à l'avance ou 3D calculée sur le téléphone : poids, mémoire, fluidité, batterie (D-40) | Un tableau de chiffres et une recommandation, présentés par la session maître ; si besoin, un petit APK de mesure à lancer sur le téléphone | S7 | 📱 comparaison livrée (`s7-performances`, 74c3b5d), recommandation PE-04 ; temps d'image et batterie à mesurer sur le téléphone (R18) |
+| P6.6 | Produire le style Voxel en entier, puis les thèmes Art déco et Faïence (D-41) | Une planche de toutes les pièces, de jour et de nuit, pour chaque thème | S6.2 | 🔄 |
+| P6.7 | Produire les thèmes Jouet de bois et Miniature dorée (D-41) | Une planche de toutes les pièces, de jour et de nuit, pour chaque thème | S6 | 🔄 |
+| P1.8 | Le jeu en Voxel, et une application prête pour plusieurs thèmes (D-41) | Sur l'essai : plateau, unités, villes et interface en Voxel, de jour, de nuit et en mode sombre | S1 | 🔄 |
+| P1.9 | Choisir son thème dans le jeu (D-41) | Des aperçus avec variantes, le « oui » de l'utilisateur, puis le choix du thème sur l'essai | S1 | ⬜ aperçu d'abord |
 | P0.1 | Tri des idées avec l'utilisateur, sur une page à cocher (D-13) | Le retenu entre dans les décisions et le plan, le reste dans `docs/idees-futur.md` | maître | ✅ D-22, détail dans `docs/TRI.md` |
 
 ## À vérifier sur le téléphone
@@ -54,5 +59,6 @@ Poser les fondations d'un jeu de stratégie 4X original pour Android : un platea
 | R15 | essai 0.1.48 | Lance une partie à 2 joueurs sur le même téléphone | Entre deux joueurs, l'écran « À moi de jouer » cache le plateau | bon (2026-11-29) |
 | R16 | essai 0.1.48 | Joue une longue partie | La batterie baisse normalement ; le téléphone ne chauffe pas | bon (2026-11-29) |
 | R17 | essai 0.1.48 | Passe le téléphone en mode sombre pendant une partie | Le jeu passe en sombre ; les textes du haut et du bas restent lisibles | bon (2026-11-29) |
+| R18 | banc 0.4 | Installe « Jeu4X banc », débranche le chargeur, ouvre-le et touche « Lancer », pose le téléphone 3 minutes, écran allumé, puis touche « Copier les résultats » et colle le texte dans la conversation | Les six mesures se déroulent, puis les résultats s'affichent et se copient | à essayer |
 
 Séance guidée de l'essai 0.1.48 : une page privée de l'utilisateur (lien dans la conversation) range ces points dans l'ordre d'un seul parcours, numérotés de 1 à 16. Correspondance : 1 R3 · 2 R12 · 3 R7 · 4 et 5 R6 · 6 R5 · 7 R11 · 8 R17 · 9 R13 · 10 R10 · 11 R8 · 12 R16 · 13 R14 · 14 R9 · 15 R15 · 16 R4. Les réponses copiées depuis la page portent aussi le numéro R.
