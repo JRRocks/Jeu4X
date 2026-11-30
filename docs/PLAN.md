@@ -38,6 +38,7 @@ Poser les fondations d'un jeu de stratégie 4X original pour Android : un platea
 | P1.9 | Choisir son thème dans le jeu (D-41) | Des aperçus avec variantes, le « oui » de l'utilisateur, puis le choix du thème sur l'essai | S1 | 📱 essai 0.1.57 : rubrique « Thème » des Réglages, choix gardé après relance (émulateur) ; à toucher sur le téléphone (R20) |
 | P1.10 | Navigation des menus et menus en jeu, avec Impeccable ; des icônes à la place des mots (D-43) | Des aperçus avant et après, avec variantes ; le « oui » de l'utilisateur ; puis un essai | S1 | 📱 essai 0.1.64 (24,6 Mo) : navigation A, arbre à onglets, icônes partout, vert à l'émulateur ; à essayer sur le téléphone (R23 à R25) |
 | P1.11 | Animations du combat et de la mort ; nouveau visuel du déplacement (D-46) | Des aperçus animés avec variantes ; le « oui » de l'utilisateur ; puis un essai | S1 | 🔄 aperçus |
+| P1.12 | Mise à jour depuis le jeu, brique `maj-auto-github` (D-47) | Des aperçus avec variantes ; le « oui » ; puis, sur le téléphone, une mise à jour faite depuis le jeu, données gardées | S1 | 🔄 aperçus |
 | P6.8 | Les icônes des menus dans chacun des cinq thèmes (D-43) | Une planche des nouvelles icônes par thème, sur fond clair et sombre | S6, S6.2 | ✅ icônes validées (D-45) : 119 par thème ; flèche du combat en Voxel à renforcer |
 | P0.1 | Tri des idées avec l'utilisateur, sur une page à cocher (D-13) | Le retenu entre dans les décisions et le plan, le reste dans `docs/idees-futur.md` | maître | ✅ D-22, détail dans `docs/TRI.md` |
 
