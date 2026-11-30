@@ -6,6 +6,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -61,7 +64,8 @@ fun FenetreMaj(maj: MajViewModel) {
     val ctx = LocalContext.current
     Box(Modifier.fillMaxSize().background(Color(0x99000000)).clickable(enabled = false) {}, contentAlignment = Alignment.Center) {
         Column(
-            Modifier.padding(24.dp).fillMaxWidth().background(c.panneau, forme(20.dp)).verticalScroll(rememberScrollState()).padding(20.dp).testTag("maj"),
+            // Les boutons restent toujours à l'écran : seul le texte de « ce qui change » défile.
+            Modifier.windowInsetsPadding(WindowInsets.systemBars).padding(24.dp).fillMaxWidth().background(c.panneau, forme(20.dp)).padding(20.dp).testTag("maj"),
             verticalArrangement = Arrangement.spacedBy(10.dp), horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Icone(iconeMaj(), 64.dp)
@@ -87,7 +91,7 @@ fun FenetreMaj(maj: MajViewModel) {
                     val notes = texteSimple(p.notes)
                     if (notes.isNotEmpty()) {
                         Text(stringResource(R.string.maj_ce_qui_change), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = c.texte, modifier = Modifier.fillMaxWidth())
-                        Text(notes, fontSize = 14.sp, color = c.texte, modifier = Modifier.fillMaxWidth().testTag("maj-notes"))
+                        Text(notes, fontSize = 14.sp, color = c.texte, modifier = Modifier.weight(1f, fill = false).fillMaxWidth().verticalScroll(rememberScrollState()).testTag("maj-notes"))
                     }
                     Text(stringResource(R.string.maj_poids, mo(p.octets)), fontSize = 12.sp, color = c.secondaire, textAlign = TextAlign.Center)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

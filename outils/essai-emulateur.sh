@@ -175,7 +175,12 @@ ouvrir_reglages() {
   adb shell input swipe 160 560 160 120 300; sleep 1
   toucher "RÉGLAGES" || return 1
   ecran_contient "Bruitages" || return 1
-  adb shell input swipe 160 560 160 120 300; sleep 1
+  # La rubrique « Essais d'animation » allonge la page : on descend par petits pas jusqu'au thème.
+  for _ in 1 2 3 4 5 6; do
+    adb shell uiautomator dump /sdcard/ecran.xml >/dev/null 2>&1
+    adb shell cat /sdcard/ecran.xml | grep -qF 'text="Faïence"' && return 0
+    adb shell input swipe 160 500 160 320 400; sleep 1
+  done
   ecran_contient "Faïence"
 }
 if ouvrir_reglages; then

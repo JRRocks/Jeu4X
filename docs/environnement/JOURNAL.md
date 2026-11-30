@@ -2,6 +2,15 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-11-30 · Essai 0.1.73 à l'émulateur : deux échecs corrigés
+
+Claude, session S1.
+
+- CI c3160db (n° 73) : tests verts ; à l'émulateur, installation, partie, nuit, fin, carnet, plantage et fenêtre de mise à jour OK ; deux échecs.
+  - « Rubrique Thème absente » : la rubrique « Essais d'animation » allonge les Réglages, le grand glissement passait au-delà de Faïence. Le script descend maintenant par petits pas jusqu'à voir Faïence.
+  - « Mise à jour : version toujours 73 » : avec le texte de NOUVEAUTES (six lignes), les boutons de la fenêtre sortaient de l'écran (toute la fenêtre défilait). Seul le texte de « ce qui change » défile désormais ; les boutons restent à l'écran. Test `FenetreMajTest` (écran 320 × 640 dp, 30 lignes) ; `etat` et `fenetre` du `MajViewModel` passent en `internal set` pour ce test.
+- `./gradlew :app:testDebugUnitTest` : 84 tests, aucun échec.
+
 ## 2026-11-30 · Spécialités codées (D-51) ; correctif de la CI (APK N effacé)
 
 Claude, session S1.

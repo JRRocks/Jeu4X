@@ -26,11 +26,11 @@ sealed interface EtatMaj {
  */
 class MajViewModel(application: Application) : AndroidViewModel(application) {
     var etat by mutableStateOf<EtatMaj>(EtatMaj.Aucune)
-        private set
+        internal set
 
     /** La fenêtre est ouverte (à l'ouverture du jeu, ou depuis le menu en jeu). */
     var fenetre by mutableStateOf(false)
-        private set
+        internal set
 
     /** La version trouvée, même écartée par « Plus tard » : le menu en jeu la propose encore. */
     val disponible: MiseAJour.Publication?
