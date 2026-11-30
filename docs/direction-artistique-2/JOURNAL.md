@@ -2,6 +2,17 @@
 
 > Entrée la plus récente en haut. Gabarit de `docs/JOURNAL.md`.
 
+## 2026-11-30 · Logos et écarts renommés comme chez S6 (D-48)
+
+- **Agent** : Claude, session S6.2.
+- **Demande** : de S1, garder le même code pour les cinq thèmes.
+- **Réalisé** :
+  - `specialite_<type>` devient `logo_<id>`, avec l'id de `specialites.json` : logo_scout, logo_spearman, logo_archer, logo_rider, logo_catapult, logo_ridge_runner, logo_shield_bearer, logo_astronomer, logo_glider_scout.
+  - `ecart_<x>` devient `icone_<x>`.
+  - Les tables `logos_de_specialite` (clé : id d'unité) et `ecarts` d'`icones.json` sont mises à jour.
+  - Les anciens fichiers sont supprimés et les icônes rendues de nouveau. Les dessins ne changent pas.
+- **Rectification** : l'entrée précédente parle des logos `specialite_<type>` et des icônes `ecart_<écart>`. Ces noms ne valent plus : voir les noms ci-dessus.
+
 ## 2026-11-30 · Icône de mise à jour (D-50)
 
 - **Agent** : Claude, session S6.2.
