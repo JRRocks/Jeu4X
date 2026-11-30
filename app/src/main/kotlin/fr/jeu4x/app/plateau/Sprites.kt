@@ -36,7 +36,9 @@ class Sprites(private val assets: AssetManager, val palette: String, val theme: 
     }
 
     /** Le fichier d'un sprite : dans le thème, sinon dans le thème de secours ; WebP, sinon PNG. */
-    private fun ouvrir(nom: String): java.io.InputStream? {
+    private fun ouvrir(nom0: String): java.io.InputStream? {
+        // PE-11 de S7 : « merveille_veil » a les mêmes pixels que « merveille_tour_veil » ; un seul fichier.
+        val nom = nom0.replace("merveille_veil", "merveille_tour_veil")
         for (t in listOf(theme, Themes.SECOURS).distinct()) for (ext in listOf("webp", "png")) {
             try { return assets.open("themes/$t/$palette/$nom.$ext") } catch (e: IOException) { /* suivant */ }
         }
@@ -55,7 +57,7 @@ class Sprites(private val assets: AssetManager, val palette: String, val theme: 
     /** Bande de 8 images d'un effet de S6 (`assets/effets/effet_<nom>.png`, 192 × 240 chacune). */
     fun effet(nom: String): ImageBitmap? = effets.getOrPut(nom) {
         try {
-            assets.open("effets/effet_$nom.png").use { BitmapFactory.decodeStream(it)?.asImageBitmap() }
+            assets.open("effets/effet_$nom.webp").use { BitmapFactory.decodeStream(it)?.asImageBitmap() }
         } catch (e: IOException) {
             null
         }

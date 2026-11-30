@@ -2,6 +2,24 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-11-30 · Allègement de l'APK (S7, PE-08 à PE-12) et icônes D-48 / D-50
+
+Claude, session S1.
+
+- **Icônes fusionnées** : `s6-2-styles` 917a4a6 et `s6-direction-artistique` a123a1c.
+  - Logos de spécialité : S6.2 les nomme `specialite_<type>`, S6 `logo_<id>` ; les correspondances sont dans les `icones.json`.
+  - Écarts et `icone_mise_a_jour` dans les cinq thèmes.
+- **PE-08, R8** : `isMinifyEnabled = true` et `app/proguard-rules.pro`, avec `-dontobfuscate`, `-keepattributes SourceFile,LineNumberTable` et `-keep class fr.jeu4x.app.moteur.Moteur { *; }`.
+  - La réflexion sur `android.os.SystemProperties` (adresse de l'essai) vise une classe du système, qu'R8 ne touche pas.
+  - `assembleEssai` local réussi, sans avertissement bloquant.
+- **PE-09** : `assets/icones/` retiré. Un nouveau test (`ThemesTest`) lit dans les sources toutes les icônes que le code affiche et vérifie que chaque thème les porte toutes. Seules exceptions : « précédent » en miroir, et `icone_mise_a_jour`, qui a son repli. Il passe.
+- **PE-10** : 1 193 WebP recompressés par `outils/perf/alleger.py` de S7, pixels revérifiés ici avant chaque copie (−238 Ko).
+- **PE-11** : les fichiers `merveille_veil*` sont retirés, avec un alias vers `merveille_tour_veil` dans `Sprites.ouvrir`. Pixels identiques vérifiés. Le nom n'est appelé nulle part par le code.
+- **PE-12** : les 6 effets passent de PNG en WebP sans perte, pixels identiques vérifiés.
+- **Poids** : APK d'essai local de **19,4 Mo**, contre 24,6, icônes de D-48 et D-50 comprises.
+- Polices et musique inchangées.
+- Tests verts. L'essai complet à l'émulateur, avec R8, se fera à la CI.
+
 ## 2026-11-30 · D-48 : aperçus du logo et de la fiche de spécialité
 
 Claude, session S1.

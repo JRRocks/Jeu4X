@@ -62,7 +62,9 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // R8 (PE-08 de S7) : −5 Mo de code, aucun pixel changé. Les noms restent, pour des rapports de plantage lisibles.
+            isMinifyEnabled = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             if (signatureReleaseDisponible) {
                 signingConfig = signingConfigs.getByName("release")
             }

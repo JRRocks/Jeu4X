@@ -39,10 +39,13 @@ class ThemesTest {
         val ids = Themes.disponibles(assets).map { it.id }
         assertEquals(Themes.ORDRE, ids)
         val reference = assets.list("themes/voxel/jour").orEmpty().map { it.substringAfterLast('/') }.toSet()
-        val icones = assets.list("icones").orEmpty().map { it.substringAfterLast('/').substringBefore('.') }.toSet()
+        val icones = iconesDuCode()
         for (id in ids) {
             for (m in listOf("jour", "nuit")) assertTrue("$id/$m", assets.list("themes/$id/$m").orEmpty().map { it.substringAfterLast('/') }.toSet().containsAll(reference))
-            assertTrue("$id/icones", assets.list("themes/$id/icones").orEmpty().map { it.substringAfterLast('/').substringBefore('.') }.toSet().containsAll(icones))
+            val presentes = assets.list("themes/$id/icones").orEmpty().map { it.substringAfterLast('/').substringBefore('.') }.toSet()
+            // « Précédent » peut manquer : l'icône « suivant » sert alors, en miroir.
+            val manquantes = icones.filter { it !in presentes && !(it.endsWith("_precedent") && it.replace("_precedent", "_suivant") in presentes) }
+            assertTrue("$id : icônes absentes du thème ${manquantes}", manquantes.isEmpty())
             assets.open("themes/$id/vignette.webp").close()
             val h = Habillage.lire(assets, id)
             assertEquals(id, h.id)
@@ -60,6 +63,26 @@ class ThemesTest {
             assertNotNull(s["terrain_P_flou"])
             kotlin.test.assertNull(Sprites(assets, palette, "voxel")["ecran_vignette"])
         }
+    }
+
+    /**
+     * Les icônes que le code affiche (PE-09 de S7) : il n'y a plus de dossier de repli, chaque thème
+     * doit donc les porter toutes. Lues dans les sources : les noms écrits en clair, plus ceux
+     * qu'on compose (avancées, clans).
+     */
+    private fun iconesDuCode(): Set<String> {
+        val sources = java.io.File("src/main/kotlin").walk().filter { it.extension == "kt" }.joinToString("\n") { it.readText() }
+        val ecrits = Regex("\"((?:icone|batiment|exploitation)_[a-z0-9_]+)\"").findAll(sources).map { it.groupValues[1] }
+            .filter { it != "icone_mise_a_jour" } // repli sur icone_importer prévu dans le code
+        val avancees = listOf("arcs", "dressage", "walls_tech", "forge", "arena", "fields", "quarries", "markets", "granaries", "great_orchard",
+            "trails", "mechanics", "cartographers", "schools", "mist_tower").map { "avancee_$it" }
+        val clans = listOf("crocs", "mur", "veil", "vents").map { "clan_$it" }
+        return (ecrits + avancees + clans).toSet().also { assertTrue("noms trouvés : ${it.size}", it.size > 60) }
+    }
+
+    @Test
+    fun `l'icone de mise a jour est dans chaque theme`() {
+        for (id in Themes.ORDRE) assertTrue(id, assets.list("themes/$id/icones").orEmpty().any { it.endsWith("icone_mise_a_jour.webp") })
     }
 
     @Test
