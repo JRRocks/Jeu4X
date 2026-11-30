@@ -66,11 +66,11 @@ class ApercuSpecialitesTest {
         Type("catapulte", "Catapulte", "logo_catapult", 8, 10, 5, 0, listOf(Ecart("portee", "+2"), Ecart("portee_min", "2"), Ecart("vision", "−1"), Ecart("siege", "+4"))),
     )
 
-    /** L'icône d'écart : `icone_<x>` (S6) ou `ecart_<x>` (S6.2), sinon les icônes déjà là. */
+    /** L'icône d'écart : `icone_<x>` (S6 et S6.2), sinon les icônes déjà là. */
     @Composable
     private fun nomEcart(x: String): String {
         val ic = rememberIcones()
-        return listOf("icone_$x", "ecart_$x", when (x) { "deplacement" -> "icone_deplacer"; "vision" -> "icone_lunette"; else -> "icone_$x" })
+        return listOf("icone_$x", when (x) { "deplacement" -> "icone_deplacer"; "vision" -> "icone_lunette"; else -> "icone_$x" })
             .firstOrNull { ic.avecOrigine(it) != null } ?: "icone_$x"
     }
 

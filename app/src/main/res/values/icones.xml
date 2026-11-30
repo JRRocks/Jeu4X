@@ -26,15 +26,6 @@
     <string name="nom_clan_mur">Murailliers</string>
     <string name="nom_clan_veil">Veilleurs d’Astres</string>
     <string name="nom_clan_vents">Vents-Errants</string>
-    <string name="nom_ecart_contre_archer">Fort contre l’Archer</string>
-    <string name="nom_ecart_contre_cavalier">Fort contre le Cavalier</string>
-    <string name="nom_ecart_contre_lancier">Fort contre le Lancier</string>
-    <string name="nom_ecart_deplacement">Déplacement</string>
-    <string name="nom_ecart_frappe_repli">Frappe puis se replie</string>
-    <string name="nom_ecart_garde">Garde ses voisins</string>
-    <string name="nom_ecart_portee_min">Portée minimale</string>
-    <string name="nom_ecart_sans_attaque">N’attaque pas</string>
-    <string name="nom_ecart_siege">Siège</string>
     <string name="nom_exploitation_field">Champ</string>
     <string name="nom_exploitation_gathering">Cueillette</string>
     <string name="nom_exploitation_quarry">Carrière</string>
@@ -67,6 +58,7 @@
     <string name="nom_icone_defaite">Défaite</string>
     <string name="nom_icone_defense">Défense</string>
     <string name="nom_icone_defi">Défi du jour</string>
+    <string name="nom_icone_deplacement">Déplacement</string>
     <string name="nom_icone_deplacer">Déplacer</string>
     <string name="nom_icone_detruit">Détruit</string>
     <string name="nom_icone_difficulte">Niveau de l’ordinateur</string>
@@ -147,13 +139,4 @@
     <string name="nom_logo_scout">Reconnaissance (Éclaireur)</string>
     <string name="nom_logo_shield_bearer">Protection (Porte-pavois)</string>
     <string name="nom_logo_spearman">Garde (Lancier)</string>
-    <string name="nom_specialite_archer">Tir</string>
-    <string name="nom_specialite_astronome">Observation</string>
-    <string name="nom_specialite_catapulte">Siège</string>
-    <string name="nom_specialite_cavalier">Charge</string>
-    <string name="nom_specialite_coureur">Harcèlement</string>
-    <string name="nom_specialite_eclaireur">Reconnaissance</string>
-    <string name="nom_specialite_lancier">Garde</string>
-    <string name="nom_specialite_pavois">Protection</string>
-    <string name="nom_specialite_planeur">Vol</string>
 </resources>

@@ -2,6 +2,15 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-11-30 · Noms d'icônes D-48 alignés (S6.2 76ca234)
+
+Claude, session S1.
+
+- `s6-2-styles` 76ca234 fusionnée : dans Voxel, Art déco et Faïence, `specialite_<type>` devient `logo_<id>` et `ecart_<x>` devient `icone_<x>`, comme chez S6. Les copies de l'APK sont renommées (dessins inchangés, compression de PE-10 gardée) ; quatre icônes redessinées par S6.2 recopiées (`icone_exploiter` Art déco et Faïence, `clan_veil`, `clan_vents`, `icone_soir` Faïence).
+- `res/values/icones.xml` : 138 noms, sans les anciens `nom_ecart_*` et `nom_specialite_*`, avec `nom_icone_deplacement`.
+- `ApercuSpecialitesTest` : plus de repli vers `ecart_<x>`.
+- `./gradlew :app:testDebugUnitTest` : 80 tests, aucun échec.
+
 ## 2026-11-30 · Allègement de l'APK (S7, PE-08 à PE-12) et icônes D-48 / D-50
 
 Claude, session S1.
