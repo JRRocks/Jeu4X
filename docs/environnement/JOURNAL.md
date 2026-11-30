@@ -2,6 +2,32 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-11-30 · D-46 : aperçus animés (combat, mort, déplacement)
+
+Claude, session S1.
+
+- `main` fusionnée (4be1020), avec la mission D-46.
+- `ApercuAnimationsTest` : maquette de test, une scène du plateau dessinée image par image (27 images pour le combat, 21 pour les autres), puis assemblée en GIF. Tout est dessiné par le code, sur les sprites du thème : aucune image ajoutée à l'APK.
+- 12 variantes, en Voxel et en Jouet de bois : `docs/environnement/apercus/d46/<thème>-<variante>.gif`, avec une planche d'images clés par thème.
+  - Combat, 0,9 s :
+    - A : élan, bond, étincelles ;
+    - B : trait d'arme aux couleurs du thème ;
+    - C : saut et écrasement de la cible.
+    - Les trois variantes ont la riposte et les dégâts qui montent.
+  - Mort, 0,7 s :
+    - A : l'unité s'enfonce dans le sol ;
+    - B : éclat en morceaux, carrés en Voxel, ronds ailleurs ;
+    - C : chute sur le côté, avec de la poussière.
+  - Cases atteignables :
+    - A : pastilles (l'actuel) ;
+    - B : cases teintées qui pulsent ;
+    - C : zone pâle, et chemin pointillé vers la case visée.
+  - Façon d'aller :
+    - A : glisse (l'actuel) ;
+    - B : pas de case en case ;
+    - C : trace du chemin, puis glisse avec une traînée.
+- Rien n'est codé dans l'application : j'attends le « oui » de l'utilisateur.
+
 ## 2026-11-29 · Essai 0.1.64 livré (D-44, D-45)
 
 Claude, session S1.
