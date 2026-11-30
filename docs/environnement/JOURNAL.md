@@ -2,6 +2,19 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-11-30 · D-47 : aperçus de la mise à jour depuis le jeu
+
+Claude, session S1.
+
+- `main` fusionnée (57063de), avec la mission D-47.
+- Fiche `maj-auto-github` de la Library lue en entier. Je reprendrai `src/MiseAJour.kt`, qui contient le correctif de l'annulation avalée, avec les variantes « dépôt de code public » et « à chaque ouverture » de Carnet de recette.
+- Aperçus (`ApercuMajTest`, maquettes posées sur les vrais écrans), en Voxel et en Art déco, dans `docs/environnement/apercus/d47/` :
+  - A : ligne d'état en haut de l'accueil (proposée, téléchargement, autorisation d'Android expliquée), reprise dans les Réglages ;
+  - B : pastille sur « Réglages », la proposition étant dans les Réglages ;
+  - C : fenêtre à l'ouverture, avec ce qui change.
+- L'icône de mise à jour est provisoire (`icone_importer`). Il faudra en demander une à S6.2 et S6 après le choix.
+- Rien n'est codé.
+
 ## 2026-11-30 · D-46 : aperçus animés (combat, mort, déplacement)
 
 Claude, session S1.
