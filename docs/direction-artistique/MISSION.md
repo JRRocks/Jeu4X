@@ -78,3 +78,12 @@ S1 t'enverra directement l'inventaire des icônes manquantes. Dessine-les pour c
 - chacune avec son nom pour TalkBack.
 
 Livre-les à S1 dès qu'elles sont poussées, avec le commit et une planche de toutes les icônes sur fond clair et sur fond sombre. Fais ensuite ton rapport à la session maître.
+
+## Mission : les logos de spécialité des unités (2026-11-30, D-48)
+
+L'utilisateur veut un logo par type d'unité selon sa spécialité, et une fiche des spécialités qui ne montre que ce qui sort de l'ordinaire. S2 t'enverra directement la liste des spécialités et l'idée de chaque logo (`docs/game-design/specialites.md` et `specialites.json`). Dessine les logos pour chacun de tes thèmes, comme tes icônes :
+- en 96 px, WebP sans perte, dans `icones/` avec `icones.json` et leur nom pour TalkBack ;
+- lisibles à 24 dp ;
+- dans la matière du thème.
+
+L'APK est presque au plafond de 25 Mo : garde les fichiers légers. Livre-les à S1 avec le commit et une planche sur fond clair et sur fond sombre, puis fais ton rapport.
