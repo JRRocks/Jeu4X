@@ -1,0 +1,352 @@
+{
+  "version": 1,
+  "rules_version": 6,
+  "classic": {
+    "move": 1,
+    "range": 1,
+    "min_range": 1,
+    "vision": 2,
+    "can_attack": true,
+    "ripostes": true,
+    "terrain": "normal",
+    "class_bonus": null,
+    "abilities": []
+  },
+  "always_shown": [
+    "hp",
+    "attack",
+    "defense"
+  ],
+  "compared": [
+    "move",
+    "range",
+    "min_range",
+    "vision",
+    "class_bonus",
+    "abilities",
+    "terrain",
+    "can_attack",
+    "ripostes"
+  ],
+  "note": "Les écarts se comparent aux valeurs de base du type. Les effets de clan, d'avancée ou de la nuit (vision des Vents-Errants, Forge, Arène, nuit) ne sont pas des spécialités : ils s'affichent à part, seulement quand ils s'appliquent.",
+  "families": [
+    {
+      "id": "exploration",
+      "name": "Exploration",
+      "idea": "Ceux qui vont loin et voient loin"
+    },
+    {
+      "id": "melee",
+      "name": "Mêlée",
+      "idea": "Ceux qui frappent au contact"
+    },
+    {
+      "id": "tir",
+      "name": "Tir",
+      "idea": "Ceux qui frappent de loin"
+    },
+    {
+      "id": "monture",
+      "name": "Monture",
+      "idea": "Ceux qui chargent"
+    },
+    {
+      "id": "soutien",
+      "name": "Soutien",
+      "idea": "Ceux qui aident les autres"
+    }
+  ],
+  "deviation_icons": [
+    {
+      "icon": "deplacement",
+      "idea": "bottes ou flèche de pas"
+    },
+    {
+      "icon": "vision",
+      "idea": "œil"
+    },
+    {
+      "icon": "portee",
+      "idea": "cible et trait"
+    },
+    {
+      "icon": "portee_min",
+      "idea": "cible barrée au centre"
+    },
+    {
+      "icon": "contre_cavalier",
+      "idea": "pointe de lance sur fer à cheval"
+    },
+    {
+      "icon": "contre_archer",
+      "idea": "fer à cheval sur arc"
+    },
+    {
+      "icon": "contre_lancier",
+      "idea": "arc sur pointe de lance"
+    },
+    {
+      "icon": "siege",
+      "idea": "rempart fissuré"
+    },
+    {
+      "icon": "frappe_repli",
+      "idea": "flèche aller-retour"
+    },
+    {
+      "icon": "garde",
+      "idea": "petit bouclier sur deux silhouettes"
+    },
+    {
+      "icon": "sans_attaque",
+      "idea": "épée barrée"
+    },
+    {
+      "icon": "lunette",
+      "idea": "lunette"
+    },
+    {
+      "icon": "montagne",
+      "idea": "sommet"
+    }
+  ],
+  "units": [
+    {
+      "id": "scout",
+      "engine_type": "Eclaireur",
+      "name": "Éclaireur",
+      "family": "exploration",
+      "specialty": "Reconnaissance",
+      "logo": "boussole",
+      "deviations": [
+        {
+          "kind": "move",
+          "icon": "deplacement",
+          "value": 3,
+          "label": "+2",
+          "text": "Se déplace de 3 cases"
+        },
+        {
+          "kind": "vision",
+          "icon": "vision",
+          "value": 3,
+          "label": "+1",
+          "text": "Voit à 3 cases"
+        }
+      ]
+    },
+    {
+      "id": "spearman",
+      "engine_type": "Lancier",
+      "name": "Lancier",
+      "family": "melee",
+      "specialty": "Garde",
+      "logo": "pointe de lance",
+      "deviations": [
+        {
+          "kind": "class_bonus",
+          "icon": "contre_cavalier",
+          "value": 2,
+          "label": "+2",
+          "text": "+2 en attaque et en défense contre le Cavalier"
+        }
+      ]
+    },
+    {
+      "id": "archer",
+      "engine_type": "Archer",
+      "name": "Archer",
+      "family": "tir",
+      "specialty": "Tir",
+      "logo": "arc bandé et flèche",
+      "deviations": [
+        {
+          "kind": "range",
+          "icon": "portee",
+          "value": 2,
+          "label": "+1",
+          "text": "Tire à 2 cases ; une unité au contact ne peut pas lui riposter quand il tire de loin"
+        },
+        {
+          "kind": "class_bonus",
+          "icon": "contre_lancier",
+          "value": 2,
+          "label": "+2",
+          "text": "+2 en attaque et en défense contre le Lancier"
+        }
+      ]
+    },
+    {
+      "id": "rider",
+      "engine_type": "Cavalier",
+      "name": "Cavalier",
+      "family": "monture",
+      "specialty": "Charge",
+      "logo": "fer à cheval",
+      "deviations": [
+        {
+          "kind": "move",
+          "icon": "deplacement",
+          "value": 2,
+          "label": "+1",
+          "text": "Se déplace de 2 cases"
+        },
+        {
+          "kind": "class_bonus",
+          "icon": "contre_archer",
+          "value": 2,
+          "label": "+2",
+          "text": "+2 en attaque et en défense contre l'Archer"
+        }
+      ]
+    },
+    {
+      "id": "catapult",
+      "engine_type": "Catapulte",
+      "name": "Catapulte",
+      "family": "tir",
+      "specialty": "Siège",
+      "logo": "pierre qui fend un rempart",
+      "deviations": [
+        {
+          "kind": "range",
+          "icon": "portee",
+          "value": 3,
+          "label": "+2",
+          "text": "Tire à 3 cases"
+        },
+        {
+          "kind": "min_range",
+          "icon": "portee_min",
+          "value": 2,
+          "label": "2",
+          "text": "Ne peut pas frapper une case voisine, ni riposter au contact"
+        },
+        {
+          "kind": "vision",
+          "icon": "vision",
+          "value": 1,
+          "label": "−1",
+          "text": "Ne voit qu'à 1 case"
+        },
+        {
+          "kind": "siege",
+          "icon": "siege",
+          "value": 4,
+          "label": "+4",
+          "text": "+4 en attaque contre une unité dans une ville"
+        }
+      ]
+    },
+    {
+      "id": "ridge_runner",
+      "engine_type": "CoureurDeCrete",
+      "name": "Coureur de crête",
+      "family": "melee",
+      "specialty": "Harcèlement",
+      "logo": "flèche aller-retour",
+      "deviations": [
+        {
+          "kind": "move",
+          "icon": "deplacement",
+          "value": 2,
+          "label": "+1",
+          "text": "Se déplace de 2 cases"
+        },
+        {
+          "kind": "move_after_attack",
+          "icon": "frappe_repli",
+          "value": null,
+          "label": "",
+          "text": "Peut encore se déplacer après avoir attaqué"
+        }
+      ]
+    },
+    {
+      "id": "shield_bearer",
+      "engine_type": "PortePavois",
+      "name": "Porte-pavois",
+      "family": "soutien",
+      "specialty": "Protection",
+      "logo": "grand bouclier",
+      "deviations": [
+        {
+          "kind": "guard",
+          "icon": "garde",
+          "value": 1,
+          "label": "+1",
+          "text": "+1 en défense pour les unités amies voisines (sans cumul entre porte-pavois)"
+        }
+      ]
+    },
+    {
+      "id": "astronomer",
+      "engine_type": "Astronome",
+      "name": "Astronome",
+      "family": "soutien",
+      "specialty": "Observation",
+      "logo": "lunette et étoile",
+      "deviations": [
+        {
+          "kind": "no_attack",
+          "icon": "sans_attaque",
+          "value": null,
+          "label": "",
+          "text": "N'attaque pas et ne riposte jamais"
+        },
+        {
+          "kind": "move",
+          "icon": "deplacement",
+          "value": 2,
+          "label": "+1",
+          "text": "Se déplace de 2 cases"
+        },
+        {
+          "kind": "vision",
+          "icon": "vision",
+          "value": 3,
+          "label": "+1",
+          "text": "Voit à 3 cases"
+        },
+        {
+          "kind": "spyglass",
+          "icon": "lunette",
+          "value": 4,
+          "label": "4",
+          "text": "Une fois par tour, rend visible un carré de 3 × 3 cases jusqu'à 4 cases de lui"
+        }
+      ]
+    },
+    {
+      "id": "glider_scout",
+      "engine_type": "GuetteurPlaneur",
+      "name": "Guetteur-planeur",
+      "family": "exploration",
+      "specialty": "Vol",
+      "logo": "aile au-dessus d'un sommet",
+      "deviations": [
+        {
+          "kind": "move",
+          "icon": "deplacement",
+          "value": 3,
+          "label": "+2",
+          "text": "Se déplace de 3 cases"
+        },
+        {
+          "kind": "vision",
+          "icon": "vision",
+          "value": 3,
+          "label": "+1",
+          "text": "Voit à 3 cases"
+        },
+        {
+          "kind": "mountain",
+          "icon": "montagne",
+          "value": 2,
+          "label": "",
+          "text": "Entre sur les montagnes et s'y arrête (coût 2)"
+        }
+      ]
+    }
+  ]
+}

@@ -2,6 +2,22 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-11-30 · Spécialités des unités (D-48)
+
+- **Auteur** : Claude, session S2
+- **Branche et commit** : `s2-game-design`, après fusion de `main` (d12855b)
+- **Objectif** : définir l'unité classique, une spécialité et un logo par type, et la liste des seuls écarts, pour la fiche des spécialités.
+- **Réalisé** : `specialites.md` (unité classique, tableau, neuf fiches, icônes des écarts) et `specialites.json`, d'après les règles 6 lues dans le moteur.
+- **Décisions** (sans question) :
+  - l'unité classique est le Lancier sans son bonus du triangle ;
+  - vie, attaque et défense sont toujours affichées ;
+  - les effets de clan, d'avancée et de nuit ne sont pas des spécialités et s'affichent à part ;
+  - cinq familles : exploration, mêlée, tir, monture, soutien.
+- **Vérifications** : valeurs relues dans `donnees.rs` (`FICHES`) et `partie.rs` (siège +4, portée minimale, garde, lunette, montagne, frappe et repli) ; JSON validé.
+- **Non vérifié sur téléphone** : lisibilité des logos et des icônes.
+- **Problèmes et dette** : aucun.
+- **Prochaine étape** : logos par S6.2 et S6, intégration par S1.
+
 ## 2026-11-29 · Équilibre avec la nuit
 
 - **Auteur** : Claude, session S2
