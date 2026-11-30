@@ -22,6 +22,20 @@ Gabarit :
 
 ---
 
+## 2026-11-30 · Animations : l'utilisateur choisira en jouant
+
+- **Auteur** : Claude, session maître
+- **Branche et commit** : `s1-environnement` 6897cf2 (aperçus animés, `docs/environnement/apercus/d46/`)
+- **Objectif** : présenter les aperçus animés de S1 (D-46) et noter les choix.
+- **Réalisé** : quatre GIF montés par la session maître (trois variantes côte à côte, en Voxel), envoyés à l'utilisateur ; ses réponses donnent D-49 ; consignes transmises à S1.
+- **Décisions** : D-49. Lecture de « 1 et 3 » pour les cases : 1 et 3 de la liste qu'il avait sous les yeux, soit B et C ; A reste disponible, donc les deux lectures sont couvertes.
+- **Vérifications** : planche des images clés de S1 regardée ; durées des GIF de 1,3 à 1,5 s, combat de 0,9 s.
+- **Non vérifié sur téléphone** : tout le ressenti des animations, à juger en jouant.
+- **Problèmes et dette** : la rubrique « Essais d'animation » est provisoire, à retirer après le choix.
+- **Prochaine étape** : l'essai avec toutes les variantes ; les aperçus de la mise à jour (D-47) et des spécialités (D-48).
+
+---
+
 ## 2026-11-30 · Logos de spécialité et fiche des spécialités ; alléger l'APK
 
 - **Auteur** : Claude, session maître
