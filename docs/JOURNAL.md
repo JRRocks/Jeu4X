@@ -22,6 +22,20 @@ Gabarit :
 
 ---
 
+## 2026-11-30 · Mise à jour depuis le jeu
+
+- **Auteur** : Claude, session maître
+- **Branche et commit** : `main`
+- **Objectif** : lancer la demande de l'utilisateur (D-47).
+- **Réalisé** : brique trouvée dans la Library, `maj-auto-github` (éprouvée ; défaut connu de l'annulation avalée, corrigé dans `src/` mais pas vérifié sur appareil) ; mission de S1 avec deux adaptations (pré-versions `essai-*`, nom D-17 des APK) et un contrôle d'empreinte ; aperçus d'abord.
+- **Décisions** : D-47.
+- **Vérifications** : fiche de la brique lue : objet, variantes, conventions, points de vigilance.
+- **Non vérifié sur téléphone** : rien de nouveau.
+- **Problèmes et dette** : les deux adaptations sont à signaler à la fiche de la Library après l'essai sur le téléphone.
+- **Prochaine étape** : les aperçus de S1, avec ceux des animations.
+
+---
+
 ## 2026-11-30 · Animations du combat, de la mort et du déplacement
 
 - **Auteur** : Claude, session maître

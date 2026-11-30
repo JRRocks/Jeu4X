@@ -95,3 +95,24 @@ L'utilisateur demande : « Crée des petites animations durant un combat. Ainsi 
 - Les sons existants (déplacement, attaque) sont calés sur les animations.
 - Impeccable : sa commande `animate` peut guider le rythme et les transitions.
 - Rien ne change dans les règles du jeu ni dans le moteur.
+
+## Mission : la mise à jour depuis le jeu (2026-11-30, D-47)
+
+L'utilisateur : « Crée un lien de mise à jour depuis le menu du jeu. Ainsi toute évolution, je pourrais mettre à jour directement depuis le jeu. »
+
+**Brique de la Library : `maj-auto-github`**, éprouvée dans Popote Compagnie. Lis sa fiche en entier (`moteurs/maj-auto-github/README.md` du dépôt Library, ou `~/.claude/library/`), surtout les points de vigilance : l'annulation avalée a son correctif dans `src/`. Reprends-la selon sa section « Intégration », avec les variantes « dépôt de code public » et « à chaque ouverture ».
+
+**Adaptations pour l'essai :**
+- l'essai est publié en pré-version (`essai-0.1.N`), que `/releases/latest` ignore. L'essai lit donc la liste des versions et prend la plus récente dont la balise commence par `essai-`. Le vrai jeu (`fr.jeu4x.app`), quand il sera publié, suivra `/releases/latest`, comme dans la fiche ;
+- l'APK garde son nom `Jeu4X-essai.<version>.apk` (D-17). Le `versionCode` se lit dans le dernier nombre de la version (0.1.N donne N). Note cet écart à la fiche dans ton journal ;
+- l'APK téléchargé est vérifié par son empreinte SHA-256 (champ `digest` de l'API) avant d'aller à l'installateur ;
+- permissions `INTERNET` et `REQUEST_INSTALL_PACKAGES`. Android demandera une fois d'autoriser l'installation depuis « Jeu4X essai » : explique-le en une ligne au bon moment.
+
+**Aperçus d'abord**, car c'est visible :
+- où l'on trouve la mise à jour : accueil, Réglages, menu en jeu ;
+- à quoi ressemble la proposition : ligne d'état, fenêtre, barre de téléchargement ;
+- deux ou trois variantes, avec les icônes du thème, en Voxel et dans un autre thème. Envoie-les à la session maître et attends le « oui ».
+
+**Ordre avec les animations (D-46)** : fais les aperçus des deux missions, puis code d'abord celle qui reçoit le « oui » en premier.
+
+**Essai** : à l'émulateur, d'une version N vers une version N+1, par exemple avec un faux serveur local qui imite l'API de GitHub. Le vrai passage se fera sur le téléphone.
