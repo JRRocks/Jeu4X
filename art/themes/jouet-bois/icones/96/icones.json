@@ -119,7 +119,24 @@
   "icone_animations",
   "icone_vitesse",
   "icone_theme",
-  "icone_fleche"
+  "icone_fleche",
+  "logo_scout",
+  "logo_spearman",
+  "logo_archer",
+  "logo_rider",
+  "logo_catapult",
+  "logo_ridge_runner",
+  "logo_shield_bearer",
+  "logo_astronomer",
+  "logo_glider_scout",
+  "icone_portee_min",
+  "icone_contre_cavalier",
+  "icone_contre_archer",
+  "icone_contre_lancier",
+  "icone_siege",
+  "icone_frappe_repli",
+  "icone_garde",
+  "icone_sans_attaque"
  ],
  "noms": {
   "icone_vivres": "Vivres",
@@ -238,7 +255,32 @@
   "icone_animations": "Animations",
   "icone_vitesse": "Vitesse",
   "icone_theme": "Thème",
-  "icone_fleche": "Devient"
+  "icone_fleche": "Devient",
+  "logo_scout": "Reconnaissance (Éclaireur)",
+  "logo_spearman": "Garde (Lancier)",
+  "logo_archer": "Tir (Archer)",
+  "logo_rider": "Charge (Cavalier)",
+  "logo_catapult": "Siège (Catapulte)",
+  "logo_ridge_runner": "Harcèlement (Coureur de crête)",
+  "logo_shield_bearer": "Protection (Porte-pavois)",
+  "logo_astronomer": "Observation (Astronome)",
+  "logo_glider_scout": "Vol (Guetteur-planeur)",
+  "icone_portee_min": "Portée minimale",
+  "icone_contre_cavalier": "Fort contre le Cavalier",
+  "icone_contre_archer": "Fort contre l’Archer",
+  "icone_contre_lancier": "Fort contre le Lancier",
+  "icone_siege": "Siège",
+  "icone_frappe_repli": "Frappe et repli",
+  "icone_garde": "Garde ses voisins",
+  "icone_sans_attaque": "Ne peut pas attaquer"
  },
- "note_noms": "Nom lu par TalkBack et montré par appui long."
+ "note_noms": "Nom lu par TalkBack et montré par appui long.",
+ "alias": {
+  "icone_deplacement": "icone_deplacer",
+  "icone_vision": "icone_spectateur",
+  "icone_portee": "icone_portee",
+  "icone_lunette": "icone_lunette",
+  "icone_montagne": "icone_montagne"
+ },
+ "note_alias": "Icônes d’écart de S2 (specialites.json) déjà dessinées : nom demandé → fichier à prendre."
 }
