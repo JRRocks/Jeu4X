@@ -22,6 +22,20 @@ Gabarit :
 
 ---
 
+## 2026-11-30 · Fin du tour : le bouton « Montrer les unités » et les signaux choisis
+
+- **Auteur** : Claude, session maître
+- **Branche et commit** : `s1-environnement` 3398a3e (aperçus `docs/environnement/apercus/d52/`)
+- **Objectif** : présenter les aperçus de D-52 et noter le choix.
+- **Réalisé** : planches en Art déco et en Voxel envoyées ; l'utilisateur choisit A + C (D-53) ; défaut vu sur les aperçus, « Rallier le village » coupé, confié à S1 avec une vérification de tous les libellés de boutons.
+- **Décisions** : D-53.
+- **Vérifications** : planche en Art déco regardée (avant, A, B, C et leur suite).
+- **Non vérifié sur téléphone** : rien de nouveau.
+- **Problèmes et dette** : rien de nouveau.
+- **Prochaine étape** : l'essai de S1.
+
+---
+
 ## 2026-11-30 · Fin du tour : montrer les unités qui peuvent encore agir
 
 - **Auteur** : Claude, session maître
