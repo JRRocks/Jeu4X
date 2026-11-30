@@ -2,6 +2,11 @@
 
 > Entrée la plus récente en haut. Gabarit de `docs/JOURNAL.md`.
 
+## 2026-11-30 · D-50 : icône de mise à jour pour Jouet de bois et Miniature dorée
+
+- **Auteur** : Claude, session S6
+- **Réalisé** : à la demande de S1, `icone_mise_a_jour` (« Nouvelle version à installer ») : un colis de bois neuf et une étoile dorée, distinct d'`icone_importer` et d'`icone_exporter` (plateau et flèche) comme d'`icone_recommencer`. 96 px, WebP sans perte, nom TalkBack dans `icones.json`. Planche de comparaison `planche-mise-a-jour.png` dans chaque thème.
+
 ## 2026-11-30 · D-48 : logos de spécialité et icônes d'écart pour Jouet de bois et Miniature dorée
 
 - **Auteur** : Claude, session S6

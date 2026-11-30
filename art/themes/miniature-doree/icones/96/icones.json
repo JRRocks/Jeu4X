@@ -136,7 +136,8 @@
   "icone_siege",
   "icone_frappe_repli",
   "icone_garde",
-  "icone_sans_attaque"
+  "icone_sans_attaque",
+  "icone_mise_a_jour"
  ],
  "noms": {
   "icone_vivres": "Vivres",
@@ -272,7 +273,8 @@
   "icone_siege": "Siège",
   "icone_frappe_repli": "Frappe et repli",
   "icone_garde": "Garde ses voisins",
-  "icone_sans_attaque": "Ne peut pas attaquer"
+  "icone_sans_attaque": "Ne peut pas attaquer",
+  "icone_mise_a_jour": "Nouvelle version à installer"
  },
  "note_noms": "Nom lu par TalkBack et montré par appui long.",
  "alias": {

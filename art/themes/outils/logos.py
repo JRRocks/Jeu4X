@@ -125,7 +125,16 @@ def sans_attaque():
     trait([(-0.34, -0.34), (0.34, 0.34)], 0.1, C['rouge'], 0.06)
 
 
+def mise_a_jour():   # colis neuf et étoile : une nouvelle version à installer (D-50)
+    dessin()
+    rect(-0.36, -0.38, 0.24, 0.12, C['bois'])
+    aplat([(-0.36, 0.12), (0.24, 0.12), (0.1, 0.26), (-0.22, 0.26)], mix(C['bois'], '#FFFFFF', 0.25))
+    rect(-0.1, -0.38, -0.02, 0.12, mix(C['bois'], '#000000', 0.3), 0.01)
+    etoile(0.26, 0.26, 0.22, 0.09, C['or'], 0.05)
+
+
 ICONES_ECARTS = {
+    'icone_mise_a_jour': (mise_a_jour, 'Nouvelle version à installer'),
     'icone_portee_min': (portee_min, 'Portée minimale'),
     'icone_contre_cavalier': (contre(s_lance, s_fer, C['acier'], C['or']), 'Fort contre le Cavalier'),
     'icone_contre_archer': (contre(s_fer, s_arc, C['or'], C['bleu']), 'Fort contre l’Archer'),
