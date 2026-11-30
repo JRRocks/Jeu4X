@@ -7,7 +7,13 @@ enum class Terrain { PLAINE, FORET, COLLINE, MONTAGNE, EAU }
 enum class Visibilite { INCONNUE, VUE_AUTREFOIS, VISIBLE }
 
 /** Types d'unités, dans l'ordre du moteur (`regles::donnees::TypeUnite`). */
-enum class TypeUnite { ECLAIREUR, LANCIER, ARCHER, CAVALIER, CATAPULTE, COUREUR, PORTE_PAVOIS, ASTRONOME, PLANEUR }
+enum class TypeUnite(val id: String) {
+    ECLAIREUR("scout"), LANCIER("spearman"), ARCHER("archer"), CAVALIER("rider"), CATAPULTE("catapult"),
+    COUREUR("ridge_runner"), PORTE_PAVOIS("shield_bearer"), ASTRONOME("astronomer"), PLANEUR("glider_scout");
+
+    /** Logo de spécialité du thème (D-51) : `logo_<id>`, l'id de `specialites.json` de S2. */
+    val logo: String get() = "logo_$id"
+}
 
 /** Clans, dans l'ordre du moteur (`regles::donnees::Clan`). */
 enum class Clan { CROCS_ROUGES, MURAILLIERS, VEILLEURS, VENTS_ERRANTS }
@@ -26,6 +32,45 @@ val COUT_UNITE = mapOf(
     TypeUnite.ECLAIREUR to 3, TypeUnite.LANCIER to 4, TypeUnite.ARCHER to 5, TypeUnite.CAVALIER to 6, TypeUnite.CATAPULTE to 8,
     TypeUnite.COUREUR to 4, TypeUnite.PORTE_PAVOIS to 4, TypeUnite.ASTRONOME to 4, TypeUnite.PLANEUR to 4,
 )
+
+/** Écarts de spécialité, dans l'ordre du moteur (`regles::donnees::Ecart`) ; [icone] est le nom du thème. */
+enum class Ecart(val icone: String) {
+    DEPLACEMENT("icone_deplacement"), VISION("icone_spectateur"), PORTEE("icone_portee"), PORTEE_MIN("icone_portee_min"),
+    CONTRE_CAVALIER("icone_contre_cavalier"), CONTRE_ARCHER("icone_contre_archer"), CONTRE_LANCIER("icone_contre_lancier"),
+    SIEGE("icone_siege"), FRAPPE_REPLI("icone_frappe_repli"), GARDE("icone_garde"), SANS_ATTAQUE("icone_sans_attaque"),
+    LUNETTE("icone_lunette"), MONTAGNE("icone_montagne"),
+}
+
+/**
+ * La fiche d'un type d'unité (D-51), lue dans le moteur : rien n'est recopié ici.
+ * [ecarts] : seulement ce qui s'écarte de l'unité classique, avec la valeur du moteur.
+ */
+data class FicheType(val type: TypeUnite, val cout: Int, val vie: Int, val attaque: Int, val defense: Int, val ecarts: List<Pair<Ecart, Int>>) {
+    companion object {
+        private val cache = java.util.concurrent.ConcurrentHashMap<TypeUnite, FicheType>()
+
+        fun de(t: TypeUnite): FicheType = cache.getOrPut(t) { lire(t, Moteur.fiche(t.ordinal)) }
+
+        internal fun lire(t: TypeUnite, v: IntArray): FicheType {
+            val n = v[4]
+            return FicheType(t, v[0], v[1], v[2], v[3], (0 until n).map { i -> Ecart.entries[v[5 + 2 * i]] to v[6 + 2 * i] })
+        }
+    }
+}
+
+/** Unité classique de S2 (`specialites.json`) : les écarts se lisent par rapport à elle. */
+private val CLASSIQUE = mapOf(Ecart.DEPLACEMENT to 1, Ecart.VISION to 2, Ecart.PORTEE to 1)
+
+/** L'écart en chiffres, tel que la fiche l'affiche : « +2 », « −1 », « 2 », ou rien pour une capacité. */
+fun libelleEcart(e: Ecart, valeur: Int): String = when (e) {
+    Ecart.DEPLACEMENT, Ecart.VISION, Ecart.PORTEE -> {
+        val d = valeur - CLASSIQUE.getValue(e)
+        if (d >= 0) "+$d" else "−${-d}"
+    }
+    Ecart.PORTEE_MIN, Ecart.LUNETTE -> "$valeur"
+    Ecart.CONTRE_CAVALIER, Ecart.CONTRE_ARCHER, Ecart.CONTRE_LANCIER, Ecart.SIEGE, Ecart.GARDE -> "+$valeur"
+    Ecart.FRAPPE_REPLI, Ecart.SANS_ATTAQUE, Ecart.MONTAGNE -> ""
+}
 
 data class Unite(
     val joueur: Int,

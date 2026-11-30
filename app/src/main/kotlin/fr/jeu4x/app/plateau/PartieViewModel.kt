@@ -58,6 +58,8 @@ data class Affichage(
     val iaJoue: Boolean = false,
     val graine: Long = 0,
     val menuOuvert: Boolean = false,
+    /** La fiche d'un type d'unité (D-51), ouverte par un appui long : le type et le clan du portrait. */
+    val fiche: Pair<fr.jeu4x.app.moteur.TypeUnite, Clan>? = null,
     /** On peut annuler le dernier coup : il est de ce tour et n'a rien révélé de caché. */
     val peutAnnuler: Boolean = false,
     /** On peut recommencer son tour : une fois par partie et par joueur humain. */
@@ -260,6 +262,7 @@ class PartieViewModel(
         when {
             a.etat.finie -> retourAccueil()
             a.confirmerFin != null -> annulerFinDuTour()
+            a.fiche != null -> ouvrirFiche(null)
             a.attaque != null -> annulerAttaque()
             a.arbreOuvert -> ouvrirArbre(false)
             a.menuOuvert -> ouvrirMenu(false)
@@ -559,6 +562,11 @@ class PartieViewModel(
 
     fun ouvrirMenu(ouvert: Boolean) {
         affichage = affichage.copy(menuOuvert = ouvert)
+    }
+
+    /** Ouvre (ou ferme, avec `null`) la fiche d'un type d'unité (D-51). */
+    fun ouvrirFiche(fiche: Pair<fr.jeu4x.app.moteur.TypeUnite, Clan>?) {
+        affichage = affichage.copy(fiche = fiche)
     }
 
     /** Plusieurs joueurs sur un téléphone : le joueur suivant a pris le téléphone. */

@@ -255,6 +255,23 @@ pub extern "system" fn Java_fr_jeu4x_app_moteur_Moteur_chemin(mut env: JNIEnv, _
     tableau(&mut env, &v)
 }
 
+/// Fiche d'un type d'unité (D-51) : coût, vie, attaque, défense, puis le nombre d'écarts et
+/// chaque écart (numéro de `Ecart`, valeur), lus dans les tables du moteur. Vide si le type n'existe pas.
+#[no_mangle]
+pub extern "system" fn Java_fr_jeu4x_app_moteur_Moteur_fiche(mut env: JNIEnv, _c: JClass, type_unite: jint) -> jintArray {
+    let v: Vec<i32> = match regles::donnees::TypeUnite::depuis_u8(type_unite.clamp(0, 255) as u8) {
+        Some(t) => {
+            let f = t.fiche();
+            let e = t.ecarts();
+            let mut v = vec![f.cout, f.pv, f.attaque, f.defense, e.len() as i32];
+            v.extend(e.iter().flat_map(|&(k, x)| [k as i32, x]));
+            v
+        }
+        None => Vec::new(),
+    };
+    tableau(&mut env, &v)
+}
+
 /// Tour entier de l'adversaire tenu par l'ordinateur pour le joueur courant (numéros
 /// d'actions, fin du tour comprise) : l'IA de la session 3 (`ia::adversaire`), au niveau
 /// donné (0 facile, 1 normal, 2 difficile). Ne change rien : l'application les applique une à une.

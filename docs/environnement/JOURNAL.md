@@ -2,6 +2,16 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-11-30 · Spécialités codées (D-51) ; correctif de la CI (APK N effacé)
+
+Claude, session S1.
+
+- **Moteur** : `TypeUnite::ecarts()` calcule les écarts à l'unité classique de S2 depuis les tables et les règles (`Ecart`, `UNITE_CLASSIQUE`, `BONUS_SIEGE`, `BONUS_GARDE`, `PORTEE_LUNETTE`, `COUT_MONTAGNE_PLANEUR`, `garde()`, `frappe_repli()`, `lunette()`, `cout_montagne()`). Les règles utilisent ces constantes : comportement inchangé (empreinte de l'auto-contrôle identique). Test `ecarts_des_neuf_types_comme_s2`. `cargo test -p regles` : 43 réussis.
+- **Pont** : `Moteur.fiche(type)` → coût, vie, attaque, défense, écarts. Kotlin `FicheType.de(t)`, `libelleEcart`. La liste `FICHES` recopiée dans `EcranPartie` est supprimée : la carte d'unité lit le moteur.
+- **Écran (choix de l'utilisateur)** : logo A (24 dp) dans le coin de chaque tuile de recrutement et à côté du nom de l'unité ; appui long sur la tuile ou sur le portrait → fiche en tiroir du bas (Retour, voile, croix). Sur la tuile, le prix n'a plus de bulle de nom (`ValeurIcone(bulle = false)`) : l'appui long est à la fiche. Le déplacement prend `icone_deplacer` dans les thèmes de S6.
+- **Tests** : `FichesTest` (neuf types : Éclaireur et Catapulte à 6 de vie ; appui long, Retour, croix ; captures `build/captures/d51`), `ThemesTest` (neuf logos par thème). `./gradlew :app:testDebugUnitTest` : 83 tests, aucun échec. Aperçus : `docs/environnement/apercus/d51`.
+- **CI** : la seconde compilation (N+1, D-50) vidait `outputs/apk/essai` et l'émulateur ne trouvait plus l'APK N (« ÉCHEC installation »). L'APK N attend dans `app/build/abri` pendant ce temps.
+
 ## 2026-11-30 · Noms d'icônes D-48 alignés (S6.2 76ca234)
 
 Claude, session S1.

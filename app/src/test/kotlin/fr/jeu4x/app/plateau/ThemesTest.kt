@@ -74,10 +74,21 @@ class ThemesTest {
         val sources = java.io.File("src/main/kotlin").walk().filter { it.extension == "kt" }.joinToString("\n") { it.readText() }
         val ecrits = Regex("\"((?:icone|batiment|exploitation)_[a-z0-9_]+)\"").findAll(sources).map { it.groupValues[1] }
             .filter { it != "icone_mise_a_jour" } // repli sur icone_importer prévu dans le code
+            .filter { it != "icone_deplacement" } // écart D-51 : repli sur icone_deplacer prévu dans le code (thèmes de S6)
         val avancees = listOf("arcs", "dressage", "walls_tech", "forge", "arena", "fields", "quarries", "markets", "granaries", "great_orchard",
             "trails", "mechanics", "cartographers", "schools", "mist_tower").map { "avancee_$it" }
         val clans = listOf("crocs", "mur", "veil", "vents").map { "clan_$it" }
         return (ecrits + avancees + clans).toSet().also { assertTrue("noms trouvés : ${it.size}", it.size > 60) }
+    }
+
+    @Test
+    fun `les neuf logos de specialite sont dans chaque theme`() {
+        for (id in Themes.ORDRE) {
+            val presentes = assets.list("themes/$id/icones").orEmpty().map { it.substringAfterLast('/').substringBefore('.') }.toSet()
+            val manquants = fr.jeu4x.app.moteur.TypeUnite.entries.map { it.logo }.filter { it !in presentes }
+            assertTrue("$id : logos absents $manquants", manquants.isEmpty())
+            assertTrue("$id : déplacement", "icone_deplacement" in presentes || "icone_deplacer" in presentes)
+        }
     }
 
     @Test

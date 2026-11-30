@@ -11,6 +11,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.horizontalScroll
@@ -95,7 +96,9 @@ import fr.jeu4x.app.moteur.ActionPermise
 import fr.jeu4x.app.moteur.Avancee
 import fr.jeu4x.app.moteur.Batiment
 import fr.jeu4x.app.moteur.Clan
-import fr.jeu4x.app.moteur.COUT_UNITE
+import fr.jeu4x.app.moteur.Ecart
+import fr.jeu4x.app.moteur.FicheType
+import fr.jeu4x.app.moteur.libelleEcart
 import fr.jeu4x.app.moteur.Etat
 import fr.jeu4x.app.moteur.Exploitation
 import fr.jeu4x.app.moteur.Terrain
@@ -258,6 +261,7 @@ fun EcranPartie(affichage: Affichage, vm: PartieViewModel) {
             BandeauTour(affichage, Modifier.align(Alignment.TopCenter).padding(top = 124.dp))
             AnnonceNuit(affichage, Modifier.align(Alignment.Center))
             if (affichage.arbreOuvert) Arbre(affichage, vm)
+            affichage.fiche?.let { (t, clan) -> FicheUnite(t, clan, vm) }
             if (etat.finie) Fin(affichage, vm)
             else if (affichage.passation != null) Passation(affichage, vm)
             else if (affichage.menuOuvert) MenuEnJeu(affichage, vm)
@@ -556,18 +560,28 @@ private fun BarreVie(pv: Int, perte: Int, pvMax: Int, largeur: androidx.compose.
 }
 
 /** Fiche d'une unité : personnage, nom, caractéristiques et barre de vie. */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-private fun CarteUnite(a: Affichage, u: Unite, consigne: String?) {
+private fun CarteUnite(a: Affichage, u: Unite, consigne: String?, vm: PartieViewModel) {
     val e = a.etat
     val ui = teintesInterface()
     val noms = stringArrayResource(R.array.noms_unites)
-    val f = FICHES[u.type.ordinal]
+    // Attaque et défense lues dans le moteur (D-51), comme la fiche.
+    val f = FicheType.de(u.type)
     val clan = e.joueurs.getOrNull(u.joueur)?.clan ?: Clan.CROCS_ROUGES
+    val ouvrirFiche = stringResource(R.string.fiche_ouvrir)
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Personnage(clan, u.type, 64.dp)
+        // D-51 : l'appui long sur le portrait ouvre la fiche du type.
+        Box(
+            Modifier.combinedClickable(onClick = {}, onLongClick = { vm.ouvrirFiche(u.type to clan) }, onLongClickLabel = ouvrirFiche)
+                .semantics { contentDescription = noms[u.type.ordinal] }.testTag("portrait"),
+        ) { Personnage(clan, u.type, 64.dp) }
         Spacer(Modifier.width(8.dp))
         Column {
-            Text(noms[u.type.ordinal], fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = ui.texte)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                IconeNommee(u.type.logo, 24.dp)
+                Text(noms[u.type.ordinal], fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = ui.texte)
+            }
             // D-43 : vie, attaque, défense et pas en icônes ; le nom de chacune se lit avec TalkBack.
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 ValeurIcone("${u.pv}/${u.pvMax}", "icone_vie", ui.texte)
@@ -687,6 +701,7 @@ private fun PanneauBas(a: Affichage, vm: PartieViewModel, modifier: Modifier) {
                         a.portee.isEmpty() && a.cibles.isEmpty() -> stringResource(R.string.partie_unite_epuisee)
                         else -> stringResource(R.string.partie_choisir_case)
                     },
+                    vm,
                 )
                 ville != null -> PanneauVille(a, ville.case, vm)
                 a.caseChoisie != null -> {
@@ -762,14 +777,6 @@ private val ICONE_AVANCEE = listOf(
     "trails", "mechanics", "cartographers", "schools", "mist_tower",
 )
 
-/** Attaque, défense et mouvement de chaque type d'unité (`regles::donnees`), pour la fiche affichée. */
-private data class Fiche(val attaque: Int, val defense: Int, val mouvement: Int)
-
-private val FICHES = listOf(
-    Fiche(1, 1, 3), Fiche(3, 3, 1), Fiche(3, 1, 1), Fiche(4, 2, 2), Fiche(5, 0, 1),
-    Fiche(3, 1, 2), Fiche(1, 4, 1), Fiche(0, 1, 2), Fiche(2, 1, 3),
-)
-
 @Composable
 private fun Texte(t: String) = Text(t, fontSize = 13.sp, color = teintesInterface().texte)
 
@@ -777,23 +784,37 @@ private fun Texte(t: String) = Text(t, fontSize = 13.sp, color = teintesInterfac
  * Une tuile du panneau de la ville : image, légende (un nom, ou un nombre et une icône, D-43),
  * prix en vivres. `nom` est le texte entier, lu par TalkBack.
  */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-private fun Tuile(image: @Composable () -> Unit, nom: String, prix: Int?, etiquette: String, legende: (@Composable () -> Unit)? = null, surToucher: () -> Unit) {
+private fun Tuile(
+    image: @Composable () -> Unit, nom: String, prix: Int?, etiquette: String, legende: (@Composable () -> Unit)? = null,
+    /** D-51 : le logo de spécialité dans le coin, et l'appui long qui ouvre la fiche. */
+    logo: String? = null, surAppuiLong: (() -> Unit)? = null,
+    surToucher: () -> Unit,
+) {
     val ui = teintesInterface()
     val c = couleursTheme()
     val h = LocalHabillage.current
     val forme = forme(16.dp)
-    Column(
+    val ouvrirFiche = stringResource(R.string.fiche_ouvrir)
+    Box(
         Modifier.width(92.dp).height(112.dp).background(c.bouton, forme)
             .then(if (h.biseau) Modifier.biseau(true, c.boutonClair, c.boutonSombre, contour = forme) else Modifier.border(1.dp, c.boutonClair, forme))
-            .clickable(onClick = surToucher).semantics(mergeDescendants = true) { contentDescription = nom }.padding(6.dp).testTag(etiquette),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.SpaceBetween,
+            .combinedClickable(onClick = surToucher, onLongClick = surAppuiLong, onLongClickLabel = surAppuiLong?.let { ouvrirFiche })
+            .semantics(mergeDescendants = true) { contentDescription = nom }.testTag(etiquette),
     ) {
-        Box(Modifier.height(46.dp), contentAlignment = Alignment.Center) { image() }
-        if (legende != null) legende()
-        else NomEntier(nom, 12.sp, ui.texte)
-        if (prix != null) ValeurIcone("$prix", "icone_vivres", ui.texte, taille = 18.dp, police = 14.sp)
+        Column(
+            Modifier.fillMaxSize().padding(6.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Box(Modifier.height(46.dp), contentAlignment = Alignment.Center) { image() }
+            if (legende != null) legende()
+            else NomEntier(nom, 12.sp, ui.texte)
+            // Sur une tuile qui ouvre la fiche, l'appui long est à elle : pas de bulle du nom (D-43).
+            if (prix != null) ValeurIcone("$prix", "icone_vivres", ui.texte, taille = 18.dp, police = 14.sp, bulle = surAppuiLong == null)
+        }
+        if (logo != null) Icone(logo, 24.dp, Modifier.align(Alignment.TopStart).padding(4.dp))
     }
 }
 
@@ -838,7 +859,10 @@ private fun PanneauVille(a: Affichage, case: Int, vm: PartieViewModel) {
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         for (p in produire) {
             val t = TypeUnite.entries[p.b]
-            Tuile({ Personnage(clan, t, 46.dp) }, nomsUnites[t.ordinal], COUT_UNITE[t] ?: 0, "produire-${t.name.lowercase()}") { vm.produire(p.b) }
+            Tuile(
+                { Personnage(clan, t, 46.dp) }, nomsUnites[t.ordinal], FicheType.de(t).cout, "produire-${t.name.lowercase()}",
+                logo = t.logo, surAppuiLong = { vm.ouvrirFiche(t to clan) },
+            ) { vm.produire(p.b) }
         }
         for (b in grandir) {
             val n = (v.niveau - 1).coerceIn(0, 3)
@@ -870,6 +894,47 @@ private fun PanneauVille(a: Affichage, case: Int, vm: PartieViewModel) {
                 Batiment.ARENE -> "avancee_arena"; Batiment.VERGER -> "avancee_great_orchard"; Batiment.TOUR -> "avancee_mist_tower"
             }
             Tuile({ Icone(icone, 40.dp) }, nomsBat[p.b], prix, "batir-${bat.name.lowercase()}") { vm.batir(p.b) }
+        }
+    }
+}
+
+/**
+ * La fiche d'un type d'unité (D-51), en tiroir du bas : logo, portrait et nom ; vie, attaque,
+ * défense et prix ; puis seulement ce qui s'écarte de l'unité classique, une ligne par écart,
+ * en icônes. Tout vient du moteur ([FicheType]).
+ */
+@Composable
+private fun FicheUnite(t: TypeUnite, clan: Clan, vm: PartieViewModel) {
+    val ui = teintesInterface()
+    val c = couleursTheme()
+    val f = FicheType.de(t)
+    val noms = stringArrayResource(R.array.noms_unites)
+    val icones = rememberIcones()
+    Tiroir({ vm.ouvrirFiche(null) }, Modifier.testTag("fiche")) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            IconeNommee(t.logo, 48.dp)
+            Personnage(clan, t, 52.dp)
+            Text(noms[t.ordinal], fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = ui.texte, modifier = Modifier.weight(1f))
+            BoutonFermer({ vm.ouvrirFiche(null) }, "fiche-fermer")
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            ValeurIcone("${f.vie}", "icone_vie", ui.texte)
+            ValeurIcone("${f.attaque}", "icone_force", ui.texte)
+            ValeurIcone("${f.defense}", "icone_defense", ui.texte)
+            ValeurIcone("${f.cout}", "icone_vivres", ui.texte)
+        }
+        for ((e, v) in f.ecarts) {
+            // Le dessin du thème ; les thèmes de S6 nomment le déplacement `icone_deplacer`.
+            val icone = e.icone.takeIf { icones.avecOrigine(it) != null } ?: if (e == Ecart.DEPLACEMENT) "icone_deplacer" else e.icone
+            val libelle = libelleEcart(e, v)
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 52.dp).background(c.bouton, forme(12.dp)).padding(horizontal = 12.dp)
+                    .testTag("ecart-${e.name.lowercase()}"),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                IconeNommee(icone, 34.dp)
+                if (libelle.isNotEmpty()) Text(libelle, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = ui.texte)
+            }
         }
     }
 }

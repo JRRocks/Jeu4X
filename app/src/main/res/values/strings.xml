@@ -292,4 +292,6 @@
     <string name="nuit_aube_texte">Les monstres se dissipent. Profitez du jour pour combler les antres.</string>
     <string name="reglage_nuits">Nuits et monstres de nuit</string>
     <string name="menu_nuit_essai">Avancer jusqu\'à la nuit (essai)</string>
+    <!-- D-51 : l'appui long sur une unité ouvre sa fiche (TalkBack). -->
+    <string name="fiche_ouvrir">Ouvrir la fiche</string>
 </resources>

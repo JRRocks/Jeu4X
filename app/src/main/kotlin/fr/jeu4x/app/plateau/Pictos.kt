@@ -68,13 +68,11 @@ fun IconeNommee(nom: String, taille: Dp, modifier: Modifier = Modifier) {
 fun ValeurIcone(
     valeur: String, icone: String, couleur: Color, modifier: Modifier = Modifier,
     taille: Dp = 20.dp, police: TextUnit = 15.sp, apres: String? = null, couleurApres: Color = couleur,
+    /** Faux là où l'appui long sert déjà à autre chose (la fiche, D-51) : pas de bulle du nom. */
+    bulle: Boolean = true,
 ) {
     val nom = nomIcone(icone)
-    TooltipBox(
-        positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
-        tooltip = { PlainTooltip { Text(nom) } },
-        state = rememberTooltipState(),
-    ) {
+    val contenu: @Composable () -> Unit = {
         Row(
             modifier.clearAndSetSemantics { contentDescription = listOfNotNull(valeur.takeIf { it.isNotEmpty() }, nom, apres).joinToString(" ") },
             verticalAlignment = Alignment.CenterVertically,
@@ -85,6 +83,12 @@ fun ValeurIcone(
             if (apres != null) Text(apres, fontSize = (police.value * 0.8f).sp, color = couleurApres)
         }
     }
+    if (!bulle) { contenu(); return }
+    TooltipBox(
+        positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
+        tooltip = { PlainTooltip { Text(nom) } },
+        state = rememberTooltipState(),
+    ) { contenu() }
 }
 
 /** « 7 ❤ → 6 » : une valeur avant, l'icône, la flèche « devient », la valeur après. */

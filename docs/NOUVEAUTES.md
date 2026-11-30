@@ -9,3 +9,4 @@ Ce fichier dit, en quelques lignes et en français courant, ce qui change à cha
 - Les cases où une unité peut aller sont mieux marquées, et son chemin s'affiche quand elle bouge. Deux traces de pas sur une case veulent dire qu'elle coûte deux pas.
 - Le jeu propose lui-même la nouvelle version quand il y en a une, avec ce qui change.
 - Les noms d'unité ne se coupent plus au milieu d'un mot.
+- Chaque unité porte le logo de sa spécialité. Un appui long sur une unité à recruter, ou sur le portrait d'une unité, ouvre sa fiche : ce qui la distingue, en icônes.

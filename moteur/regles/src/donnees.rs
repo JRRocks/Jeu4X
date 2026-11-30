@@ -97,6 +97,106 @@ impl TypeUnite {
     pub fn sans_attaque(self) -> bool {
         self == TypeUnite::Astronome
     }
+    /// Garde ses voisins : +1 en défense à chaque unité amie voisine (`guard`).
+    pub fn garde(self) -> bool {
+        self == TypeUnite::PortePavois
+    }
+    /// Peut encore se déplacer après avoir attaqué (`move_after_attack`).
+    pub fn frappe_repli(self) -> bool {
+        self == TypeUnite::CoureurDeCrete
+    }
+    /// Regarde à la lunette, jusqu'à cette distance (`spyglass`).
+    pub fn lunette(self) -> Option<u8> {
+        (self == TypeUnite::Astronome).then_some(PORTEE_LUNETTE)
+    }
+    /// Entre en montagne, pour ce coût (`mountain`).
+    pub fn cout_montagne(self) -> Option<u8> {
+        (self == TypeUnite::GuetteurPlaneur).then_some(COUT_MONTAGNE_PLANEUR)
+    }
+
+    /// Ce qui s'écarte de l'unité classique (D-48, D-51), dans l'ordre de `specialites.json` de S2.
+    /// Les valeurs viennent des tables ci-dessus et des règles, jamais d'un texte à part.
+    pub fn ecarts(self) -> Vec<(Ecart, i32)> {
+        let f = self.fiche();
+        let c = &UNITE_CLASSIQUE;
+        let mut e = Vec::new();
+        if self.sans_attaque() {
+            e.push((Ecart::SansAttaque, 0));
+        }
+        if f.mouvement != c.mouvement {
+            e.push((Ecart::Deplacement, f.mouvement as i32));
+        }
+        if !self.sans_attaque() && f.portee != c.portee {
+            e.push((Ecart::Portee, f.portee as i32));
+        }
+        if !self.sans_attaque() && f.portee_min != c.portee_min {
+            e.push((Ecart::PorteeMin, f.portee_min as i32));
+        }
+        if f.vision != c.vision {
+            e.push((Ecart::Vision, f.vision as i32));
+        }
+        for (cible, ecart) in [(Classe::Cheval, Ecart::ContreCavalier), (Classe::Arc, Ecart::ContreArcher), (Classe::Lance, Ecart::ContreLancier)] {
+            let b = f.classe.bonus_contre(cible);
+            if b != 0 {
+                e.push((ecart, b));
+            }
+        }
+        if f.classe == Classe::Siege {
+            e.push((Ecart::Siege, BONUS_SIEGE));
+        }
+        if self.frappe_repli() {
+            e.push((Ecart::FrappeRepli, 0));
+        }
+        if self.garde() {
+            e.push((Ecart::Garde, BONUS_GARDE));
+        }
+        if let Some(d) = self.lunette() {
+            e.push((Ecart::Lunette, d as i32));
+        }
+        if let Some(k) = self.cout_montagne() {
+            e.push((Ecart::Montagne, k as i32));
+        }
+        e
+    }
+}
+
+/// L'unité classique de `specialites.json` (S2) : la référence des écarts.
+pub struct Classique {
+    pub mouvement: u8,
+    pub portee: u8,
+    pub portee_min: u8,
+    pub vision: u8,
+}
+
+pub const UNITE_CLASSIQUE: Classique = Classique { mouvement: 1, portee: 1, portee_min: 1, vision: 2 };
+
+/// Attaque en plus d'une unité de siège contre une ville (§ 6.3).
+pub const BONUS_SIEGE: i32 = 4;
+/// Défense en plus près d'un Porte-pavois ami (sans cumul).
+pub const BONUS_GARDE: i32 = 1;
+/// Distance de la lunette de l'Astronome (§ 7).
+pub const PORTEE_LUNETTE: u8 = 4;
+/// Coût d'une montagne pour le Guetteur-planeur.
+pub const COUT_MONTAGNE_PLANEUR: u8 = 2;
+
+/// Un écart de spécialité, dans l'ordre de l'icône (`icone_<nom>` des thèmes). Le numéro passe
+/// par le pont JNI : ne pas le changer.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[repr(u8)]
+pub enum Ecart {
+    Deplacement = 0,
+    Vision = 1,
+    Portee = 2,
+    PorteeMin = 3,
+    ContreCavalier = 4,
+    ContreArcher = 5,
+    ContreLancier = 6,
+    Siege = 7,
+    FrappeRepli = 8,
+    Garde = 9,
+    SansAttaque = 10,
+    Lunette = 11,
+    Montagne = 12,
 }
 
 /// Défense donnée par le terrain à qui s'y trouve (§ 1.3).
@@ -434,5 +534,30 @@ impl TypeMonstre {
     }
     pub fn fiche(self) -> &'static FicheMonstre {
         &FICHES_MONSTRES[self as usize]
+    }
+}
+
+#[cfg(test)]
+mod tests_ecarts {
+    use super::*;
+
+    /// Les écarts de chaque type, recopiés de `specialites.json` de S2 (version 1, règles 6).
+    #[test]
+    fn ecarts_des_neuf_types_comme_s2() {
+        use Ecart::*;
+        let attendu: [(TypeUnite, &[(Ecart, i32)]); NB_TYPES_UNITE] = [
+            (TypeUnite::Eclaireur, &[(Deplacement, 3), (Vision, 3)]),
+            (TypeUnite::Lancier, &[(ContreCavalier, 2)]),
+            (TypeUnite::Archer, &[(Portee, 2), (ContreLancier, 2)]),
+            (TypeUnite::Cavalier, &[(Deplacement, 2), (ContreArcher, 2)]),
+            (TypeUnite::Catapulte, &[(Portee, 3), (PorteeMin, 2), (Vision, 1), (Siege, 4)]),
+            (TypeUnite::CoureurDeCrete, &[(Deplacement, 2), (FrappeRepli, 0)]),
+            (TypeUnite::PortePavois, &[(Garde, 1)]),
+            (TypeUnite::Astronome, &[(SansAttaque, 0), (Deplacement, 2), (Vision, 3), (Lunette, 4)]),
+            (TypeUnite::GuetteurPlaneur, &[(Deplacement, 3), (Vision, 3), (Montagne, 2)]),
+        ];
+        for (t, e) in attendu {
+            assert_eq!(t.ecarts(), e.to_vec(), "{t:?}");
+        }
     }
 }

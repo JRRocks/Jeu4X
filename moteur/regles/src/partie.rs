@@ -689,7 +689,7 @@ impl Partie {
     /// Coût d'entrée d'une unité dans un terrain, `None` si elle ne peut pas y entrer.
     fn cout_entree(&self, type_unite: TypeUnite, joueur: u8, t: Terrain) -> Option<u8> {
         match t {
-            Terrain::Montagne if type_unite == TypeUnite::GuetteurPlaneur => Some(2),
+            Terrain::Montagne if type_unite.cout_montagne().is_some() => type_unite.cout_montagne(),
             Terrain::Foret if (joueur as usize) < self.joueurs.len() && self.possede(joueur, Avancee::Sentiers) => Some(1),
             _ => t.cout(),
         }
@@ -1079,8 +1079,9 @@ impl Partie {
     fn garde_voisine(&self, d: &Unite) -> i32 {
         self.unites
             .iter()
-            .any(|w| w.joueur == d.joueur && w.type_unite == TypeUnite::PortePavois && w.case != d.case && self.plateau.distance(w.case, d.case) == 1)
+            .any(|w| w.joueur == d.joueur && w.type_unite.garde() && w.case != d.case && self.plateau.distance(w.case, d.case) == 1)
             as i32
+            * BONUS_GARDE
     }
 
     /// Combattant d'une unité de joueur (§ 6.3).
@@ -1126,7 +1127,7 @@ impl Partie {
         let distance = self.plateau.distance(a.case, d.case);
         let mut attaque = a.attaque + bonus(a.classe, d.classe);
         if a.classe == Some(Classe::Siege) && self.ville_sur(d.case).is_some() {
-            attaque += 4;
+            attaque += BONUS_SIEGE;
         }
         if distance == 1 && a.forge {
             attaque += 1;
@@ -1271,8 +1272,8 @@ impl Partie {
         }
         for &i in &miennes {
             let u = self.unites[i];
-            if u.type_unite == TypeUnite::Astronome && u.peut_agir && !u.a_attaque {
-                for cible in self.plateau.carre(u.case, 4) {
+            if let (Some(d), true, false) = (u.type_unite.lunette(), u.peut_agir, u.a_attaque) {
+                for cible in self.plateau.carre(u.case, d) {
                     s.push(Action::Lunette { depart: u.case, cible });
                 }
             }
@@ -1429,7 +1430,7 @@ impl Partie {
                 self.unites[ia].pv -= an.riposte;
                 let a = &mut self.unites[ia];
                 a.a_attaque = true;
-                if a.type_unite != TypeUnite::CoureurDeCrete {
+                if !a.type_unite.frappe_repli() {
                     a.points_restants = 0;
                 }
                 if an.cible_detruite {
@@ -1450,7 +1451,7 @@ impl Partie {
             Action::Lunette { depart, cible } => {
                 let i = self.unite_sur(depart).ok_or(ActionRefusee::PasDUnite)?;
                 let u = self.unites[i];
-                if u.joueur != j || u.type_unite != TypeUnite::Astronome || !u.peut_agir || u.a_attaque || self.plateau.distance(depart, cible) > 4 {
+                if u.joueur != j || u.type_unite.lunette().is_none() || !u.peut_agir || u.a_attaque || self.plateau.distance(depart, cible) > PORTEE_LUNETTE {
                     return Err(ActionRefusee::NonPermise);
                 }
                 self.unites[i].a_attaque = true;
