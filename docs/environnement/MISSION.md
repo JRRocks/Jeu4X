@@ -76,3 +76,52 @@ L'utilisateur demande de retravailler :
 - Une icône seule doit rester compréhensible : son nom s'entend avec TalkBack et s'affiche par un appui long.
 - Contrastes WCAG.
 - Rien ne change dans les règles du jeu.
+
+## Mission : animations du combat, de la mort et du déplacement (2026-11-30, D-46)
+
+L'utilisateur demande : « Crée des petites animations durant un combat. Ainsi que la mort. Change le visuel pour le déplacement d'un personnage. »
+
+1. **Combat** : de petites animations pendant un combat, par exemple l'élan de l'attaquant, le coup, le chiffre des dégâts, la riposte.
+2. **Mort** : une animation quand une unité meurt.
+3. **Déplacement** : un nouveau visuel. Montre les deux sens possibles, l'utilisateur choisira : la façon d'afficher les cases où l'unité peut aller, et la façon dont l'unité s'y rend (pas, saut, glissé, trace du chemin).
+
+**Aperçus d'abord** : de courtes animations (GIF ou WebP animé), faites à partir de l'application (horloge de Compose avancée image par image, ou enregistrement à l'émulateur). Prévois deux ou trois variantes pour chacun des trois points, en Voxel et dans un autre thème. Envoie-les à la session maître et attends le « oui » de l'utilisateur avant de coder.
+
+**Règles :**
+- Des animations courtes, pour que les tours restent vifs. La vitesse de l'ordinateur (Réglages) les raccourcit pendant son tour.
+- Le réglage « Animations du plateau » et l'option d'Android qui retire les animations sont respectés.
+- Elles suivent le thème : matière et couleurs du thème, par exemple des cubes qui s'éparpillent en Voxel ou des éclats de bois en Jouet de bois.
+- Elles sont dessinées par le code autant que possible : l'APK pèse 24,6 Mo pour 25 au plus. Si un thème a besoin de petites images (étincelles, éclats), demande-les directement à S6.2 (Voxel, Art déco, Faïence) ou à S6 (Jouet de bois, Miniature dorée), en restant sous les 25 Mo.
+- Les sons existants (déplacement, attaque) sont calés sur les animations.
+- Impeccable : sa commande `animate` peut guider le rythme et les transitions.
+- Rien ne change dans les règles du jeu ni dans le moteur.
+
+## Mission : la mise à jour depuis le jeu (2026-11-30, D-47)
+
+L'utilisateur : « Crée un lien de mise à jour depuis le menu du jeu. Ainsi toute évolution, je pourrais mettre à jour directement depuis le jeu. »
+
+**Brique de la Library : `maj-auto-github`**, éprouvée dans Popote Compagnie. Lis sa fiche en entier (`moteurs/maj-auto-github/README.md` du dépôt Library, ou `~/.claude/library/`), surtout les points de vigilance : l'annulation avalée a son correctif dans `src/`. Reprends-la selon sa section « Intégration », avec les variantes « dépôt de code public » et « à chaque ouverture ».
+
+**Adaptations pour l'essai :**
+- l'essai est publié en pré-version (`essai-0.1.N`), que `/releases/latest` ignore. L'essai lit donc la liste des versions et prend la plus récente dont la balise commence par `essai-`. Le vrai jeu (`fr.jeu4x.app`), quand il sera publié, suivra `/releases/latest`, comme dans la fiche ;
+- l'APK garde son nom `Jeu4X-essai.<version>.apk` (D-17). Le `versionCode` se lit dans le dernier nombre de la version (0.1.N donne N). Note cet écart à la fiche dans ton journal ;
+- l'APK téléchargé est vérifié par son empreinte SHA-256 (champ `digest` de l'API) avant d'aller à l'installateur ;
+- permissions `INTERNET` et `REQUEST_INSTALL_PACKAGES`. Android demandera une fois d'autoriser l'installation depuis « Jeu4X essai » : explique-le en une ligne au bon moment.
+
+**Aperçus d'abord**, car c'est visible :
+- où l'on trouve la mise à jour : accueil, Réglages, menu en jeu ;
+- à quoi ressemble la proposition : ligne d'état, fenêtre, barre de téléchargement ;
+- deux ou trois variantes, avec les icônes du thème, en Voxel et dans un autre thème. Envoie-les à la session maître et attends le « oui ».
+
+**Ordre avec les animations (D-46)** : fais les aperçus des deux missions, puis code d'abord celle qui reçoit le « oui » en premier.
+
+**Essai** : à l'émulateur, d'une version N vers une version N+1, par exemple avec un faux serveur local qui imite l'API de GitHub. Le vrai passage se fera sur le téléphone.
+
+## Mission : logos de spécialité et fiche des spécialités (2026-11-30, D-48)
+
+L'utilisateur, sur le panneau de la capitale : « Ajoute un logo pour le type d'unité selon leur spécialité. Ajoute également la possibilité de voir la fiche technique des spécialités d'une unité. Si une unité de base se déplace d'1 case, le marquer quand une unité se déplace de 2 cases. Ne rien marquer quand c'est classique, uniquement quand c'est spécifique. »
+
+- S2 définit l'unité classique, une spécialité par type et ce qui est spécifique (`docs/game-design/specialites.md`, `specialites.json`). S6.2 et S6 dessinent les logos dans chaque thème.
+- La fiche se calcule à partir des données du moteur comparées à l'unité classique, pour rester juste quand les règles changent. Elle est faite d'icônes et de nombres, sans phrase (D-43).
+- **Aperçus d'abord** : où se voit le logo (cartes de recrutement de la ville, panneau d'unité, plateau) et comment s'ouvre la fiche (toucher la carte, bouton d'information, appui long). Deux ou trois variantes, en Voxel et dans un autre thème. Envoie-les à la session maître avec ceux des animations et de la mise à jour, et attends le « oui ».
+- **Défaut vu par l'utilisateur sur sa capture** : « Porte-pavois » se coupe en « Porte-pav / ois » sur la carte de recrutement. Un nom ne se coupe jamais au milieu d'un mot : retour à la ligne au tiret, ou texte un peu plus petit. Vérifie tous les noms d'unité dans les cinq thèmes.

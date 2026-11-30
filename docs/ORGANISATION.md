@@ -6,15 +6,15 @@ L'utilisateur parle à la session maître, et à elle seule. La session maître 
 
 | N° | Rôle | Branche | Dossier | Préfixe des idées | État |
 |---|---|---|---|---|---|
-| S1 | Environnement de jeu : technologie, plateau de cases adressées, tour par tour, petits graphismes, APK | `s1-environnement` | `docs/environnement/` et le code | `EN-` | navigation des menus et menus en jeu avec Impeccable : audit et aperçus (D-43) |
-| S2 | Recherche de game design : arbre d'évolution, clans, styles de jeu | `s2-game-design` | `docs/game-design/` | `GD-` | règles 6 et équilibre avec la nuit livrés, en pause |
+| S1 | Environnement de jeu : technologie, plateau de cases adressées, tour par tour, petits graphismes, APK | `s1-environnement` | `docs/environnement/` et le code | `EN-` | aperçus : animations (D-46), mise à jour (D-47), spécialités (D-48) |
+| S2 | Recherche de game design : arbre d'évolution, clans, styles de jeu | `s2-game-design` | `docs/game-design/` | `GD-` | spécialités des unités (D-48) |
 | S3 | IA évolutive : apprentissage par renforcement, algorithmes génétiques, pré-entraînement | `s3-ia` | `docs/ia/` et `moteur/ia/` | `IA-` | IA `utilite-r6-v2` en service, trois niveaux, en pause |
 | S4 | Regroupement des données : serveur, local ou mixte, pour suivre l'évolution de l'IA | `s4-donnees` | `docs/donnees/`, `donnees/`, `outils/tableau-ia/` | `DO-` | carnet des parties et page « Progrès de l'IA » livrés (branche `pages`), en pause |
 | S5 | Veille dans le monde du jeu vidéo : idées de gameplay et autres | `s5-veille` | `docs/veille/` et `audio/` | `VE-` | sons de la version complète livrés, en pause |
 | S6 | Direction artistique : styles graphiques, palettes de couleurs, interface | `s6-direction-artistique` | `docs/direction-artistique/` et `art/` | `DA-` | icônes des menus pour Jouet de bois et Miniature dorée (D-43) |
 | S6.2 | Direction artistique en parallèle : de nouveaux styles, inspirés de ce qui se fait sur internet | `s6-2-styles` | `docs/direction-artistique-2/` | `DB-` | icônes des menus pour Voxel, Art déco et Faïence (D-43) |
 | S6.6 | Comparaison des styles de S6 et S6.2 : grille, classement, une dizaine de styles retenus pour l'utilisateur | `s6-6-comparaison` | `docs/comparaison-styles/` | `DC-` | comparaison livrée (huit styles retenus), en pause |
-| S7 | Tests de performance : poids de l'APK, mémoire, fluidité, autonomie | `s7-performances` | `docs/performances/` et `outils/perf/` | `PE-` | comparaison livrée (PE-04) ; attend les mesures du banc sur le téléphone |
+| S7 | Tests de performance : poids de l'APK, mémoire, fluidité, autonomie | `s7-performances` | `docs/performances/` et `outils/perf/` | `PE-` | allège l'APK sans rien changer à l'écran ; attend toujours les mesures du banc |
 
 ## Règles communes aux sessions de travail
 
