@@ -2,6 +2,18 @@
 
 > Entrée la plus récente en haut. Gabarit de `docs/JOURNAL.md`.
 
+## 2026-11-30 · D-50 : icône de mise à jour pour Jouet de bois et Miniature dorée
+
+- **Auteur** : Claude, session S6
+- **Réalisé** : à la demande de S1, `icone_mise_a_jour` (« Nouvelle version à installer ») : un colis de bois neuf et une étoile dorée, distinct d'`icone_importer` et d'`icone_exporter` (plateau et flèche) comme d'`icone_recommencer`. 96 px, WebP sans perte, nom TalkBack dans `icones.json`. Planche de comparaison `planche-mise-a-jour.png` dans chaque thème.
+
+## 2026-11-30 · D-48 : logos de spécialité et icônes d'écart pour Jouet de bois et Miniature dorée
+
+- **Auteur** : Claude, session S6
+- **Réalisé** : d'après S2 (s2-game-design 64cd630, `specialites.md` § 2 et § 4) : neuf logos `logo_<id de l'unité>` (scout, spearman, archer, rider, catapult, ridge_runner, shield_bearer, astronomer, glider_scout), un rond de la couleur de la famille (exploration vert, mêlée rouge, tir bleu, monture or, soutien violet) et le symbole en clair ; huit icônes d'écart nouvelles (`icone_portee_min`, `icone_contre_cavalier`, `icone_contre_archer`, `icone_contre_lancier`, `icone_siege`, `icone_frappe_repli`, `icone_garde`, `icone_sans_attaque`). Les cinq autres existent déjà (D-43) : `icones.json` donne la correspondance (`alias` : deplacement → icone_deplacer, vision → icone_spectateur, portee, lunette, montagne). Noms TalkBack dans `icones.json`. 96 px, WebP sans perte, environ 0,14 Mo de plus par thème. Planche `planche-specialites.png` dans chaque thème. Outil : `art/themes/outils/logos.py`.
+- **Choix faits seul** : la couleur par famille et les noms de fichiers (`logo_<id>`, `icone_<icône de S2>`).
+- **Non vérifié** : à 24 dp sur un vrai téléphone.
+
 ## 2026-11-29 · D-43 : icônes des menus pour Jouet de bois et Miniature dorée
 
 - **Auteur** : Claude, session S6

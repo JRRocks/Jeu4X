@@ -187,7 +187,7 @@
   },
   "icones": {
     "dossier": "icones/96",
-    "format": "WebP sans perte, 96 × 96, 119 icônes (celles d'art/icones/, les 62 des menus D-43 et les 7 redessinées) ; icones.json donne pour chacune son nom pour TalkBack (« noms ») et la liste de celles qui se lisent à 24 dp (« se_lit_a_24dp »)",
+    "format": "WebP sans perte, 96 × 96, 137 icônes : celles d'art/icones/, celles des menus (D-43), les 9 logos de spécialité specialite_<type> et 9 icônes d'écart ecart_<écart> (D-48) ; icones.json donne les noms TalkBack (« noms »), celles qui se lisent à 24 dp, et les tables « logos_de_specialite » et « ecarts » (champ icon de specialites.json vers le fichier, icônes déjà existantes reprises)",
     "style": "les modèles des icônes du jeu passés en voxels (20 cubes de large), liseré sombre compris : pas de fond à ajouter, de jour comme de nuit",
     "couleur_des_pictogrammes_traces": "icone",
     "emblemes_des_clans": {

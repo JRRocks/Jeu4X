@@ -2,6 +2,27 @@
 
 > Entrée la plus récente en haut. Gabarit de `docs/JOURNAL.md`.
 
+## 2026-11-30 · Icône de mise à jour (D-50)
+
+- **Agent** : Claude, session S6.2.
+- **Demande** : de S1, `icone_mise_a_jour` (« nouvelle version à installer »), distincte d'`icone_importer` et d'`icone_exporter`, affichée en 64 dp et en 28 dp.
+- **Réalisé** : une pastille turquoise portant un double chevron blanc qui monte et une petite étoile d'or, dans les trois thèmes. Le modèle est dans `icones_d48.py`. Chaque `icones.json` compte maintenant 138 icônes, avec le nom TalkBack « Nouvelle version à installer ».
+- **Vérifié** : l'icône est contrôlée réduite à 24 dp, sur fond clair et sur fond sombre. Pour Voxel, les deux chevrons ont dû être écartés, car ils se touchaient.
+- **Non vérifié** : affichage dans l'application.
+
+## 2026-11-30 · Logos de spécialité et icônes des écarts (D-48)
+
+- **Agent** : Claude, session S6.2.
+- **Demande** : de S2 (`docs/game-design/specialites.md`, 64cd630). Neuf logos de spécialité, un par type d'unité, et treize icônes d'écart, pour Voxel, Art déco et Faïence.
+- **Réalisé** :
+  - `art/themes/voxel/scripts/icones_d48.py`, commun aux trois thèmes.
+    - Logos `specialite_<type>` : une pastille à la couleur de la famille (exploration turquoise, mêlée rouge, tir orange, monture brune, soutien bleue) et un signe blanc. Les signes : boussole, pointe de lance, arc, fer à cheval, rempart fendu, flèche aller-retour, bouclier, lunette et étoile, planeur au-dessus d'un sommet.
+    - Écarts : 9 icônes nouvelles `ecart_<écart>`. Les quatre autres reprennent des icônes des menus : vision (`icone_spectateur`), portée (`icone_portee`), lunette (`icone_lunette`) et montagne (`icone_montagne`).
+  - `icones.json` donne les noms TalkBack, ainsi que les tables `logos_de_specialite` (type d'unité vers fichier) et `ecarts` (champ `icon` de `specialites.json` vers fichier).
+  - Poids : environ 0,1 Mo de plus par thème.
+  - Contrôle réduit à 24 dp, sur fond clair et sur fond sombre. Deux signes ont été corrigés : la boussole (aiguille agrandie) et le planeur (oiseau en V au-dessus du sommet).
+- **Non vérifié** : affichage dans l'application et sur un téléphone.
+
 ## 2026-11-29 · Icônes des menus (D-43) dans les trois thèmes
 
 - **Agent** : Claude, session S6.2.

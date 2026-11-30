@@ -618,4 +618,6 @@ def toutes():
     from icones import ICONES
     d = {n: (f, NOMS_ANCIENS.get(n, n), True) for n, f in ICONES.items()}
     d.update(D43)
+    from icones_d48 import D48   # logos de spécialité et icônes des écarts (D-48)
+    d.update(D48)
     return d

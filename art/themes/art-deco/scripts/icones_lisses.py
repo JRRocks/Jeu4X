@@ -102,7 +102,8 @@ def main():
         with open(os.path.join(d, 'icones.json'), 'w', encoding='utf-8') as f:
             tout = icones_d43.toutes()
             json.dump({'theme': o.theme, 'format': 'webp sans perte', 'taille': o.taille, 'icones': faits,
-                       'noms': {n: tout[n][1] for n in faits}, 'se_lit_a_24dp': [n for n in faits if tout[n][2]]}, f, ensure_ascii=False, indent=1)
+                       'noms': {n: tout[n][1] for n in faits}, 'se_lit_a_24dp': [n for n in faits if tout[n][2]],
+                       'logos_de_specialite': __import__('icones_d48').LOGOS, 'ecarts': __import__('icones_d48').ECARTS}, f, ensure_ascii=False, indent=1)
 
 
 main()

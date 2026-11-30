@@ -14,6 +14,7 @@ import lib  # noqa: E402
 from icones import ICONES  # noqa: E402
 import habillage as H  # noqa: E402
 import icones_menus as IM  # noqa: E402
+import logos as LG  # noqa: E402
 from noms_icones import NOMS  # noqa: E402
 from PIL import Image, ImageFilter  # noqa: E402
 
@@ -48,8 +49,10 @@ def main():
     IM._PAL.update(p)
     toutes = dict(ICONES)
     toutes.update(IM.ICONES_MENUS)   # nouvelles icônes des menus (D-43) et les sept redessinées
+    toutes.update(LG.ICONES_D48)     # logos de spécialité et icônes d'écart (D-48)
     noms = dict(NOMS)
     noms.update(IM.NOMS_MENUS)
+    noms.update(LG.NOMS_D48)
     faits = []
     for nom, fn in toutes.items():
         if o.seul and nom not in o.seul.split(','):
@@ -57,7 +60,7 @@ def main():
         sc = lib.nouvelle_scene()
         cam = lib.regler(sc, o.taille, 'facettes', 32)
         sc.render.resolution_y = o.taille
-        fn() if nom in IM.ICONES_MENUS else fn(p)
+        fn() if (nom in IM.ICONES_MENUS or nom in LG.ICONES_D48) else fn(p)
         H.formes({'forme': {k: v for k, v in st.get('forme', {}).items() if k in ('biseau', 'segments')}})
         H.matieres(st, 'jour')
         H.lumiere(sc, cam, dict(st, lumiere=dict(st.get('lumiere', {}), dir=(-0.35, -1.0, 1.55))), 'jour')
@@ -72,7 +75,8 @@ def main():
         return
     with open(os.path.join(d, 'icones.json'), 'w', encoding='utf-8') as f:
         json.dump({'theme': o.theme, 'taille': o.taille, 'format': 'webp sans perte', 'icones': faits,
-                   'noms': {n: noms[n] for n in faits}, 'note_noms': 'Nom lu par TalkBack et montré par appui long.'}, f, ensure_ascii=False, indent=1)
+                   'noms': {n: noms[n] for n in faits}, 'note_noms': 'Nom lu par TalkBack et montré par appui long.',
+                   'alias': LG.ALIAS, 'note_alias': 'Icônes d’écart de S2 (specialites.json) déjà dessinées : nom demandé → fichier à prendre.'}, f, ensure_ascii=False, indent=1)
 
 
 main()
