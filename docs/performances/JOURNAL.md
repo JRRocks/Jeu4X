@@ -2,6 +2,20 @@
 
 > Entrée la plus récente en haut. On ne modifie pas une entrée passée.
 
+## 2026-11-30 · Mission 2 : alléger l'APK sans rien changer à l'écran
+
+- **Auteur** : Claude, session S7
+- **Branche et commit** : `s7-performances` (voir le dernier commit de la branche)
+- **Objectif** : gains invisibles sur l'essai 0.1.64 (24,65 Mo, plafond 25 Mo).
+- **Réalisé** : `allegement-apk.md`. PE-08 R8 −5,07 Mo ; PE-09 icônes de la racine jamais affichées −0,36 Mo ; PE-10 recompression WebP −0,23 Mo ; PE-11 alias `merveille_veil` −0,23 Mo ; PE-12 effets en WebP −0,07 Mo. Total environ −5,9 Mo. Polices réduites écartées : la preuve échoue (glyphes différents sous FreeType). Outils `alleger.py`, `polices.py`, `preuve_polices.py`, `preuve_glyphes.py`, `comparer_captures.py` ; travail `r8` dans `perf.yml`.
+- **Vérifications** :
+  - essai 0.1.64 recompilé en session sans et avec R8 : 1 770 fichiers hors code identiques (CRC) ;
+  - CI n° 5 : scénario de l'émulateur réussi sur les deux APK (14 sur 14), écrans fixes identiques au pixel ;
+  - 1 625 images recompressées comparées au pixel : identiques.
+  Les tâches `banc` et `r8` de `perf.yml` ne tournent plus que si le commit porte `[banc]` ou `[r8]`.
+- **Non vérifié sur téléphone** : l'APK avec R8 (S1 le livrera).
+- **Prochaine étape** : rapport à la session maître ; texte du banc 0.4 toujours attendu.
+
 ## 2026-11-29 · Avis à S1 sur les thèmes : mémoire et chargement
 
 - **Auteur** : Claude, session S7

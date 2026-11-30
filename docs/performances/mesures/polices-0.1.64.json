@@ -1,0 +1,210 @@
+[
+ {
+  "police": "fredoka.ttf",
+  "glyphes": [
+   335,
+   236
+  ],
+  "octets": [
+   159184,
+   122120
+  ],
+  "compresses": [
+   102094,
+   80529
+  ],
+  "caracteres_gardes": 218
+ },
+ {
+  "police": "themes/art-deco/polices/JosefinSans-Bold.ttf",
+  "glyphes": [
+   610,
+   362
+  ],
+  "octets": [
+   57720,
+   34540
+  ],
+  "compresses": [
+   28073,
+   17927
+  ],
+  "caracteres_gardes": 336
+ },
+ {
+  "police": "themes/art-deco/polices/JosefinSans-SemiBold.ttf",
+  "glyphes": [
+   610,
+   362
+  ],
+  "octets": [
+   57880,
+   34716
+  ],
+  "compresses": [
+   29125,
+   18609
+  ],
+  "caracteres_gardes": 336
+ },
+ {
+  "police": "themes/art-deco/polices/titres/Limelight-Regular.ttf",
+  "glyphes": [
+   413,
+   336
+  ],
+  "octets": [
+   128276,
+   111516
+  ],
+  "compresses": [
+   50482,
+   43509
+  ],
+  "caracteres_gardes": 335
+ },
+ {
+  "police": "themes/faience/polices/PlayfairDisplay-Bold.ttf",
+  "glyphes": [
+   756,
+   466
+  ],
+  "octets": [
+   123536,
+   67136
+  ],
+  "compresses": [
+   60710,
+   35378
+  ],
+  "caracteres_gardes": 348
+ },
+ {
+  "police": "themes/faience/polices/PlayfairDisplay-SemiBold.ttf",
+  "glyphes": [
+   756,
+   466
+  ],
+  "octets": [
+   123672,
+   67224
+  ],
+  "compresses": [
+   60910,
+   35343
+  ],
+  "caracteres_gardes": 348
+ },
+ {
+  "police": "themes/faience/polices/petites-capitales/PlayfairDisplaySC-Bold.ttf",
+  "glyphes": [
+   737,
+   444
+  ],
+  "octets": [
+   127620,
+   69412
+  ],
+  "compresses": [
+   61212,
+   36023
+  ],
+  "caracteres_gardes": 347
+ },
+ {
+  "police": "themes/jouet-bois/polices/rubik-500.ttf",
+  "glyphes": [
+   293,
+   284
+  ],
+  "octets": [
+   47900,
+   45944
+  ],
+  "compresses": [
+   25187,
+   24213
+  ],
+  "caracteres_gardes": 210
+ },
+ {
+  "police": "themes/jouet-bois/polices/rubik-800.ttf",
+  "glyphes": [
+   293,
+   284
+  ],
+  "octets": [
+   47820,
+   45848
+  ],
+  "compresses": [
+   25147,
+   24167
+  ],
+  "caracteres_gardes": 210
+ },
+ {
+  "police": "themes/miniature-doree/polices/fraunces-400.ttf",
+  "glyphes": [
+   245,
+   240
+  ],
+  "octets": [
+   36120,
+   35712
+  ],
+  "compresses": [
+   22021,
+   21844
+  ],
+  "caracteres_gardes": 211
+ },
+ {
+  "police": "themes/miniature-doree/polices/fraunces-Bold.ttf",
+  "glyphes": [
+   245,
+   240
+  ],
+  "octets": [
+   36108,
+   35700
+  ],
+  "compresses": [
+   22178,
+   22013
+  ],
+  "caracteres_gardes": 211
+ },
+ {
+  "police": "themes/voxel/polices/ChakraPetch-Bold.ttf",
+  "glyphes": [
+   773,
+   399
+  ],
+  "octets": [
+   78384,
+   32148
+  ],
+  "compresses": [
+   37216,
+   17306
+  ],
+  "caracteres_gardes": 347
+ },
+ {
+  "police": "themes/voxel/polices/ChakraPetch-SemiBold.ttf",
+  "glyphes": [
+   773,
+   399
+  ],
+  "octets": [
+   78604,
+   32240
+  ],
+  "compresses": [
+   37674,
+   17450
+  ],
+  "caracteres_gardes": 347
+ }
+]

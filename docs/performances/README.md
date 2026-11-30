@@ -5,6 +5,7 @@ Tests de performance de Jeu4X : poids de l'APK, mémoire, fluidité, autonomie. 
 | Fichier | Contenu |
 |---|---|
 | `MISSION.md` | La mission de S7 |
+| `allegement-apk.md` | Mission 2 : alléger l'APK sans rien changer à l'écran (PE-08 à PE-12) |
 | `comparaison-rendu.md` | Mission 1 : images rendues à l'avance, 3D sur le téléphone, ou le mélange. Tableau résumé, détail, recommandation |
 | `mesures/` | Les mesures brutes (JSON) : inventaire des images, rendus Blender, modèles, essai à l'émulateur |
 | `sources.md` | Sources consultées, avec lien et date |
@@ -19,8 +20,11 @@ Tests de performance de Jeu4X : poids de l'APK, mémoire, fluidité, autonomie. 
 | `exporter_modeles.py` | Modèles du jeu pour l'APK de mesure (`banc/actifs/modeles.bin`) | `python outils/perf/exporter_modeles.py --sortie DOSSIER` (bpy 5.3) |
 | `teinte_vs_rendu.py` | Écart entre une teinte posée sur le rendu « jour » et un vrai rendu d'un autre moment | `python3 outils/perf/teinte_vs_rendu.py DOSSIER` |
 | `matrice.py` | Tableau de la matrice d'images et de ses variantes | `python3 outils/perf/matrice.py` |
+| `alleger.py` | Recompression WebP sans perte vérifiée au pixel, doublons exacts | `python3 outils/perf/alleger.py DOSSIER_ASSETS SORTIE > rapport.json` |
+| `polices.py`, `preuve_polices.py`, `preuve_glyphes.py` | Réduction des polices et preuve de rendu (FreeType) | voir l'en-tête de chaque script |
+| `comparer_captures.py` | Captures de deux essais à l'émulateur, au pixel près | `python3 outils/perf/comparer_captures.py A B` |
 | `banc/` | APK de mesure `fr.jeu4x.banc` (images, images + teinte, 3D OpenGL ES ; en continu et une image par seconde) | `cd outils/perf/banc && ../../../gradlew assembleRelease` |
-| `essai-banc.sh` | Essai du banc à l'émulateur (CI `.github/workflows/perf.yml`) | voir le workflow |
+| `essai-banc.sh` | Essai du banc à l'émulateur (CI `.github/workflows/perf.yml`, commit marqué `[banc]` ; essai R8 : `[r8]`) | voir le workflow |
 
 ## APK de mesure : marche à suivre (3 gestes)
 

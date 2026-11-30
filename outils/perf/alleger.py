@@ -2,7 +2,7 @@
 # Pour chaque image des assets : pixels décodés (RGBA), doublons exacts entre fichiers, et recompression
 # WebP sans perte à l'effort maximal, gardée seulement si les pixels décodés sont identiques au bit près.
 # Usage : python3 outils/perf/alleger.py DOSSIER_ASSETS_EXTRAIT DOSSIER_SORTIE > rapport.json
-# Le dossier de sortie reçoit les fichiers recompressés, aux mêmes chemins.
+# Le dossier de sortie reçoit les WebP recompressés (ou l'original s'il était déjà le plus petit), aux mêmes chemins.
 import hashlib, io, json, os, sys
 from collections import defaultdict
 from PIL import Image
@@ -39,7 +39,8 @@ for f in sorted(fichiers):
         else:
             rapport['recompression']['gagne'] += gain; rapport['recompression']['fichiers_ameliores'] += 1
     d = os.path.join(out, rel); os.makedirs(os.path.dirname(d), exist_ok=True)
-    open(d, 'wb').write(meilleur if f.lower().endswith('.webp') or gain == 0 else meilleur)
+    # les PNG restent tels quels (passer en WebP change le nom du fichier, donc le code) ; le gain est seulement compté
+    open(d, 'wb').write(meilleur if f.lower().endswith('.webp') else brut)
 
 groupes = [v for v in par_pixels.values() if len(v) > 1]
 rapport['doublons'] = {

@@ -1,0 +1,82 @@
+{
+ "images": 1625,
+ "octets": 13609931,
+ "recompression": {
+  "gagne": 225406,
+  "fichiers_ameliores": 1126,
+  "identiques_verifies": 1625
+ },
+ "png_vers_webp": {
+  "gagne": 171943,
+  "fichiers": 61
+ },
+ "doublons": {
+  "groupes": 36,
+  "fichiers_en_trop": 42,
+  "octets_en_trop": 249481,
+  "exemples": [
+   [
+    "themes/voxel/nuit/merveille_tour_veil.webp",
+    "themes/voxel/nuit/merveille_veil.webp"
+   ],
+   [
+    "themes/miniature-doree/jour/merveille_tour_veil_flou.webp",
+    "themes/miniature-doree/jour/merveille_veil_flou.webp"
+   ],
+   [
+    "themes/art-deco/nuit/merveille_tour_veil.webp",
+    "themes/art-deco/nuit/merveille_veil.webp"
+   ],
+   [
+    "themes/faience/nuit/merveille_tour_veil.webp",
+    "themes/faience/nuit/merveille_veil.webp"
+   ],
+   [
+    "themes/miniature-doree/nuit/merveille_tour_veil_flou.webp",
+    "themes/miniature-doree/nuit/merveille_veil_flou.webp"
+   ],
+   [
+    "themes/art-deco/jour/merveille_tour_veil.webp",
+    "themes/art-deco/jour/merveille_veil.webp"
+   ],
+   [
+    "themes/jouet-bois/jour/merveille_tour_veil.webp",
+    "themes/jouet-bois/jour/merveille_veil.webp"
+   ],
+   [
+    "themes/faience/jour/merveille_tour_veil.webp",
+    "themes/faience/jour/merveille_veil.webp"
+   ],
+   [
+    "themes/miniature-doree/jour/merveille_tour_veil.webp",
+    "themes/miniature-doree/jour/merveille_veil.webp"
+   ],
+   [
+    "themes/jouet-bois/nuit/merveille_tour_veil.webp",
+    "themes/jouet-bois/nuit/merveille_veil.webp"
+   ],
+   [
+    "icones/avancee_markets.png",
+    "icones/batiment_market.png"
+   ],
+   [
+    "themes/miniature-doree/nuit/merveille_tour_veil.webp",
+    "themes/miniature-doree/nuit/merveille_veil.webp"
+   ],
+   [
+    "themes/voxel/icones/avancee_markets.webp",
+    "themes/voxel/icones/batiment_market.webp"
+   ],
+   [
+    "icones/avancee_fields.png",
+    "icones/exploitation_field.png"
+   ],
+   [
+    "themes/art-deco/jour/lueur_ville.webp",
+    "themes/art-deco/nuit/lueur_ville.webp",
+    "themes/faience/jour/lueur_ville.webp",
+    "themes/faience/nuit/lueur_ville.webp"
+   ]
+  ]
+ }
+}
