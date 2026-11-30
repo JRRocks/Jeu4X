@@ -1,6 +1,7 @@
 package fr.jeu4x.app
 
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -50,10 +51,12 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         sons?.reprise()
+        maj.auPremierPlan()
     }
 
     override fun onStop() {
         sons?.pause()
+        if (!isChangingConfigurations) maj.enArrierePlan()
         super.onStop()
     }
 
@@ -61,6 +64,9 @@ class MainActivity : ComponentActivity() {
         sons?.liberer()
         super.onDestroy()
     }
+
+    /** Mise à jour depuis le jeu (D-50) : demandée à chaque ouverture. */
+    private val maj: fr.jeu4x.app.maj.MajViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -75,6 +81,11 @@ class MainActivity : ComponentActivity() {
             // Vérification du rapport de plantage à l'émulateur (version d'essai seulement).
             throw IllegalStateException("Plantage de test demandé")
         }
+        // Essai à l'émulateur (version d'essai seulement) : une fausse liste de versions, servie par la machine hôte.
+        // La propriété `debug.jeu4x.maj_url` de l'émulateur remplace l'adresse de la liste des versions.
+        if (BuildConfig.PLANTAGE_DE_TEST) runCatching {
+            Class.forName("android.os.SystemProperties").getMethod("get", String::class.java).invoke(null, "debug.jeu4x.maj_url") as String
+        }.getOrNull()?.takeIf { it.isNotBlank() }?.let { fr.jeu4x.app.maj.MiseAJour.urlListe = it }
         val moteur = lireMoteur()
         val sons = SonsAndroid(this)
         this.sons = sons
@@ -88,7 +99,7 @@ class MainActivity : ComponentActivity() {
                             carnet = Carnet(File(dossier, "carnet")), fichierPreferences = FichierPreferences(File(dossier, "reglages.txt")),
                         )
                     }
-                    Jeu(vm)
+                    Jeu(vm, maj)
                 } else {
                     // Moteur absent ou faux : l'écran de contrôle dit pourquoi, plutôt qu'un plantage.
                     EcranAccueil(EtatAccueil(BuildConfig.VERSION_NAME, moteur))
@@ -111,7 +122,7 @@ class MainActivity : ComponentActivity() {
 
 /** Aiguillage entre les écrans du jeu ; le bouton retour du téléphone remonte d'un écran. */
 @Composable
-fun Jeu(vm: PartieViewModel) {
+fun Jeu(vm: PartieViewModel, maj: fr.jeu4x.app.maj.MajViewModel? = null) {
     val sons = LocalSons.current
     androidx.compose.runtime.LaunchedEffect(vm.preferences) { sons.preferences(vm.preferences) }
     // Musique de S5 : celle de l'accueil hors partie, celle de la partie en jeu (la fin a la sienne).
@@ -175,8 +186,13 @@ fun Jeu(vm: PartieViewModel) {
         }
         Ecran.PARTIE -> {
             BackHandler { vm.retourEnPartie() }
-            EcranPartie(vm.affichage, vm)
+            androidx.compose.runtime.CompositionLocalProvider(fr.jeu4x.app.maj.LocalMaj provides maj) { EcranPartie(vm.affichage, vm) }
         }
+    }
+    // La fenêtre de mise à jour (D-50) : à l'ouverture sur l'accueil, ou demandée depuis le menu en jeu.
+    if (maj != null && (vm.ecran == Ecran.ACCUEIL || maj.depuisMenu)) {
+        if (maj.fenetre) BackHandler { maj.plusTard() }
+        fr.jeu4x.app.maj.FenetreMaj(maj)
     }
 }
 }

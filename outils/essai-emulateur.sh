@@ -7,14 +7,18 @@
 #   3. l'appli fermée puis rouverte propose « Continuer la partie », qui reprend au même tour ;
 #      puis l'ordinateur finit la partie : écran de fin, accueil sans reprise, partie au carnet ;
 #   4. un plantage provoqué ouvre l'écran « … s'est arrêté ».
-# Usage : outils/essai-emulateur.sh <apk> <dossier de sortie>
+#   5. mise à jour depuis le jeu (D-50) : avec un faux serveur local, l'APK N propose la version
+#      N+1, la télécharge, vérifie son empreinte, et Android l'installe par-dessus.
+# Usage : outils/essai-emulateur.sh <apk> <dossier de sortie> [<apk N+1>]
 # Sortie : capture-accueil.png (plateau), capture-tour-rouge.png (début du tour 2), capture-nuit.png (mode sombre), capture-plantage.png, resume-emulateur.txt.
 set -uo pipefail
-APK=$1; SORTIE=$2
+APK=$1; SORTIE=$2; APK_SUIVANT=${3:-}
 PAQUET=fr.jeu4x.app.essai
 mkdir -p "$SORTIE"
 RESUME="$SORTIE/resume-emulateur.txt"
 echec=0
+# Pendant l'essai, le jeu ne demande pas les vraies versions à GitHub : une adresse locale qui ne répond pas.
+adb shell setprop debug.jeu4x.maj_url "http://10.0.2.2:9/aucune" || true
 note() { echo "$1" | tee -a "$RESUME"; }
 
 montrer_ecran() { # diagnostic : textes visibles à l'écran, dans le journal de la CI
@@ -217,6 +221,58 @@ if ecran_contient "Nouvelle partie"; then
 else
   note "ÉCHEC relance normale après le rapport"
   echec=1
+fi
+# Mise à jour depuis le jeu (D-50), de la version N vers N+1, avec un faux serveur local.
+if [ -n "$APK_SUIVANT" ] && [ -f "$APK_SUIVANT" ]; then
+  srv=$(mktemp -d)
+  nomN1=$(basename "$APK_SUIVANT")
+  versionN1=$(echo "$nomN1" | sed -E 's/^Jeu4X-essai\.(.*)\.apk$/\1/')
+  cp "$APK_SUIVANT" "$srv/$nomN1"
+  empreinte=$(sha256sum "$srv/$nomN1" | cut -d' ' -f1)
+  taille=$(stat -c %s "$srv/$nomN1")
+  notes=$(awk '/^## /{n++; next} n==1' docs/NOUVEAUTES.md 2>/dev/null | python3 -c 'import json,sys; print(json.dumps(sys.stdin.read().strip()))')
+  cat > "$srv/releases.json" <<FIN
+[{"tag_name":"essai-$versionN1","draft":false,"prerelease":true,"body":$notes,
+  "assets":[{"name":"$nomN1","size":$taille,"browser_download_url":"http://10.0.2.2:8765/$nomN1","digest":"sha256:$empreinte"}]}]
+FIN
+  ( cd "$srv" && python3 -m http.server 8765 >/dev/null 2>&1 ) & serveur=$!
+  sleep 2
+  avant=$(adb shell dumpsys package "$PAQUET" | grep -m1 -oE "versionCode=[0-9]+")
+  adb shell setprop debug.jeu4x.maj_url "http://10.0.2.2:8765/releases.json"
+  # L'autorisation « installer des applis inconnues », accordée d'avance pour l'essai.
+  adb shell appops set "$PAQUET" REQUEST_INSTALL_PACKAGES allow || true
+  adb shell am force-stop "$PAQUET"
+  adb shell am start -W -n "$PAQUET/fr.jeu4x.app.MainActivity" >/dev/null
+  if ecran_contient "Nouvelle version"; then
+    note "OK  mise à jour : la fenêtre propose la version $versionN1 ($avant installée)"
+    adb exec-out screencap -p > "$SORTIE/capture-maj.png"
+    toucher "METTRE À JOUR" || toucher "Mettre à jour"
+    installe=1
+    for _ in $(seq 1 12); do
+      ecarter_anr
+      # L'installateur d'Android : « Mettre à jour » ou « Update », puis l'application est remplacée.
+      if adb shell cat /sdcard/ecran.xml 2>/dev/null | grep -qE 'text="(Update|UPDATE|Install|INSTALL)"'; then
+        toucher "Update" || toucher "UPDATE" || toucher "Install" || toucher "INSTALL"
+      fi
+      apres=$(adb shell dumpsys package "$PAQUET" | grep -m1 -oE "versionCode=[0-9]+")
+      if [ "$apres" != "$avant" ] && [ -n "$apres" ]; then installe=0; break; fi
+      sleep 5; adb shell uiautomator dump /sdcard/ecran.xml >/dev/null 2>&1
+    done
+    if [ $installe -eq 0 ]; then
+      note "OK  mise à jour installée par-dessus : $avant → $apres, empreinte vérifiée par le jeu"
+      adb shell am start -W -n "$PAQUET/fr.jeu4x.app.MainActivity" >/dev/null
+      if ecran_contient "Nouvelle partie" && ! adb shell cat /sdcard/ecran.xml | grep -qF "Nouvelle version"; then
+        note "OK  après la mise à jour : le jeu s'ouvre, plus rien à proposer"
+      else
+        note "ÉCHEC après la mise à jour"; montrer_ecran "après la mise à jour"; echec=1
+      fi
+    else
+      note "ÉCHEC mise à jour : version toujours $avant"; montrer_ecran "mise à jour"; adb exec-out screencap -p > "$SORTIE/capture-maj-echec.png"; echec=1
+    fi
+  else
+    note "ÉCHEC mise à jour : aucune fenêtre ne propose la version $versionN1"; montrer_ecran "maj"; echec=1
+  fi
+  kill "$serveur" 2>/dev/null || true
 fi
 [ $echec -eq 0 ] && note "Résultat : tout est vert" || note "Résultat : au moins un échec"
 exit $echec

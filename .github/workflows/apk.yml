@@ -117,6 +117,11 @@ jobs:
           unzip -l "$source" | grep -q "lib/arm64-v8a/libjeu4x_android.so" \
             || { echo "::error::Bibliothèque Rust absente de l'APK d'essai"; exit 1; }
           mv "$source" "app/build/outputs/apk/essai/Jeu4X-essai.0.1.${JEU4X_VERSION_CODE}.apk"
+          # La version N+1, pour l'essai de la mise à jour depuis le jeu (D-50) : même clé, numéro suivant.
+          suivant=$((JEU4X_VERSION_CODE + 1))
+          JEU4X_VERSION_CODE=$suivant ./gradlew :app:assembleEssai --stacktrace
+          mkdir -p app/build/maj
+          mv "$source" "app/build/maj/Jeu4X-essai.0.1.$suivant.apk"
 
       - name: Activer KVM pour l'émulateur
         run: |
@@ -133,7 +138,7 @@ jobs:
           force-avd-creation: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
-          script: bash outils/essai-emulateur.sh app/build/outputs/apk/essai/Jeu4X-essai.0.1.${{ env.JEU4X_VERSION_CODE }}.apk app/build/emulateur
+          script: bash outils/essai-emulateur.sh app/build/outputs/apk/essai/Jeu4X-essai.0.1.${{ env.JEU4X_VERSION_CODE }}.apk app/build/emulateur "$(ls app/build/maj/*.apk | head -1)"
 
       # Repli : l'APK et le résultat de l'émulateur restent téléchargeables dans l'exécution,
       # même si la pré-version ne peut pas être créée (CI n° 29 et 30 : 403 sur les Releases).
@@ -166,14 +171,18 @@ jobs:
           [ -f "$e/capture-menu.png" ] && mv "$e/capture-menu.png" "$e/Jeu4X-essai.$nom.emulateur-accueil.png"
           [ -f "$e/capture-fin.png" ] && mv "$e/capture-fin.png" "$e/Jeu4X-essai.$nom.emulateur-fin.png"
           [ -f "$e/capture-carnet.png" ] && mv "$e/capture-carnet.png" "$e/Jeu4X-essai.$nom.emulateur-carnet.png"
-          for c in reglages-theme theme-garde accueil-faience; do [ -f "$e/capture-$c.png" ] && mv "$e/capture-$c.png" "$e/Jeu4X-essai.$nom.emulateur-$c.png"; done
+          for c in reglages-theme theme-garde accueil-faience maj maj-echec; do [ -f "$e/capture-$c.png" ] && mv "$e/capture-$c.png" "$e/Jeu4X-essai.$nom.emulateur-$c.png"; done
           mv "$e/resume-emulateur.txt" "$e/Jeu4X-essai.$nom.emulateur-resume.txt"
+          # Le texte de la pré-version (D-50) : ce qui change, en français courant, tiré de docs/NOUVEAUTES.md.
+          # Le jeu l'affiche tel quel dans la fenêtre de mise à jour.
+          notes=$(awk '/^## /{n++; next} n==1' docs/NOUVEAUTES.md)
+          [ -n "$notes" ] || notes="Version d'essai $nom."
           gh release create "$balise" "$apk" "$e"/Jeu4X-essai.$nom.emulateur-* \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
             --prerelease \
             --title "Jeu4X essai $nom" \
-            --notes "Version d'essai (fr.jeu4x.app.essai), branche ${GITHUB_REF_NAME}, commit ${GITHUB_SHA::7}. S'installe à côté du vrai jeu. Vérifiée à l'émulateur Android avant publication : voir le résumé et les captures."
+            --notes "$notes"
           echo "Lien : https://github.com/$GITHUB_REPOSITORY/releases/tag/$balise" >> "$GITHUB_STEP_SUMMARY"
           cat "$e/Jeu4X-essai.$nom.emulateur-resume.txt" >> "$GITHUB_STEP_SUMMARY"
 

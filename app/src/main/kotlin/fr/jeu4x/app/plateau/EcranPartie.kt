@@ -1225,6 +1225,10 @@ private fun MenuEnJeu(a: Affichage, vm: PartieViewModel) {
                 LigneMenu("icone_recommencer", stringResource(R.string.menu_recommencer_tour_court), stringResource(R.string.menu_une_fois), a.peutRecommencer, "menu-recommencer-tour") { vm.recommencerTour() }
                 LigneMenu("icone_recommencer", stringResource(R.string.menu_recommencer_partie), stringResource(R.string.fin_code, vm.codeCarte)) { confirmer = "partie" }
             }
+            // La mise à jour trouvée, même écartée par « Plus tard » (D-50).
+            fr.jeu4x.app.maj.LocalMaj.current?.let { maj -> maj.disponible?.let { p ->
+                LigneMenu(fr.jeu4x.app.maj.iconeMaj(), stringResource(R.string.menu_maj, p.versionNom), etiquette = "menu-maj") { vm.ouvrirMenu(false); maj.ouvrirFenetre() }
+            } }
             LigneMenu("icone_reglages", stringResource(R.string.accueil_reglages), etiquette = "menu-reglages") { vm.ouvrirEcran(Ecran.REGLAGES) }
             LigneMenu("icone_accueil", stringResource(R.string.menu_accueil), if (vm.spectateur) null else stringResource(R.string.menu_partie_gardee), etiquette = "menu-accueil") { vm.retourAccueil() }
             if (!vm.spectateur) LigneMenu("icone_abandon", stringResource(R.string.menu_abandonner), stringResource(R.string.menu_partie_perdue), etiquette = "menu-abandonner") { confirmer = "abandon" }

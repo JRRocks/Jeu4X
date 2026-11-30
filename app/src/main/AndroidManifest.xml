@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Mise à jour depuis le jeu (D-50) : lire les versions publiées, puis installer la nouvelle. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
     <application
         android:name=".Jeu4XApp"
         android:allowBackup="true"
@@ -25,5 +29,14 @@
             android:exported="false"
             android:label="@string/crash_title"
             android:process=":crash" />
+
+        <!-- L'APK téléchargé est passé à l'installateur d'Android par une adresse content:// (D-50). -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/fichiers_maj" />
+        </provider>
     </application>
 </manifest>

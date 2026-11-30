@@ -2,6 +2,34 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-11-30 · D-50 : mise à jour depuis le jeu (fenêtre à l'ouverture)
+
+Claude, session S1. Choix de l'utilisateur : variante C.
+
+- **Brique** : `maj-auto-github` de la Library (`src/MiseAJour.kt`), reprise dans `app/.../maj/MiseAJour.kt`.
+  - Variantes « dépôt de code public » et « à chaque ouverture » (Carnet de recette) : plancher d'une minute, échec non retenu.
+  - Correctif de l'annulation avalée gardé.
+  - Lecture JSON avec `org.json`, pour ne pas ajouter `kotlinx-serialization`.
+- **Adaptations à l'essai**
+  - Lecture de `/releases?per_page=30`, plus grand numéro parmi les balises `essai-` (le vrai jeu : `apercu-`).
+  - Nom D-17 `Jeu4X-essai.<version>.apk`, `versionCode` = dernier nombre.
+  - Empreinte SHA-256 (`digest`) calculée pendant le téléchargement et comparée. Sans empreinte annoncée, refus.
+- **Interface**
+  - `MajViewModel` porte l'état : proposée, à autoriser, téléchargement, échec.
+  - `MainActivity.onStart` lance la vérification ; `onStop` réarme « Plus tard », sauf pendant une rotation.
+  - `FenetreMaj` montre la version, « Ce qui change » (texte de la pré-version en texte simple), le poids, puis « Plus tard » ou « Mettre à jour ». Elle montre aussi la progression, l'étape d'autorisation d'Android expliquée en une phrase, et les échecs en français.
+  - La fenêtre s'ouvre sur l'accueil à chaque ouverture.
+  - Le menu en jeu garde une ligne « Mise à jour 0.1.N ».
+  - Icône provisoire `icone_importer`, en attendant `icone_mise_a_jour`, demandée à S6.2 et S6.
+- **Manifeste** : `INTERNET`, `REQUEST_INSTALL_PACKAGES`, `FileProvider` (`res/xml/fichiers_maj.xml`). Pour l'essai seulement, `reseau_essai.xml` autorise le HTTP vers 10.0.2.2, pour le faux serveur de l'émulateur.
+- **Nouveautés** : `docs/NOUVEAUTES.md`, section du haut. La CI en fait le texte de la pré-version (`--notes`).
+- **Essai à l'émulateur, de N vers N+1**
+  - La CI compile aussi la N+1, avec la même clé.
+  - `essai-emulateur.sh` sert `releases.json` et l'APK N+1 sur 10.0.2.2:8765 (`python3 -m http.server`). La propriété `debug.jeu4x.maj_url` fixe l'adresse.
+  - L'autorisation d'installer est accordée par `appops`. Le script touche « Mettre à jour », puis le bouton de l'installateur, et vérifie que le `versionCode` passe à N+1.
+  - Le reste de l'essai pointe vers une adresse qui ne répond pas : rien ne s'affiche.
+- **Tests** : `MiseAJourTest` (choix de la plus récente balise `essai-`, numéro, empreinte, minute, échec, annulation, texte simple). Tous verts.
+
 ## 2026-11-30 · D-49 : animations du combat, de la mort et du déplacement (code)
 
 Claude, session S1. Choix de l'utilisateur (D-49) :
