@@ -1,5 +1,6 @@
 # Logos de spécialité des unités et icônes des écarts (D-48), d'après S2
 # (docs/game-design/specialites.md et specialites.json, branche s2-game-design, 64cd630).
+# Noms alignés sur ceux de S6 et de specialites.json : logo_<id de l'unité> et icone_<écart>.
 # Logos : pastille à la couleur de la famille (exploration, mêlée, tir, monture, soutien) et signe blanc.
 # Écarts : signe seul, à poser à côté d'un chiffre (« +2 ») ; ceux qui existent déjà parmi les icônes des menus sont repris.
 import math
@@ -167,33 +168,32 @@ def mise_a_jour(p):
 
 D48 = {
     'icone_mise_a_jour': (mise_a_jour, 'Nouvelle version à installer', True),
-    'specialite_eclaireur': (logo('exploration', s_boussole), 'Reconnaissance', True),
-    'specialite_lancier': (logo('melee', s_pointe_lance), 'Garde', True),
-    'specialite_archer': (logo('tir', s_arc), 'Tir', True),
-    'specialite_cavalier': (logo('monture', s_fer), 'Charge', True),
-    'specialite_catapulte': (logo('tir', s_rempart_fendu), 'Siège', True),
-    'specialite_coureur': (logo('melee', s_aller_retour), 'Harcèlement', True),
-    'specialite_pavois': (logo('soutien', s_bouclier), 'Protection', True),
-    'specialite_astronome': (logo('soutien', s_lunette_etoile), 'Observation', True),
-    'specialite_planeur': (logo('exploration', s_aile_sommet), 'Vol', True),
-    'ecart_deplacement': (deplacement, 'Déplacement', True),
-    'ecart_portee_min': (portee_min, 'Portée minimale', True),
-    'ecart_contre_cavalier': (contre(_lance_haut, _fer_bas), 'Fort contre le Cavalier', True),
-    'ecart_contre_archer': (contre(_fer_haut, _arc_bas), 'Fort contre l’Archer', True),
-    'ecart_contre_lancier': (contre(_arc_haut, _lance_bas), 'Fort contre le Lancier', True),
-    'ecart_siege': (siege, 'Siège', True),
-    'ecart_frappe_repli': (frappe_repli, 'Frappe puis se replie', True),
-    'ecart_garde': (garde, 'Garde ses voisins', True),
-    'ecart_sans_attaque': (sans_attaque, 'N’attaque pas', True),
+    'logo_scout': (logo('exploration', s_boussole), 'Reconnaissance', True),
+    'logo_spearman': (logo('melee', s_pointe_lance), 'Garde', True),
+    'logo_archer': (logo('tir', s_arc), 'Tir', True),
+    'logo_rider': (logo('monture', s_fer), 'Charge', True),
+    'logo_catapult': (logo('tir', s_rempart_fendu), 'Siège', True),
+    'logo_ridge_runner': (logo('melee', s_aller_retour), 'Harcèlement', True),
+    'logo_shield_bearer': (logo('soutien', s_bouclier), 'Protection', True),
+    'logo_astronomer': (logo('soutien', s_lunette_etoile), 'Observation', True),
+    'logo_glider_scout': (logo('exploration', s_aile_sommet), 'Vol', True),
+    'icone_deplacement': (deplacement, 'Déplacement', True),
+    'icone_portee_min': (portee_min, 'Portée minimale', True),
+    'icone_contre_cavalier': (contre(_lance_haut, _fer_bas), 'Fort contre le Cavalier', True),
+    'icone_contre_archer': (contre(_fer_haut, _arc_bas), 'Fort contre l’Archer', True),
+    'icone_contre_lancier': (contre(_arc_haut, _lance_bas), 'Fort contre le Lancier', True),
+    'icone_siege': (siege, 'Siège', True),
+    'icone_frappe_repli': (frappe_repli, 'Frappe puis se replie', True),
+    'icone_garde': (garde, 'Garde ses voisins', True),
+    'icone_sans_attaque': (sans_attaque, 'N’attaque pas', True),
 }
 
 # écarts déjà dessinés parmi les icônes des menus (D-45) : repris tels quels, sans nouveau fichier
 ECARTS = {
-    'deplacement': 'ecart_deplacement', 'vision': 'icone_spectateur', 'portee': 'icone_portee', 'portee_min': 'ecart_portee_min',
-    'contre_cavalier': 'ecart_contre_cavalier', 'contre_archer': 'ecart_contre_archer', 'contre_lancier': 'ecart_contre_lancier',
-    'siege': 'ecart_siege', 'frappe_repli': 'ecart_frappe_repli', 'garde': 'ecart_garde', 'sans_attaque': 'ecart_sans_attaque',
+    'deplacement': 'icone_deplacement', 'vision': 'icone_spectateur', 'portee': 'icone_portee', 'portee_min': 'icone_portee_min',
+    'contre_cavalier': 'icone_contre_cavalier', 'contre_archer': 'icone_contre_archer', 'contre_lancier': 'icone_contre_lancier',
+    'siege': 'icone_siege', 'frappe_repli': 'icone_frappe_repli', 'garde': 'icone_garde', 'sans_attaque': 'icone_sans_attaque',
     'lunette': 'icone_lunette', 'montagne': 'icone_montagne',
 }
-LOGOS = {'Eclaireur': 'specialite_eclaireur', 'Lancier': 'specialite_lancier', 'Archer': 'specialite_archer', 'Cavalier': 'specialite_cavalier',
-         'Catapulte': 'specialite_catapulte', 'Coureur': 'specialite_coureur', 'Pavois': 'specialite_pavois', 'Astronome': 'specialite_astronome',
-         'Planeur': 'specialite_planeur'}
+LOGOS = {'scout': 'logo_scout', 'spearman': 'logo_spearman', 'archer': 'logo_archer', 'rider': 'logo_rider', 'catapult': 'logo_catapult',
+         'ridge_runner': 'logo_ridge_runner', 'shield_bearer': 'logo_shield_bearer', 'astronomer': 'logo_astronomer', 'glider_scout': 'logo_glider_scout'}
