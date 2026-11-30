@@ -22,6 +22,22 @@ Gabarit :
 
 ---
 
+## 2026-11-30 · Mise à jour depuis le jeu : la fenêtre à l'ouverture ; spécialités définies
+
+- **Auteur** : Claude, session maître
+- **Branche et commit** : `s1-environnement` (aperçus `docs/environnement/apercus/d47/`) ; `s2-game-design` 64cd630 (`docs/game-design/specialites.md`, `specialites.json`)
+- **Objectif** : présenter les aperçus de la mise à jour (D-47) ; noter la livraison de S2 (D-48).
+- **Réalisé** :
+  - planche des variantes A, B et C envoyée ; l'utilisateur choisit C (D-50) ; consignes transmises à S1, avec un fichier des nouveautés repris comme texte de la pré-version ;
+  - S2 : unité classique, c'est-à-dire les valeurs du Lancier sans son bonus contre le Cavalier (déplacement 1, portée 1, vision 2) ; une spécialité et un logo par type, en cinq familles (exploration, mêlée, tir, monture, soutien) ; seuls les écarts sont montrés ; les effets de clan, d'avancée et de nuit s'affichent à part (choix de S2, noté à son journal).
+- **Décisions** : D-50.
+- **Vérifications** : les six aperçus de la mise à jour regardés (Voxel).
+- **Non vérifié sur téléphone** : rien de nouveau.
+- **Problèmes et dette** : rien de nouveau.
+- **Prochaine étape** : l'essai des animations et de la mise à jour ; les aperçus des spécialités après les logos.
+
+---
+
 ## 2026-11-30 · Animations : l'utilisateur choisira en jouant
 
 - **Auteur** : Claude, session maître
