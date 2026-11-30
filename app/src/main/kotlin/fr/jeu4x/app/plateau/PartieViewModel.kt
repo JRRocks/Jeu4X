@@ -66,6 +66,8 @@ data class Affichage(
     val passation: Int? = null,
     /** Fin du tour demandée alors que des unités peuvent encore agir : nombre de ces unités. */
     val confirmerFin: Int? = null,
+    /** Dernier déplacement (D-49) : la case d'arrivée et le chemin suivi, (case, coût d'entrée) pour chaque pas. */
+    val chemin: Pair<Int, List<Pair<Int, Int>>>? = null,
 ) {
     val tourHumain get() = !etat.finie && etat.joueurCourant == humain && !iaJoue && passation == null
     fun permise(genre: Int, a: Int = -1, b: Int = -1) =
@@ -511,13 +513,19 @@ class PartieViewModel(
         avant.ruines != apres.ruines ||
             avant.visibilite.indices.any { avant.visibilite[it] != Visibilite.VISIBLE && apres.visibilite.getOrNull(it) == Visibilite.VISIBLE }
 
+    /** Chemin d'une action de déplacement, avant qu'elle soit jouée ; `null` pour une autre action. */
+    private fun cheminDe(p: Partie, action: ActionPermise): Pair<Int, List<Pair<Int, Int>>>? =
+        if (action.genre == ActionPermise.DEPLACER) p.chemin(action.a, action.b).takeIf { it.isNotEmpty() }?.let { action.b to it } else null
+
     private fun faire(action: ActionPermise?): Boolean {
         val p = partie ?: return false
         if (action == null || !affichage.tourHumain) return false
         val avant = affichage.etat
+        val chemin = cheminDe(p, action)
         val ok = p.appliquer(action.numero)
         if (ok && revele(avant, p.etat(affichage.humain))) limiteAnnuler = p.coups.size
         rafraichir()
+        if (ok && chemin != null) affichage = affichage.copy(chemin = chemin)
         if (ok) sauver()
         return ok
     }
@@ -749,11 +757,17 @@ class PartieViewModel(
                 for (n in nums) {
                     if (numeroLance != numero) return@launch
                     val avant = affichage.etat
+                    // Le chemin d'un déplacement de l'ordinateur, demandé au moteur avant le coup (D-49).
+                    val chemin = if (preferences.animations && !finAutomatique) p.permises().firstOrNull { it.numero == n }?.let { cheminDe(p, it) } else null
                     p.appliquer(n)
                     rafraichir(garder = false)
-                    affichage = affichage.copy(iaJoue = true)
+                    affichage = affichage.copy(iaJoue = true, chemin = chemin)
                     // Une pause seulement quand quelque chose se voit (unité ou ville adverse en vue).
-                    if (!finAutomatique && (affichage.etat.unites != avant.unites || affichage.etat.villes != avant.villes)) delay(if (spectateur) minOf(120L, preferences.pause) else preferences.pause)
+                    if (!finAutomatique && (affichage.etat.unites != avant.unites || affichage.etat.villes != avant.villes)) {
+                        // La pause laisse finir l'animation du coup (D-49) : combat, mort, pas du trajet.
+                        val anim = if (preferences.animations && !spectateur) dureeAnimation(evenements(avant, affichage.etat), chemin?.second?.size ?: 0, preferences.vitesse) else 0L
+                        delay(maxOf(anim, if (spectateur) minOf(120L, preferences.pause) else preferences.pause))
+                    }
                 }
                 sauver()
             }

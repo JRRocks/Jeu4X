@@ -243,6 +243,18 @@ pub extern "system" fn Java_fr_jeu4x_app_moteur_Moteur_annonce(mut env: JNIEnv, 
     tableau(&mut env, &v)
 }
 
+/// Chemin de l'unité de `depart` vers `arrivee` (D-49) : [case, coût, case, coût…], vide si
+/// l'arrivée n'est pas atteignable. Ne change rien.
+#[no_mangle]
+pub extern "system" fn Java_fr_jeu4x_app_moteur_Moteur_chemin(mut env: JNIEnv, _c: JClass, h: jlong, depart: jint, arrivee: jint) -> jintArray {
+    let v: Vec<i32> = partie(h)
+        .chemin(depart.max(0) as u16, arrivee.max(0) as u16)
+        .into_iter()
+        .flat_map(|(c, k)| [c as i32, k as i32])
+        .collect();
+    tableau(&mut env, &v)
+}
+
 /// Tour entier de l'adversaire tenu par l'ordinateur pour le joueur courant (numéros
 /// d'actions, fin du tour comprise) : l'IA de la session 3 (`ia::adversaire`), au niveau
 /// donné (0 facile, 1 normal, 2 difficile). Ne change rien : l'application les applique une à une.

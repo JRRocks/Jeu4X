@@ -81,6 +81,26 @@ fun EcranReglages(
             }
             Text(stringResource(R.string.reglages_theme_note), fontSize = 13.sp, color = cs.onBackground)
         }
+        // Rubrique provisoire de la version d'essai (D-49) : l'utilisateur choisit les animations en jouant.
+        if (BuildConfig.PLANTAGE_DE_TEST) {
+            Text(stringResource(R.string.reglages_essais_animation), fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = cs.onBackground)
+            Column(Modifier.fillMaxWidth().background(cs.surface, RoundedCornerShape(16.dp)).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                for ((titre, valeur, changer) in listOf(
+                    Triple(R.string.essai_combat, p.anCombat) { v: Int -> p.copy(anCombat = v) },
+                    Triple(R.string.essai_mort, p.anMort) { v: Int -> p.copy(anMort = v) },
+                    Triple(R.string.essai_cases, p.anCases) { v: Int -> p.copy(anCases = v) },
+                )) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(stringResource(titre), fontSize = 16.sp, color = cs.onSurface, modifier = Modifier.weight(1f))
+                        for (v in 0..2) FilterChip(
+                            selected = valeur == v, onClick = { surChanger(changer(v)) },
+                            label = { Text("ABC"[v].toString()) },
+                            modifier = Modifier.heightIn(min = 48.dp).testTag("essai-$titre-$v"),
+                        )
+                    }
+                }
+            }
+        }
         Spacer(Modifier.height(8.dp))
         Text(stringResource(R.string.reglages_apropos, BuildConfig.VERSION_NAME), fontSize = 13.sp, color = cs.onBackground)
         Text(stringResource(R.string.reglages_licences), fontSize = 12.sp, color = cs.onBackground.copy(alpha = 0.8f))

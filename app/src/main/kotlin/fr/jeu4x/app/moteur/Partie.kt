@@ -205,6 +205,10 @@ class Partie(val graine: Long, val nbJoueurs: Int = 2, val clans: List<Clan> = C
     fun annonce(depart: Int, cible: Int): Annonce? =
         Moteur.annonce(vivante(), depart, cible).takeIf { it.size == 4 }?.let { Annonce(it[0], it[1], it[2] != 0, it[3] != 0) }
 
+    /** Chemin de l'unité de [depart] vers [arrivee] : (case, coût d'entrée) de chaque case traversée (D-49). */
+    fun chemin(depart: Int, arrivee: Int): List<Pair<Int, Int>> =
+        Moteur.chemin(vivante(), depart, arrivee).toList().chunked(2).filter { it.size == 2 }.map { it[0] to it[1] }
+
     /** Tour entier de l'ordinateur pour le joueur courant, au niveau donné (0 facile, 1 normal, 2 difficile). */
     fun tourIa(niveau: Int = 1): IntArray = Moteur.tourIa(vivante(), niveau)
 

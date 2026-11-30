@@ -160,6 +160,10 @@
     <string name="crash_subject">Rapport de plantage Jeu4X</string>
     <string name="crash_none">Aucun rapport de plantage.</string>
     <string name="menu_titre">Menu</string>
+    <string name="reglages_essais_animation">Essais d\'animation (version d\'essai)</string>
+    <string name="essai_combat">Combat</string>
+    <string name="essai_mort">Mort</string>
+    <string name="essai_cases">Cases où aller</string>
     <string name="reglage_regarder">Regarder</string>
     <string name="accueil_carnet_court">Carnet</string>
     <string name="carnet_exporter_court">Exporter</string>

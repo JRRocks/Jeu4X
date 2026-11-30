@@ -24,6 +24,7 @@ object Moteur {
     @JvmStatic external fun permises(partie: Long): IntArray
     @JvmStatic external fun appliquer(partie: Long, numero: Int): Int
     @JvmStatic external fun annonce(partie: Long, depart: Int, cible: Int): IntArray
+    @JvmStatic external fun chemin(partie: Long, depart: Int, arrivee: Int): IntArray
     @JvmStatic external fun tourIa(partie: Long, niveau: Int): IntArray
     @JvmStatic external fun appliquerSuite(partie: Long, coups: IntArray): Int
 

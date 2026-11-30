@@ -1017,6 +1017,29 @@ impl Partie {
         ch.reste.iter().enumerate().filter_map(|(c, r)| r.map(|r| (c as Case, r))).collect()
     }
 
+    /// Chemin que suivrait l'unité posée sur `depart` pour aller en `arrivee` (D-49) : les cases
+    /// traversées, de la première après le départ jusqu'à l'arrivée, avec le coût d'entrée de
+    /// chacune. Vide si l'arrivée n'est pas atteignable. Ne change rien.
+    pub fn chemin(&self, depart: Case, arrivee: Case) -> Vec<(Case, u8)> {
+        let Some(i) = self.unite_sur(depart) else { return Vec::new() };
+        let u = self.unites[i];
+        let ch = self.chemins(i);
+        if arrivee as usize >= ch.reste.len() || ch.reste[arrivee as usize].is_none() {
+            return Vec::new();
+        }
+        let mut cases = vec![arrivee];
+        let mut c = arrivee;
+        while ch.precedente[c as usize] != depart && cases.len() <= ch.reste.len() {
+            c = ch.precedente[c as usize];
+            cases.push(c);
+        }
+        cases.reverse();
+        cases
+            .into_iter()
+            .map(|c| (c, self.cout_entree(u.type_unite, u.joueur, self.plateau.terrain(c)).unwrap_or(1)))
+            .collect()
+    }
+
     // ---------- Combat ----------
 
     /// Cases que l'unité posée sur `depart` peut attaquer maintenant (§ 6.1, § 6.2).

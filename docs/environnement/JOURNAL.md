@@ -2,6 +2,30 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-11-30 · D-49 : animations du combat, de la mort et du déplacement (code)
+
+Claude, session S1. Choix de l'utilisateur (D-49) :
+- combat A, B et C, et mort A, B et C, à essayer en jouant ;
+- cases B et C, l'actuelle A restant disponible ;
+- trajet C seulement, avec le coût de chaque case.
+
+- **Moteur** : `Partie::chemin(depart, arrivee)` rend les cases traversées et le coût d'entrée de chacune, tiré des `chemins` du moteur. Test `chemin_suit_les_couts`. Pont JNI `Moteur.chemin`, et `Partie.chemin` côté Kotlin.
+- **Application**
+  - `Affichage.chemin` est demandé au moteur avant chaque déplacement, celui du joueur comme celui de l'ordinateur.
+  - `evenements()` reconnaît désormais les attaques (une unité qui vient d'attaquer, et la cible touchée la plus proche), les monstres blessés ou abattus, et le type de l'unité détruite.
+- **Dessin** (`EcranPartie.kt`)
+  - `gesteCombat` : élan, bond et retour, tremblement, riposte. En C, saut et écrasement de la cible.
+  - `effetsCombat` : éclat rouge ; trait d'arme aux couleurs du thème en B, étincelles en A et C.
+  - `mort` : A s'enfonce ; B éclate en cubes (Voxel) ou en éclats ronds ; C tombe sur le côté.
+  - `positionSurChemin` et `traceChemin` : l'unité avance au rythme des pas (deux pas sur une case qui coûte 2). Le pointillé du chemin s'affiche, avec des traces de pas et l'icône du terrain qui ralentit.
+  - Les cases où aller existent en A (pastilles), B (teintées) et C (zone pâle).
+- **Rythme** : `dureeAnimation` donne 900 ms pour un combat, 700 pour une mort, 170 par pas. × 1,25 en vitesse « Posée », × 0,55 en « Rapide ». La pause de l'ordinateur laisse finir l'animation.
+- **Coupures** : le réglage « Animations du plateau » et l'option d'Android `ANIMATOR_DURATION_SCALE` = 0 coupent les animations.
+- **Sons calés** : attaque à l'élan, dégâts ou mort au choc, un pas à chaque case.
+- **Réglages, version d'essai seulement** : rubrique « Essais d'animation » (combat, mort et cases en A, B ou C), gardée dans les préférences. Par défaut : combat A, mort B, cases B.
+- **Tests** : `AnimationsJeuTest` joue une vraie attaque pour chaque variante, et un vrai déplacement long. Il vérifie que l'attaque est reconnue, la durée de 900 ms, et le chemin du moteur jusqu'à la case touchée. Les images sont dans `docs/environnement/apercus/d49/jeu-*.gif`.
+- Tous les tests sont verts, Kotlin et Rust.
+
 ## 2026-11-30 · D-48 : les noms d'unité ne se coupent plus au milieu d'un mot
 
 Claude, session S1.

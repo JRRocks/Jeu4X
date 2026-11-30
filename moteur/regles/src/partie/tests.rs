@@ -84,6 +84,21 @@ fn huit_directions_et_terrains() {
 }
 
 #[test]
+fn chemin_suit_les_couts() {
+    let mut p = partie_plaine(&[(0, 5, 5, TypeUnite::Eclaireur)]);
+    let pl = p.plateau.clone();
+    p.plateau.poser(pl.case(6, 5), Terrain::Foret);
+    // Chaque case atteignable a un chemin qui y finit, fait de pas de coût 1 ou 2.
+    for (c, _) in p.atteignables(pl.case(5, 5)) {
+        let ch = p.chemin(pl.case(5, 5), c);
+        assert_eq!(ch.last().map(|x| x.0), Some(c));
+        assert!(ch.iter().all(|&(_, k)| k == 1 || k == 2));
+    }
+    assert_eq!(p.chemin(pl.case(5, 5), pl.case(6, 5)), vec![(pl.case(6, 5), 2)]);
+    assert!(p.chemin(pl.case(5, 5), pl.case(5, 5)).is_empty());
+}
+
+#[test]
 fn zone_de_controle_et_surprise() {
     let p = partie_plaine(&[(0, 2, 5, TypeUnite::Eclaireur), (1, 5, 5, TypeUnite::Lancier)]);
     let a = p.atteignables(p.plateau.case(2, 5));

@@ -1,5 +1,7 @@
 package fr.jeu4x.app.plateau
 
+import kotlinx.coroutines.launch
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.addOutline
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.animation.core.animate
@@ -244,7 +246,7 @@ fun EcranPartie(affichage: Affichage, vm: PartieViewModel) {
     val tableBas by androidx.compose.animation.animateColorAsState(fondBas, animationSpec = tween(500), label = "table-bas")
     run {
         Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(tableHaut, tableBas)))) {
-            Plateau(affichage, vm::toucherCase, haut, bas, vm.preferences.animations)
+            Plateau(affichage, vm::toucherCase, haut, bas, vm.preferences.animations, vm.preferences)
             Column(Modifier.align(Alignment.TopCenter).fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).onSizeChanged { haut = it.height.toFloat() }) {
                 BarreHaut(affichage, vm)
                 Scores(affichage)
@@ -1245,7 +1247,10 @@ private fun Passation(a: Affichage, vm: PartieViewModel) {
 }
 
 @Composable
-private fun Plateau(affichage: Affichage, surToucherCase: (Int) -> Unit, margeHaut: Float = 0f, margeBas: Float = 0f, animer: Boolean = true) {
+private fun Plateau(
+    affichage: Affichage, surToucherCase: (Int) -> Unit, margeHaut: Float = 0f, margeBas: Float = 0f, animer: Boolean = true,
+    preferences: Preferences = Preferences(),
+) {
     val etat = affichage.etat
     // Mode sombre du téléphone : jeu de sprites de Nuit (D-33).
     val nuit = isSystemInDarkTheme()
@@ -1294,15 +1299,34 @@ private fun Plateau(affichage: Affichage, surToucherCase: (Int) -> Unit, margeHa
     var precedent by remember(affichage.numeroPartie) { mutableStateOf<Etat?>(null) }
     var evenementsVus by remember { mutableStateOf(Evenements()) }
     val progres = remember { Animatable(1f) }
+    // L'option d'Android qui retire les animations (D-49) vaut le réglage « Animations du plateau » coupé.
+    val contexteAnim = androidx.compose.ui.platform.LocalContext.current
+    val androidAnime = remember {
+        runCatching { android.provider.Settings.Global.getFloat(contexteAnim.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) }.getOrDefault(1f) > 0f
+    }
+    val h = LocalHabillage.current
+    val style = StyleAnim(preferences.anCombat, preferences.anMort, preferences.anCases, h.couleurs(nuit).accent, h.id == "voxel")
+    var cheminVu by remember { mutableStateOf<Pair<Int, List<Pair<Int, Int>>>?>(null) }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     LaunchedEffect(etat) {
         val avant = precedent
         precedent = etat
-        if (!animer || avant == null || avant.joueur != etat.joueur) return@LaunchedEffect
+        if (!animer || !androidAnime || avant == null || avant.joueur != etat.joueur) return@LaunchedEffect
         val ev = evenements(avant, etat)
         if (ev.vide) return@LaunchedEffect
-        // Bruitages de S5, aussi pour les coups de l'ordinateur.
+        val chemin = affichage.chemin?.takeIf { it.first in ev.mouvements }
+        val duree = dureeAnimation(ev, chemin?.second?.size ?: 0, preferences.vitesse).toInt()
+        // Bruitages de S5, aussi pour les coups de l'ordinateur, calés sur l'animation (D-49).
         val genres = ev.effets.map { it.genre }.toSet()
-        when {
+        if (ev.attaques.isNotEmpty()) scope.launch {
+            kotlinx.coroutines.delay((duree * 0.25f).toLong()); sons.jouer("unite_attaque")
+            kotlinx.coroutines.delay((duree * 0.12f).toLong())
+            sons.jouer(if (GenreEffet.DETRUITE in genres) "unite_detruite" else "unite_degats")
+        } else if (chemin != null && chemin.second.size > 1) scope.launch {
+            // Un bruit de pas à chaque case, au rythme du trajet.
+            val total = chemin.second.sumOf { it.second }.coerceAtLeast(1)
+            for ((_, cout) in chemin.second) { sons.jouer("unite_deplacement"); kotlinx.coroutines.delay((duree * 0.9f * cout / total).toLong()) }
+        } else when {
             GenreEffet.DETRUITE in genres -> sons.jouer("unite_detruite")
             GenreEffet.CAPTURE in genres -> sons.jouer(if (ev.effets.any { f -> f.genre == GenreEffet.CAPTURE && avant.villeSur(f.case)?.joueur == -1 }) "village_pris" else "ville_prise")
             GenreEffet.DEGATS in genres -> sons.jouer("unite_degats")
@@ -1312,8 +1336,9 @@ private fun Plateau(affichage: Affichage, surToucherCase: (Int) -> Unit, margeHa
             ev.mouvements.isNotEmpty() -> sons.jouer("unite_deplacement")
         }
         evenementsVus = ev
+        cheminVu = chemin
         progres.snapTo(0f)
-        progres.animateTo(1f, tween(durationMillis = if (ev.effets.isEmpty()) 220 else 520))
+        progres.animateTo(1f, tween(durationMillis = duree, easing = androidx.compose.animation.core.LinearEasing))
     }
 
     Canvas(
@@ -1355,7 +1380,7 @@ private fun Plateau(affichage: Affichage, surToucherCase: (Int) -> Unit, margeHa
             translate(decalage.x, decalage.y)
             scale(echelle, echelle, Offset.Zero)
         }) {
-            dessinerPlateau(perspective, affichage, sprites, evenementsVus, progres.value, flouA)
+            dessinerPlateau(perspective, affichage, sprites, evenementsVus, progres.value, flouA, style, cheminVu)
         }
         // Vignette du thème (Miniature dorée) : sur tout l'écran, au-dessus du plateau, sous l'interface.
         sprites["ecran_vignette"]?.let { v ->
@@ -1399,7 +1424,7 @@ private fun DrawScope.sprite(s: Sprites, nom: String, cx: Float, cy: Float, dl: 
  */
 private fun DrawScope.dessinerPlateau(
     p: Perspective, a: Affichage, s: Sprites, ev: Evenements = Evenements(), t: Float = 1f,
-    flouA: (Float) -> Float = { 0f },
+    flouA: (Float) -> Float = { 0f }, style: StyleAnim = StyleAnim(), chemin: Pair<Int, List<Pair<Int, Int>>>? = null,
 ) {
     val etat = a.etat
     val dl = p.demiLargeur
@@ -1451,7 +1476,18 @@ private fun DrawScope.dessinerPlateau(
         } else if (souvenir) sprite(s, "calque", cx, cy, dl)
         if (case == a.villeChoisie || case == a.caseChoisie) drawPath(losange(sx, sy, dl, dh, retrait = 2f), Teintes.choix, style = Stroke(3f))
         // Pastilles (D-31) : blanches pour aller.
-        if (case in a.portee) drawCircle(Teintes.portee, radius = 6f, center = Offset(cx, cy))
+        if (case in a.portee) when (style.cases) {
+            // D-49 : A pastilles, B cases teintées de l'accent du thème, C zone pâle bordée de blanc.
+            0 -> drawCircle(Teintes.portee, radius = 6f, center = Offset(cx, cy))
+            1 -> {
+                drawPath(losange(sx, sy, dl, dh, retrait = 3f), style.accent.copy(alpha = 0.38f))
+                drawPath(losange(sx, sy, dl, dh, retrait = 3f), Color.White.copy(alpha = 0.85f), style = Stroke(2f))
+            }
+            else -> {
+                drawPath(losange(sx, sy, dl, dh, retrait = 1f), Color.White.copy(alpha = 0.22f))
+                drawPath(losange(sx, sy, dl, dh, retrait = 1f), Color.White.copy(alpha = 0.55f), style = Stroke(1.5f))
+            }
+        }
         etat.monstreSur(case)?.let { m ->
             // Monstre de nuit (ordre 8, sans anneau, contour clair compris).
             sprite(s, "monstre_" + CODE_MONSTRE[m.id], cx, cy, dl)
@@ -1461,25 +1497,49 @@ private fun DrawScope.dessinerPlateau(
         }
         val u = etat.uniteSur(case) ?: continue
         // Déplacement animé : l'unité glisse de sa case de départ vers celle-ci.
-        val (ux, uy) = ev.mouvements[case]?.takeIf { t < 1f }?.let { de ->
-            val (x0, y0) = p.centre(etat.colonne(de), etat.rangee(de))
-            val k = 1f - (1f - t) * (1f - t)
-            (x0 + (cx - x0) * k) to (y0 + (cy - y0) * k) - (kotlin.math.sin(k * Math.PI).toFloat() * 8f)
-        } ?: (cx to cy)
+        val trajet = chemin?.takeIf { it.first == case && t < 1f && ev.mouvements[case] != null }
+        val (ux0, uy0) = when {
+            // D-49, trajet C : l'unité suit le chemin du moteur, au rythme des pas (une case qui coûte 2 prend deux pas).
+            trajet != null -> positionSurChemin(p, etat, ev.mouvements[case]!!, trajet.second, t)
+            else -> ev.mouvements[case]?.takeIf { t < 1f }?.let { de ->
+                val (x0, y0) = p.centre(etat.colonne(de), etat.rangee(de))
+                val k = 1f - (1f - t) * (1f - t)
+                (x0 + (cx - x0) * k) to (y0 + (cy - y0) * k) - (kotlin.math.sin(k * Math.PI).toFloat() * 8f)
+            } ?: (cx to cy)
+        }
+        val geste = if (t < 1f) gesteCombat(p, etat, ev, case, t, style.combat) else Geste()
+        val ux = ux0 + geste.dx
+        val uy = uy0 + geste.dy
         val epuisee = u.joueur == a.humain && (u.pointsRestants == 0 || !u.peutAgir)
         if (a.choisie == case) drawOval(Teintes.choix, topLeft = Offset(ux - dl * 0.5f, uy - dh * 0.4f), size = Size(dl, dh * 0.8f), style = Stroke(3.5f))
         val clanU = etat.joueurs.getOrNull(u.joueur)?.clan ?: Clan.CROCS_ROUGES
         // Anneau 3D à la couleur du clan, sous les pieds, juste avant l'unité.
         sprite(s, "anneau_${CODE_CLAN[clanU.ordinal]}", ux, uy, dl)
-        sprite(s, "unite_${CODE_CLAN[clanU.ordinal]}_${CODE_UNITE[u.type.ordinal]}", ux, uy, dl, alpha = if (epuisee) 0.6f else 1f)
+        if (geste.sx != 1f || geste.sy != 1f) withTransform({ scale(geste.sx, geste.sy, Offset(ux, uy)) }) {
+            sprite(s, "unite_${CODE_CLAN[clanU.ordinal]}_${CODE_UNITE[u.type.ordinal]}", ux, uy, dl, alpha = if (epuisee) 0.6f else 1f)
+        } else sprite(s, "unite_${CODE_CLAN[clanU.ordinal]}_${CODE_UNITE[u.type.ordinal]}", ux, uy, dl, alpha = if (epuisee) 0.6f else 1f)
         barreVie(ux, uy + dh * 0.45f, u.pv, u.pvMax)
         // Cibles : un anneau rouge autour de la silhouette.
         if (case in a.cibles) drawCircle(Teintes.cible, radius = SILHOUETTE_R, center = Offset(ux, uy - SILHOUETTE_Y), style = Stroke(3.5f))
         if (a.attaque?.first == case) drawCircle(Teintes.cible, radius = SILHOUETTE_R + 4f, center = Offset(ux, uy - SILHOUETTE_Y), style = Stroke(5f))
     }
-    if (t < 1f) for (f in ev.effets) {
+    if (t < 1f) {
+        // D-49 : le chemin tracé, avec le coût de chaque case (traces de pas, terrain qui ralentit).
+        chemin?.takeIf { ev.mouvements[it.first] != null }?.let { (arrivee, pas) -> traceChemin(p, etat, s, ev.mouvements[arrivee]!!, pas, t) }
+        // Le trait d'arme (combat B) et les étincelles (A et C).
+        for ((att, cib) in ev.attaques) effetsCombat(p, etat, att, cib, t, style)
+    }
+    if (t < 1f) for (f0 in ev.effets) {
+        // Dans un combat, dégâts et mort partent du choc (D-49) ; la riposte touche l'attaquant plus tard.
+        val enCombat = ev.attaques.isNotEmpty()
+        val riposte = ev.attaques.any { it.first == f0.case }
+        val tf = if (!enCombat) t else if (riposte) ((t - 0.68f) / 0.32f) else ((t - 0.36f) / 0.64f)
+        if (tf <= 0f) continue
+        val f = f0
+        val tt = tf.coerceIn(0f, 1f)
         val (cx, cy) = p.centre(etat.colonne(f.case), etat.rangee(f.case))
-        val alpha = (1f - t).coerceIn(0f, 1f)
+        if (f.genre == GenreEffet.DETRUITE && f.type >= 0) { mort(s, etat, f, cx, cy, dl, tt, style); continue }
+        val alpha = (1f - tt).coerceIn(0f, 1f)
         // Effet de S6 : bande de 8 images, jouée une fois au-dessus de l'unité (ordre 9).
         val nomEffet = when (f.genre) {
             GenreEffet.DEGATS -> "degats"; GenreEffet.DETRUITE -> "detruit"; GenreEffet.CAPTURE -> "capture"
@@ -1487,33 +1547,196 @@ private fun DrawScope.dessinerPlateau(
         }
         val bande = nomEffet?.let { s.effet(it) }
         if (bande != null) {
-            val image = (t * 8).toInt().coerceIn(0, 7)
+            val image = (tt * 8).toInt().coerceIn(0, 7)
             val k = 2 * dl / Sprites.LARGEUR
             withTransform({ translate(cx - Sprites.ANCRE_X * k, cy - Sprites.ANCRE_Y * k); scale(k, k, Offset.Zero) }) {
                 drawImage(bande, srcOffset = IntOffset(image * 192, 0), srcSize = IntSize(192, 240), dstSize = IntSize(192, 240), filterQuality = FilterQuality.Medium)
             }
-            if (f.genre == GenreEffet.DEGATS) texte("-${f.valeur}", cx, cy - SILHOUETTE_Y - 26f - 22f * t, 18f, Teintes.cible.copy(alpha = alpha))
+            if (f.genre == GenreEffet.DEGATS) texte("-${f.valeur}", cx, cy - SILHOUETTE_Y - 26f - 22f * tt, 18f, Teintes.cible.copy(alpha = alpha))
             continue
         }
         when (f.genre) {
             GenreEffet.DEGATS -> {
                 // Chiffre des dégâts qui monte et s'efface, et un éclair rouge sur l'unité.
-                drawCircle(Teintes.cible.copy(alpha = 0.35f * alpha), radius = SILHOUETTE_R * (0.8f + 0.6f * t), center = Offset(cx, cy - SILHOUETTE_Y))
-                texte("-${f.valeur}", cx, cy - SILHOUETTE_Y - 26f - 22f * t, 18f, Teintes.cible.copy(alpha = alpha))
+                drawCircle(Teintes.cible.copy(alpha = 0.35f * alpha), radius = SILHOUETTE_R * (0.8f + 0.6f * tt), center = Offset(cx, cy - SILHOUETTE_Y))
+                texte("-${f.valeur}", cx, cy - SILHOUETTE_Y - 26f - 22f * tt, 18f, Teintes.cible.copy(alpha = alpha))
             }
             GenreEffet.DETRUITE -> {
                 for (k in 0 until 6) {
                     val ang = k * Math.PI / 3
-                    val r = 8f + 26f * t
-                    drawCircle(Color(0xFF8C8A99).copy(alpha = alpha), radius = 6f * (1f - t) + 2f, center = Offset(cx + (kotlin.math.cos(ang) * r).toFloat(), cy - 14f + (kotlin.math.sin(ang) * r * 0.6f).toFloat()))
+                    val r = 8f + 26f * tt
+                    drawCircle(Color(0xFF8C8A99).copy(alpha = alpha), radius = 6f * (1f - tt) + 2f, center = Offset(cx + (kotlin.math.cos(ang) * r).toFloat(), cy - 14f + (kotlin.math.sin(ang) * r * 0.6f).toFloat()))
                 }
             }
             GenreEffet.RUINE -> {}
             GenreEffet.CAPTURE, GenreEffet.CROISSANCE, GenreEffet.CONSTRUCTION -> {
                 val c = if (f.valeur >= 0) couleurJoueur(etat, f.valeur) else Color.White
-                drawOval(c.copy(alpha = alpha), topLeft = Offset(cx - dl * (0.5f + 0.5f * t), cy - dh * (0.5f + 0.5f * t)), size = Size(dl * (1f + t), dh * (1f + t)), style = Stroke(4f))
-                if (f.genre != GenreEffet.CAPTURE) texte(if (f.genre == GenreEffet.CROISSANCE) "▲" else "✦", cx, cy - 40f - 18f * t, 16f, c.copy(alpha = alpha))
+                drawOval(c.copy(alpha = alpha), topLeft = Offset(cx - dl * (0.5f + 0.5f * tt), cy - dh * (0.5f + 0.5f * tt)), size = Size(dl * (1f + tt), dh * (1f + tt)), style = Stroke(4f))
+                if (f.genre != GenreEffet.CAPTURE) texte(if (f.genre == GenreEffet.CROISSANCE) "▲" else "✦", cx, cy - 40f - 18f * tt, 16f, c.copy(alpha = alpha))
             }
+        }
+    }
+}
+
+/** Choix d'animation (D-49) : combat, mort et cases en variante A, B ou C ; couleur d'accent ; matière cubique. */
+internal data class StyleAnim(val combat: Int = 0, val mort: Int = 1, val cases: Int = 1, val accent: Color = Color.White, val cubes: Boolean = false)
+
+/** Décalage et écrasement d'une unité pendant un combat. */
+private data class Geste(val dx: Float = 0f, val dy: Float = 0f, val sx: Float = 1f, val sy: Float = 1f)
+
+private fun seg(t: Float, a: Float, b: Float) = ((t - a) / (b - a)).coerceIn(0f, 1f)
+private fun adoucir(t: Float) = 1f - (1f - t) * (1f - t)
+
+/**
+ * Combat (D-49), 0,9 s : élan (0–0,25), coup (0,25–0,36), choc et dégâts (0,36–0,6),
+ * riposte (0,6–0,85). A : bond et tremblement ; B : même geste, trait d'arme en plus ;
+ * C : saut sur la cible, qui s'écrase un instant.
+ */
+private fun gesteCombat(p: Perspective, e: Etat, ev: Evenements, case: Int, t: Float, variante: Int): Geste {
+    for ((att, cib) in ev.attaques) {
+        val (ax, ay) = p.centre(e.colonne(att), e.rangee(att))
+        val (cx, cy) = p.centre(e.colonne(cib), e.rangee(cib))
+        val vx = cx - ax; val vy = cy - ay
+        if (case == att) {
+            val elan = when {
+                t < 0.25f -> -0.12f * adoucir(seg(t, 0f, 0.25f))
+                t < 0.36f -> -0.12f + 0.62f * adoucir(seg(t, 0.25f, 0.36f))
+                t < 0.55f -> 0.5f * (1f - adoucir(seg(t, 0.36f, 0.55f)))
+                else -> 0f
+            }
+            val saut = if (variante == 2) kotlin.math.sin(Math.PI * seg(t, 0.25f, 0.4f)).toFloat() * 22f else 0f
+            val choc = seg(t, 0.68f, 0.85f)
+            val tremble = if (choc in 0.001f..0.999f) kotlin.math.sin(choc * 6 * Math.PI).toFloat() * 4f * (1f - choc) else 0f
+            return Geste(vx * elan + tremble, vy * elan - saut)
+        }
+        if (case == cib) {
+            val riposte = when {
+                t < 0.6f -> 0f
+                t < 0.68f -> 0.35f * adoucir(seg(t, 0.6f, 0.68f))
+                t < 0.85f -> 0.35f * (1f - adoucir(seg(t, 0.68f, 0.85f)))
+                else -> 0f
+            }
+            val choc = seg(t, 0.36f, 0.6f)
+            val tremble = if (choc in 0.001f..0.999f) kotlin.math.sin(choc * 6 * Math.PI).toFloat() * 5f * (1f - choc) else 0f
+            val ecrase = if (variante == 2 && choc in 0.001f..0.6f) 1f - 0.18f * kotlin.math.sin(choc / 0.6f * Math.PI).toFloat() else 1f
+            return Geste(tremble - vx * riposte, -vy * riposte, 2f - ecrase, ecrase)
+        }
+    }
+    return Geste()
+}
+
+/** Trait d'arme (B) ou étincelles (A, C) au choc, et l'éclat rouge sur la cible. */
+private fun DrawScope.effetsCombat(p: Perspective, e: Etat, att: Int, cib: Int, t: Float, style: StyleAnim) {
+    val (ax, ay) = p.centre(e.colonne(att), e.rangee(att))
+    val (dx, dy) = p.centre(e.colonne(cib), e.rangee(cib))
+    val vx = dx - ax; val vy = dy - ay
+    val choc = seg(t, 0.36f, 0.6f)
+    if (choc in 0.001f..0.999f) drawCircle(Teintes.cible.copy(alpha = 0.4f * (1f - choc)), radius = SILHOUETTE_R + 14f * choc, center = Offset(dx, dy - SILHOUETTE_Y))
+    if (style.combat == 1) {
+        val k = seg(t, 0.3f, 0.45f)
+        if (k in 0.001f..0.999f) {
+            val trait = Path().apply {
+                for (i in 0..12) {
+                    val ang = (-60f + 120f * (i / 12f) * k) * Math.PI.toFloat() / 180f - Math.PI.toFloat() / 2
+                    val px = dx + kotlin.math.cos(ang) * 30f; val py = dy - 26f + kotlin.math.sin(ang) * 30f
+                    if (i == 0) moveTo(px, py) else lineTo(px, py)
+                }
+            }
+            drawPath(trait, Color.White.copy(alpha = 1f - k * 0.5f), style = Stroke(6f))
+            drawPath(trait, style.accent.copy(alpha = 1f - k * 0.5f), style = Stroke(3f))
+        }
+    } else {
+        val k = seg(t, 0.33f, 0.5f)
+        if (k in 0.001f..0.999f) for (i in 0 until 8) {
+            val ang = i * Math.PI / 4
+            val r = 10f + 26f * k
+            drawCircle(Color(0xFFFFE082).copy(alpha = 1f - k), radius = 4f * (1f - k) + 1f, center = Offset(dx - vx * 0.25f + (kotlin.math.cos(ang) * r).toFloat(), dy - 26f + (kotlin.math.sin(ang) * r).toFloat()))
+        }
+    }
+}
+
+/** Position sur le chemin du moteur à l'instant t : chaque case prend autant de pas que son coût. */
+private fun positionSurChemin(p: Perspective, e: Etat, depart: Int, pas: List<Pair<Int, Int>>, t: Float): Pair<Float, Float> {
+    val points = listOf(depart) + pas.map { it.first }
+    val couts = pas.map { it.second.coerceAtLeast(1) }
+    val total = couts.sum().toFloat()
+    var reste = t.coerceIn(0f, 1f) * total
+    for (i in couts.indices) {
+        val c = couts[i]
+        if (reste <= c || i == couts.lastIndex) {
+            val f = (reste / c).coerceIn(0f, 1f)
+            val (x0, y0) = p.centre(e.colonne(points[i]), e.rangee(points[i]))
+            val (x1, y1) = p.centre(e.colonne(points[i + 1]), e.rangee(points[i + 1]))
+            // Un petit rebond par pas : deux sur une case qui coûte 2.
+            val rebond = kotlin.math.abs(kotlin.math.sin(f * c * Math.PI)).toFloat() * 7f
+            return (x0 + (x1 - x0) * f) to (y0 + (y1 - y0) * f - rebond)
+        }
+        reste -= c
+    }
+    return p.centre(e.colonne(points.last()), e.rangee(points.last()))
+}
+
+/**
+ * Trace du chemin (D-49, trajet C) : un pointillé de case en case, puis, sur chaque case passée,
+ * autant de traces de pas que son coût, et l'icône du terrain quand il ralentit (coût 2).
+ */
+private fun DrawScope.traceChemin(p: Perspective, e: Etat, s: Sprites, depart: Int, pas: List<Pair<Int, Int>>, t: Float) {
+    val points = (listOf(depart) + pas.map { it.first }).map { p.centre(e.colonne(it), e.rangee(it)) }
+    val efface = (1f - seg(t, 0.85f, 1f))
+    val trait = Path()
+    points.forEachIndexed { i, (x, y) -> if (i == 0) trait.moveTo(x, y) else trait.lineTo(x, y) }
+    drawPath(trait, Color.White.copy(alpha = 0.85f * efface), style = Stroke(4f, pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(9f, 7f))))
+    val total = pas.sumOf { it.second.coerceAtLeast(1) }.toFloat()
+    var cumul = 0f
+    for ((i, ps) in pas.withIndex()) {
+        val (case, cout) = ps
+        cumul += cout.coerceAtLeast(1)
+        if (t * total + 0.01f < cumul - cout + 0.5f) break
+        val (x, y) = points[i + 1]
+        val a = 0.9f * efface
+        for (k in 0 until cout.coerceIn(1, 3)) {
+            val ox = if (cout == 1) 0f else (k - (cout - 1) / 2f) * 12f
+            drawOval(Color.White.copy(alpha = a), topLeft = Offset(x + ox - 5f, y - 3f), size = Size(10f, 6f))
+            drawOval(Color(0xFF2B2B2B).copy(alpha = a * 0.6f), topLeft = Offset(x + ox - 5f, y - 3f), size = Size(10f, 6f), style = Stroke(1f))
+        }
+        if (cout >= 2) {
+            // Le terrain qui ralentit, en petit au-dessus de la case.
+            val nom = when (e.terrains.getOrNull(case)) { Terrain.FORET -> "terrain_F"; Terrain.COLLINE -> "terrain_C"; Terrain.MONTAGNE -> "terrain_M"; else -> null }
+            if (nom != null) withTransform({ scale(0.32f, 0.32f, Offset(x, y - 30f)) }) { sprite(s, nom, x, y - 30f, p.demiLargeur, alpha = a) }
+        }
+    }
+}
+
+/**
+ * Mort d'une unité (D-49), 0,7 s : A s'enfonce et s'efface ; B éclate en morceaux de la matière
+ * du thème (cubes en Voxel, éclats ronds ailleurs) ; C tombe sur le côté dans un peu de poussière.
+ */
+private fun DrawScope.mort(s: Sprites, e: Etat, f: Effet, cx: Float, cy: Float, dl: Float, t: Float, style: StyleAnim) {
+    val nom = if (f.type >= 100) "monstre_" + CODE_MONSTRE[(f.type - 100).coerceIn(0, CODE_MONSTRE.lastIndex)]
+    else "unite_${e.joueurs.getOrNull(f.valeur)?.clan?.let { CODE_CLAN[it.ordinal] } ?: CODE_CLAN[0]}_${CODE_UNITE[f.type.coerceIn(0, CODE_UNITE.lastIndex)]}"
+    val k = adoucir(t)
+    when (style.mort) {
+        0 -> withTransform({ scale(1f, 1f - 0.6f * k, Offset(cx, cy)) }) { sprite(s, nom, cx, cy + 10f * k, dl, alpha = 1f - k) }
+        1 -> {
+            if (t < 0.15f) sprite(s, nom, cx, cy, dl, alpha = 1f - t / 0.15f)
+            val couleurs = listOf(Color(0xFFC62828), Color(0xFFEF5350), Color(0xFF8D6E63), Color(0xFFFFCC80))
+            for (i in 0 until 14) {
+                val ang = (i * 2 * Math.PI / 14 + i * 0.3).toFloat()
+                val r = 6f + 44f * k * (0.6f + (i % 3) * 0.2f)
+                val px = cx + kotlin.math.cos(ang) * r
+                val py = cy - 28f + kotlin.math.sin(ang) * r * 0.7f + 70f * t * t
+                val c = couleurs[i % 4].copy(alpha = 1f - k)
+                val tt = 7f * (1f - 0.5f * k)
+                if (style.cubes) drawRect(c, topLeft = Offset(px - tt / 2, py - tt / 2), size = Size(tt, tt))
+                else drawCircle(c, radius = tt / 2, center = Offset(px, py))
+            }
+        }
+        else -> {
+            val chute = adoucir(seg(t, 0f, 0.45f))
+            val efface = seg(t, 0.5f, 1f)
+            withTransform({ rotate(82f * chute, Offset(cx, cy)) }) { sprite(s, nom, cx, cy, dl, alpha = 1f - efface) }
+            val p2 = seg(t, 0.4f, 0.8f)
+            if (p2 in 0.001f..0.999f) for (i in 0 until 5) drawCircle(Color(0xFFD7CCC8).copy(alpha = 0.7f * (1f - p2)), radius = 6f + 8f * p2, center = Offset(cx + 18f + (i - 2) * 9f * (1f + p2), cy - 4f - 6f * p2))
         }
     }
 }

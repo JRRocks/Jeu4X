@@ -11,11 +11,15 @@ data class Preferences(
     val animations: Boolean = true,
     /** Thème visuel (D-41) ; vide : le thème par défaut de l'application. */
     val theme: String = "",
+    /** Essais d'animation (D-49, version d'essai seulement) : variante 0 = A, 1 = B, 2 = C. */
+    val anCombat: Int = 0,
+    val anMort: Int = 1,
+    val anCases: Int = 1,
 ) {
     /** Pause après une action visible de l'ordinateur, en millisecondes. */
     val pause get() = when (vitesse) { 0 -> 420L; 2 -> 90L; else -> 220L }
 
-    fun versTexte() = "bruitages=$bruitages\nmusique=$musique\nvitesse=$vitesse\nanimations=$animations\ntheme=$theme\n"
+    fun versTexte() = "bruitages=$bruitages\nmusique=$musique\nvitesse=$vitesse\nanimations=$animations\ntheme=$theme\nanCombat=$anCombat\nanMort=$anMort\nanCases=$anCases\n"
 
     companion object {
         fun depuisTexte(t: String): Preferences {
@@ -27,6 +31,9 @@ data class Preferences(
                 vitesse = m["vitesse"]?.toIntOrNull()?.coerceIn(0, 2) ?: d.vitesse,
                 animations = m["animations"]?.toBooleanStrictOrNull() ?: d.animations,
                 theme = m["theme"]?.filter { it.isLetterOrDigit() || it == '-' || it == '_' } ?: d.theme,
+                anCombat = m["anCombat"]?.toIntOrNull()?.coerceIn(0, 2) ?: d.anCombat,
+                anMort = m["anMort"]?.toIntOrNull()?.coerceIn(0, 2) ?: d.anMort,
+                anCases = m["anCases"]?.toIntOrNull()?.coerceIn(0, 2) ?: d.anCases,
             )
         }
     }
