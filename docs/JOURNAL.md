@@ -22,6 +22,20 @@ Gabarit :
 
 ---
 
+## 2026-11-30 · Fin du tour : montrer les unités qui peuvent encore agir
+
+- **Auteur** : Claude, session maître
+- **Branche et commit** : `main`
+- **Objectif** : lancer la demande de l'utilisateur (D-52).
+- **Réalisé** : mission de S1, aperçus d'abord. La capture de l'utilisateur, prise sur son téléphone en Art déco, montre aussi que la barre du haut reste sous la barre d'état du téléphone (bord à bord correct) et que le logo de spécialité est à côté du nom.
+- **Décisions** : D-52.
+- **Vérifications** : sans objet (organisation).
+- **Non vérifié sur téléphone** : rien de nouveau.
+- **Problèmes et dette** : la capture reste hors du dépôt public (barre d'état du téléphone de l'utilisateur).
+- **Prochaine étape** : les aperçus de S1.
+
+---
+
 ## 2026-11-30 · Essai 0.1.74 : animations à comparer, mise à jour depuis le jeu, spécialités, APK allégé
 
 - **Auteur** : Claude, session maître
