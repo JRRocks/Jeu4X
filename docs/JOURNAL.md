@@ -22,6 +22,73 @@ Gabarit :
 
 ---
 
+## 2026-11-30 · Animations du combat, de la mort et du déplacement
+
+- **Auteur** : Claude, session maître
+- **Branche et commit** : `main`
+- **Objectif** : lancer la demande de l'utilisateur (D-46).
+- **Réalisé** : mission de S1 ; aperçus animés avec variantes d'abord ; pour le déplacement, les deux sens possibles seront montrés (affichage des cases accessibles, mouvement de l'unité) et l'utilisateur choisira.
+- **Décisions** : D-46.
+- **Vérifications** : sans objet (organisation).
+- **Non vérifié sur téléphone** : rien de nouveau.
+- **Problèmes et dette** : l'APK est à 24,6 Mo pour 25 au plus : les animations seront dessinées par le code autant que possible.
+- **Prochaine étape** : les aperçus animés de S1.
+
+---
+
+## 2026-11-29 · Essai 0.1.64 : les nouveaux menus
+
+- **Auteur** : Claude, session maître
+- **Branche et commit** : `s1-environnement` 3141fa8 ; pré-version `essai-0.1.64`, exécution 64 de la CI
+- **Objectif** : vérifier et présenter l'essai des menus (D-43 à D-45).
+- **Réalisé** :
+  - navigation A : accueil réduit, le spectateur devient « Regarder » dans Nouvelle partie, menu en jeu en tiroir du bas (bruitages, musique, vitesse, aide d'un toucher), fin de partie en plein écran ;
+  - arbre à onglets Fer, Terre et Souffle, effets en icônes, avancées exclues, coche, verrou ou prix ;
+  - une seule règle de fermeture (Retour, voile, croix) ;
+  - icônes à la place des mots partout, nom lu par TalkBack et affiché par un appui long ;
+  - corrections de l'audit : bord à bord d'Android 15, « Défaire » et « Renoncer » au lieu des deux « Annuler », plus de vert sur bleu nuit, zones de toucher de 48 dp au moins.
+- **Décisions** : aucune nouvelle.
+- **Vérifications** : exécution 64 verte ; APK de 24 645 655 octets, même certificat que 0.1.48 ; résumé de l'émulateur tout vert (IA difficile : 103 ms au pire) ; trente captures regardées (cinq thèmes × accueil, ville, combat, arbre, menu, fin).
+- **Non vérifié sur téléphone** : R23 à R25 (gestes des tiroirs, appui long et TalkBack, bord à bord), avec R19 à R22 et R18 toujours en attente.
+- **Problèmes et dette** : l'APK est à 24,6 Mo pour 25 au plus : il faudra alléger avant d'ajouter des images.
+- **Prochaine étape** : les retours de l'utilisateur sur l'essai.
+
+---
+
+## 2026-11-29 · Menus : les icônes des cinq thèmes validées
+
+- **Auteur** : Claude, session maître
+- **Branche et commit** : `s6-2-styles` 7fb6bd0 ; `s6-direction-artistique` dad97fc ; aperçus de S1 dans les cinq thèmes (`s1-environnement` 8211358, `docs/environnement/apercus/d43/`)
+- **Objectif** : montrer les vraies icônes à l'utilisateur avant la version d'essai, comme annoncé.
+- **Réalisé** :
+  - 119 icônes par thème, chacune avec son nom pour TalkBack, vérifiées réduites à 24 dp sur fond clair et sur fond sombre ;
+  - planches envoyées : les écrans en Voxel, les écrans des quatre autres thèmes, toutes les icônes du Voxel ;
+  - l'utilisateur valide (D-45).
+- **Décisions** : D-45.
+- **Vérifications** : les trois planches regardées ; plus aucun cadre en pointillé ; flèche « devient » du combat peu visible en Voxel, retouche demandée à S6.2.
+- **Non vérifié sur téléphone** : la lecture des icônes à 24 dp sur un vrai écran.
+- **Problèmes et dette** : rien de nouveau.
+- **Prochaine étape** : la version d'essai des nouveaux menus.
+
+---
+
+## 2026-11-29 · Menus : la navigation A et l'arbre à onglets choisis
+
+- **Auteur** : Claude, session maître
+- **Branche et commit** : `s1-environnement` 070390d (audit), 2d0d4f1 (aperçus) ; `s6-direction-artistique` dad97fc (icônes)
+- **Objectif** : présenter les aperçus des menus (D-43) et noter le choix de l'utilisateur.
+- **Réalisé** :
+  - audit de S1 avec Impeccable 4.12.0 (lu à part : l'installation dans `~/.claude/skills` a été refusée par le garde-fou de sa session) : critique 23 sur 40, audit natif 9 sur 20 ; défauts principaux : bord à bord d'Android 15, bouton Retour sur l'arbre, le combat et la fin, icônes muettes pour TalkBack, texte vert sur bleu nuit du Voxel à 2,7:1, « Annuler » à deux sens ;
+  - inventaire : 191 textes, 62 icônes à dessiner et 7 à redessiner ; S6 a livré les siennes pour Jouet de bois et Miniature dorée ; S6.2 dessine celles de Voxel, Art déco et Faïence ;
+  - cinq planches d'aperçus envoyées à l'utilisateur (cartes de navigation, accueil, arbre, écrans après et avant) ; il a choisi la navigation A et l'arbre B (D-44).
+- **Décisions** : D-44.
+- **Vérifications** : les aperçus regardés un à un ; les cadres en pointillé marquent les icônes encore à dessiner, comme annoncé à l'utilisateur.
+- **Non vérifié sur téléphone** : rien de nouveau.
+- **Problèmes et dette** : rien de nouveau.
+- **Prochaine étape** : S1 code la structure et corrige les défauts de l'audit ; aperçus avec les vraies icônes présentés à l'utilisateur avant l'essai.
+
+---
+
 ## 2026-11-29 · Menus : navigation, menus en jeu et icônes, avec Impeccable
 
 - **Auteur** : Claude, session maître

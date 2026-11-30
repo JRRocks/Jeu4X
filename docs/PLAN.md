@@ -36,8 +36,9 @@ Poser les fondations d'un jeu de stratégie 4X original pour Android : un platea
 | P6.7 | Produire les thèmes Jouet de bois et Miniature dorée (D-41) | Une planche de toutes les pièces, de jour et de nuit, pour chaque thème | S6 | ✅ Jouet de bois et Miniature dorée, 1b9fe6a (`s6-direction-artistique`) |
 | P1.8 | Le jeu en Voxel, et une application prête pour plusieurs thèmes (D-41) | Sur l'essai : plateau, unités, villes et interface en Voxel, de jour, de nuit et en mode sombre | S1 | 📱 essai 0.1.57 (22,8 Mo) : Voxel par défaut et finitions des cinq thèmes, vert à l'émulateur ; à voir sur le téléphone (R19, R21, R22) |
 | P1.9 | Choisir son thème dans le jeu (D-41) | Des aperçus avec variantes, le « oui » de l'utilisateur, puis le choix du thème sur l'essai | S1 | 📱 essai 0.1.57 : rubrique « Thème » des Réglages, choix gardé après relance (émulateur) ; à toucher sur le téléphone (R20) |
-| P1.10 | Navigation des menus et menus en jeu, avec Impeccable ; des icônes à la place des mots (D-43) | Des aperçus avant et après, avec variantes ; le « oui » de l'utilisateur ; puis un essai | S1 | 🔄 audit et aperçus |
-| P6.8 | Les icônes des menus dans chacun des cinq thèmes (D-43) | Une planche des nouvelles icônes par thème, sur fond clair et sombre | S6, S6.2 | ⬜ attend l'inventaire de S1 |
+| P1.10 | Navigation des menus et menus en jeu, avec Impeccable ; des icônes à la place des mots (D-43) | Des aperçus avant et après, avec variantes ; le « oui » de l'utilisateur ; puis un essai | S1 | 📱 essai 0.1.64 (24,6 Mo) : navigation A, arbre à onglets, icônes partout, vert à l'émulateur ; à essayer sur le téléphone (R23 à R25) |
+| P1.11 | Animations du combat et de la mort ; nouveau visuel du déplacement (D-46) | Des aperçus animés avec variantes ; le « oui » de l'utilisateur ; puis un essai | S1 | 🔄 aperçus |
+| P6.8 | Les icônes des menus dans chacun des cinq thèmes (D-43) | Une planche des nouvelles icônes par thème, sur fond clair et sombre | S6, S6.2 | ✅ icônes validées (D-45) : 119 par thème ; flèche du combat en Voxel à renforcer |
 | P0.1 | Tri des idées avec l'utilisateur, sur une page à cocher (D-13) | Le retenu entre dans les décisions et le plan, le reste dans `docs/idees-futur.md` | maître | ✅ D-22, détail dans `docs/TRI.md` |
 
 ## À vérifier sur le téléphone
@@ -66,5 +67,8 @@ Poser les fondations d'un jeu de stratégie 4X original pour Android : un platea
 | R20 | essai 0.1.57 | Dans les Réglages, rubrique « Thème », touche chacune des cinq vignettes, puis ferme et rouvre le jeu | L'allure change tout de suite, sans à-coup ; le thème choisi est gardé | à essayer |
 | R21 | essai 0.1.57 | Joue quelques tours dans chaque thème, au soleil puis dans le noir | Les cases, les unités et les textes restent lisibles dans les cinq thèmes, y compris les petits chiffres de la barre du haut en Art déco | à essayer |
 | R22 | essai 0.1.57 | En Miniature dorée, fais glisser la vue et zoome pendant quelques tours | Le plateau glisse sans saccade ; les bords flous suivent | à essayer |
+| R23 | essai 0.1.64 | En partie, ouvre et ferme le menu, l'arbre d'évolution et un combat : par le bouton Retour, par un toucher sur le voile, par la croix | Chaque tiroir s'ouvre depuis le bas et se ferme de la même façon ; les onglets Fer, Terre et Souffle répondent au doigt | à essayer |
+| R24 | essai 0.1.64 | Fais un appui long sur une icône, par exemple dans la barre du haut ; essaie aussi TalkBack si tu veux | Le nom de l'icône s'affiche ; TalkBack le lit | à essayer |
+| R25 | essai 0.1.64 | Joue un tour sur ton téléphone (Android 15 ou plus récent) | La barre du haut et « Fin du tour » ne passent pas sous les barres du téléphone ; les icônes se lisent | à essayer |
 
 Séance guidée de l'essai 0.1.48 : une page privée de l'utilisateur (lien dans la conversation) range ces points dans l'ordre d'un seul parcours, numérotés de 1 à 16. Correspondance : 1 R3 · 2 R12 · 3 R7 · 4 et 5 R6 · 6 R5 · 7 R11 · 8 R17 · 9 R13 · 10 R10 · 11 R8 · 12 R16 · 13 R14 · 14 R9 · 15 R15 · 16 R4. Les réponses copiées depuis la page portent aussi le numéro R.
