@@ -116,3 +116,10 @@ Plusieurs icônes existent peut-être déjà parmi les 119 icônes des menus (D-
   - Viennent ensuite le nom affiché, la famille, la spécialité et l'idée du logo.
   - `deviations` est la liste des écarts. Chacun a son genre, son icône, sa valeur dans le moteur, l'étiquette courte à côté de l'icône et une phrase pour la fiche détaillée.
 - Les valeurs sont celles des règles 6. Si une règle change, S1 peut recalculer les écarts « déplacement », « portée », « portée minimale » et « vision » directement depuis `FICHES`, en les comparant à `classic`. Le JSON sert alors de référence pour les noms, les logos et les capacités.
+
+## 6. Suivi
+
+- 2026-11-30 : S6.2 a livré les 9 logos et les 13 icônes d'écart pour Voxel, Art déco et Faïence (`s6-2-styles`, 917a4a6), et les a transmis à S1.
+  - Les logos `specialite_<type>` portent la couleur de leur famille.
+  - Quatre écarts reprennent des icônes de menu existantes (vision, portée, lunette, montagne) ; les neuf autres sont nouveaux et s'appellent `ecart_<icon>`.
+  - La table qui relie le champ `icon` de `specialites.json` aux fichiers est dans `icones.json`, rubrique « ecarts ».
