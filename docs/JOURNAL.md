@@ -22,6 +22,23 @@ Gabarit :
 
 ---
 
+## 2026-11-30 · Spécialités : logo dans le coin, fiche par appui long ; APK allégé
+
+- **Auteur** : Claude, session maître
+- **Branche et commit** : `s1-environnement` (aperçus `docs/environnement/apercus/d48/`) ; `s6-direction-artistique` f44713f ; `s6-2-styles` 917a4a6 et 937b50e ; `s7-performances` 95d112e
+- **Objectif** : présenter les aperçus des spécialités (D-48) et noter le choix ; transmettre l'allègement de S7.
+- **Réalisé** :
+  - logos de spécialité et icônes d'écart dans les cinq thèmes ; icône de mise à jour dans les thèmes de S6.2 ;
+  - planche des aperçus en Jouet de bois envoyée ; l'utilisateur choisit le logo dans le coin et la fiche par appui long (D-51) ;
+  - S7 : 5,9 Mo de gain sans un pixel changé (R8 en gardant les noms des classes, icônes en double, recompression, doublon, effets en WebP) ; polices et musique écartées ; transmis à S1, qui fait passer la variante R8 à l'émulateur avant de livrer.
+- **Décisions** : D-51.
+- **Vérifications** : aperçus regardés ; dans les aperçus, la vie de l'Éclaireur et de la Catapulte vaut 10 au lieu des 6 du moteur, et S1 doit tester les vraies valeurs.
+- **Non vérifié sur téléphone** : rien de nouveau.
+- **Problèmes et dette** : la fenêtre de question s'est encore fermée sur un redémarrage, puis a été reposée.
+- **Prochaine étape** : l'essai des animations, de la mise à jour et de l'allègement, puis les spécialités.
+
+---
+
 ## 2026-11-30 · Mise à jour depuis le jeu : la fenêtre à l'ouverture ; spécialités définies
 
 - **Auteur** : Claude, session maître

@@ -40,9 +40,9 @@ Poser les fondations d'un jeu de stratégie 4X original pour Android : un platea
 | P1.11 | Animations du combat et de la mort ; nouveau visuel du déplacement (D-46) | Des aperçus animés avec variantes ; le « oui » de l'utilisateur ; puis un essai | S1 | 🔄 choix de l'utilisateur (D-49) : toutes les variantes de combat, de mort et de cases, à essayer dans le jeu ; trajet C avec le coût des cases ; en code |
 | P1.12 | Mise à jour depuis le jeu, brique `maj-auto-github` (D-47) | Des aperçus avec variantes ; le « oui » ; puis, sur le téléphone, une mise à jour faite depuis le jeu, données gardées | S1 | 🔄 variante C choisie (D-50) : fenêtre à l'ouverture avec la liste de ce qui change ; en code |
 | P2.3 | Spécialités des unités : unité classique, une spécialité par type, ce qui est spécifique (D-48) | `specialites.md` et `specialites.json` | S2 | ✅ livré (`s2-game-design` 64cd630) : unité classique, neuf spécialités en cinq familles, écarts seuls |
-| P6.9 | Logos de spécialité dans chaque thème (D-48) | Une planche des logos par thème | S6, S6.2 | 🔄 liste de S2 reçue ; logos en cours chez S6.2 et S6 |
-| P1.13 | Logos de spécialité et fiche des spécialités dans le jeu ; « Porte-pavois » coupé au milieu du mot (D-48) | Des aperçus avec variantes, le « oui », puis un essai | S1 | 🔄 aperçus |
-| P7.2 | Alléger l'APK sans rien changer à l'écran | Des gains mesurés, sans un pixel changé | S7 | 🔄 |
+| P6.9 | Logos de spécialité dans chaque thème (D-48) | Une planche des logos par thème | S6, S6.2 | ✅ logos et icônes d'écart dans les cinq thèmes (S6 f44713f, S6.2 917a4a6) |
+| P1.13 | Logos de spécialité et fiche des spécialités dans le jeu ; « Porte-pavois » coupé au milieu du mot (D-48) | Des aperçus avec variantes, le « oui », puis un essai | S1 | 🔄 choisi (D-51) : logo dans le coin, fiche par appui long ; « Porte-pavois » corrigé ; en code |
+| P7.2 | Alléger l'APK sans rien changer à l'écran | Des gains mesurés, sans un pixel changé | S7 | ✅ 5,9 Mo de gain sans pixel changé (`s7-performances` 95d112e) : R8, icônes en double, recompression, doublon, effets en WebP ; appliqué par S1 |
 | P6.8 | Les icônes des menus dans chacun des cinq thèmes (D-43) | Une planche des nouvelles icônes par thème, sur fond clair et sombre | S6, S6.2 | ✅ icônes validées (D-45) : 119 par thème ; flèche du combat en Voxel à renforcer |
 | P0.1 | Tri des idées avec l'utilisateur, sur une page à cocher (D-13) | Le retenu entre dans les décisions et le plan, le reste dans `docs/idees-futur.md` | maître | ✅ D-22, détail dans `docs/TRI.md` |
 
