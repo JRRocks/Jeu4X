@@ -278,6 +278,17 @@ fun EcranPartie(affichage: Affichage, vm: PartieViewModel) {
     }
 }
 
+/** Le dernier cadrage dessiné, pour les tests et les aperçus seulement : où tombe une case à l'écran. */
+internal object CadrageVu {
+    private var p: Perspective? = null
+    private var e = 0f
+    private var d = Offset.Zero
+    fun vu(perspective: Perspective, echelle: Float, decalage: Offset) { p = perspective; e = echelle; d = decalage }
+    /** Centre de la case à l'écran, en pixels, ou null avant le premier dessin. */
+    fun centre(colonne: Int, rangee: Int): Offset? = p?.centre(colonne, rangee)?.let { (x, y) -> Offset(x * e + d.x, y * e + d.y) }
+    val echelle get() = e
+}
+
 /**
  * Revoir une partie du carnet : le plateau sans brouillard, coup par coup ou tour par tour,
  * et l'export de la partie dans un fichier.
@@ -1439,6 +1450,7 @@ private fun Plateau(
             },
     ) {
         if (echelle == 0f) return@Canvas
+        CadrageVu.vu(perspective, echelle, decalage)
         val hauteurVue = size.height
         val flouA: (Float) -> Float = flou@{ yPlateau ->
             val f = flouBords ?: return@flou 0f

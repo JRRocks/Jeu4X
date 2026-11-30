@@ -2,6 +2,18 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-11-30 · Aperçus D-52 (montrer les unités qui peuvent encore agir)
+
+Claude, session S1.
+
+- `ApercuMontrerTest` : vraie partie en fond (Art déco et Voxel), fenêtre et marques en maquette de test, prises dans le thème du jeu. Captures : `docs/environnement/apercus/d52` (avant, A, A-après, B, B-après, C, C-après ; planches `planche-art-deco.png`, `planche-voxel.png`).
+  - A : bouton « Montrer les unités » ; après : l'unité choisie et une pastille « 1 / 3 · Suivante ».
+  - B : portraits des unités dans la fenêtre, avec leurs pas restants ; toucher un portrait y mène.
+  - C : la fenêtre descend sans voile sombre, les unités se signalent (anneau et « ! ») ; toucher une unité signalée la choisit.
+- `CadrageVu` (interne, `EcranPartie.kt`) : retient le dernier cadrage dessiné, pour placer les marques des aperçus. Rien de visible.
+- Vu au passage : le bouton « Rallier le village » se lit « RALLIER LE » (coupé). À corriger avec D-52.
+- Rien n'est codé avant le « oui ».
+
 ## 2026-11-30 · Essai 0.1.74 livré ; libellés de la fenêtre de mise à jour
 
 Claude, session S1.
