@@ -633,7 +633,7 @@ private fun Combattant(e: Etat, u: Unite, perte: Int, detruit: Boolean, nom: Str
     val clan = e.joueurs.getOrNull(u.joueur)?.clan ?: Clan.CROCS_ROUGES
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Personnage(clan, u.type, 56.dp)
-        Text(nom, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = ui.texte, maxLines = 1)
+        NomEntier(nom, 15.sp, ui.texte)
         val apres = (u.pv - perte).coerceAtLeast(0)
         Row(verticalAlignment = Alignment.CenterVertically) {
             AvantApres(u.pv, apres, "icone_vie", ui.texte)
@@ -790,7 +790,7 @@ private fun Tuile(image: @Composable () -> Unit, nom: String, prix: Int?, etique
     ) {
         Box(Modifier.height(46.dp), contentAlignment = Alignment.Center) { image() }
         if (legende != null) legende()
-        else Text(nom, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = ui.texte, textAlign = TextAlign.Center, maxLines = 2, lineHeight = 13.sp)
+        else NomEntier(nom, 12.sp, ui.texte)
         if (prix != null) ValeurIcone("$prix", "icone_vivres", ui.texte, taille = 18.dp, police = 14.sp)
     }
 }

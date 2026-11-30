@@ -2,6 +2,20 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-11-30 · D-48 : les noms d'unité ne se coupent plus au milieu d'un mot
+
+Claude, session S1.
+
+- `main` fusionnée (d12855b), avec la mission D-48.
+- Défaut vu par l'utilisateur : « Porte-pav / ois » sur la carte de recrutement.
+- Correctif : `NomEntier` (`Pictos.kt`).
+  - Il ne coupe qu'aux espaces et aux tirets, sans césure (`Hyphens.None`, `LineBreak.Heading`). Si un mot ne tient pas, le texte rapetisse, jusqu'à 70 %.
+  - Il garde la police du thème : le style part de `LocalTextStyle`.
+  - Il sert sur les cartes de la ville et dans le combat.
+- `NomsUnitesTest` vérifie les 9 noms d'unité dans les 5 thèmes, sur 80 dp (carte de la ville) et 150 dp (combat) : pas de coupure au milieu d'un mot, pas de débordement. Il passe.
+- Captures des villes regardées : « Porte- / pavois » se coupe au tiret dans Jouet de bois et Miniature dorée, et tient sur une ligne ailleurs.
+- Les aperçus de D-48 attendent `specialites.json` de S2.
+
 ## 2026-11-30 · D-47 : aperçus de la mise à jour depuis le jeu
 
 Claude, session S1.

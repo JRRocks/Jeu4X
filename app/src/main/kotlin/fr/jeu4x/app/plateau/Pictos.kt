@@ -20,6 +20,8 @@ import androidx.compose.material3.TooltipBox
 import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -145,4 +147,42 @@ fun EnTete(titre: String, surRetour: () -> Unit, actions: @Composable androidx.c
         Text(titre, fontSize = 24.sp, fontWeight = FontWeight.SemiBold, color = c.texteSurFond, modifier = Modifier.weight(1f), maxLines = 1)
         actions()
     }
+}
+
+/**
+ * Un nom qui ne se coupe jamais au milieu d'un mot : retour à la ligne aux espaces et aux tirets
+ * seulement ; si un mot ne tient pas sur la largeur, le texte rapetisse (jusqu'à 70 %).
+ */
+@Composable
+fun NomEntier(
+    texte: String, taille: TextUnit, couleur: Color, modifier: Modifier = Modifier,
+    lignes: Int = 2, graisse: FontWeight = FontWeight.SemiBold,
+    centre: Boolean = true,
+    surMesure: ((androidx.compose.ui.text.TextLayoutResult) -> Unit)? = null,
+) {
+    var echelle by androidx.compose.runtime.remember(texte, taille) { androidx.compose.runtime.mutableFloatStateOf(1f) }
+    Text(
+        texte, modifier = modifier, fontSize = (taille.value * echelle).sp, fontWeight = graisse, color = couleur,
+        maxLines = lignes, lineHeight = (taille.value * echelle * 1.12f).sp,
+        textAlign = if (centre) androidx.compose.ui.text.style.TextAlign.Center else null,
+        style = androidx.compose.material3.LocalTextStyle.current.copy(
+            hyphens = androidx.compose.ui.text.style.Hyphens.None,
+            lineBreak = androidx.compose.ui.text.style.LineBreak.Heading,
+        ),
+        onTextLayout = { r ->
+            if (echelle > 0.7f && (coupeUnMot(texte, r) || r.hasVisualOverflow)) echelle -= 0.06f else surMesure?.invoke(r)
+        },
+    )
+}
+
+/** Vrai si une ligne se termine au milieu d'un mot (ni espace, ni tiret à la coupure). */
+fun coupeUnMot(texte: String, r: androidx.compose.ui.text.TextLayoutResult): Boolean {
+    for (l in 0 until r.lineCount - 1) {
+        val fin = r.getLineEnd(l)
+        if (fin <= 0 || fin >= texte.length) continue
+        val avant = texte[fin - 1]
+        val apres = texte[fin]
+        if (avant != ' ' && avant != '-' && apres != ' ') return true
+    }
+    return false
 }
