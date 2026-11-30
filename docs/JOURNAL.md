@@ -22,6 +22,20 @@ Gabarit :
 
 ---
 
+## 2026-11-30 · Essai 0.1.74 : animations à comparer, mise à jour depuis le jeu, spécialités, APK allégé
+
+- **Auteur** : Claude, session maître
+- **Branche et commit** : `s1-environnement` 2daf90b ; pré-version `essai-0.1.74`, exécution 74 de la CI ; correctif des boutons de la fenêtre de mise à jour en 6096274 (exécution 75)
+- **Objectif** : vérifier et présenter l'essai qui réunit D-49, D-50 et D-51, avec l'allègement de S7.
+- **Réalisé** : animations du combat, de la mort et des cases à comparer dans « Essais d'animation » ; trajet C avec deux traces de pas sur une case qui coûte deux pas ; fenêtre de mise à jour à l'ouverture avec les nouveautés (texte de la pré-version, `docs/NOUVEAUTES.md`) ; logos de spécialité et fiche par appui long ; APK de 19,4 Mo au lieu de 24,6.
+- **Décisions** : aucune nouvelle.
+- **Vérifications** : APK téléchargé, SHA-256 identique à la pré-version, même certificat que 0.1.48 ; résumé de l'émulateur tout vert, y compris la mise à jour 74 → 75 par un faux serveur (fenêtre, empreinte vérifiée, installation par-dessus, plus rien à proposer ensuite) ; captures regardées : fenêtre de mise à jour, logos de la ville et de l'unité, fiche de l'Éclaireur (6 de vie, déplacement +2, vision +1), images du trajet.
+- **Non vérifié sur téléphone** : R26 à R28 ; la vraie mise à jour depuis GitHub.
+- **Problèmes et dette** : dans 0.1.74, les boutons de la fenêtre de mise à jour sont coupés sur un écran étroit (« PLUS », « METTRE À ») ; corrigé dans 0.1.75. La rubrique « Essais d'animation » est à retirer après le choix de l'utilisateur.
+- **Prochaine étape** : le choix des animations par l'utilisateur ; la vraie mise à jour 0.1.74 → 0.1.75 sur son téléphone.
+
+---
+
 ## 2026-11-30 · Spécialités : logo dans le coin, fiche par appui long ; APK allégé
 
 - **Auteur** : Claude, session maître
