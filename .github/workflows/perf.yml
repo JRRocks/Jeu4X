@@ -2,6 +2,8 @@ name: Banc de mesure (S7)
 
 # APK de mesure fr.jeu4x.banc (outils/perf/banc) : compilé, essayé à l'émulateur, publié en pré-version
 # banc-0.<n> avec le résultat de l'émulateur et les captures. Déclenché seulement par la branche de S7.
+# Mission 2 : le travail « r8 » compile l'essai 0.1.64 avec et sans R8 et compare leurs essais à l'émulateur.
+# Chaque travail ne tourne que si le message du commit le demande : [banc] ou [r8].
 on:
   push:
     branches: [s7-performances]
@@ -18,6 +20,7 @@ concurrency:
 
 jobs:
   banc:
+    if: contains(github.event.head_commit.message, '[banc]')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -79,3 +82,82 @@ jobs:
             --title "Jeu4X banc $nom" \
             --notes "APK de mesure (fr.jeu4x.banc), branche ${GITHUB_REF_NAME}, commit ${GITHUB_SHA::7}. S'installe à côté du jeu. 1. Débrancher le chargeur. 2. Lancer, poser le téléphone 3 minutes. 3. Copier les résultats. Les chiffres de l'émulateur (fichier .txt) n'ont pas de vraie carte graphique."
           cat "$d/emulateur/Jeu4X-banc.$nom.emulateur.txt" >> "$GITHUB_STEP_SUMMARY"
+
+  r8:
+    if: contains(github.event.head_commit.message, '[r8]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      ESSAI: 3141fa89f632dcf9de3df92057dfc00856e1b717   # commit de l'essai 0.1.64
+      JEU4X_VERSION_CODE: "64"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.ESSAI }}
+          path: jeu
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Compiler l'essai 0.1.64 sans puis avec R8 (bibliothèque Rust reprise de l'APK publié)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh release download essai-0.1.64 --repo "$GITHUB_REPOSITORY" --pattern "Jeu4X-essai.0.1.64.apk" --dir publie
+          cd jeu
+          mkdir -p app/build/rustJniLibs && (cd app/build/rustJniLibs && unzip -qo ../../../../publie/Jeu4X-essai.0.1.64.apk 'lib/*' && mv lib/* . && rm -f */libandroidx.graphics.path.so)
+          ./gradlew --no-daemon -q :app:assembleEssai -x cargoAndroid -x cargoHote
+          mkdir -p ../sortie && cp app/build/outputs/apk/essai/app-essai.apk ../sortie/sans-r8.apk
+          python3 - <<'PY'
+          p='app/build.gradle.kts'; s=open(p).read()
+          s=s.replace('            isMinifyEnabled = false', '            isMinifyEnabled = true\n            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")', 1)
+          open(p,'w').write(s)
+          PY
+          printf -- '-keep class fr.jeu4x.app.moteur.Moteur { *; }\n' > app/proguard-rules.pro
+          ./gradlew --no-daemon -q :app:assembleEssai -x cargoAndroid -x cargoHote
+          cp app/build/outputs/apk/essai/app-essai.apk ../sortie/avec-r8.apk
+          ls -l ../sortie ../publie
+
+      - name: Activer KVM pour l'émulateur
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Essai à l'émulateur des deux APK, même scénario
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: |
+            cd jeu && bash outils/essai-emulateur.sh ../sortie/sans-r8.apk ../sortie/sans-r8 ; echo "sans R8 : code $?" >> ../sortie/codes.txt
+            adb uninstall fr.jeu4x.app.essai || true
+            cd jeu && bash outils/essai-emulateur.sh ../sortie/avec-r8.apk ../sortie/avec-r8 ; echo "avec R8 : code $?" >> ../sortie/codes.txt
+
+      - name: Comparer
+        if: always()
+        run: |
+          pip install -q pillow
+          cat sortie/codes.txt || true
+          python3 outils/perf/comparer_captures.py sortie/sans-r8 sortie/avec-r8 | tee sortie/comparaison.txt || true
+          { echo '```'; cat sortie/codes.txt sortie/comparaison.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY" || true
+          ls -l sortie/*.apk
+
+      - name: Garder les essais dans l'exécution
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: r8-essai-0.1.64
+          path: |
+            sortie/sans-r8/
+            sortie/avec-r8/
+            sortie/*.txt
+          retention-days: 30
+          if-no-files-found: ignore
