@@ -2,6 +2,23 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-11-30 · D-48 : aperçus du logo et de la fiche de spécialité
+
+Claude, session S1.
+
+- `specialites.json` de S2 (64cd630) relu : unité classique, écarts par type.
+- Icônes copiées dans les assets, sans qu'aucun écran ne les affiche encore :
+  - logos et écarts de S6 (f44713f) pour Jouet de bois et Miniature dorée ;
+  - écarts de S6.2 et `icone_mise_a_jour` (937b50e) pour Voxel, Art déco et Faïence.
+- `res/values/icones.xml` régénéré : 155 noms TalkBack.
+- Les écarts n'ont pas le même nom chez S6 (`icone_<x>`) et chez S6.2 (`ecart_<x>`) : j'ai demandé l'alignement sur `icone_<x>`. Les logos du Voxel, d'Art déco et de Faïence ne sont pas encore livrés.
+- Aperçus (`ApercuSpecialitesTest`), en Jouet de bois (vrais logos) et en Voxel (logos en pointillé), dans `docs/environnement/apercus/d48/` :
+  - ville-A : le logo dans le coin de la carte de recrutement ;
+  - ville-C : les écarts en petit sur la carte ;
+  - unite : le logo à côté du nom ;
+  - la fiche (tiroir) de la Catapulte et de l'Éclaireur : vie, attaque, défense, prix, puis une ligne par écart, en icône et en nombre.
+- Rien n'est codé. La fiche devra lire les valeurs dans le moteur : il faudra exposer la fiche d'un type d'unité par le pont JNI.
+
 ## 2026-11-30 · D-50 : mise à jour depuis le jeu (fenêtre à l'ouverture)
 
 Claude, session S1. Choix de l'utilisateur : variante C.
