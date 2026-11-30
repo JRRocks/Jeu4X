@@ -22,6 +22,20 @@ Gabarit :
 
 ---
 
+## 2026-11-30 · Animations du combat, de la mort et du déplacement
+
+- **Auteur** : Claude, session maître
+- **Branche et commit** : `main`
+- **Objectif** : lancer la demande de l'utilisateur (D-46).
+- **Réalisé** : mission de S1 ; aperçus animés avec variantes d'abord ; pour le déplacement, les deux sens possibles seront montrés (affichage des cases accessibles, mouvement de l'unité) et l'utilisateur choisira.
+- **Décisions** : D-46.
+- **Vérifications** : sans objet (organisation).
+- **Non vérifié sur téléphone** : rien de nouveau.
+- **Problèmes et dette** : l'APK est à 24,6 Mo pour 25 au plus : les animations seront dessinées par le code autant que possible.
+- **Prochaine étape** : les aperçus animés de S1.
+
+---
+
 ## 2026-11-29 · Essai 0.1.64 : les nouveaux menus
 
 - **Auteur** : Claude, session maître

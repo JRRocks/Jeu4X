@@ -76,3 +76,22 @@ L'utilisateur demande de retravailler :
 - Une icône seule doit rester compréhensible : son nom s'entend avec TalkBack et s'affiche par un appui long.
 - Contrastes WCAG.
 - Rien ne change dans les règles du jeu.
+
+## Mission : animations du combat, de la mort et du déplacement (2026-11-30, D-46)
+
+L'utilisateur demande : « Crée des petites animations durant un combat. Ainsi que la mort. Change le visuel pour le déplacement d'un personnage. »
+
+1. **Combat** : de petites animations pendant un combat, par exemple l'élan de l'attaquant, le coup, le chiffre des dégâts, la riposte.
+2. **Mort** : une animation quand une unité meurt.
+3. **Déplacement** : un nouveau visuel. Montre les deux sens possibles, l'utilisateur choisira : la façon d'afficher les cases où l'unité peut aller, et la façon dont l'unité s'y rend (pas, saut, glissé, trace du chemin).
+
+**Aperçus d'abord** : de courtes animations (GIF ou WebP animé), faites à partir de l'application (horloge de Compose avancée image par image, ou enregistrement à l'émulateur). Prévois deux ou trois variantes pour chacun des trois points, en Voxel et dans un autre thème. Envoie-les à la session maître et attends le « oui » de l'utilisateur avant de coder.
+
+**Règles :**
+- Des animations courtes, pour que les tours restent vifs. La vitesse de l'ordinateur (Réglages) les raccourcit pendant son tour.
+- Le réglage « Animations du plateau » et l'option d'Android qui retire les animations sont respectés.
+- Elles suivent le thème : matière et couleurs du thème, par exemple des cubes qui s'éparpillent en Voxel ou des éclats de bois en Jouet de bois.
+- Elles sont dessinées par le code autant que possible : l'APK pèse 24,6 Mo pour 25 au plus. Si un thème a besoin de petites images (étincelles, éclats), demande-les directement à S6.2 (Voxel, Art déco, Faïence) ou à S6 (Jouet de bois, Miniature dorée), en restant sous les 25 Mo.
+- Les sons existants (déplacement, attaque) sont calés sur les animations.
+- Impeccable : sa commande `animate` peut guider le rythme et les transitions.
+- Rien ne change dans les règles du jeu ni dans le moteur.

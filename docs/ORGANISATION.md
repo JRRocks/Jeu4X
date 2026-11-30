@@ -6,7 +6,7 @@ L'utilisateur parle à la session maître, et à elle seule. La session maître 
 
 | N° | Rôle | Branche | Dossier | Préfixe des idées | État |
 |---|---|---|---|---|---|
-| S1 | Environnement de jeu : technologie, plateau de cases adressées, tour par tour, petits graphismes, APK | `s1-environnement` | `docs/environnement/` et le code | `EN-` | navigation des menus et menus en jeu avec Impeccable : audit et aperçus (D-43) |
+| S1 | Environnement de jeu : technologie, plateau de cases adressées, tour par tour, petits graphismes, APK | `s1-environnement` | `docs/environnement/` et le code | `EN-` | animations du combat, de la mort et du déplacement : aperçus (D-46) |
 | S2 | Recherche de game design : arbre d'évolution, clans, styles de jeu | `s2-game-design` | `docs/game-design/` | `GD-` | règles 6 et équilibre avec la nuit livrés, en pause |
 | S3 | IA évolutive : apprentissage par renforcement, algorithmes génétiques, pré-entraînement | `s3-ia` | `docs/ia/` et `moteur/ia/` | `IA-` | IA `utilite-r6-v2` en service, trois niveaux, en pause |
 | S4 | Regroupement des données : serveur, local ou mixte, pour suivre l'évolution de l'IA | `s4-donnees` | `docs/donnees/`, `donnees/`, `outils/tableau-ia/` | `DO-` | carnet des parties et page « Progrès de l'IA » livrés (branche `pages`), en pause |
