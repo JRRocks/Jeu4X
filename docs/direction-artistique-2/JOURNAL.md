@@ -2,6 +2,14 @@
 
 > Entrée la plus récente en haut. Gabarit de `docs/JOURNAL.md`.
 
+## 2026-11-30 · Icône de mise à jour (D-50)
+
+- **Agent** : Claude, session S6.2.
+- **Demande** : de S1, `icone_mise_a_jour` (« nouvelle version à installer »), distincte d'`icone_importer` et d'`icone_exporter`, affichée en 64 dp et en 28 dp.
+- **Réalisé** : une pastille turquoise portant un double chevron blanc qui monte et une petite étoile d'or, dans les trois thèmes. Le modèle est dans `icones_d48.py`. Chaque `icones.json` compte maintenant 138 icônes, avec le nom TalkBack « Nouvelle version à installer ».
+- **Vérifié** : l'icône est contrôlée réduite à 24 dp, sur fond clair et sur fond sombre. Pour Voxel, les deux chevrons ont dû être écartés, car ils se touchaient.
+- **Non vérifié** : affichage dans l'application.
+
 ## 2026-11-30 · Logos de spécialité et icônes des écarts (D-48)
 
 - **Agent** : Claude, session S6.2.

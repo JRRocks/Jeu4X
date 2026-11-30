@@ -156,7 +156,17 @@ def sans_attaque(p):
     barre(-0.34, -0.34, 0.34, 0.34, 0.09, ROUGE, 0.14, 0.04)
 
 
+def mise_a_jour(p):
+    """Nouvelle version à installer (D-50) : double chevron qui monte et petite étoile neuve, sur pastille turquoise."""
+    pastille('#1F8A8A')
+    for dy in (-0.24, 0.04):
+        barre(-0.24, dy, 0.0, dy + 0.16, 0.08, BLANC)
+        barre(0.0, dy + 0.16, 0.24, dy, 0.08, BLANC)
+    etoile(0.24, 0.26, 0.12, OR, 0.12, 0.06)
+
+
 D48 = {
+    'icone_mise_a_jour': (mise_a_jour, 'Nouvelle version à installer', True),
     'specialite_eclaireur': (logo('exploration', s_boussole), 'Reconnaissance', True),
     'specialite_lancier': (logo('melee', s_pointe_lance), 'Garde', True),
     'specialite_archer': (logo('tir', s_arc), 'Tir', True),
