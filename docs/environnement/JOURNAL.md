@@ -2,6 +2,13 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-11-30 · Essai 0.1.74 livré ; libellés de la fenêtre de mise à jour
+
+Claude, session S1.
+
+- CI 2daf90b (n° 74) : tests cargo et Kotlin verts ; émulateur tout vert avec R8, dont la rubrique Thème et la mise à jour 74 → 75 par le faux serveur (empreinte vérifiée, jeu rouvert, plus rien à proposer). Pré-version `essai-0.1.74`, texte tiré de NOUVEAUTES, APK 19,4 Mo (19 393 365 octets, contre 24,6 Mo pour 0.1.67).
+- Sur la capture de l'émulateur (320 × 640 dp, Faïence en majuscules), les boutons lisaient « PLUS » et « METTRE À » : libellés coupés. Les boutons de la fenêtre passent par `NomEntier` (deux lignes ou plus petit, jamais coupé). `FenetreMajTest` en Faïence vérifie « PLUS TARD » et « METTRE À JOUR ». Pour l'essai suivant.
+
 ## 2026-11-30 · Essai 0.1.73 à l'émulateur : deux échecs corrigés
 
 Claude, session S1.

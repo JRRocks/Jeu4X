@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.sp
 import fr.jeu4x.app.R
 import fr.jeu4x.app.plateau.Icone
 import fr.jeu4x.app.plateau.LocalHabillage
+import fr.jeu4x.app.plateau.NomEntier
 import fr.jeu4x.app.plateau.forme
 import fr.jeu4x.app.plateau.libelle
 import fr.jeu4x.app.plateau.rememberIcones
@@ -110,5 +111,8 @@ private fun Bouton(texte: String, principal: Boolean, etiquette: String, action:
     Box(
         Modifier.fillMaxWidth().heightIn(min = 48.dp).background(if (principal) c.accent else c.bouton, forme(14.dp)).clickable(onClick = action).testTag(etiquette).padding(horizontal = 12.dp),
         contentAlignment = Alignment.Center,
-    ) { Text(libelle(texte), color = if (principal) c.surAccent else c.texte, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1) }
+    ) {
+        // Sur un petit écran, le libellé passe sur deux lignes ou rapetisse : jamais coupé (vu à l'émulateur, 0.1.74).
+        NomEntier(libelle(texte), 15.sp, if (principal) c.surAccent else c.texte, Modifier.padding(vertical = 4.dp))
+    }
 }
