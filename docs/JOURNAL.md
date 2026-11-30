@@ -22,6 +22,23 @@ Gabarit :
 
 ---
 
+## 2026-11-30 · Logos de spécialité et fiche des spécialités ; alléger l'APK
+
+- **Auteur** : Claude, session maître
+- **Branche et commit** : `main`
+- **Objectif** : lancer la demande de l'utilisateur sur les unités (D-48), et préparer la place qu'elle demande dans l'APK.
+- **Réalisé** :
+  - S2 définit l'unité classique, une spécialité par type (neuf types du moteur) et ce qui est spécifique ; S6.2 et S6 dessinent les logos ; S1 fait les aperçus, puis le code, avec une fiche calculée à partir du moteur ;
+  - défaut relevé sur la capture de l'utilisateur : « Porte-pavois » coupé au milieu du mot, confié à S1 ;
+  - S7 cherche des gains de poids invisibles, l'APK étant à 24,6 Mo pour 25.
+- **Décisions** : D-48.
+- **Vérifications** : fiches des unités lues dans `moteur/regles/src/donnees.rs` (coût, vie, attaque, défense, déplacement, portée, portée minimale, vision, classe).
+- **Non vérifié sur téléphone** : rien de nouveau.
+- **Problèmes et dette** : rien de nouveau.
+- **Prochaine étape** : la liste de S2, puis les aperçus de S1, présentés avec ceux des animations et de la mise à jour.
+
+---
+
 ## 2026-11-30 · Mise à jour depuis le jeu
 
 - **Auteur** : Claude, session maître

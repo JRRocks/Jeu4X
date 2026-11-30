@@ -37,3 +37,14 @@ Le tri est fait : `docs/TRI.md` et `docs/DECISIONS.md` (D-22 à D-29) sur `main`
 - les chiffres (coûts, points de vie, dégâts, portées, seuil de points) dans des tables, en données que le moteur lira (GD-077, VE-061) ;
 - les cas limites, et ce qui reste à décider, en questions numérotées avec ta recommandation.
 Ajoute `docs/game-design/regles-v1-resume.md` : une page en français courant que l'utilisateur lira sur son téléphone. Rien de codé.
+
+## Mission : les spécialités des unités (2026-11-30, D-48)
+
+L'utilisateur, en regardant le panneau de la capitale (Éclaireur, Lancier, Porte-pavois) : « Ajoute un logo pour le type d'unité selon leur spécialité. Ajoute également la possibilité de voir la fiche technique des spécialités d'une unité. Exemple : si une unité de base se déplace d'1 case, le marquer quand une unité se déplace de 2 cases. Ne marque rien quand c'est classique, uniquement quand c'est spécifique. »
+
+Ta part, la règle du jeu, sans code :
+1. **L'unité « classique »** : les valeurs de base auxquelles on compare (par exemple le Lancier : déplacement 1, portée 1, vision 2, sans capacité spéciale). Dis lesquelles se comparent (déplacement, portée, portée minimale, vision, capacités) et lesquelles restent toujours affichées (vie, attaque, défense).
+2. **Une spécialité par type d'unité**, avec un nom court et l'idée de son logo, pour les neuf types de `moteur/regles/src/donnees.rs` : Éclaireur, Lancier, Archer, Cavalier, Catapulte, Coureur de crête, Porte-pavois, Astronome, Guetteur-planeur. Une famille peut regrouper plusieurs types.
+3. **Ce qui est spécifique**, type par type : seulement ce qui s'écarte de l'unité classique, d'après les règles 6 et le moteur. Cela comprend les écarts de valeurs, le triangle des unités, la portée minimale, les capacités de terrain ou de nuit, et ce qu'une unité ne peut pas faire.
+
+Livre `docs/game-design/specialites.md` : un tableau résumé, puis une fiche par type. Ajoute un `specialites.json` que S1 lira : type, famille, logo, liste des écarts avec leur icône. Envoie-le directement à S1, à S6.2 et à S6, qui dessinent les logos, puis fais ton rapport à la session maître.

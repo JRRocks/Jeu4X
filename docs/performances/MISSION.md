@@ -53,3 +53,17 @@ Message court à la session maître :
 - le commit.
 
 Puis attendre.
+
+## Mission 2 : alléger l'APK sans rien changer à l'écran (2026-11-30)
+
+L'essai 0.1.64 pèse 24,6 Mo, pour un plafond de 25 Mo. Les animations (D-46), la mise à jour depuis le jeu (D-47) et les logos de spécialité (D-48) vont l'alourdir.
+
+Cherche des gains **invisibles** et mesure-les :
+- recompression des WebP sans perte ;
+- images identiques d'un thème à l'autre, à ne garder qu'une fois ;
+- tailles ou copies inutiles ;
+- polices réduites aux caractères utilisés ;
+- réduction du code (R8) ;
+- tout ce qui ne change pas un pixel affiché.
+
+Pour chaque gain : le poids gagné, la preuve qu'aucun pixel ne change (comparaison des images décodées), et le risque. Ton rapport ira à la session maître ; S1 appliquera ce qui est retenu. Rien de visible ne change sans aperçu.

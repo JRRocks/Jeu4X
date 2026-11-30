@@ -116,3 +116,12 @@ L'utilisateur : « Crée un lien de mise à jour depuis le menu du jeu. Ainsi to
 **Ordre avec les animations (D-46)** : fais les aperçus des deux missions, puis code d'abord celle qui reçoit le « oui » en premier.
 
 **Essai** : à l'émulateur, d'une version N vers une version N+1, par exemple avec un faux serveur local qui imite l'API de GitHub. Le vrai passage se fera sur le téléphone.
+
+## Mission : logos de spécialité et fiche des spécialités (2026-11-30, D-48)
+
+L'utilisateur, sur le panneau de la capitale : « Ajoute un logo pour le type d'unité selon leur spécialité. Ajoute également la possibilité de voir la fiche technique des spécialités d'une unité. Si une unité de base se déplace d'1 case, le marquer quand une unité se déplace de 2 cases. Ne rien marquer quand c'est classique, uniquement quand c'est spécifique. »
+
+- S2 définit l'unité classique, une spécialité par type et ce qui est spécifique (`docs/game-design/specialites.md`, `specialites.json`). S6.2 et S6 dessinent les logos dans chaque thème.
+- La fiche se calcule à partir des données du moteur comparées à l'unité classique, pour rester juste quand les règles changent. Elle est faite d'icônes et de nombres, sans phrase (D-43).
+- **Aperçus d'abord** : où se voit le logo (cartes de recrutement de la ville, panneau d'unité, plateau) et comment s'ouvre la fiche (toucher la carte, bouton d'information, appui long). Deux ou trois variantes, en Voxel et dans un autre thème. Envoie-les à la session maître avec ceux des animations et de la mise à jour, et attends le « oui ».
+- **Défaut vu par l'utilisateur sur sa capture** : « Porte-pavois » se coupe en « Porte-pav / ois » sur la carte de recrutement. Un nom ne se coupe jamais au milieu d'un mot : retour à la ligne au tiret, ou texte un peu plus petit. Vérifie tous les noms d'unité dans les cinq thèmes.
