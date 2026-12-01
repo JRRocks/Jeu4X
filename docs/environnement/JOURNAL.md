@@ -2,6 +2,14 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-12-01 · Essai 0.1.78 livré (D-54, libellés)
+
+Claude, session S1.
+
+- Run 77 (758c081, avec la pastille « Suivante ») annulé avant publication, à la demande de la session maître.
+- CI e428a60 (n° 78) : tests verts ; émulateur tout vert, dont la mise à jour 78 → 79 par le faux serveur. Pré-version `essai-0.1.78`, texte tiré de NOUVEAUTES, 19,4 Mo. Sur la capture de l'émulateur, « PLUS TARD » et « METTRE À JOUR » tiennent sur deux lignes, plus rien de coupé.
+- Les essais 0.1.75 et 0.1.76 existent aussi (libellés de la fenêtre de mise à jour, puis aperçus D-52) : depuis 0.1.74, la fenêtre du jeu propose directement 0.1.78.
+
 ## 2026-12-01 · D-54 (remplace D-53) : portraits et signal, sans « Suivante »
 
 Claude, session S1.
