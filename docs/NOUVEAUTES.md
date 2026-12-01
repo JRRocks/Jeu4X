@@ -7,6 +7,10 @@ Ce fichier dit, en quelques lignes et en français courant, ce qui change à cha
 - Quand des unités peuvent encore agir à la fin du tour, la fenêtre montre leurs portraits, et chacune est signalée sur le plateau. Touchez un portrait pour aller à l'unité.
 - Les libellés des boutons ne se coupent plus, par exemple « Rallier le village ».
 - La fenêtre de mise à jour garde ses boutons visibles sur un petit écran.
+- La nuit, la barre du haut ne déborde plus : le bouton Menu reste là, même avec de grands nombres.
+- Sur un petit écran ou avec un texte agrandi, plus rien n'est coupé : « Difficile », « Commencer », « Miniature dorée », le prix des unités dans la ville, la version sur l'accueil.
+- Sous l'unité choisie, la légende suit la façon de marquer les cases choisie dans les réglages.
+- L'icône de l'œil s'appelle « Vision » dans les fiches.
 
 ## Essai 0.1.74
 

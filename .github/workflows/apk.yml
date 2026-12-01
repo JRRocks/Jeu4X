@@ -108,6 +108,16 @@ jobs:
       - name: Tests de l'application (Kotlin, Robolectric, pont vers le moteur)
         run: ./gradlew :donnees:test :app:testDebugUnitTest --stacktrace
 
+      # Les écrans à 360 dp (téléphone de l'utilisateur), cinq thèmes, texte normal, agrandi et très agrandi,
+      # avec les textes coupés relevés par TextesCoupesTest : gardés même si les tests échouent.
+      - name: Captures à 360 dp
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: captures-360dp
+          path: app/build/captures/360
+          if-no-files-found: ignore
+
       - name: Compiler l'APK d'essai (Jeu4X essai, clé d'essai publique)
         run: |
           set -euo pipefail

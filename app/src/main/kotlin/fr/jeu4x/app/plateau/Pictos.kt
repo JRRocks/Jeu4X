@@ -48,14 +48,14 @@ fun nomIcone(nom: String): String {
 /** Une icône qui tient lieu de mot : nommée pour TalkBack, son nom s'affiche par un appui long. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun IconeNommee(nom: String, taille: Dp, modifier: Modifier = Modifier) {
-    val texte = nomIcone(nom)
+fun IconeNommee(icone: String, taille: Dp, modifier: Modifier = Modifier, nom: String? = null) {
+    val texte = nom ?: nomIcone(icone)
     TooltipBox(
         positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
         tooltip = { PlainTooltip { Text(texte) } },
         state = rememberTooltipState(),
     ) {
-        Icone(nom, taille, modifier.clearAndSetSemantics { contentDescription = texte })
+        Icone(icone, taille, modifier.clearAndSetSemantics { contentDescription = texte })
     }
 }
 
@@ -150,6 +150,30 @@ fun EnTete(titre: String, surRetour: () -> Unit, actions: @Composable androidx.c
         ) { Icone("icone_retour", 32.dp) }
         Text(titre, fontSize = 24.sp, fontWeight = FontWeight.SemiBold, color = c.texteSurFond, modifier = Modifier.weight(1f), maxLines = 1)
         actions()
+    }
+}
+
+/**
+ * Une rangée qui rapetisse pour tenir dans sa place (D-55) : mesurée sans limite de largeur, puis
+ * réduite à l'échelle s'il le faut, jamais agrandie. `droite` l'aligne à droite.
+ */
+@Composable
+fun Ajuste(modifier: Modifier = Modifier, droite: Boolean = false, contenu: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
+    androidx.compose.ui.layout.Layout(
+        content = { androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically, content = contenu) },
+        modifier = modifier,
+    ) { mesurables, c ->
+        val p = mesurables.first().measure(androidx.compose.ui.unit.Constraints())
+        val l = if (c.hasBoundedWidth) c.maxWidth else p.width
+        val h = if (c.hasBoundedHeight) minOf(c.maxHeight, p.height) else p.height
+        val e = minOf(1f, if (p.width > 0) l.toFloat() / p.width else 1f, if (p.height > 0) (if (c.hasBoundedHeight) c.maxHeight.toFloat() else p.height.toFloat()) / p.height else 1f)
+        layout(l, h) {
+            val x = if (droite) l - p.width else 0
+            p.placeWithLayer(x, (h - p.height) / 2) {
+                scaleX = e; scaleY = e
+                transformOrigin = androidx.compose.ui.graphics.TransformOrigin(if (droite) 1f else 0f, 0.5f)
+            }
+        }
     }
 }
 

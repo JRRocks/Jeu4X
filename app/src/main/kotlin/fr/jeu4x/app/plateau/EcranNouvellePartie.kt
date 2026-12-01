@@ -115,7 +115,9 @@ fun EcranNouvellePartie(reglage: Reglage, surChoix: (Reglage) -> Unit, surCommen
         Button(onClick = surCommencer, modifier = Modifier.weight(1f).height(58.dp).testTag("commencer"), shape = forme(29.dp)) {
             Icone("icone_jouer", 26.dp)
             Spacer(Modifier.width(8.dp))
-            Text(libelle(stringResource(R.string.reglage_commencer)), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, fontFamily = fr.jeu4x.app.plateau.LocalHabillage.current.policeTitre)
+            androidx.compose.runtime.CompositionLocalProvider(
+                androidx.compose.material3.LocalTextStyle provides androidx.compose.material3.LocalTextStyle.current.copy(fontFamily = fr.jeu4x.app.plateau.LocalHabillage.current.policeTitre),
+            ) { fr.jeu4x.app.plateau.NomEntier(libelle(stringResource(R.string.reglage_commencer)), 20.sp, androidx.compose.material3.LocalContentColor.current, lignes = 1) }
         }
     }
     }
@@ -127,11 +129,12 @@ private fun Pastille(texte: String, choisie: Boolean, modifier: Modifier, haut: 
     Column(
         modifier.heightIn(min = 48.dp).widthIn(min = 48.dp).background(if (choisie) cs.primary else cs.surface, forme(24.dp))
             .border(2.dp, if (choisie) cs.primary else cs.outline, forme(24.dp))
-            .clickable(onClick = surToucher).padding(horizontal = 16.dp, vertical = 8.dp),
+            .clickable(onClick = surToucher).padding(horizontal = 10.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
     ) {
         haut?.invoke()
-        Text(texte, color = if (choisie) cs.onPrimary else cs.onSurface, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+        // Jamais coupé au milieu d'un mot (« Difficile », texte agrandi) : plus petit s'il le faut.
+        fr.jeu4x.app.plateau.NomEntier(texte, 18.sp, if (choisie) cs.onPrimary else cs.onSurface, lignes = 1)
     }
 }
 

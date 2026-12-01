@@ -21,7 +21,10 @@
     <string name="partie_nouvelle">Nouvelle partie</string>
     <string name="partie_evolution">Évolution</string>
     <string name="partie_choisir_unite">Touchez une de vos unités ou une de vos villes.</string>
-    <string name="partie_choisir_case">Points blancs : aller. Points rouges : attaquer.</string>
+    <string name="partie_choisir_case">Points blancs : aller. Cercles rouges : attaquer.</string>
+    <string name="partie_choisir_case_b">Cases colorées : aller. Cercles rouges : attaquer.</string>
+    <string name="partie_choisir_case_c">Cases éclairées : aller. Cercles rouges : attaquer.</string>
+    <string name="ecart_vision">Vision</string>
     <string name="partie_unite_epuisee">Cette unité a fini pour ce tour.</string>
     <string name="partie_unite_attend">Cette unité vient d\'arriver : elle agira au prochain tour.</string>
     <string name="partie_finie">Partie terminée.</string>

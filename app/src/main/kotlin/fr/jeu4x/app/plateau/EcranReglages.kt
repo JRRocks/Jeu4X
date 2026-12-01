@@ -142,6 +142,6 @@ private fun CarteTheme(t: ThemeVisuel, choisi: Boolean, modifier: Modifier, surC
             ) { Text("✓", color = cs.onPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold) }
         }
         Spacer(Modifier.height(6.dp))
-        Text(t.nom, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = cs.onSurface, maxLines = 1)
+        NomEntier(t.nom, 15.sp, cs.onSurface, centre = false)
     }
 }

@@ -53,9 +53,13 @@ fun EcranMenuPrincipal(reprise: Boolean, surContinuer: () -> Unit, entrees: List
     val h = LocalHabillage.current
     val c = h.couleurs(nuit)
     val encre = c.texteSurFond
+    // Le décor rapetisse sur un petit écran ou avec un texte agrandi, pour que tout l'accueil, jusqu'à
+    // la version, tienne sans défiler entre les barres d'Android (défaut vu en Faïence, 360 dp).
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+    val echelleTexte = androidx.compose.ui.platform.LocalDensity.current.fontScale
+    val hauteurDecor = (maxHeight - 480.dp * echelleTexte - (if (reprise) 70.dp else 0.dp)).coerceIn(90.dp, 220.dp)
     Column(
         Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(c.fondHaut, c.fondBas)))
-            .windowInsetsPadding(WindowInsets.safeDrawing)
             .verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -71,7 +75,7 @@ fun EcranMenuPrincipal(reprise: Boolean, surContinuer: () -> Unit, entrees: List
         }
         if (decor != null) androidx.compose.foundation.Image(
             decor, contentDescription = null,
-            modifier = Modifier.fillMaxWidth().height(220.dp),
+            modifier = Modifier.fillMaxWidth().height(hauteurDecor),
             contentScale = androidx.compose.ui.layout.ContentScale.Fit,
         )
         val grandes = entrees.filter { !it.rangee }
@@ -84,6 +88,7 @@ fun EcranMenuPrincipal(reprise: Boolean, surContinuer: () -> Unit, entrees: List
         }
         Spacer(Modifier.height(8.dp))
         Text(stringResource(R.string.accueil_version, BuildConfig.VERSION_NAME), fontSize = 12.sp, color = encre.copy(alpha = 0.7f))
+    }
     }
 }
 

@@ -2,6 +2,24 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-12-01 · Huit défauts vus sur un Galaxy S25 (360 dp), et contrôle des textes coupés
+
+Claude, session S1.
+
+- Rapport de « Jeu4X local » (essais 0.1.75 à 0.1.78, émulateur Galaxy S25), transmis par la session maître. Reproduit ici avec Robolectric à 360 × 780 dp et une taille de texte Android de 1,15 et 1,3 : les défauts 1, 2, 3 et 5 apparaissent à 1,3, pas à 1,0 (les captures de CI étaient à 1,0).
+- `TextesCoupesTest` (nouveau) : vraie partie jouée jusqu'au tour 15 de nuit, cinq thèmes, texte à 1,0 / 1,15 / 1,3. Écrans : réglages, aide, plateau, ville (recrutement au tour 1, puis plus tard), unité, combat, arbre, menu, fin du tour, accueil, nouvelle partie, carnet. Pour chaque texte : tronqué, ligne plus large que sa place, mot coupé, rogné (proportions changées), sous 55 %, dépasse de son bouton, sort de l'écran ; bouton Menu entier ; version de l'accueil au-dessus de 56 dp réservés aux barres. Captures `build/captures/360`, versées en artefact `captures-360dp` par la CI.
+- Corrections :
+  1. barre du haut : `Ajuste` (nouveau, `Pictos.kt`) réduit à l'échelle le tour et la nuit d'un côté, vivres et points de l'autre ; le bouton Menu garde ses 48 dp ;
+  2. « Difficile » : `NomEntier` sur une ligne, marges de 10 dp ;
+  3. « COMMENCER » : `NomEntier` dans la police de titre ;
+  4. tuiles de la ville : hauteur minimale 112 dp, rangée à la hauteur de la plus haute (`IntrinsicSize.Max`) ;
+  5. vignette de thème : `NomEntier` ;
+  6. accueil : le décor rapetisse selon la place et la taille du texte (`BoxWithConstraints`) ;
+  7. légende sous l'unité : trois textes, un par variante de cases (A points, B cases colorées, C cases éclairées), « cercles rouges » pour la cible ;
+  8. fiche : l'icône de l'œil s'appelle « Vision » (`IconeNommee(nom = …)`).
+- 90 tests, aucun échec. Non vérifié : le vrai téléphone (barres d'Android réelles, police du système Samsung).
+- Questions A (Play Protect), B (nouveautés depuis la version installée), C (unités trop chères en grisé) : attendent l'utilisateur, non codées.
+
 ## 2026-12-01 · Essai 0.1.78 livré (D-54, libellés)
 
 Claude, session S1.

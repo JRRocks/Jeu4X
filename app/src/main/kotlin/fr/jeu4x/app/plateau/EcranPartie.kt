@@ -452,19 +452,25 @@ private fun BarreHaut(a: Affichage, vm: PartieViewModel) {
             contentAlignment = Alignment.Center,
         ) { e.joueurs.getOrNull(e.joueurCourant)?.clan?.let { Icone("clan_" + CODE_CLAN[it.ordinal], 28.dp) } }
         Spacer(Modifier.width(10.dp))
-        // D-43 : le tour et la nuit en icônes (« 16 » et le sablier, « 1/2 » et la lune).
-        ValeurIcone(if (e.tour >= 70) "${e.tour}/${e.limiteTours}" else "${e.tour}", "icone_tour", ui.texte, taille = 22.dp, police = 20.sp)
-        if (e.nuit) {
-            Spacer(Modifier.width(8.dp))
-            ValeurIcone("${3 - e.toursAvantChangement.coerceIn(1, 2)}/2", "icone_soir", ui.texte, taille = 22.dp, police = 14.sp)
+        // La barre ne pousse jamais le bouton Menu hors de l'écran : avec de grands nombres, la nuit ou
+        // un texte agrandi, son contenu rapetisse pour tenir (défaut vu sur un téléphone de 360 dp).
+        Ajuste(Modifier.weight(1f)) {
+            // D-43 : le tour et la nuit en icônes (« 16 » et le sablier, « 1/2 » et la lune).
+            ValeurIcone(if (e.tour >= 70) "${e.tour}/${e.limiteTours}" else "${e.tour}", "icone_tour", ui.texte, taille = 22.dp, police = 20.sp)
+            if (e.nuit) {
+                Spacer(Modifier.width(8.dp))
+                ValeurIcone("${3 - e.toursAvantChangement.coerceIn(1, 2)}/2", "icone_soir", ui.texte, taille = 22.dp, police = 14.sp)
+            }
         }
-        Spacer(Modifier.weight(1f))
-        if (!a.tourHumain && !e.finie && a.passation == null) {
-            Text(stringResource(R.string.pouce_tour_de, nomJoueur(e, e.joueurCourant)), fontSize = 13.sp, color = ui.texte, modifier = Modifier.padding(end = 8.dp))
-        } else {
-            ValeurIcone("${e.vivres}", "icone_vivres", ui.texte, taille = 22.dp, police = 17.sp, apres = "+${e.revenu}", couleurApres = ui.secondaire)
-            Spacer(Modifier.width(12.dp))
-            ValeurIcone("${info?.score ?: 0}", "icone_points", ui.texte, taille = 22.dp, police = 17.sp, apres = "/${e.seuil}", couleurApres = ui.secondaire)
+        Spacer(Modifier.width(8.dp))
+        Ajuste(Modifier.weight(1.6f), droite = true) {
+            if (!a.tourHumain && !e.finie && a.passation == null) {
+                Text(stringResource(R.string.pouce_tour_de, nomJoueur(e, e.joueurCourant)), fontSize = 13.sp, color = ui.texte, maxLines = 1, softWrap = false, modifier = Modifier.padding(end = 8.dp))
+            } else {
+                ValeurIcone("${e.vivres}", "icone_vivres", ui.texte, taille = 22.dp, police = 17.sp, apres = "+${e.revenu}", couleurApres = ui.secondaire)
+                Spacer(Modifier.width(12.dp))
+                ValeurIcone("${info?.score ?: 0}", "icone_points", ui.texte, taille = 22.dp, police = 17.sp, apres = "/${e.seuil}", couleurApres = ui.secondaire)
+            }
         }
         Spacer(Modifier.width(4.dp))
         val nomMenu = nomIcone("icone_menu")
@@ -714,7 +720,8 @@ private fun PanneauBas(a: Affichage, vm: PartieViewModel, modifier: Modifier) {
                     when {
                         !choisie.peutAgir -> stringResource(R.string.partie_unite_attend)
                         a.portee.isEmpty() && a.cibles.isEmpty() -> stringResource(R.string.partie_unite_epuisee)
-                        else -> stringResource(R.string.partie_choisir_case)
+                        // La légende suit la façon de marquer les cases choisie dans les réglages (D-49).
+                        else -> stringResource(listOf(R.string.partie_choisir_case, R.string.partie_choisir_case_b, R.string.partie_choisir_case_c)[vm.preferences.anCases.coerceIn(0, 2)])
                     },
                     vm,
                 )
@@ -813,13 +820,13 @@ private fun Tuile(
     val forme = forme(16.dp)
     val ouvrirFiche = stringResource(R.string.fiche_ouvrir)
     Box(
-        Modifier.width(92.dp).height(112.dp).background(c.bouton, forme)
+        Modifier.width(92.dp).heightIn(min = 112.dp).fillMaxHeight().background(c.bouton, forme)
             .then(if (h.biseau) Modifier.biseau(true, c.boutonClair, c.boutonSombre, contour = forme) else Modifier.border(1.dp, c.boutonClair, forme))
             .combinedClickable(onClick = surToucher, onLongClick = surAppuiLong, onLongClickLabel = surAppuiLong?.let { ouvrirFiche })
             .semantics(mergeDescendants = true) { contentDescription = nom }.testTag(etiquette),
     ) {
         Column(
-            Modifier.fillMaxSize().padding(6.dp),
+            Modifier.fillMaxWidth().heightIn(min = 112.dp).padding(6.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween,
         ) {
@@ -871,7 +878,8 @@ private fun PanneauVille(a: Affichage, case: Int, vm: PartieViewModel) {
         return
     }
     Spacer(Modifier.height(6.dp))
-    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    // Toutes les tuiles à la hauteur de la plus haute : un nom sur deux lignes ne rogne plus le prix.
+    Row(Modifier.horizontalScroll(rememberScrollState()).height(androidx.compose.foundation.layout.IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         for (p in produire) {
             val t = TypeUnite.entries[p.b]
             Tuile(
@@ -947,7 +955,8 @@ private fun FicheUnite(t: TypeUnite, clan: Clan, vm: PartieViewModel) {
                     .testTag("ecart-${e.name.lowercase()}"),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                IconeNommee(icone, 34.dp)
+                // La vision a sa propre étiquette : l'icône de l'œil s'appelle « Spectateur » ailleurs.
+                IconeNommee(icone, 34.dp, nom = if (e == Ecart.VISION) stringResource(R.string.ecart_vision) else null)
                 if (libelle.isNotEmpty()) Text(libelle, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = ui.texte)
             }
         }
