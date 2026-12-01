@@ -22,6 +22,24 @@ Gabarit :
 
 ---
 
+## 2026-12-01 · Rapport de « Jeu4X local » sur la 0.1.80 : le toucher en priorité
+
+- **Auteur** : Claude, session maître
+- **Branche et commit** : `main`
+- **Objectif** : transmettre le rapport de la session de test locale (émulateur Galaxy S25, 360 dp, Android 16, texte à 1,3).
+- **Réalisé** :
+  - les huit correctifs de la 0.1.79 sont confirmés, ainsi que les cartes trop chères grisées (D-55) ;
+  - cinq défauts du toucher transmis en priorité à S1, ceux qui rendent le toucher « pas très fiable » selon l'utilisateur : panneau et barre qui laissent passer le toucher au plateau, silhouette d'unité qui prend la case derrière elle, cercle des monstres et villes sans prise au toucher, deuxième toucher sur la cible qui ferme l'annonce ;
+  - autres défauts transmis : mort sans animation pendant le tour adverse de nuit, attaquant pâli pendant son attaque, six points mineurs ;
+  - variantes de combat : « Jeu4X local » voit B et C au ralenti ; elles sont donc sans doute trop proches à vitesse normale pour l'utilisateur.
+- **Décisions** : aucune nouvelle ; le deuxième toucher qui vaut « Attaquer » est traité comme une correction.
+- **Vérifications** : sans objet (rapport reçu).
+- **Non vérifié sur téléphone** : le toucher sur le vrai téléphone, après correction.
+- **Problèmes et dette** : rien de nouveau.
+- **Prochaine étape** : l'essai de S1 avec le toucher corrigé, annoncé à « Jeu4X local ».
+
+---
+
 ## 2026-12-01 · Cible en case rouge, animations typiques rendues dans Blender
 
 - **Auteur** : Claude, session maître
