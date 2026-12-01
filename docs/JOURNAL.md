@@ -22,6 +22,25 @@ Gabarit :
 
 ---
 
+## 2026-12-01 · Premier rapport de « Jeu4X local » : huit défauts sur un écran de 360 dp
+
+- **Auteur** : Claude, session maître
+- **Branche et commit** : `main`
+- **Objectif** : prendre en compte le rapport de la session de test que l'utilisateur a ouverte sur son PC (émulateur Galaxy S25, 360 dp, Android 16).
+- **Réalisé** :
+  - huit défauts transmis à S1 : barre du haut qui déborde la nuit et cache le Menu ; « Difficile » et « COMMENCER » coupés ; prix rogné sur les cartes à deux lignes ; vignette « Miniature dorée » coupée ; « Version » coupée en Faïence ; texte d'aide des cases qui ne suit pas la variante ; icône de la vision nommée « Spectateur » ;
+  - demandé à S1 : captures et contrôles de coupure à 360 dp dans la CI, dans les cinq thèmes ;
+  - trois questions posées à l'utilisateur : une ligne sur Play Protect, les nouveautés depuis la version installée, les unités trop chères en grisé ;
+  - ce qui marche chez lui : la vraie mise à jour depuis le jeu (0.1.74 → 0.1.76 → 0.1.78), le trajet avec les traces de pas, le combat A, la mort B, les fiches, la fin du tour ;
+  - la session maître ne peut pas encore écrire à « Jeu4X local » : un message d'une session cloud vers une session de son PC demande l'accord de l'utilisateur.
+- **Décisions** : aucune pour l'instant.
+- **Vérifications** : sans objet (rapport reçu).
+- **Non vérifié sur téléphone** : le vrai téléphone reste à voir ; l'émulateur de l'utilisateur couvre la mise à jour depuis GitHub.
+- **Problèmes et dette** : la CI teste à 411 dp, d'où ces défauts non vus.
+- **Prochaine étape** : les réponses de l'utilisateur ; les corrections de S1.
+
+---
+
 ## 2026-12-01 · Essai 0.1.78 : la fin du tour avec portraits et signaux
 
 - **Auteur** : Claude, session maître

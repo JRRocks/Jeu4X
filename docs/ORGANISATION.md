@@ -15,6 +15,7 @@ L'utilisateur parle à la session maître, et à elle seule. La session maître 
 | S6.2 | Direction artistique en parallèle : de nouveaux styles, inspirés de ce qui se fait sur internet | `s6-2-styles` | `docs/direction-artistique-2/` | `DB-` | icônes des menus pour Voxel, Art déco et Faïence (D-43) |
 | S6.6 | Comparaison des styles de S6 et S6.2 : grille, classement, une dizaine de styles retenus pour l'utilisateur | `s6-6-comparaison` | `docs/comparaison-styles/` | `DC-` | comparaison livrée (huit styles retenus), en pause |
 | S7 | Tests de performance : poids de l'APK, mémoire, fluidité, autonomie | `s7-performances` | `docs/performances/` et `outils/perf/` | `PE-` | allège l'APK sans rien changer à l'écran ; attend toujours les mesures du banc |
+| Jeu4X local | Session de test ouverte par l'utilisateur sur son PC : essais sur un émulateur Galaxy S25 (360 dp, Android 16), mises à jour depuis le jeu, rapports de défauts à la session maître | aucune | aucun | aucun | teste chaque nouvel essai |
 
 ## Règles communes aux sessions de travail
 
