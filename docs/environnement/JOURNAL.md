@@ -2,6 +2,16 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-12-01 · D-53 codé : portraits dans la fenêtre de fin du tour, signal, « Suivante » ; libellés de boutons
+
+Claude, session S1.
+
+- La session maître a transmis « A + C ». Puis l'utilisateur, dans cette session, sur une capture de l'aperçu B : « Utilise ce display, qui est très visuel donc parlant ». Fait : les portraits de B remplacent le bouton « Montrer les unités » de A ; le signal de C (anneau et « ! ») et la pastille « 1 / 3 · Suivante » de A sont gardés. À confirmer par la session maître.
+- `PartieViewModel` : `casesActives`, `montrerUnite(case)`, `uniteSuivante`, `fermerMontrer`, `Affichage.montrer`, `centrerSur` ; `Affichage.signalees`. Retour ferme la pastille ; finir le tour aussi. Règles inchangées.
+- `EcranPartie` : `PortraitsActifs` (76 dp, pas restants), `PastilleSuivante`, `signaler` (dessiné avec le plateau), vue amenée sur l'unité en 500 ms.
+- Libellés : `BoutonCarre`, `BoutonPicto`, `Grand` (accueil) et `Bouton` passent par `NomEntier` (deux lignes ou plus petit) ; « RALLIER LE VILLAGE » tient sur deux lignes. `SurveillanceNoms` (pour les tests) ; `LibellesBoutonsTest` mesure chaque libellé trouvé dans le code, dans chaque sorte de bouton, dans les cinq thèmes, sans faute.
+- `MontrerTest` (Art déco et Voxel) ; captures `docs/environnement/apercus/d53/planche.png`. 87 tests, aucun échec.
+
 ## 2026-11-30 · Aperçus D-52 (montrer les unités qui peuvent encore agir)
 
 Claude, session S1.

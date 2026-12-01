@@ -4,6 +4,12 @@ Ce fichier dit, en quelques lignes et en français courant, ce qui change à cha
 
 ## Prochaine version
 
+- Quand des unités peuvent encore agir à la fin du tour, la fenêtre montre leurs portraits : touchez-en un pour y aller. « Suivante » passe aux autres, et chacune est signalée sur le plateau.
+- Les libellés des boutons ne se coupent plus, par exemple « Rallier le village ».
+- La fenêtre de mise à jour garde ses boutons visibles sur un petit écran.
+
+## Essai 0.1.74
+
 - Les combats s'animent : élan, coup, riposte. Trois façons de faire sont à essayer dans Réglages, rubrique « Essais d'animation ».
 - Une unité qui meurt a son animation : trois façons, à essayer au même endroit.
 - Les cases où une unité peut aller sont mieux marquées, et son chemin s'affiche quand elle bouge. Deux traces de pas sur une case veulent dire qu'elle coûte deux pas.

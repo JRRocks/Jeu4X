@@ -269,6 +269,9 @@
     <string name="carnet_importer">Importer</string>
     <string name="carnet_importees">%1$d parties ajoutées au carnet.</string>
     <string name="carnet_exporte">Carnet exporté.</string>
+    <!-- D-53 : montrer les unités qui peuvent encore agir. -->
+    <string name="fin_toucher_unite">Touchez une unité pour y aller.</string>
+    <string name="fin_suivante">Suivante</string>
     <plurals name="fin_unites_actives">
         <item quantity="one">Une unité peut encore agir. Finir le tour quand même ?</item>
         <item quantity="other">%1$d unités peuvent encore agir. Finir le tour quand même ?</item>

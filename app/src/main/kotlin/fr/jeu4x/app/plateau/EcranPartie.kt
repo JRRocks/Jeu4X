@@ -259,6 +259,10 @@ fun EcranPartie(affichage: Affichage, vm: PartieViewModel) {
                 PanneauBas(affichage, vm, Modifier.onSizeChanged { if (bas == 0f || affichage.choisie == null) bas = it.height.toFloat() })
             }
             BandeauTour(affichage, Modifier.align(Alignment.TopCenter).padding(top = 124.dp))
+            if (affichage.montrer && affichage.tourHumain) {
+                val dens = androidx.compose.ui.platform.LocalDensity.current
+                PastilleSuivante(affichage, vm, Modifier.align(Alignment.TopCenter).windowInsetsPadding(WindowInsets.statusBars).padding(top = with(dens) { haut.toDp() } + 8.dp))
+            }
             AnnonceNuit(affichage, Modifier.align(Alignment.Center))
             if (affichage.arbreOuvert) Arbre(affichage, vm)
             affichage.fiche?.let { (t, clan) -> FicheUnite(t, clan, vm) }
@@ -268,6 +272,9 @@ fun EcranPartie(affichage: Affichage, vm: PartieViewModel) {
             else affichage.confirmerFin?.let { n ->
                 Fenetre {
                     Text(pluralStringResource(R.plurals.fin_unites_actives, n, n), fontSize = 16.sp, textAlign = TextAlign.Center)
+                    // D-53 (choix de l'utilisateur, sur sa capture) : les portraits des unités qui peuvent encore agir,
+                    // avec leurs pas ; toucher un portrait y mène et la choisit, la pastille « Suivante » passe aux autres.
+                    PortraitsActifs(affichage, vm)
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         OutlinedButton(onClick = vm::annulerFinDuTour) { Text(stringResource(R.string.fin_tour_retour)) }
                         Button(onClick = vm::finDuTour, modifier = Modifier.testTag("finir-tour")) { Text(stringResource(R.string.fin_tour_finir)) }
@@ -528,7 +535,7 @@ private fun NomPastille(texte: String, couleur: Color, encre: Color, taille: Tex
 
 /** Bouton carré du panneau (guide § 10) : 56 dp, rayon 16, une icône et un mot. */
 @Composable
-private fun BoutonCarre(icone: String, mot: String, actif: Boolean, modifier: Modifier = Modifier, toujours: Boolean = false, nombre: Int = 1, surToucher: () -> Unit) {
+internal fun BoutonCarre(icone: String, mot: String, actif: Boolean, modifier: Modifier = Modifier, toujours: Boolean = false, nombre: Int = 1, surToucher: () -> Unit) {
     val h = LocalHabillage.current
     val c = couleursTheme()
     val fond = if (actif) c.bouton else c.boutonInactif
@@ -545,7 +552,8 @@ private fun BoutonCarre(icone: String, mot: String, actif: Boolean, modifier: Mo
         if (nombre > 1) Row(Modifier.alpha(if (actif) 1f else 0.4f)) { repeat(nombre) { Icone(icone, 22.dp) } }
         else if ('_' in icone) Icone(icone, 26.dp, Modifier.alpha(if (actif) 1f else 0.4f))
         else Text(icone, fontSize = 17.sp, color = encre, lineHeight = 18.sp)
-        Text(libelle(mot), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = encre, maxLines = 1)
+        // Jamais coupé (« RALLIER LE », D-53) : deux lignes, ou plus petit.
+        NomEntier(libelle(mot), 13.sp, encre, Modifier.padding(horizontal = 2.dp))
     }
 }
 
@@ -1220,7 +1228,7 @@ private fun Fin(a: Affichage, vm: PartieViewModel) {
 
 /** Grand bouton d'écran plein : principal (couleur d'accent) ou ordinaire, une icône devant le mot. */
 @Composable
-private fun Bouton(texte: String, icone: String, principal: Boolean = false, etiquette: String? = null, surToucher: () -> Unit) {
+internal fun Bouton(texte: String, icone: String, principal: Boolean = false, etiquette: String? = null, surToucher: () -> Unit) {
     val c = couleursTheme()
     val h = LocalHabillage.current
     val forme = forme(if (principal) 29.dp else 16.dp)
@@ -1235,10 +1243,55 @@ private fun Bouton(texte: String, icone: String, principal: Boolean = false, eti
     ) {
         Icone(icone, 26.dp)
         Spacer(Modifier.width(8.dp))
-        Text(
-            libelle(texte), color = if (principal) c.surAccent else c.texte, fontSize = if (principal) 20.sp else 16.sp, fontWeight = FontWeight.SemiBold,
-            maxLines = 1, fontFamily = if (principal) h.policeTitre else null,
-        )
+        androidx.compose.runtime.CompositionLocalProvider(
+            androidx.compose.material3.LocalTextStyle provides androidx.compose.material3.LocalTextStyle.current.copy(fontFamily = if (principal) h.policeTitre else androidx.compose.material3.LocalTextStyle.current.fontFamily),
+        ) { NomEntier(libelle(texte), if (principal) 20.sp else 16.sp, if (principal) c.surAccent else c.texte, Modifier.weight(1f, fill = false)) }
+    }
+}
+
+/** D-53 : les portraits des unités qui peuvent encore agir, dans la fenêtre de fin du tour. */
+@Composable
+private fun PortraitsActifs(a: Affichage, vm: PartieViewModel) {
+    val c = couleursTheme()
+    val e = a.etat
+    val noms = stringArrayResource(R.array.noms_unites)
+    val clan = e.joueurs.getOrNull(a.humain)?.clan ?: Clan.CROCS_ROUGES
+    val unites = a.casesActives().mapNotNull { e.uniteSur(it) }
+    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        for (u in unites) Column(
+            Modifier.width(76.dp).background(c.bouton, forme(14.dp)).border(2.dp, c.accent, forme(14.dp))
+                .clickable { vm.montrerUnite(u.case) }
+                .semantics(mergeDescendants = true) { contentDescription = noms[u.type.ordinal] }
+                .padding(6.dp).testTag("portrait-${u.case}"),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Personnage(clan, u.type, 52.dp)
+            ValeurIcone("${u.pointsRestants}", "icone_deplacer", c.texte, taille = 18.dp, police = 14.sp, bulle = false)
+        }
+    }
+    Text(stringResource(R.string.fin_toucher_unite), fontSize = 12.sp, color = c.secondaire, textAlign = TextAlign.Center)
+}
+
+/** D-53 : « 1 / 3 · Suivante » tant qu'il reste des unités qui peuvent agir. */
+@Composable
+private fun PastilleSuivante(a: Affichage, vm: PartieViewModel, modifier: Modifier) {
+    val cases = a.casesActives()
+    if (cases.isEmpty()) return
+    val c = couleursTheme()
+    val i = cases.indexOf(a.choisie)
+    Row(
+        modifier.background(c.panneau, forme(24.dp)).border(2.dp, c.accent, forme(24.dp)).padding(horizontal = 8.dp, vertical = 4.dp).testTag("pastille"),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text(if (i >= 0) "${i + 1} / ${cases.size}" else "${cases.size}", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = c.texte, modifier = Modifier.padding(start = 8.dp))
+        if (cases.size > 1 || i < 0) Row(
+            Modifier.heightIn(min = 48.dp).background(c.bouton, forme(20.dp)).clickable(onClick = vm::uniteSuivante).testTag("unite-suivante").padding(horizontal = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(libelle(stringResource(R.string.fin_suivante)), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = c.texte)
+            Spacer(Modifier.width(6.dp))
+            Icone("icone_coup_suivant", 22.dp)
+        }
     }
 }
 
@@ -1335,6 +1388,8 @@ private fun Plateau(
     // Mode sombre du téléphone : jeu de sprites de Nuit (D-33).
     val nuit = isSystemInDarkTheme()
     val sprites = rememberSprites(nuit)
+    val signalees = affichage.signalees
+    val accent = couleursTheme().accent
     val perspective = remember(etat.taille) { Perspective(etat.taille, demiLargeur = 44f) }
     val flouBords = LocalHabillage.current.flouBords
     val casesParLargeur = LocalHabillage.current.casesParLargeur
@@ -1366,6 +1421,18 @@ private fun Plateau(
     LaunchedEffect(affichage.numeroPartie, etat.tour, sonTour) {
         if (!sonTour || echelle == 0f || tailleVue.width == 0) return@LaunchedEffect
         val (cx, cy0) = perspective.decalagePour(miennes(), tailleVue.width.toFloat(), libre(), echelle)
+        val cy = cy0 + margeHaut
+        val depart = decalage
+        animate(0f, 1f, animationSpec = tween(durationMillis = 500)) { t, _ ->
+            decalage = Offset(depart.x + (cx - depart.x) * t, depart.y + (cy - depart.y) * t)
+        }
+    }
+
+    // D-53 : « Montrer les unités » et « Suivante » amènent la vue sur l'unité, en une demi-seconde.
+    LaunchedEffect(affichage.centrerSur) {
+        val case = affichage.centrerSur?.first ?: return@LaunchedEffect
+        if (echelle == 0f || tailleVue.width == 0) return@LaunchedEffect
+        val (cx, cy0) = perspective.decalagePour(listOf(etat.colonne(case) to etat.rangee(case)), tailleVue.width.toFloat(), libre(), echelle)
         val cy = cy0 + margeHaut
         val depart = decalage
         animate(0f, 1f, animationSpec = tween(durationMillis = 500)) { t, _ ->
@@ -1462,6 +1529,8 @@ private fun Plateau(
             scale(echelle, echelle, Offset.Zero)
         }) {
             dessinerPlateau(perspective, affichage, sprites, evenementsVus, progres.value, flouA, style, cheminVu)
+            // D-53 : un anneau et un « ! » sur chaque unité qui peut encore agir.
+            for (case in signalees) signaler(perspective.centre(etat.colonne(case), etat.rangee(case)), accent)
         }
         // Vignette du thème (Miniature dorée) : sur tout l'écran, au-dessus du plateau, sous l'interface.
         sprites["ecran_vignette"]?.let { v ->
@@ -1503,6 +1572,20 @@ private fun DrawScope.sprite(s: Sprites, nom: String, cx: Float, cy: Float, dl: 
  * voile « vue autrefois », unité. Les repères de jeu (territoire, pastilles, points de vie)
  * restent dessinés en 2D par-dessus.
  */
+/** D-53 : signal d'une unité qui peut encore agir (repère plateau) : anneau, puis « ! » au-dessus. */
+private fun DrawScope.signaler(centre: Pair<Float, Float>, accent: Color) {
+    val p = Offset(centre.first, centre.second)
+    val r = 37f
+    drawCircle(Color.White, r, p, style = Stroke(4f))
+    drawCircle(accent, r, p, style = Stroke(2.4f))
+    drawCircle(accent.copy(alpha = 0.35f), r * 1.28f, p, style = Stroke(1.6f))
+    val h = Offset(p.x, p.y - 90f)
+    drawCircle(accent, 10f, h)
+    drawCircle(Color.White, 10f, h, style = Stroke(1.6f))
+    drawLine(Color.White, Offset(h.x, h.y - 5.5f), Offset(h.x, h.y + 1.5f), 2.8f)
+    drawCircle(Color.White, 1.6f, Offset(h.x, h.y + 5.2f))
+}
+
 private fun DrawScope.dessinerPlateau(
     p: Perspective, a: Affichage, s: Sprites, ev: Evenements = Evenements(), t: Float = 1f,
     flouA: (Float) -> Float = { 0f }, style: StyleAnim = StyleAnim(), chemin: Pair<Int, List<Pair<Int, Int>>>? = null,

@@ -89,7 +89,7 @@ fun EcranMenuPrincipal(reprise: Boolean, surContinuer: () -> Unit, entrees: List
 
 /** Grande entrée de l'accueil : une icône et le mot ; la première est à la couleur d'accent. */
 @Composable
-private fun Grand(texte: String, icone: String, principal: Boolean, etiquette: String, action: () -> Unit) {
+internal fun Grand(texte: String, icone: String, principal: Boolean, etiquette: String, action: () -> Unit) {
     val c = LocalHabillage.current.couleurs(isSystemInDarkTheme())
     Button(
         onClick = action,
@@ -99,6 +99,6 @@ private fun Grand(texte: String, icone: String, principal: Boolean, etiquette: S
     ) {
         Icone(icone, 26.dp)
         Spacer(Modifier.width(10.dp))
-        Text(libelle(texte), fontSize = if (principal) 19.sp else 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        NomEntier(libelle(texte), if (principal) 19.sp else 16.sp, androidx.compose.material3.LocalContentColor.current)
     }
 }

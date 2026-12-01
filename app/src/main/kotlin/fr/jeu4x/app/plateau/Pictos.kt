@@ -132,7 +132,7 @@ fun BoutonPicto(icone: String, mot: String, modifier: Modifier = Modifier, actif
         verticalArrangement = Arrangement.Center,
     ) {
         Icone(icone, 26.dp, Modifier.alpha(if (actif) 1f else 0.4f))
-        Text(libelle(mot), fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = if (actif) c.texte else c.texteInactif, maxLines = 1)
+        NomEntier(libelle(mot), 11.sp, if (actif) c.texte else c.texteInactif)
     }
 }
 
@@ -151,6 +151,11 @@ fun EnTete(titre: String, surRetour: () -> Unit, actions: @Composable androidx.c
         Text(titre, fontSize = 24.sp, fontWeight = FontWeight.SemiBold, color = c.texteSurFond, modifier = Modifier.weight(1f), maxLines = 1)
         actions()
     }
+}
+
+/** Pour les tests : chaque [NomEntier] mesuré rapporte son texte, et s'il reste coupé ou déborde. */
+internal object SurveillanceNoms {
+    @Volatile var rapport: ((String, Boolean) -> Unit)? = null
 }
 
 /**
@@ -174,7 +179,9 @@ fun NomEntier(
             lineBreak = androidx.compose.ui.text.style.LineBreak.Heading,
         ),
         onTextLayout = { r ->
-            if (echelle > 0.7f && (coupeUnMot(texte, r) || r.hasVisualOverflow)) echelle -= 0.06f else surMesure?.invoke(r)
+            val faute = coupeUnMot(texte, r) || r.hasVisualOverflow
+            if (echelle > 0.7f && faute) echelle -= 0.06f
+            else { surMesure?.invoke(r); SurveillanceNoms.rapport?.invoke(texte, faute) }
         },
     )
 }
