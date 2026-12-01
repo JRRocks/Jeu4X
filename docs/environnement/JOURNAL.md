@@ -2,6 +2,12 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-12-01 · Essai 0.1.79 livré (défauts à 360 dp)
+
+Claude, session S1.
+
+- CI d3673ef (n° 79) : tests verts, dont `TextesCoupesTest` ; émulateur tout vert (17 lignes OK, mise à jour N → N+1 comprise) ; artefact `captures-360dp` (144 Mo) ; pré-version `essai-0.1.79`, 19,4 Mo, texte tiré de NOUVEAUTES.
+
 ## 2026-12-01 · Huit défauts vus sur un Galaxy S25 (360 dp), et contrôle des textes coupés
 
 Claude, session S1.
