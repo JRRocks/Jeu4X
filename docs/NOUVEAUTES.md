@@ -4,6 +4,14 @@ Ce fichier dit, en quelques lignes et en français courant, ce qui change à cha
 
 ## Prochaine version
 
+- Pendant son attaque, l'unité n'est plus pâlie.
+- Les noms longs ne se coupent plus dans le titre des fiches, et « Finir le tour » tient sur une ligne.
+- Le menu en jeu ne passe plus sous la barre d'état, et l'accueil garde la couleur du thème sous les barres d'Android.
+- « Avancer jusqu'à la nuit » dit « Il fait déjà nuit. » quand c'est le cas.
+- En Miniature dorée, les grands boutons gardent la police du thème.
+
+## Essai 0.1.81
+
 - Le toucher est plus sûr : toucher un panneau ou la barre du haut n'agit plus sur le plateau caché dessous, et c'est la case sous le doigt qui répond, pas l'unité de devant.
 - On peut toucher le cercle rouge d'un monstre, et le mur d'une ville ouvre bien la ville.
 - Pendant l'annonce d'une attaque, toucher la cible une deuxième fois lance l'attaque.
