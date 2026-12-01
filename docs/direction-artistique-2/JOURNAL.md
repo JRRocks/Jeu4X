@@ -2,6 +2,19 @@
 
 > Entrée la plus récente en haut. Gabarit de `docs/JOURNAL.md`.
 
+## 2026-12-01 · Format des animations arrêté avec S7 (D-56)
+
+- **Agent** : Claude, session S6.2.
+- **Réalisé** : accord avec S7, noté dans `animations.md` § 5.
+  - Bandes d'attaque de 12 images au plus, 192 × 240, WebP qualité 90 (alpha 100).
+  - Jour seulement, couleur du clan peinte d'avance.
+  - Coup reçu, mort, déplacement, élan et projectiles faits par l'application.
+  - 1,3 Mo par thème au plus.
+- **En attente** :
+  - le « oui » de l'utilisateur sur l'aperçu ;
+  - la décision de la session maître sur PE-14 (thème choisi seul complet dans l'APK) ;
+  - l'envoi direct à la session maître a été refusé (appareil de confiance exigé), le rapport est dans `RAPPORT-D56.md`.
+
 ## 2026-12-01 · Animations des unités : aperçu Voxel (D-56)
 
 - **Agent** : Claude, session S6.2.

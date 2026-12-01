@@ -72,3 +72,16 @@ Choix à faire avec S7 :
 1. **Seul le thème choisi est complet dans l'APK.** Les animations des autres thèmes se téléchargent quand on les choisit. *Recommandé.*
 2. **Moins d'images.** Il y a 8 poses clés par attaque, et l'application glisse entre elles. Cela coûte environ −45 %, mais le mouvement est moins vif.
 3. **Les animations seulement pour les unités communes.** Les quatre unités propres reçoivent l'élan et le coup reçu, sans bande. Cela coûte environ −15 %.
+
+## 5. Format retenu avec S7 (2026-12-01)
+
+> Accord du 2026-12-01 avec S7 (`docs/performances/animations.md`, § Accord avec S6.2). Il reste à le faire valider par la session maître.
+
+- **Une bande par attaque** : type × clan, 192 × 240, en WebP avec perte, qualité 90, alpha 100. Ancre du contrat.
+- **12 images au plus.** Le Cavalier passe de 18 à 12 images, la Catapulte de 20 à 12 : la pierre en vol est faite par l'application. L'application peut glisser entre les poses.
+- **Ce que fait l'application** : le coup reçu, la mort, le déplacement, l'élan et les projectiles.
+- **Couleurs et sens** : la couleur du clan est peinte d'avance. Seul le jour est rendu, la nuit est une teinte. La bande est retournée pour une cible à gauche.
+- **Poids** : 1,3 Mo par thème au plus. Pour les cinq thèmes, cela fait environ 5,3 Mo, ce qui tient de justesse dans les 5,6 Mo de marge.
+- **Thème téléchargé** : seul le thème choisi serait complet dans l'APK, les autres seraient téléchargés (PE-14). C'est la solution durable, à trancher par la session maître.
+- **Unités propres** : la piste 3 est écartée. Chaque type garde son attaque.
+- **Ce qui reste à faire** : l'aperçu (§ 2) garde ses 12 à 20 images. Les bandes du jeu seront ramenées à 12 images après le « oui » de l'utilisateur.
