@@ -22,6 +22,23 @@ Gabarit :
 
 ---
 
+## 2026-12-01 · Essai 0.1.78 : la fin du tour avec portraits et signaux
+
+- **Auteur** : Claude, session maître
+- **Branche et commit** : `s1-environnement` e428a60 ; pré-version `essai-0.1.78`
+- **Objectif** : vérifier et présenter l'essai de D-54.
+- **Réalisé** :
+  - fenêtre de fin du tour en bas, sur un voile léger, avec les portraits et les pas restants ; anneau et « ! » sur le plateau ; toucher un portrait mène à l'unité. S1 a descendu la fenêtre pour qu'elle ne cache pas les unités signalées, comme dans la variante C ;
+  - libellés de boutons contrôlés dans les cinq thèmes ;
+  - boutons de la fenêtre de mise à jour entiers.
+- **Décisions** : aucune nouvelle.
+- **Vérifications** : APK de 19,4 Mo, SHA-256 identique à la pré-version, même certificat que 0.1.48 ; résumé de l'émulateur tout vert (17 contrôles), y compris la mise à jour 78 → 79 ; captures regardées (Art déco et Voxel, fenêtre de mise à jour).
+- **Non vérifié sur téléphone** : R29 ; la vraie mise à jour depuis GitHub (R27), première fois.
+- **Problèmes et dette** : un commit de journal de S1 produira une 0.1.79 au contenu identique ; le jeu pourra la proposer juste après la 0.1.78.
+- **Prochaine étape** : les retours de l'utilisateur (animations, mise à jour, fin du tour).
+
+---
+
 ## 2026-12-01 · Fin du tour : finalement les portraits, avec les signaux
 
 - **Auteur** : Claude, session maître
