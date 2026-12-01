@@ -2,6 +2,13 @@
 
 > Entrée la plus récente en haut. On ne modifie pas une entrée passée.
 
+## 2026-12-01 · Mission 3 : accord avec S6.2 sur le format des animations
+
+- **Auteur** : Claude, session S7
+- **Réalisé** : mesures de S6.2 reçues, elles concordent avec les miennes (3,8 à 6,8 Ko par image en q90, contre 5,4). Format retenu, PE-13 révisé : seule l'attaque est rendue, en bande WebP q90, 12 images au plus, jour seulement. Le coup, la mort et le déplacement sont faits par l'appli. Budget 1,3 Mo par thème, environ 5,3 Mo pour cinq thèmes (calcul), pour une marge de 5,6 Mo. PE-14 reste la solution durable.
+- **Problème** : le message à la session maître a été refusé (« appareil de confiance » requis) ; le texte du rapport a été donné à l'utilisateur. S1 l'a reçu.
+- **Prochaine étape** : attendre la session maître ; texte du banc 0.4 toujours attendu.
+
 ## 2026-12-01 · Mission 3 : poids des animations rendues dans Blender
 
 - **Auteur** : Claude, session S7

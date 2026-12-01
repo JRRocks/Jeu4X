@@ -75,3 +75,27 @@ Le Play Store saurait livrer les thèmes à part (Play Asset Delivery), mais le 
 | PE-13 | Bandes WebP q90, nuit par teinte, déplacement par le code | 20 images par unité, une bande par animation | 2,6 Mo par thème au lieu de 17,3 | S |
 | PE-14 | Thèmes à télécharger | Voxel dans l'APK, les autres à la demande | APK sous 25 Mo avec cinq thèmes animés | M |
 | PE-15 | Charger les bandes à la demande | Décoder au choix de l'attaque, garder les 12 dernières | 17 Mio au plus au lieu de 86 | S |
+
+## Accord avec S6.2 (2026-12-01) : format retenu
+
+Mesures de S6.2 (PC, sa branche `s6-2-styles`, `art/themes/voxel/scripts/animations_voxel.py --bande`), bandes d'attaque Voxel 192 × 240 :
+
+| Unité | Images | Sans perte | q90 | q80 |
+|---|---|---|---|---|
+| Lancier | 12 | 107 Ko | 54 Ko | 47 Ko |
+| Archer | 16 | 108 Ko | 60 Ko | 51 Ko |
+| Catapulte | 20 | 186 Ko | 86 Ko | 71 Ko |
+| Cavalier | 18 | 284 Ko | 122 Ko | 105 Ko |
+
+En q90, une image pèse de 3,8 à 6,8 Ko. Mes rendus d'essai donnaient 5,4 Ko : les deux mesures concordent.
+
+Ce qui change par rapport à PE-13 : **seule l'attaque est rendue dans Blender**. Le coup reçu, la mort et le déplacement sont faits par l'application avec le sprite fixe. Une cible à gauche s'obtient par retournement de l'image.
+
+**Format retenu : PE-13 révisé.**
+- Une bande par attaque : WebP qualité 90, alpha 100, 192 × 240, couleur du clan peinte, jour seulement (la nuit par une teinte).
+- **12 images au plus** par attaque ; l'application glisse entre les poses s'il en faut plus.
+- Budget : **1,3 Mo par thème** (24 bandes × 12 images × 4,5 Ko environ). Cinq thèmes : **environ 5,3 Mo** (calcul).
+
+La marge sous 25 Mo est de 5,6 Mo : cela tient, de justesse. Les logos, la mise à jour intégrée et la suite la consommeront. La solution durable reste PE-14 : seul le thème choisi est complet dans l'APK, les autres se téléchargent.
+
+La piste « pas de bande pour les quatre unités propres » est écartée : l'utilisateur veut une animation typique par type.
