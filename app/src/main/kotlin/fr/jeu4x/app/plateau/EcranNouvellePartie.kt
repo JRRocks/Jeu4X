@@ -116,7 +116,7 @@ fun EcranNouvellePartie(reglage: Reglage, surChoix: (Reglage) -> Unit, surCommen
             Icone("icone_jouer", 26.dp)
             Spacer(Modifier.width(8.dp))
             androidx.compose.runtime.CompositionLocalProvider(
-                androidx.compose.material3.LocalTextStyle provides androidx.compose.material3.LocalTextStyle.current.copy(fontFamily = fr.jeu4x.app.plateau.LocalHabillage.current.policeTitre),
+                androidx.compose.material3.LocalTextStyle provides androidx.compose.material3.LocalTextStyle.current.let { it.copy(fontFamily = fr.jeu4x.app.plateau.LocalHabillage.current.policeTitre ?: it.fontFamily) },
             ) { fr.jeu4x.app.plateau.NomEntier(libelle(stringResource(R.string.reglage_commencer)), 20.sp, androidx.compose.material3.LocalContentColor.current, lignes = 1) }
         }
     }

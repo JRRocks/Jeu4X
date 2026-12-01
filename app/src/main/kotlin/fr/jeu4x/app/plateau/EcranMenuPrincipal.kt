@@ -55,7 +55,10 @@ fun EcranMenuPrincipal(reprise: Boolean, surContinuer: () -> Unit, entrees: List
     val encre = c.texteSurFond
     // Le décor rapetisse sur un petit écran ou avec un texte agrandi, pour que tout l'accueil, jusqu'à
     // la version, tienne sans défiler entre les barres d'Android (défaut vu en Faïence, 360 dp).
-    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+    // Le fond du thème passe sous les barres d'Android (sinon elles prennent la couleur de la fenêtre).
+    androidx.compose.foundation.layout.BoxWithConstraints(
+        Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(c.fondHaut, c.fondBas))).windowInsetsPadding(WindowInsets.safeDrawing),
+    ) {
     val echelleTexte = androidx.compose.ui.platform.LocalDensity.current.fontScale
     val hauteurDecor = (maxHeight - 480.dp * echelleTexte - (if (reprise) 70.dp else 0.dp)).coerceIn(90.dp, 220.dp)
     Column(

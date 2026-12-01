@@ -274,8 +274,13 @@ fun EcranPartie(affichage: Affichage, vm: PartieViewModel) {
                     // avec leurs pas ; toucher un portrait ferme la fenêtre, amène la vue sur l'unité et la choisit.
                     PortraitsActifs(affichage, vm)
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        OutlinedButton(onClick = vm::annulerFinDuTour) { Text(stringResource(R.string.fin_tour_retour)) }
-                        Button(onClick = vm::finDuTour, modifier = Modifier.testTag("finir-tour")) { Text(stringResource(R.string.fin_tour_finir)) }
+                        // Chacun sa moitié, et un libellé qui rapetisse plutôt que de passer sur deux lignes.
+                        OutlinedButton(onClick = vm::annulerFinDuTour, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
+                            NomEntier(stringResource(R.string.fin_tour_retour), 15.sp, androidx.compose.material3.LocalContentColor.current, lignes = 1)
+                        }
+                        Button(onClick = vm::finDuTour, modifier = Modifier.weight(1.3f).heightIn(min = 48.dp).testTag("finir-tour")) {
+                            NomEntier(stringResource(R.string.fin_tour_finir), 15.sp, androidx.compose.material3.LocalContentColor.current, lignes = 1)
+                        }
                     }
                 }
             }
@@ -951,7 +956,7 @@ private fun FicheUnite(t: TypeUnite, clan: Clan, vm: PartieViewModel) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             IconeNommee(t.logo, 48.dp)
             Personnage(clan, t, 52.dp)
-            Text(noms[t.ordinal], fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = ui.texte, modifier = Modifier.weight(1f))
+            NomEntier(noms[t.ordinal], 20.sp, ui.texte, Modifier.weight(1f), centre = false)
             BoutonFermer({ vm.ouvrirFiche(null) }, "fiche-fermer")
         }
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -987,7 +992,8 @@ private fun Tiroir(surFermer: () -> Unit, modifier: Modifier = Modifier, hautMin
     Box(Modifier.fillMaxSize().background(Color(0x66000000)).clickable(onClickLabel = nomIcone("icone_fermer"), onClick = surFermer)) {
         val forme = formeHaut(24.dp)
         Column(
-            modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(top = hautMin).shadow(12.dp, forme).background(ui.panneau, forme)
+            // La poignée ne passe jamais sous la barre d'état d'Android.
+            modifier.align(Alignment.BottomCenter).fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).padding(top = hautMin).shadow(12.dp, forme).background(ui.panneau, forme)
                 .clickable(enabled = false) {}.windowInsetsPadding(WindowInsets.navigationBars)
                 .padding(start = 14.dp, end = 14.dp, top = 8.dp, bottom = 14.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -1263,7 +1269,7 @@ internal fun Bouton(texte: String, icone: String, principal: Boolean = false, et
         Icone(icone, 26.dp)
         Spacer(Modifier.width(8.dp))
         androidx.compose.runtime.CompositionLocalProvider(
-            androidx.compose.material3.LocalTextStyle provides androidx.compose.material3.LocalTextStyle.current.copy(fontFamily = if (principal) h.policeTitre else androidx.compose.material3.LocalTextStyle.current.fontFamily),
+            androidx.compose.material3.LocalTextStyle provides androidx.compose.material3.LocalTextStyle.current.let { it.copy(fontFamily = (if (principal) h.policeTitre else null) ?: it.fontFamily) },
         ) { NomEntier(libelle(texte), if (principal) 20.sp else 16.sp, if (principal) c.surAccent else c.texte, Modifier.weight(1f, fill = false)) }
     }
 }
@@ -1349,7 +1355,8 @@ private fun MenuEnJeu(a: Affichage, vm: PartieViewModel) {
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             // Version d'essai seulement, en tête pour rester visible : l'essai à l'émulateur va jusqu'à la nuit et jusqu'à la fin.
             if (fr.jeu4x.app.BuildConfig.PLANTAGE_DE_TEST && !vm.spectateur) {
-                LigneMenu("icone_soir", stringResource(R.string.menu_nuit_essai)) { vm.avancerJusquALaNuit() }
+                // Il fait déjà nuit : la ligne le dit, au lieu de ne rien faire sans un mot.
+                LigneMenu("icone_soir", stringResource(R.string.menu_nuit_essai), detail = if (a.etat.nuit) stringResource(R.string.menu_nuit_deja) else null, actif = !a.etat.nuit) { vm.avancerJusquALaNuit() }
                 LigneMenu("icone_tour_suivant", stringResource(R.string.menu_finir_essai)) { vm.finirAMaPlace() }
             }
             if (!vm.spectateur) {
@@ -1686,7 +1693,8 @@ private fun DrawScope.dessinerPlateau(
         val geste = if (t < 1f) gesteCombat(p, etat, ev, case, t, style.combat) else Geste()
         val ux = ux0 + geste.dx
         val uy = uy0 + geste.dy
-        val epuisee = u.joueur == a.humain && (u.pointsRestants == 0 || !u.peutAgir)
+        // Pâlie quand elle a fini son tour, mais pas pendant sa propre attaque (rapport du 2026-12-01).
+        val epuisee = u.joueur == a.humain && (u.pointsRestants == 0 || !u.peutAgir) && !(t < 1f && ev.attaques.any { it.first == case })
         if (a.choisie == case) drawOval(Teintes.choix, topLeft = Offset(ux - dl * 0.5f, uy - dh * 0.4f), size = Size(dl, dh * 0.8f), style = Stroke(3.5f))
         val clanU = etat.joueurs.getOrNull(u.joueur)?.clan ?: Clan.CROCS_ROUGES
         // Anneau 3D à la couleur du clan, sous les pieds, juste avant l'unité.

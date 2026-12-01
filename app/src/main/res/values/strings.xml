@@ -299,4 +299,5 @@
     <string name="menu_nuit_essai">Avancer jusqu\'à la nuit (essai)</string>
     <!-- D-51 : l'appui long sur une unité ouvre sa fiche (TalkBack). -->
     <string name="fiche_ouvrir">Ouvrir la fiche</string>
+    <string name="menu_nuit_deja">Il fait déjà nuit.</string>
 </resources>
