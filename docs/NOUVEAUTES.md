@@ -4,6 +4,11 @@ Ce fichier dit, en quelques lignes et en français courant, ce qui change à cha
 
 ## Prochaine version
 
+- Le toucher est plus sûr : toucher un panneau ou la barre du haut n'agit plus sur le plateau caché dessous, et c'est la case sous le doigt qui répond, pas l'unité de devant.
+- On peut toucher le cercle rouge d'un monstre, et le mur d'une ville ouvre bien la ville.
+- Pendant l'annonce d'une attaque, toucher la cible une deuxième fois lance l'attaque.
+- Quand une unité est choisie, la vue remonte pour que ses cases restent visibles au-dessus du panneau.
+
 ## Essai 0.1.80
 
 - Dans la ville, les unités trop chères pour ce tour sont grisées, avec leur prix. Un appui long ouvre leur fiche.

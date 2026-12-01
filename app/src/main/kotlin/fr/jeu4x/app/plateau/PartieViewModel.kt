@@ -585,7 +585,8 @@ class PartieViewModel(
         val e = a.etat
         val choisie = a.choisie
         if (a.attaque != null) {
-            affichage = a.copy(attaque = null)
+            // T5 : retoucher la cible annoncée vaut « Attaquer » ; une autre case ferme l'annonce.
+            if (case == a.attaque.first) confirmerAttaque() else affichage = a.copy(attaque = null)
             return
         }
         if (choisie != null) {

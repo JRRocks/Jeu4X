@@ -243,20 +243,22 @@ fun EcranPartie(affichage: Affichage, vm: PartieViewModel) {
     // Disposition « Pouce » (D-27, guide de S6 § 10) : le plateau occupe tout l'écran, l'interface flotte.
     var haut by remember { mutableFloatStateOf(0f) }
     var bas by remember { mutableFloatStateOf(0f) }
+    // La hauteur du panneau du bas telle qu'elle est maintenant (il grandit quand une unité est choisie).
+    var basVu by remember { mutableFloatStateOf(0f) }
     // La nuit du jeu (D-32, guide S6 § 7) assombrit la table en 0,5 s : #4A4A5E (Jour franc), #05070D (Nuit).
     val (fondHaut, fondBas) = fondTable(etat.nuit, nuit, LocalHabillage.current)
     val tableHaut by androidx.compose.animation.animateColorAsState(fondHaut, animationSpec = tween(500), label = "table-haut")
     val tableBas by androidx.compose.animation.animateColorAsState(fondBas, animationSpec = tween(500), label = "table-bas")
     run {
         Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(tableHaut, tableBas)))) {
-            Plateau(affichage, vm::toucherCase, haut, bas, vm.preferences.animations, vm.preferences)
+            Plateau(affichage, vm::toucherCase, haut, bas, vm.preferences.animations, vm.preferences, basVu)
             Column(Modifier.align(Alignment.TopCenter).fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).onSizeChanged { haut = it.height.toFloat() }) {
                 BarreHaut(affichage, vm)
                 Scores(affichage)
             }
             Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
                 vm.guideEtape?.let { BulleGuide(it, affichage, vm) }
-                PanneauBas(affichage, vm, Modifier.onSizeChanged { if (bas == 0f || affichage.choisie == null) bas = it.height.toFloat() })
+                PanneauBas(affichage, vm, Modifier.onSizeChanged { basVu = it.height.toFloat(); if (bas == 0f || affichage.choisie == null) bas = it.height.toFloat() })
             }
             BandeauTour(affichage, Modifier.align(Alignment.TopCenter).padding(top = 124.dp))
             AnnonceNuit(affichage, Modifier.align(Alignment.Center))
@@ -290,6 +292,8 @@ internal object CadrageVu {
     /** Centre de la case à l'écran, en pixels, ou null avant le premier dessin. */
     fun centre(colonne: Int, rangee: Int): Offset? = p?.centre(colonne, rangee)?.let { (x, y) -> Offset(x * e + d.x, y * e + d.y) }
     val echelle get() = e
+    /** La case sous un point de l'écran, en pixels, ou null hors du plateau. */
+    fun caseSous(x: Float, y: Float, taille: Int): Int? = p?.caseSous((x - d.x) / e, (y - d.y) / e)?.let { (c, r) -> r * taille + c }
 }
 
 /**
@@ -443,7 +447,7 @@ private fun BarreHaut(a: Affichage, vm: PartieViewModel) {
         if (a.tourHumain) stringResource(R.string.partie_votre_tour) else stringResource(R.string.pouce_tour_de, nomJoueur(e, e.joueurCourant))
     Row(
         Modifier.padding(start = 10.dp, end = 10.dp, top = 12.dp).fillMaxWidth().height(62.dp)
-            .shadow(6.dp, forme).background(ui.panneau, forme)
+            .shadow(6.dp, forme).background(ui.panneau, forme).absorbeToucher()
             .semantics { contentDescription = resume }.padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -504,7 +508,7 @@ private fun Scores(a: Affichage) {
     ) {
         e.joueurs.forEachIndexed { j, info ->
             val nom = nomJoueur(e, j) + if (j == a.humain) " (" + stringResource(R.string.partie_vous) + ")" else ""
-            Box(Modifier.background(ui.panneau.copy(alpha = 0.88f), forme(12.dp)).padding(horizontal = 8.dp, vertical = 3.dp)) {
+            Box(Modifier.background(ui.panneau.copy(alpha = 0.88f), forme(12.dp)).absorbeToucher().padding(horizontal = 8.dp, vertical = 3.dp)) {
                 NomPastille(
                     "$nom ${info.score}/${e.seuil}" + if (info.annonce) " !" else "",
                     if (info.elimine) ui.secondaire else couleurJoueur(e, j),
@@ -697,7 +701,7 @@ private fun PanneauBas(a: Affichage, vm: PartieViewModel, modifier: Modifier) {
     val ville = a.villeChoisie?.let { e.villeSur(it) }
     val nomsClans = stringArrayResource(R.array.noms_clans)
     Column(
-        modifier.fillMaxWidth().shadow(10.dp, forme).background(ui.panneau, forme)
+        modifier.fillMaxWidth().shadow(10.dp, forme).background(ui.panneau, forme).absorbeToucher()
             .windowInsetsPadding(WindowInsets.navigationBars)
             .padding(start = 14.dp, end = 14.dp, top = 8.dp, bottom = 14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -1382,6 +1386,8 @@ private fun Passation(a: Affichage, vm: PartieViewModel) {
 private fun Plateau(
     affichage: Affichage, surToucherCase: (Int) -> Unit, margeHaut: Float = 0f, margeBas: Float = 0f, animer: Boolean = true,
     preferences: Preferences = Preferences(),
+    /** La hauteur actuelle du panneau du bas, en pixels (il grandit quand une unité est choisie). */
+    margeBasVue: Float = margeBas,
 ) {
     val etat = affichage.etat
     // Mode sombre du téléphone : jeu de sprites de Nuit (D-33).
@@ -1425,6 +1431,24 @@ private fun Plateau(
         animate(0f, 1f, animationSpec = tween(durationMillis = 500)) { t, _ ->
             decalage = Offset(depart.x + (cx - depart.x) * t, depart.y + (cy - depart.y) * t)
         }
+    }
+
+    // D-56 (T1) : une unité choisie fait grandir le panneau du bas ; la vue remonte pour que l'unité et
+    // ses cases « aller » et cibles restent au-dessus du panneau (sans passer sous la barre du haut).
+    val densite = LocalDensity.current.density
+    LaunchedEffect(affichage.choisie, margeBasVue) {
+        val c = affichage.choisie ?: return@LaunchedEffect
+        if (echelle == 0f || tailleVue.height == 0) return@LaunchedEffect
+        val ecranY = { k: Int -> perspective.centre(etat.colonne(k), etat.rangee(k)).second * echelle + decalage.y }
+        val cases = listOf(c) + affichage.portee + affichage.cibles
+        val limite = tailleVue.height - margeBasVue - 24f * densite
+        val plusBas = cases.maxOf(ecranY)
+        if (plusBas <= limite) return@LaunchedEffect
+        val marge = ecranY(c) - (margeHaut + 60f * densite)
+        val d = minOf(plusBas - limite, marge.coerceAtLeast(0f))
+        if (d <= 1f) return@LaunchedEffect
+        val depart = decalage
+        animate(0f, 1f, animationSpec = tween(durationMillis = 300)) { t, _ -> decalage = Offset(depart.x, depart.y - d * t) }
     }
 
     // D-54 : toucher un portrait de la fenêtre de fin du tour amène la vue sur l'unité, en une demi-seconde.
@@ -1498,20 +1522,12 @@ private fun Plateau(
                     echelle = nouvelle
                 }
             }
-            .pointerInput(perspective, etat) {
+            .pointerInput(perspective, etat, affichage.cibles) {
                 detectTapGestures { point ->
                     if (echelle == 0f) return@detectTapGestures
                     val p = (point - decalage) / echelle
-                    // Guide S6 : le toucher vise d'abord la silhouette d'une unité, puis le losange.
-                    // Les unités de devant d'abord : ce sont elles qu'on voit par-dessus.
-                    val surUnite = etat.unites.sortedByDescending { etat.colonne(it.case) + (etat.taille - 1 - etat.rangee(it.case)) }.firstOrNull { u ->
-                        val (cx, cy) = perspective.centre(etat.colonne(u.case), etat.rangee(u.case))
-                        val dx = p.x - cx
-                        val dy = p.y - (cy - SILHOUETTE_Y)
-                        dx * dx + dy * dy <= SILHOUETTE_R * SILHOUETTE_R
-                    }
-                    if (surUnite != null) surToucherCase(surUnite.case)
-                    else perspective.caseSous(p.x, p.y)?.let { (x, y) -> surToucherCase(y * etat.taille + x) }
+                    // D-56 : le cœur de la case visée, puis les silhouettes (unités, monstres, villes).
+                    caseTouchee(perspective, etat, p.x, p.y, affichage.cibles)?.let(surToucherCase)
                 }
             },
     ) {
@@ -1546,9 +1562,6 @@ private fun losange(cx: Float, haut: Float, dl: Float, dh: Float, retrait: Float
     close()
 }
 
-/** Silhouette d'une unité pour le toucher : un disque au-dessus du centre de la case (repère plateau). */
-private const val SILHOUETTE_Y = 24f
-private const val SILHOUETTE_R = 26f
 
 /** Dessine un sprite de S6, son ancre sur le point (cx, cy), à la largeur d'une case (2 × demi-largeur). */
 private fun DrawScope.sprite(s: Sprites, nom: String, cx: Float, cy: Float, dl: Float, alpha: Float = 1f, flou: Float = 0f) {

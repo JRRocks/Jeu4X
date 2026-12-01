@@ -2,6 +2,21 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-12-01 · Toucher (D-56, T1 à T5)
+
+Claude, session S1.
+
+- Rapport de « Jeu4X local » sur 0.1.80, transmis par la session maître : le toucher passe sous les panneaux, et une unité prend la case de derrière.
+- **T1** : `Modifier.absorbeToucher()` (`Toucher.kt`) sur la barre du haut, les pastilles des scores et le panneau du bas ; leurs boutons gardent le toucher. Quand une unité est choisie, la vue remonte (300 ms) pour garder l'unité, ses cases « aller » et ses cibles au-dessus du panneau actuel (`basVu`), sans passer sous la barre du haut.
+- **T2 à T4** : `caseTouchee` (`Toucher.kt`, fonction pure) :
+  0. le cercle rouge d'une cible répond partout ;
+  1. le cœur (60 %) de la case visée l'emporte ;
+  2. sinon, les silhouettes, de devant d'abord : unités et monstres (disque de 20 à 20 au-dessus du centre, plus petit que le cercle dessiné), villes (30 à 26) ;
+  3. sinon, la case visée.
+- **T5** : `toucherCase` sur la cible annoncée lance l'attaque.
+- `ToucherTest` : T2, T3, T4 sur des points calculés ; T5 en partie ; T1 en touchant le panneau et la barre au-dessus de cases du plateau. Ce test échoue sans `absorbeToucher`, vérifié. `CadrageVu.caseSous` (tests) ajouté. 96 tests, aucun échec.
+- Reste de D-56 (cible en case rouge avec aperçus, combats A/B/C trop proches, lecture des animations Blender, et les autres défauts du rapport) : après l'essai du toucher.
+
 ## 2026-12-01 · Essai 0.1.80 livré (D-55)
 
 Claude, session S1.
