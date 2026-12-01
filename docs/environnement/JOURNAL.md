@@ -2,6 +2,22 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-12-01 · Défauts du rapport (suite) et aperçus de la case rouge (D-56)
+
+Claude, session S1.
+
+- Corrigés (sans aperçu, ce sont des défauts) :
+  - l'attaquant n'est plus pâli pendant sa propre attaque ;
+  - le titre de la fiche passe par `NomEntier` (« Porte-pavoi / s ») ;
+  - « Retour » et « Finir le tour » se partagent la fenêtre, sur une ligne chacun ;
+  - la poignée des tiroirs reste sous la barre d'état (`statusBars`) ;
+  - le fond de l'accueil passe sous les barres d'Android (régression de 0.1.79 : la couleur de la fenêtre, sable, s'y voyait) ;
+  - « Avancer jusqu'à la nuit » est grisé avec « Il fait déjà nuit. » ;
+  - les grands boutons (« Reprendre », « Rejouer », « Commencer ») gardent la police du thème quand il n'a pas de police de titre (régression de D-53 : `fontFamily = null` remplaçait la police).
+- Restent : la mort de nuit pendant le tour adverse, sans animation (à reproduire d'abord) ; combats A/B/C ; lecture des animations Blender (format attendu de S6.2 et S7).
+- Combats A/B/C, d'après le code : le réglage s'applique (`StyleAnim(preferences.anCombat…)`), mais A et B ne diffèrent que par un trait d'arme de 0,15 s, et C par un saut de 22 px de l'attaquant ; à vitesse normale (900 ms), c'est invisible. À refaire plus marqué, avec des GIF d'aperçu.
+- Aperçus de la case rouge : `ApercuCible` (tests seulement) et `ApercuCibleTest`. Planches `docs/environnement/apercus/d56/planche-voxel.png` et `planche-art-deco.png`, de gauche à droite : avant (anneau), A case pleine, B bord épais, C pulsation (creux, plein) ; en dessous, la cible annoncée (avant, A, B).
+
 ## 2026-12-01 · Toucher (D-56, T1 à T5)
 
 Claude, session S1.
