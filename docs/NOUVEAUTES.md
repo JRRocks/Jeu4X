@@ -4,6 +4,8 @@ Ce fichier dit, en quelques lignes et en français courant, ce qui change à cha
 
 ## Prochaine version
 
+## Essai 0.1.82
+
 - Pendant son attaque, l'unité n'est plus pâlie.
 - Les noms longs ne se coupent plus dans le titre des fiches, et « Finir le tour » tient sur une ligne.
 - Le menu en jeu ne passe plus sous la barre d'état, et l'accueil garde la couleur du thème sous les barres d'Android.

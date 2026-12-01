@@ -2,6 +2,13 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-12-01 · Essais 0.1.81 (toucher) et 0.1.82 (défauts) livrés
+
+Claude, session S1.
+
+- CI 71543dc (n° 81) et 8a75dd3 (n° 82) : tests verts, émulateur tout vert (17 lignes OK chacun, mise à jour N → N+1 comprise). `essai-0.1.81` : le toucher (T1 à T5) ; `essai-0.1.82` : les défauts du rapport, 19,4 Mo. NOUVEAUTES : sections closes, « Prochaine version » vide.
+- S7 et S6.2 ont fixé le format des animations Blender (commit 1b0fd65 de s7-performances, `docs/performances/animations.md`) : l'attaque seule en bande WebP (qualité 90, 192 × 240, 12 images au plus, clan peint, jour) ; coup reçu, mort, déplacement, retournement et teinte de nuit restent au code ; décodage hors du fil d'affichage, cache LRU d'une douzaine de bandes.
+
 ## 2026-12-01 · Défauts du rapport (suite) et aperçus de la case rouge (D-56)
 
 Claude, session S1.
