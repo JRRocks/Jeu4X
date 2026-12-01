@@ -1344,6 +1344,21 @@ impl Partie {
             && self.ville_sur(u.case).is_some_and(|v| self.villes[v].joueur != Some(j))
     }
 
+    /// Les types que la ville sur `case` pourrait produire ce tour si le joueur avait assez de vivres
+    /// (D-55 : montrés en grisé, avec leur prix). Ne change rien à la partie.
+    pub fn trop_chers(&self, case: Case) -> Vec<TypeUnite> {
+        let Some(i) = self.ville_sur(case) else { return Vec::new() };
+        let Some(j) = self.villes[i].joueur else { return Vec::new() };
+        let v = &self.villes[i];
+        if v.a_produit || self.unite_sur(v.case).is_some() || self.nb_unites(j) >= self.entretien(j) {
+            return Vec::new();
+        }
+        TypeUnite::TOUS
+            .into_iter()
+            .filter(|&t| self.unite_debloquee(j, t) && self.joueurs[j as usize].vivres < t.fiche().cout)
+            .collect()
+    }
+
     fn production_permise(&self, j: u8, i: usize, t: TypeUnite) -> bool {
         let v = &self.villes[i];
         v.joueur == Some(j)

@@ -812,17 +812,21 @@ private fun Tuile(
     image: @Composable () -> Unit, nom: String, prix: Int?, etiquette: String, legende: (@Composable () -> Unit)? = null,
     /** D-51 : le logo de spécialité dans le coin, et l'appui long qui ouvre la fiche. */
     logo: String? = null, surAppuiLong: (() -> Unit)? = null,
+    /** D-55 : trop chère ce tour : grisée, le prix reste lu, on ne peut pas la toucher pour recruter. */
+    grisee: Boolean = false,
     surToucher: () -> Unit,
 ) {
     val ui = teintesInterface()
     val c = couleursTheme()
+    val encre = if (grisee) c.secondaire else ui.texte
     val h = LocalHabillage.current
     val forme = forme(16.dp)
     val ouvrirFiche = stringResource(R.string.fiche_ouvrir)
     Box(
         Modifier.width(92.dp).heightIn(min = 112.dp).fillMaxHeight().background(c.bouton, forme)
             .then(if (h.biseau) Modifier.biseau(true, c.boutonClair, c.boutonSombre, contour = forme) else Modifier.border(1.dp, c.boutonClair, forme))
-            .combinedClickable(onClick = surToucher, onLongClick = surAppuiLong, onLongClickLabel = surAppuiLong?.let { ouvrirFiche })
+            .combinedClickable(onClick = { if (!grisee) surToucher() }, onLongClick = surAppuiLong, onLongClickLabel = surAppuiLong?.let { ouvrirFiche })
+            .then(if (grisee) Modifier.semantics { stateDescription = "pas assez de vivres" } else Modifier)
             .semantics(mergeDescendants = true) { contentDescription = nom }.testTag(etiquette),
     ) {
         Column(
@@ -830,13 +834,13 @@ private fun Tuile(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween,
         ) {
-            Box(Modifier.height(46.dp), contentAlignment = Alignment.Center) { image() }
+            Box(Modifier.height(46.dp).alpha(if (grisee) 0.4f else 1f), contentAlignment = Alignment.Center) { image() }
             if (legende != null) legende()
-            else NomEntier(nom, 12.sp, ui.texte)
+            else NomEntier(nom, 12.sp, encre)
             // Sur une tuile qui ouvre la fiche, l'appui long est à elle : pas de bulle du nom (D-43).
-            if (prix != null) ValeurIcone("$prix", "icone_vivres", ui.texte, taille = 18.dp, police = 14.sp, bulle = surAppuiLong == null)
+            if (prix != null) ValeurIcone("$prix", "icone_vivres", encre, Modifier.alpha(if (grisee) 0.9f else 1f), taille = 18.dp, police = 14.sp, bulle = surAppuiLong == null)
         }
-        if (logo != null) Icone(logo, 24.dp, Modifier.align(Alignment.TopStart).padding(4.dp))
+        if (logo != null) Icone(logo, 24.dp, Modifier.align(Alignment.TopStart).padding(4.dp).alpha(if (grisee) 0.5f else 1f))
     }
 }
 
@@ -873,7 +877,8 @@ private fun PanneauVille(a: Affichage, case: Int, vm: PartieViewModel) {
     val produire = a.permises.filter { it.genre == ActionPermise.PRODUIRE && it.a == case }
     val grandir = listOf(false, true).filter { a.permise(ActionPermise.AGRANDIR, case, if (it) 1 else 0) != null }
     val batir = a.permises.filter { it.genre == ActionPermise.BATIR && it.a == case }
-    if (produire.isEmpty() && grandir.isEmpty() && batir.isEmpty()) {
+    val tropChers = vm.tropChers(case)
+    if (produire.isEmpty() && tropChers.isEmpty() && grandir.isEmpty() && batir.isEmpty()) {
         Texte(stringResource(R.string.ville_rien))
         return
     }
@@ -887,6 +892,11 @@ private fun PanneauVille(a: Affichage, case: Int, vm: PartieViewModel) {
                 logo = t.logo, surAppuiLong = { vm.ouvrirFiche(t to clan) },
             ) { vm.produire(p.b) }
         }
+        // D-55 : les unités trop chères ce tour, grisées avec leur prix ; l'appui long ouvre leur fiche.
+        for (t in tropChers) Tuile(
+            { Personnage(clan, t, 46.dp) }, nomsUnites[t.ordinal], FicheType.de(t).cout, "trop-chere-${t.name.lowercase()}",
+            logo = t.logo, surAppuiLong = { vm.ouvrirFiche(t to clan) }, grisee = true,
+        ) {}
         for (b in grandir) {
             val n = (v.niveau - 1).coerceIn(0, 3)
             val cadeau = (if (b) cadeauxB else cadeauxA)[n]

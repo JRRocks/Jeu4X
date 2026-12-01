@@ -1,16 +1,23 @@
 # Nouveautés du jeu
 
-Ce fichier dit, en quelques lignes et en français courant, ce qui change à chaque version d'essai. La section du haut devient le texte de la prochaine version publiée, et le jeu l'affiche dans sa fenêtre de mise à jour. Après chaque essai, une nouvelle section s'ajoute en haut.
+Ce fichier dit, en quelques lignes et en français courant, ce qui change à chaque version d'essai. La section du haut ne dit que ce que change la prochaine version, par rapport à la précédente (D-55) ; si rien ne se voit, elle dit « Corrections ». Elle devient le texte de la prochaine version publiée, et le jeu l'affiche dans sa fenêtre de mise à jour. Après chaque essai, une nouvelle section s'ajoute en haut.
 
 ## Prochaine version
 
-- Quand des unités peuvent encore agir à la fin du tour, la fenêtre montre leurs portraits, et chacune est signalée sur le plateau. Touchez un portrait pour aller à l'unité.
-- Les libellés des boutons ne se coupent plus, par exemple « Rallier le village ».
-- La fenêtre de mise à jour garde ses boutons visibles sur un petit écran.
+- Dans la ville, les unités trop chères pour ce tour sont grisées, avec leur prix. Un appui long ouvre leur fiche.
+
+## Essai 0.1.79
+
 - La nuit, la barre du haut ne déborde plus : le bouton Menu reste là, même avec de grands nombres.
 - Sur un petit écran ou avec un texte agrandi, plus rien n'est coupé : « Difficile », « Commencer », « Miniature dorée », le prix des unités dans la ville, la version sur l'accueil.
 - Sous l'unité choisie, la légende suit la façon de marquer les cases choisie dans les réglages.
 - L'icône de l'œil s'appelle « Vision » dans les fiches.
+
+## Essai 0.1.78
+
+- Quand des unités peuvent encore agir à la fin du tour, la fenêtre montre leurs portraits, et chacune est signalée sur le plateau. Touchez un portrait pour aller à l'unité.
+- Les libellés des boutons ne se coupent plus, par exemple « Rallier le village ».
+- La fenêtre de mise à jour garde ses boutons visibles sur un petit écran.
 
 ## Essai 0.1.74
 

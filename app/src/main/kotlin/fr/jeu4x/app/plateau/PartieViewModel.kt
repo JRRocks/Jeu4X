@@ -687,6 +687,10 @@ class PartieViewModel(
     /** Les cases des unités du joueur qui peuvent encore bouger ou attaquer (D-53), dans l'ordre du plateau. */
     fun casesActives(a: Affichage = affichage): List<Int> = a.casesActives()
 
+    /** D-55 : les unités que la ville recruterait avec assez de vivres, montrées en grisé avec leur prix. */
+    fun tropChers(case: Int): List<fr.jeu4x.app.moteur.TypeUnite> =
+        if (affichage.tourHumain) partie?.tropChers(case).orEmpty() else emptyList()
+
     /** Toucher un portrait de la fenêtre de fin du tour (D-54) : la fenêtre se ferme, la vue va sur l'unité et la choisit. */
     fun montrerUnite(case: Int) {
         if (case in casesActives()) allerA(case)

@@ -190,7 +190,11 @@ jobs:
           # Le texte de la pré-version (D-50) : ce qui change, en français courant, tiré de docs/NOUVEAUTES.md.
           # Le jeu l'affiche tel quel dans la fenêtre de mise à jour.
           notes=$(awk '/^## /{n++; next} n==1' docs/NOUVEAUTES.md)
-          [ -n "$notes" ] || notes="Version d'essai $nom."
+          [ -n "$notes" ] || notes="Corrections."
+          # D-55 : chaque version ne dit que ce qu'elle change. Si la section n'a pas bougé depuis
+          # l'essai précédent, rien de neuf ne se voit : « Corrections ».
+          avant=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=10" --jq '[.[] | select(.tag_name | startswith("essai-"))][0].body // ""' || true)
+          if [ "$(printf '%s' "$notes" | tr -d '[:space:]')" = "$(printf '%s' "$avant" | tr -d '[:space:]')" ]; then notes="Corrections."; fi
           gh release create "$balise" "$apk" "$e"/Jeu4X-essai.$nom.emulateur-* \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \

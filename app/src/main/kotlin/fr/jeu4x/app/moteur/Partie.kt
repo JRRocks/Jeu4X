@@ -254,6 +254,9 @@ class Partie(val graine: Long, val nbJoueurs: Int = 2, val clans: List<Clan> = C
     fun chemin(depart: Int, arrivee: Int): List<Pair<Int, Int>> =
         Moteur.chemin(vivante(), depart, arrivee).toList().chunked(2).filter { it.size == 2 }.map { it[0] to it[1] }
 
+    /** Types que la ville sur [case] produirait avec assez de vivres (D-55 : cartes grisées). */
+    fun tropChers(case: Int): List<TypeUnite> = Moteur.tropChers(vivante(), case).map { TypeUnite.entries[it] }
+
     /** Tour entier de l'ordinateur pour le joueur courant, au niveau donné (0 facile, 1 normal, 2 difficile). */
     fun tourIa(niveau: Int = 1): IntArray = Moteur.tourIa(vivante(), niveau)
 

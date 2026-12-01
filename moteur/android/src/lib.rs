@@ -255,6 +255,13 @@ pub extern "system" fn Java_fr_jeu4x_app_moteur_Moteur_chemin(mut env: JNIEnv, _
     tableau(&mut env, &v)
 }
 
+/// Types que la ville sur `case` produirait avec assez de vivres (D-55, cartes grisées).
+#[no_mangle]
+pub extern "system" fn Java_fr_jeu4x_app_moteur_Moteur_tropChers(mut env: JNIEnv, _c: JClass, h: jlong, case: jint) -> jintArray {
+    let v: Vec<i32> = partie(h).trop_chers(case.max(0) as u16).into_iter().map(|t| t as i32).collect();
+    tableau(&mut env, &v)
+}
+
 /// Fiche d'un type d'unité (D-51) : coût, vie, attaque, défense, puis le nombre d'écarts et
 /// chaque écart (numéro de `Ecart`, valeur), lus dans les tables du moteur. Vide si le type n'existe pas.
 #[no_mangle]

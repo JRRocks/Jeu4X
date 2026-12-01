@@ -2,6 +2,15 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-12-01 · D-55 : unités trop chères en grisé ; « Ce qui change » par version
+
+Claude, session S1.
+
+- Réponses de l'utilisateur (par la session maître) : A Play Protect, non ; B « Ce qui change » ne dit que la dernière version ; C unités trop chères en grisé.
+- C : `Partie::trop_chers(case)` (moteur : mêmes conditions que la production, sauf les vivres ; ne change rien), pont `Moteur.tropChers`, `Partie.tropChers`, `PartieViewModel.tropChers`. Dans la ville, après les tuiles à recruter, les trop chères : image et logo pâlis, nom et prix en couleur secondaire, état « pas assez de vivres » pour TalkBack ; toucher ne fait rien, l'appui long ouvre la fiche. Contraste « secondaire / bouton » ajouté à `ContrastesThemesTest` (4,5:1 passé dans les cinq thèmes, jour et sombre). `TropChersTest` (Art déco, Voxel) ; planche `docs/environnement/apercus/d55/planche.png`.
+- B : `docs/NOUVEAUTES.md` refait par essai (0.1.78, 0.1.79, puis « Prochaine version » avec D-55 seulement). La CI écrit « Corrections. » si la section du haut est vide ou identique au texte du dernier essai. Le filtre de chemins de la CI existait déjà : un commit de journal ne publie rien (5bad0b8 n'a pas lancé d'essai) ; la 0.1.79 répétait la 0.1.78 parce que la section n'avait pas été vidée.
+- 91 tests Kotlin et 43 tests du moteur verts.
+
 ## 2026-12-01 · Essai 0.1.79 livré (défauts à 360 dp)
 
 Claude, session S1.

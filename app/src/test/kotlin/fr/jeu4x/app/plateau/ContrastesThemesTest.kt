@@ -37,6 +37,8 @@ class ContrastesThemesTest {
                 verifier("secondaire / panneau", c.secondaire, c.panneau, 4.5)
                 verifier("vivres / panneau", c.vivres, c.panneau, 4.5)
                 verifier("texte / bouton", c.texte, c.bouton, 4.5)
+                // D-55 : nom et prix d'une unité trop chère, grisés sur sa carte.
+                verifier("secondaire / bouton (carte grisée)", c.secondaire, c.bouton, 4.5)
                 verifier("texte sur le fond, haut", c.texteSurFond, c.fondHaut, 4.5)
                 verifier("texte sur le fond, bas", c.texteSurFond, c.fondBas, 4.5)
                 verifier("Fin du tour (grand texte)", c.surAccent, c.accent, 3.0)
