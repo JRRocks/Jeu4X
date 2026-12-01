@@ -22,6 +22,22 @@ Gabarit :
 
 ---
 
+## 2026-12-01 · Essai 0.1.79 : les huit défauts de 360 dp corrigés
+
+- **Auteur** : Claude, session maître
+- **Branche et commit** : `s1-environnement` d3673ef ; pré-version `essai-0.1.79`, exécution 79 de la CI
+- **Objectif** : vérifier et présenter les corrections du rapport de « Jeu4X local ».
+- **Réalisé** : S1 a reproduit les huit défauts à 360 dp avec le texte d'Android agrandi à 1,3, et les a corrigés. Un nouveau contrôle, `TextesCoupesTest`, porte sur les vrais écrans, les cinq thèmes, le texte à 1,0, 1,15 et 1,3, jusqu'au tour 15 de nuit ; ses captures sont gardées dans l'artefact « captures-360dp » de la CI.
+- **Décisions** : aucune nouvelle.
+- **Vérifications** :
+  - APK de 19,4 Mo, SHA-256 identique à la pré-version, même certificat ; résumé de l'émulateur tout vert (17 contrôles) ;
+  - artefact « captures-360dp » téléchargé (195 captures) ; huit écrans regardés au texte agrandi à 1,3 : version de l'accueil en Faïence entière, barre du haut de nuit au tour 15 avec le bouton Menu (Voxel et Miniature dorée), « Difficile » et « COMMENCER » entiers (Voxel et Art déco), prix visible sous « Porte- / pavois », légende « Cases colorées : aller. Cercles rouges : attaquer. ».
+- **Non vérifié sur téléphone** : les vraies barres d'Android et la police de Samsung.
+- **Problèmes et dette** : les questions A, B et C (Play Protect, nouveautés, unités trop chères) attendent l'utilisateur.
+- **Prochaine étape** : ses réponses ; prévenir « Jeu4X local » de la 0.1.79 si l'utilisateur autorise l'échange.
+
+---
+
 ## 2026-12-01 · Premier rapport de « Jeu4X local » : huit défauts sur un écran de 360 dp
 
 - **Auteur** : Claude, session maître
