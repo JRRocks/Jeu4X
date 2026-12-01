@@ -138,3 +138,16 @@ Sur sa capture du téléphone (thème Art déco), l'utilisateur montre la fenêt
 Pour chaque variante : avant et après, en Art déco (le thème de sa capture) et en Voxel, avec les icônes du thème. Envoie-les à la session maître et attends le « oui ».
 
 Règles : même règle de fermeture que les autres fenêtres ; boutons de 48 dp au moins, jamais coupés ; rien ne change dans les règles du jeu.
+
+## Mission : cible d'attaque en case rouge, animations par type d'unité rendues dans Blender (2026-12-01, D-56)
+
+L'utilisateur, sur une capture où il a entouré les anneaux rouges des cibles :
+- « Change le visuel de sélection d'attaque : la case de l'emplacement devient rouge, plutôt qu'un simple cercle visuellement pauvre. »
+- « Pour les animations d'attaque, je n'ai vu aucune variation entre A, B et C. »
+- « Il n'y a aucune différence entre l'attaque de mêlée et celle d'un archer. Fais une animation plus typique des unités. »
+- « Utilise un vrai moteur de rendu, tel que Blender, pour les animations, la 3D, les ombrages, etc. »
+
+Ta part :
+1. **Cible d'attaque** : la case de chaque cible devient rouge à la place de l'anneau. Aperçus d'abord, deux ou trois variantes (teinte, bord, pulsation), en Voxel et dans un autre thème ; puis le « oui ».
+2. **Combat A, B et C sans différence visible** : reproduis-le sur l'essai, comme un utilisateur, depuis la rubrique « Essais d'animation ». Le réglage est-il bien appliqué ? Les variantes sont-elles trop proches ? Corrige le défaut et dis-le dans ton rapport.
+3. **Animations rendues dans Blender** : S6.2 et S6 vont produire, pour chaque type d'unité, des animations rendues image par image (attaque typique du type, coup reçu, mort, déplacement). Prépare dès maintenant, sans rien de visible, leur lecture dans le jeu : planches d'images par thème, type, action et image, couleur du clan posée à l'affichage si S7 le conseille, chargement et libération du thème choisi seulement, et le réglage d'animations respecté. Le format sera fixé par S6.2 avec S7.

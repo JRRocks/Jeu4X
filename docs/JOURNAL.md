@@ -22,6 +22,25 @@ Gabarit :
 
 ---
 
+## 2026-12-01 · Cible en case rouge, animations typiques rendues dans Blender
+
+- **Auteur** : Claude, session maître
+- **Branche et commit** : `main`
+- **Objectif** : lancer la demande de l'utilisateur (D-56).
+- **Réalisé** :
+  - S1 : aperçus de la case rouge ; défaut des variantes de combat à reproduire ; lecture des animations rendues à préparer ;
+  - S6.2 : jeu d'animations par type d'unité et aperçu en Voxel (Lancier, Archer, Catapulte, Cavalier) ;
+  - S7 : format et poids des animations ;
+  - S6 : Jouet de bois et Miniature dorée après le « oui ».
+  - La capture de l'utilisateur reste hors du dépôt public.
+- **Décisions** : D-56.
+- **Vérifications** : sans objet (organisation).
+- **Non vérifié sur téléphone** : rien de nouveau.
+- **Problèmes et dette** : le poids des animations rendues peut dépasser le plafond de 25 Mo : S7 chiffre d'abord.
+- **Prochaine étape** : les aperçus de S1 et de S6.2, la recommandation de S7.
+
+---
+
 ## 2026-12-01 · Réponses de l'utilisateur : Play Protect, nouveautés, unités trop chères
 
 - **Auteur** : Claude, session maître
