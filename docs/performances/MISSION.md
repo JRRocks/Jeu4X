@@ -67,3 +67,13 @@ Cherche des gains **invisibles** et mesure-les :
 - tout ce qui ne change pas un pixel affiché.
 
 Pour chaque gain : le poids gagné, la preuve qu'aucun pixel ne change (comparaison des images décodées), et le risque. Ton rapport ira à la session maître ; S1 appliquera ce qui est retenu. Rien de visible ne change sans aperçu.
+
+## Mission 3 : le poids des animations rendues dans Blender (2026-12-01, D-56)
+
+L'utilisateur veut des animations typiques par type d'unité, rendues dans Blender : attaque, coup reçu, mort, déplacement, pour neuf types, quatre clans et cinq thèmes. Avant la production, chiffre-les :
+- nombre d'images, taille, WebP avec ou sans perte ;
+- couleur du clan peinte à l'avance ou posée à l'affichage ;
+- partage des projectiles et des effets ;
+- poids par thème et pour cinq thèmes, mémoire au pire, temps de chargement.
+
+Propose le format le plus léger qui reste beau, et ce qu'il faudrait si le plafond de 25 Mo ne suffit plus. Travaille directement avec S6.2, qui fait l'aperçu en Voxel, et donne ta recommandation à S1 et à la session maître.

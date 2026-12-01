@@ -22,6 +22,212 @@ Gabarit :
 
 ---
 
+## 2026-12-01 · Rapport de « Jeu4X local » sur la 0.1.80 : le toucher en priorité
+
+- **Auteur** : Claude, session maître
+- **Branche et commit** : `main`
+- **Objectif** : transmettre le rapport de la session de test locale (émulateur Galaxy S25, 360 dp, Android 16, texte à 1,3).
+- **Réalisé** :
+  - les huit correctifs de la 0.1.79 sont confirmés, ainsi que les cartes trop chères grisées (D-55) ;
+  - cinq défauts du toucher transmis en priorité à S1, ceux qui rendent le toucher « pas très fiable » selon l'utilisateur : panneau et barre qui laissent passer le toucher au plateau, silhouette d'unité qui prend la case derrière elle, cercle des monstres et villes sans prise au toucher, deuxième toucher sur la cible qui ferme l'annonce ;
+  - autres défauts transmis : mort sans animation pendant le tour adverse de nuit, attaquant pâli pendant son attaque, six points mineurs ;
+  - variantes de combat : « Jeu4X local » voit B et C au ralenti ; elles sont donc sans doute trop proches à vitesse normale pour l'utilisateur.
+- **Décisions** : aucune nouvelle ; le deuxième toucher qui vaut « Attaquer » est traité comme une correction.
+- **Vérifications** : sans objet (rapport reçu).
+- **Non vérifié sur téléphone** : le toucher sur le vrai téléphone, après correction.
+- **Problèmes et dette** : rien de nouveau.
+- **Prochaine étape** : l'essai de S1 avec le toucher corrigé, annoncé à « Jeu4X local ».
+
+---
+
+## 2026-12-01 · Cible en case rouge, animations typiques rendues dans Blender
+
+- **Auteur** : Claude, session maître
+- **Branche et commit** : `main`
+- **Objectif** : lancer la demande de l'utilisateur (D-56).
+- **Réalisé** :
+  - S1 : aperçus de la case rouge ; défaut des variantes de combat à reproduire ; lecture des animations rendues à préparer ;
+  - S6.2 : jeu d'animations par type d'unité et aperçu en Voxel (Lancier, Archer, Catapulte, Cavalier) ;
+  - S7 : format et poids des animations ;
+  - S6 : Jouet de bois et Miniature dorée après le « oui ».
+  - La capture de l'utilisateur reste hors du dépôt public.
+- **Décisions** : D-56.
+- **Vérifications** : sans objet (organisation).
+- **Non vérifié sur téléphone** : rien de nouveau.
+- **Problèmes et dette** : le poids des animations rendues peut dépasser le plafond de 25 Mo : S7 chiffre d'abord.
+- **Prochaine étape** : les aperçus de S1 et de S6.2, la recommandation de S7.
+
+---
+
+## 2026-12-01 · Réponses de l'utilisateur : Play Protect, nouveautés, unités trop chères
+
+- **Auteur** : Claude, session maître
+- **Branche et commit** : `main`
+- **Objectif** : noter les réponses aux trois questions venues du rapport de « Jeu4X local ».
+- **Réalisé** : D-55 transmise à S1. Pas de ligne sur Play Protect. Les nouveautés de la dernière version seulement, à écrire pour chaque essai, sans publier d'essai pour un simple commit de journal. Les unités trop chères en grisé, avec leur fiche.
+- **Décisions** : D-55.
+- **Vérifications** : sans objet.
+- **Non vérifié sur téléphone** : rien de nouveau.
+- **Problèmes et dette** : rien de nouveau.
+- **Prochaine étape** : l'essai de S1 ; l'accord de l'utilisateur pour écrire à « Jeu4X local ».
+
+---
+
+## 2026-12-01 · Essai 0.1.79 : les huit défauts de 360 dp corrigés
+
+- **Auteur** : Claude, session maître
+- **Branche et commit** : `s1-environnement` d3673ef ; pré-version `essai-0.1.79`, exécution 79 de la CI
+- **Objectif** : vérifier et présenter les corrections du rapport de « Jeu4X local ».
+- **Réalisé** : S1 a reproduit les huit défauts à 360 dp avec le texte d'Android agrandi à 1,3, et les a corrigés. Un nouveau contrôle, `TextesCoupesTest`, porte sur les vrais écrans, les cinq thèmes, le texte à 1,0, 1,15 et 1,3, jusqu'au tour 15 de nuit ; ses captures sont gardées dans l'artefact « captures-360dp » de la CI.
+- **Décisions** : aucune nouvelle.
+- **Vérifications** :
+  - APK de 19,4 Mo, SHA-256 identique à la pré-version, même certificat ; résumé de l'émulateur tout vert (17 contrôles) ;
+  - artefact « captures-360dp » téléchargé (195 captures) ; huit écrans regardés au texte agrandi à 1,3 : version de l'accueil en Faïence entière, barre du haut de nuit au tour 15 avec le bouton Menu (Voxel et Miniature dorée), « Difficile » et « COMMENCER » entiers (Voxel et Art déco), prix visible sous « Porte- / pavois », légende « Cases colorées : aller. Cercles rouges : attaquer. ».
+- **Non vérifié sur téléphone** : les vraies barres d'Android et la police de Samsung.
+- **Problèmes et dette** : les questions A, B et C (Play Protect, nouveautés, unités trop chères) attendent l'utilisateur.
+- **Prochaine étape** : ses réponses ; prévenir « Jeu4X local » de la 0.1.79 si l'utilisateur autorise l'échange.
+
+---
+
+## 2026-12-01 · Premier rapport de « Jeu4X local » : huit défauts sur un écran de 360 dp
+
+- **Auteur** : Claude, session maître
+- **Branche et commit** : `main`
+- **Objectif** : prendre en compte le rapport de la session de test que l'utilisateur a ouverte sur son PC (émulateur Galaxy S25, 360 dp, Android 16).
+- **Réalisé** :
+  - huit défauts transmis à S1 : barre du haut qui déborde la nuit et cache le Menu ; « Difficile » et « COMMENCER » coupés ; prix rogné sur les cartes à deux lignes ; vignette « Miniature dorée » coupée ; « Version » coupée en Faïence ; texte d'aide des cases qui ne suit pas la variante ; icône de la vision nommée « Spectateur » ;
+  - demandé à S1 : captures et contrôles de coupure à 360 dp dans la CI, dans les cinq thèmes ;
+  - trois questions posées à l'utilisateur : une ligne sur Play Protect, les nouveautés depuis la version installée, les unités trop chères en grisé ;
+  - ce qui marche chez lui : la vraie mise à jour depuis le jeu (0.1.74 → 0.1.76 → 0.1.78), le trajet avec les traces de pas, le combat A, la mort B, les fiches, la fin du tour ;
+  - la session maître ne peut pas encore écrire à « Jeu4X local » : un message d'une session cloud vers une session de son PC demande l'accord de l'utilisateur.
+- **Décisions** : aucune pour l'instant.
+- **Vérifications** : sans objet (rapport reçu).
+- **Non vérifié sur téléphone** : le vrai téléphone reste à voir ; l'émulateur de l'utilisateur couvre la mise à jour depuis GitHub.
+- **Problèmes et dette** : la CI teste à 411 dp, d'où ces défauts non vus.
+- **Prochaine étape** : les réponses de l'utilisateur ; les corrections de S1.
+
+---
+
+## 2026-12-01 · Essai 0.1.78 : la fin du tour avec portraits et signaux
+
+- **Auteur** : Claude, session maître
+- **Branche et commit** : `s1-environnement` e428a60 ; pré-version `essai-0.1.78`
+- **Objectif** : vérifier et présenter l'essai de D-54.
+- **Réalisé** :
+  - fenêtre de fin du tour en bas, sur un voile léger, avec les portraits et les pas restants ; anneau et « ! » sur le plateau ; toucher un portrait mène à l'unité. S1 a descendu la fenêtre pour qu'elle ne cache pas les unités signalées, comme dans la variante C ;
+  - libellés de boutons contrôlés dans les cinq thèmes ;
+  - boutons de la fenêtre de mise à jour entiers.
+- **Décisions** : aucune nouvelle.
+- **Vérifications** : APK de 19,4 Mo, SHA-256 identique à la pré-version, même certificat que 0.1.48 ; résumé de l'émulateur tout vert (17 contrôles), y compris la mise à jour 78 → 79 ; captures regardées (Art déco et Voxel, fenêtre de mise à jour).
+- **Non vérifié sur téléphone** : R29 ; la vraie mise à jour depuis GitHub (R27), première fois.
+- **Problèmes et dette** : un commit de journal de S1 produira une 0.1.79 au contenu identique ; le jeu pourra la proposer juste après la 0.1.78.
+- **Prochaine étape** : les retours de l'utilisateur (animations, mise à jour, fin du tour).
+
+---
+
+## 2026-12-01 · Fin du tour : finalement les portraits, avec les signaux
+
+- **Auteur** : Claude, session maître
+- **Branche et commit** : `main`
+- **Objectif** : noter le changement de l'utilisateur pour la fenêtre de fin du tour.
+- **Réalisé** : l'utilisateur a renvoyé la capture de la variante B (portraits), jugée « très visuelle donc parlante » ; à la question posée ensuite, il garde les signaux sur le plateau : B + C (D-54, qui révise D-53) ; consigne transmise à S1, qui retire le bouton et la pastille de A s'il les avait déjà codés.
+- **Décisions** : D-54.
+- **Vérifications** : sans objet.
+- **Non vérifié sur téléphone** : rien de nouveau.
+- **Problèmes et dette** : rien de nouveau.
+- **Prochaine étape** : l'essai de S1.
+
+---
+
+## 2026-11-30 · Fin du tour : le bouton « Montrer les unités » et les signaux choisis
+
+- **Auteur** : Claude, session maître
+- **Branche et commit** : `s1-environnement` 3398a3e (aperçus `docs/environnement/apercus/d52/`)
+- **Objectif** : présenter les aperçus de D-52 et noter le choix.
+- **Réalisé** : planches en Art déco et en Voxel envoyées ; l'utilisateur choisit A + C (D-53) ; défaut vu sur les aperçus, « Rallier le village » coupé, confié à S1 avec une vérification de tous les libellés de boutons.
+- **Décisions** : D-53.
+- **Vérifications** : planche en Art déco regardée (avant, A, B, C et leur suite).
+- **Non vérifié sur téléphone** : rien de nouveau.
+- **Problèmes et dette** : rien de nouveau.
+- **Prochaine étape** : l'essai de S1.
+
+---
+
+## 2026-11-30 · Fin du tour : montrer les unités qui peuvent encore agir
+
+- **Auteur** : Claude, session maître
+- **Branche et commit** : `main`
+- **Objectif** : lancer la demande de l'utilisateur (D-52).
+- **Réalisé** : mission de S1, aperçus d'abord. La capture de l'utilisateur, prise sur son téléphone en Art déco, montre aussi que la barre du haut reste sous la barre d'état du téléphone (bord à bord correct) et que le logo de spécialité est à côté du nom.
+- **Décisions** : D-52.
+- **Vérifications** : sans objet (organisation).
+- **Non vérifié sur téléphone** : rien de nouveau.
+- **Problèmes et dette** : la capture reste hors du dépôt public (barre d'état du téléphone de l'utilisateur).
+- **Prochaine étape** : les aperçus de S1.
+
+---
+
+## 2026-11-30 · Essai 0.1.74 : animations à comparer, mise à jour depuis le jeu, spécialités, APK allégé
+
+- **Auteur** : Claude, session maître
+- **Branche et commit** : `s1-environnement` 2daf90b ; pré-version `essai-0.1.74`, exécution 74 de la CI ; correctif des boutons de la fenêtre de mise à jour en 6096274 (exécution 75)
+- **Objectif** : vérifier et présenter l'essai qui réunit D-49, D-50 et D-51, avec l'allègement de S7.
+- **Réalisé** : animations du combat, de la mort et des cases à comparer dans « Essais d'animation » ; trajet C avec deux traces de pas sur une case qui coûte deux pas ; fenêtre de mise à jour à l'ouverture avec les nouveautés (texte de la pré-version, `docs/NOUVEAUTES.md`) ; logos de spécialité et fiche par appui long ; APK de 19,4 Mo au lieu de 24,6.
+- **Décisions** : aucune nouvelle.
+- **Vérifications** : APK téléchargé, SHA-256 identique à la pré-version, même certificat que 0.1.48 ; résumé de l'émulateur tout vert, y compris la mise à jour 74 → 75 par un faux serveur (fenêtre, empreinte vérifiée, installation par-dessus, plus rien à proposer ensuite) ; captures regardées : fenêtre de mise à jour, logos de la ville et de l'unité, fiche de l'Éclaireur (6 de vie, déplacement +2, vision +1), images du trajet.
+- **Non vérifié sur téléphone** : R26 à R28 ; la vraie mise à jour depuis GitHub.
+- **Problèmes et dette** : dans 0.1.74, les boutons de la fenêtre de mise à jour sont coupés sur un écran étroit (« PLUS », « METTRE À ») ; corrigé dans 0.1.75. La rubrique « Essais d'animation » est à retirer après le choix de l'utilisateur.
+- **Prochaine étape** : le choix des animations par l'utilisateur ; la vraie mise à jour 0.1.74 → 0.1.75 sur son téléphone.
+
+---
+
+## 2026-11-30 · Spécialités : logo dans le coin, fiche par appui long ; APK allégé
+
+- **Auteur** : Claude, session maître
+- **Branche et commit** : `s1-environnement` (aperçus `docs/environnement/apercus/d48/`) ; `s6-direction-artistique` f44713f ; `s6-2-styles` 917a4a6 et 937b50e ; `s7-performances` 95d112e
+- **Objectif** : présenter les aperçus des spécialités (D-48) et noter le choix ; transmettre l'allègement de S7.
+- **Réalisé** :
+  - logos de spécialité et icônes d'écart dans les cinq thèmes ; icône de mise à jour dans les thèmes de S6.2 ;
+  - planche des aperçus en Jouet de bois envoyée ; l'utilisateur choisit le logo dans le coin et la fiche par appui long (D-51) ;
+  - S7 : 5,9 Mo de gain sans un pixel changé (R8 en gardant les noms des classes, icônes en double, recompression, doublon, effets en WebP) ; polices et musique écartées ; transmis à S1, qui fait passer la variante R8 à l'émulateur avant de livrer.
+- **Décisions** : D-51.
+- **Vérifications** : aperçus regardés ; dans les aperçus, la vie de l'Éclaireur et de la Catapulte vaut 10 au lieu des 6 du moteur, et S1 doit tester les vraies valeurs.
+- **Non vérifié sur téléphone** : rien de nouveau.
+- **Problèmes et dette** : la fenêtre de question s'est encore fermée sur un redémarrage, puis a été reposée.
+- **Prochaine étape** : l'essai des animations, de la mise à jour et de l'allègement, puis les spécialités.
+
+---
+
+## 2026-11-30 · Mise à jour depuis le jeu : la fenêtre à l'ouverture ; spécialités définies
+
+- **Auteur** : Claude, session maître
+- **Branche et commit** : `s1-environnement` (aperçus `docs/environnement/apercus/d47/`) ; `s2-game-design` 64cd630 (`docs/game-design/specialites.md`, `specialites.json`)
+- **Objectif** : présenter les aperçus de la mise à jour (D-47) ; noter la livraison de S2 (D-48).
+- **Réalisé** :
+  - planche des variantes A, B et C envoyée ; l'utilisateur choisit C (D-50) ; consignes transmises à S1, avec un fichier des nouveautés repris comme texte de la pré-version ;
+  - S2 : unité classique, c'est-à-dire les valeurs du Lancier sans son bonus contre le Cavalier (déplacement 1, portée 1, vision 2) ; une spécialité et un logo par type, en cinq familles (exploration, mêlée, tir, monture, soutien) ; seuls les écarts sont montrés ; les effets de clan, d'avancée et de nuit s'affichent à part (choix de S2, noté à son journal).
+- **Décisions** : D-50.
+- **Vérifications** : les six aperçus de la mise à jour regardés (Voxel).
+- **Non vérifié sur téléphone** : rien de nouveau.
+- **Problèmes et dette** : rien de nouveau.
+- **Prochaine étape** : l'essai des animations et de la mise à jour ; les aperçus des spécialités après les logos.
+
+---
+
+## 2026-11-30 · Animations : l'utilisateur choisira en jouant
+
+- **Auteur** : Claude, session maître
+- **Branche et commit** : `s1-environnement` 6897cf2 (aperçus animés, `docs/environnement/apercus/d46/`)
+- **Objectif** : présenter les aperçus animés de S1 (D-46) et noter les choix.
+- **Réalisé** : quatre GIF montés par la session maître (trois variantes côte à côte, en Voxel), envoyés à l'utilisateur ; ses réponses donnent D-49 ; consignes transmises à S1.
+- **Décisions** : D-49. Lecture de « 1 et 3 » pour les cases : 1 et 3 de la liste qu'il avait sous les yeux, soit B et C ; A reste disponible, donc les deux lectures sont couvertes.
+- **Vérifications** : planche des images clés de S1 regardée ; durées des GIF de 1,3 à 1,5 s, combat de 0,9 s.
+- **Non vérifié sur téléphone** : tout le ressenti des animations, à juger en jouant.
+- **Problèmes et dette** : la rubrique « Essais d'animation » est provisoire, à retirer après le choix.
+- **Prochaine étape** : l'essai avec toutes les variantes ; les aperçus de la mise à jour (D-47) et des spécialités (D-48).
+
+---
+
 ## 2026-11-30 · Logos de spécialité et fiche des spécialités ; alléger l'APK
 
 - **Auteur** : Claude, session maître
