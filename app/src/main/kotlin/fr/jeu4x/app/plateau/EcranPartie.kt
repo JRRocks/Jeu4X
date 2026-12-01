@@ -259,10 +259,6 @@ fun EcranPartie(affichage: Affichage, vm: PartieViewModel) {
                 PanneauBas(affichage, vm, Modifier.onSizeChanged { if (bas == 0f || affichage.choisie == null) bas = it.height.toFloat() })
             }
             BandeauTour(affichage, Modifier.align(Alignment.TopCenter).padding(top = 124.dp))
-            if (affichage.montrer && affichage.tourHumain) {
-                val dens = androidx.compose.ui.platform.LocalDensity.current
-                PastilleSuivante(affichage, vm, Modifier.align(Alignment.TopCenter).windowInsetsPadding(WindowInsets.statusBars).padding(top = with(dens) { haut.toDp() } + 8.dp))
-            }
             AnnonceNuit(affichage, Modifier.align(Alignment.Center))
             if (affichage.arbreOuvert) Arbre(affichage, vm)
             affichage.fiche?.let { (t, clan) -> FicheUnite(t, clan, vm) }
@@ -270,10 +266,10 @@ fun EcranPartie(affichage: Affichage, vm: PartieViewModel) {
             else if (affichage.passation != null) Passation(affichage, vm)
             else if (affichage.menuOuvert) MenuEnJeu(affichage, vm)
             else affichage.confirmerFin?.let { n ->
-                Fenetre {
+                Fenetre(enBas = true) {
                     Text(pluralStringResource(R.plurals.fin_unites_actives, n, n), fontSize = 16.sp, textAlign = TextAlign.Center)
-                    // D-53 (choix de l'utilisateur, sur sa capture) : les portraits des unités qui peuvent encore agir,
-                    // avec leurs pas ; toucher un portrait y mène et la choisit, la pastille « Suivante » passe aux autres.
+                    // D-54 (choix de l'utilisateur, sur sa capture) : les portraits des unités qui peuvent encore agir,
+                    // avec leurs pas ; toucher un portrait ferme la fenêtre, amène la vue sur l'unité et la choisit.
                     PortraitsActifs(affichage, vm)
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         OutlinedButton(onClick = vm::annulerFinDuTour) { Text(stringResource(R.string.fin_tour_retour)) }
@@ -1249,7 +1245,7 @@ internal fun Bouton(texte: String, icone: String, principal: Boolean = false, et
     }
 }
 
-/** D-53 : les portraits des unités qui peuvent encore agir, dans la fenêtre de fin du tour. */
+/** D-54 : les portraits des unités qui peuvent encore agir, dans la fenêtre de fin du tour. */
 @Composable
 private fun PortraitsActifs(a: Affichage, vm: PartieViewModel) {
     val c = couleursTheme()
@@ -1272,36 +1268,20 @@ private fun PortraitsActifs(a: Affichage, vm: PartieViewModel) {
     Text(stringResource(R.string.fin_toucher_unite), fontSize = 12.sp, color = c.secondaire, textAlign = TextAlign.Center)
 }
 
-/** D-53 : « 1 / 3 · Suivante » tant qu'il reste des unités qui peuvent agir. */
-@Composable
-private fun PastilleSuivante(a: Affichage, vm: PartieViewModel, modifier: Modifier) {
-    val cases = a.casesActives()
-    if (cases.isEmpty()) return
-    val c = couleursTheme()
-    val i = cases.indexOf(a.choisie)
-    Row(
-        modifier.background(c.panneau, forme(24.dp)).border(2.dp, c.accent, forme(24.dp)).padding(horizontal = 8.dp, vertical = 4.dp).testTag("pastille"),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        Text(if (i >= 0) "${i + 1} / ${cases.size}" else "${cases.size}", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = c.texte, modifier = Modifier.padding(start = 8.dp))
-        if (cases.size > 1 || i < 0) Row(
-            Modifier.heightIn(min = 48.dp).background(c.bouton, forme(20.dp)).clickable(onClick = vm::uniteSuivante).testTag("unite-suivante").padding(horizontal = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(libelle(stringResource(R.string.fin_suivante)), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = c.texte)
-            Spacer(Modifier.width(6.dp))
-            Icone("icone_coup_suivant", 22.dp)
-        }
-    }
-}
-
 /** Fenêtre au milieu de l'écran, sur un voile sombre. */
 @Composable
-private fun Fenetre(contenu: @Composable ColumnScope.() -> Unit) {
+private fun Fenetre(
+    /** D-54 : en bas, sur un voile léger, pour laisser voir les unités signalées sur le plateau. */
+    enBas: Boolean = false,
+    contenu: @Composable ColumnScope.() -> Unit,
+) {
     val ui = teintesInterface()
-    Box(Modifier.fillMaxSize().background(Color(0x99000000)).clickable(enabled = false) {}, contentAlignment = Alignment.Center) {
+    Box(
+        Modifier.fillMaxSize().background(Color(if (enBas) 0x33000000 else 0x99000000)).clickable(enabled = false) {},
+        contentAlignment = if (enBas) Alignment.BottomCenter else Alignment.Center,
+    ) {
         Column(
-            Modifier.padding(24.dp).fillMaxWidth().background(ui.panneau, forme(16.dp)).verticalScroll(rememberScrollState()).padding(20.dp),
+            Modifier.windowInsetsPadding(WindowInsets.navigationBars).padding(horizontal = 24.dp, vertical = if (enBas) 120.dp else 24.dp).fillMaxWidth().background(ui.panneau, forme(16.dp)).verticalScroll(rememberScrollState()).padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
@@ -1428,7 +1408,7 @@ private fun Plateau(
         }
     }
 
-    // D-53 : « Montrer les unités » et « Suivante » amènent la vue sur l'unité, en une demi-seconde.
+    // D-54 : toucher un portrait de la fenêtre de fin du tour amène la vue sur l'unité, en une demi-seconde.
     LaunchedEffect(affichage.centrerSur) {
         val case = affichage.centrerSur?.first ?: return@LaunchedEffect
         if (echelle == 0f || tailleVue.width == 0) return@LaunchedEffect
@@ -1529,7 +1509,7 @@ private fun Plateau(
             scale(echelle, echelle, Offset.Zero)
         }) {
             dessinerPlateau(perspective, affichage, sprites, evenementsVus, progres.value, flouA, style, cheminVu)
-            // D-53 : un anneau et un « ! » sur chaque unité qui peut encore agir.
+            // D-54 : un anneau et un « ! » sur chaque unité qui peut encore agir.
             for (case in signalees) signaler(perspective.centre(etat.colonne(case), etat.rangee(case)), accent)
         }
         // Vignette du thème (Miniature dorée) : sur tout l'écran, au-dessus du plateau, sous l'interface.

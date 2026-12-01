@@ -4,7 +4,7 @@ Ce fichier dit, en quelques lignes et en français courant, ce qui change à cha
 
 ## Prochaine version
 
-- Quand des unités peuvent encore agir à la fin du tour, la fenêtre montre leurs portraits : touchez-en un pour y aller. « Suivante » passe aux autres, et chacune est signalée sur le plateau.
+- Quand des unités peuvent encore agir à la fin du tour, la fenêtre montre leurs portraits, et chacune est signalée sur le plateau. Touchez un portrait pour aller à l'unité.
 - Les libellés des boutons ne se coupent plus, par exemple « Rallier le village ».
 - La fenêtre de mise à jour garde ses boutons visibles sur un petit écran.
 

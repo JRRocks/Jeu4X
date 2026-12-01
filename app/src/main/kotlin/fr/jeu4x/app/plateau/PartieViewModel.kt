@@ -68,9 +68,7 @@ data class Affichage(
     val passation: Int? = null,
     /** Fin du tour demandée alors que des unités peuvent encore agir : nombre de ces unités. */
     val confirmerFin: Int? = null,
-    /** D-53 : « Montrer les unités » est en cours (la pastille « Suivante » est là). */
-    val montrer: Boolean = false,
-    /** D-53 : la vue va sur cette case ; le second nombre change à chaque demande. */
+    /** D-54 : la vue va sur cette case ; le second nombre change à chaque demande. */
     val centrerSur: Pair<Int, Int>? = null,
     /** Dernier déplacement (D-49) : la case d'arrivée et le chemin suivi, (case, coût d'entrée) pour chaque pas. */
     val chemin: Pair<Int, List<Pair<Int, Int>>>? = null,
@@ -266,7 +264,6 @@ class PartieViewModel(
         when {
             a.etat.finie -> retourAccueil()
             a.confirmerFin != null -> annulerFinDuTour()
-            a.montrer -> fermerMontrer()
             a.fiche != null -> ouvrirFiche(null)
             a.attaque != null -> annulerAttaque()
             a.arbreOuvert -> ouvrirArbre(false)
@@ -690,33 +687,14 @@ class PartieViewModel(
     /** Les cases des unités du joueur qui peuvent encore bouger ou attaquer (D-53), dans l'ordre du plateau. */
     fun casesActives(a: Affichage = affichage): List<Int> = a.casesActives()
 
-    /** « Montrer les unités » (D-53) : la fenêtre se ferme, la vue va sur la première et la choisit. */
-    fun montrerUnites() {
-        val c = casesActives()
-        if (c.isEmpty()) { affichage = affichage.copy(confirmerFin = null); return }
-        allerA(c.first())
-    }
-
-    /** « Suivante » (D-53) : l'unité suivante qui peut encore agir, en boucle. */
-    fun uniteSuivante() {
-        val c = casesActives()
-        if (c.isEmpty()) { fermerMontrer(); return }
-        val i = c.indexOf(affichage.choisie)
-        allerA(c[if (i < 0) 0 else (i + 1) % c.size])
-    }
-
-    fun fermerMontrer() {
-        affichage = affichage.copy(montrer = false)
-    }
-
-    /** Toucher un portrait de la fenêtre de fin du tour (D-53) : la vue va sur cette unité et la choisit. */
+    /** Toucher un portrait de la fenêtre de fin du tour (D-54) : la fenêtre se ferme, la vue va sur l'unité et la choisit. */
     fun montrerUnite(case: Int) {
         if (case in casesActives()) allerA(case)
     }
 
     private fun allerA(case: Int) {
         val a = affichage.copy(confirmerFin = null, attaque = null, menuOuvert = false, arbreOuvert = false)
-        affichage = choisirUnite(a, case).copy(montrer = true, centrerSur = case to (a.centrerSur?.second ?: 0) + 1)
+        affichage = choisirUnite(a, case).copy(centrerSur = case to (a.centrerSur?.second ?: 0) + 1)
     }
 
     fun annulerFinDuTour() {
@@ -724,7 +702,7 @@ class PartieViewModel(
     }
 
     fun finDuTour() {
-        affichage = affichage.copy(confirmerFin = null, montrer = false)
+        affichage = affichage.copy(confirmerFin = null)
         if (!affichage.tourHumain) return
         faire(affichage.permise(ActionPermise.FIN))
         apresTour()
@@ -839,5 +817,5 @@ fun Affichage.casesActives(): List<Int> = etat.unites.filter { u ->
     u.joueur == humain && u.peutAgir && permises.any { (it.genre == ActionPermise.DEPLACER || it.genre == ActionPermise.ATTAQUER) && it.a == u.case }
 }.map { it.case }.sorted()
 
-/** D-53 : les unités se signalent sur le plateau tant que la fenêtre de fin du tour ou la pastille sont là. */
-val Affichage.signalees: List<Int> get() = if (tourHumain && (confirmerFin != null || montrer)) casesActives() else emptyList()
+/** D-54 : les unités se signalent sur le plateau tant que la fenêtre de fin du tour est ouverte. */
+val Affichage.signalees: List<Int> get() = if (tourHumain && confirmerFin != null) casesActives() else emptyList()

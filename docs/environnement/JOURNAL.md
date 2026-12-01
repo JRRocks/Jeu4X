@@ -2,6 +2,15 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-12-01 · D-54 (remplace D-53) : portraits et signal, sans « Suivante »
+
+Claude, session S1.
+
+- La session maître confirme B + C, sans A. Retirés : la pastille « 1 / 3 · Suivante », `uniteSuivante`, `fermerMontrer`, `montrerUnites`, `Affichage.montrer`, la chaîne `fin_suivante`.
+- Toucher un portrait ferme la fenêtre, amène la vue sur l'unité (500 ms) et la choisit. Le signal (anneau et « ! ») ne vit que pendant que la fenêtre est ouverte.
+- La fenêtre de fin du tour descend en bas, sur un voile léger (`Fenetre(enBas = true)`) : au milieu, elle cachait les unités signalées (vu sur les captures). C'est la disposition de l'aperçu C.
+- `MontrerTest` réécrit (portrait touché, Retour, fin du tour). 87 tests, aucun échec. Planche : `docs/environnement/apercus/d53/planche.png`.
+
 ## 2026-12-01 · D-53 codé : portraits dans la fenêtre de fin du tour, signal, « Suivante » ; libellés de boutons
 
 Claude, session S1.
