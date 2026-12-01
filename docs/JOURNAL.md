@@ -22,6 +22,20 @@ Gabarit :
 
 ---
 
+## 2026-12-01 · Fin du tour : finalement les portraits, avec les signaux
+
+- **Auteur** : Claude, session maître
+- **Branche et commit** : `main`
+- **Objectif** : noter le changement de l'utilisateur pour la fenêtre de fin du tour.
+- **Réalisé** : l'utilisateur a renvoyé la capture de la variante B (portraits), jugée « très visuelle donc parlante » ; à la question posée ensuite, il garde les signaux sur le plateau : B + C (D-54, qui révise D-53) ; consigne transmise à S1, qui retire le bouton et la pastille de A s'il les avait déjà codés.
+- **Décisions** : D-54.
+- **Vérifications** : sans objet.
+- **Non vérifié sur téléphone** : rien de nouveau.
+- **Problèmes et dette** : rien de nouveau.
+- **Prochaine étape** : l'essai de S1.
+
+---
+
 ## 2026-11-30 · Fin du tour : le bouton « Montrer les unités » et les signaux choisis
 
 - **Auteur** : Claude, session maître
