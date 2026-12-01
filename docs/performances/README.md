@@ -6,6 +6,7 @@ Tests de performance de Jeu4X : poids de l'APK, mémoire, fluidité, autonomie. 
 |---|---|
 | `MISSION.md` | La mission de S7 |
 | `allegement-apk.md` | Mission 2 : alléger l'APK sans rien changer à l'écran (PE-08 à PE-12) |
+| `animations.md` | Mission 3 : poids des animations Blender (PE-13 à PE-15) |
 | `comparaison-rendu.md` | Mission 1 : images rendues à l'avance, 3D sur le téléphone, ou le mélange. Tableau résumé, détail, recommandation |
 | `mesures/` | Les mesures brutes (JSON) : inventaire des images, rendus Blender, modèles, essai à l'émulateur |
 | `sources.md` | Sources consultées, avec lien et date |

@@ -1,0 +1,176 @@
+{
+ "archer_attaque": {
+  "images": 8,
+  "anime_sans_perte": 95184,
+  "anime_q90": 48940,
+  "anime_q80": 42618,
+  "ecart_q90": [
+   1.14,
+   13.5
+  ],
+  "ecart_q80": [
+   1.51,
+   16.8
+  ]
+ },
+ "archer_coup": {
+  "images": 6,
+  "anime_sans_perte": 79960,
+  "anime_q90": 41072,
+  "anime_q80": 35782,
+  "ecart_q90": [
+   1.15,
+   13.8
+  ],
+  "ecart_q80": [
+   1.54,
+   17.0
+  ]
+ },
+ "archer_depl": {
+  "images": 6,
+  "anime_sans_perte": 66604,
+  "anime_q90": 34234,
+  "anime_q80": 29924,
+  "ecart_q90": [
+   1.1,
+   13.0
+  ],
+  "ecart_q80": [
+   1.45,
+   16.0
+  ]
+ },
+ "archer_mort": {
+  "images": 8,
+  "anime_sans_perte": 91006,
+  "anime_q90": 47532,
+  "anime_q80": 41162,
+  "ecart_q90": [
+   1.45,
+   15.9
+  ],
+  "ecart_q80": [
+   1.9,
+   19.4
+  ]
+ },
+ "catapulte_attaque": {
+  "images": 8,
+  "anime_sans_perte": 101938,
+  "anime_q90": 53746,
+  "anime_q80": 47296,
+  "ecart_q90": [
+   1.06,
+   10.8
+  ],
+  "ecart_q80": [
+   1.47,
+   15.0
+  ]
+ },
+ "catapulte_coup": {
+  "images": 6,
+  "anime_sans_perte": 85490,
+  "anime_q90": 44812,
+  "anime_q80": 39354,
+  "ecart_q90": [
+   1.11,
+   11.7
+  ],
+  "ecart_q80": [
+   1.55,
+   15.8
+  ]
+ },
+ "catapulte_depl": {
+  "images": 6,
+  "anime_sans_perte": 73290,
+  "anime_q90": 38530,
+  "anime_q80": 33982,
+  "ecart_q90": [
+   1.05,
+   11.0
+  ],
+  "ecart_q80": [
+   1.5,
+   14.7
+  ]
+ },
+ "catapulte_mort": {
+  "images": 8,
+  "anime_sans_perte": 85096,
+  "anime_q90": 44036,
+  "anime_q80": 37892,
+  "ecart_q90": [
+   1.52,
+   14.6
+  ],
+  "ecart_q80": [
+   2.06,
+   18.2
+  ]
+ },
+ "lancier_attaque": {
+  "images": 8,
+  "anime_sans_perte": 94304,
+  "anime_q90": 50360,
+  "anime_q80": 43916,
+  "ecart_q90": [
+   1.08,
+   12.8
+  ],
+  "ecart_q80": [
+   1.44,
+   16.3
+  ]
+ },
+ "lancier_coup": {
+  "images": 6,
+  "anime_sans_perte": 79276,
+  "anime_q90": 42148,
+  "anime_q80": 36830,
+  "ecart_q90": [
+   1.11,
+   13.5
+  ],
+  "ecart_q80": [
+   1.49,
+   17.1
+  ]
+ },
+ "lancier_depl": {
+  "images": 6,
+  "anime_sans_perte": 66308,
+  "anime_q90": 35520,
+  "anime_q80": 31014,
+  "ecart_q90": [
+   1.04,
+   12.3
+  ],
+  "ecart_q80": [
+   1.38,
+   15.4
+  ]
+ },
+ "lancier_mort": {
+  "images": 8,
+  "anime_sans_perte": 82682,
+  "anime_q90": 43160,
+  "anime_q80": 37258,
+  "ecart_q90": [
+   1.54,
+   15.2
+  ],
+  "ecart_q80": [
+   2.02,
+   18.8
+  ]
+ },
+ "total_12_animations": {
+  "images": 84,
+  "anime_sans_perte": 1001138,
+  "anime_q90": 524090,
+  "anime_q80": 457028
+ }
+}

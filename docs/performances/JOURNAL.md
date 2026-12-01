@@ -2,6 +2,19 @@
 
 > Entrée la plus récente en haut. On ne modifie pas une entrée passée.
 
+## 2026-12-01 · Mission 3 : poids des animations rendues dans Blender
+
+- **Auteur** : Claude, session S7
+- **Objectif** : chiffrer les animations D-56 (attaque, coup, mort, déplacement ; 9 types, 4 clans, 5 thèmes) avant leur production.
+- **Réalisé** :
+  - `animations.md` : 84 images d'essai rendues avec les modèles Voxel de S6.2 (`anim_echantillons.py`), mesurées (`anim_poids.py`, `anim_formats.py`, `anim_matrice.py`).
+  - Recommandation PE-13 : bandes WebP q90, couleur du clan peinte, nuit par teinte, déplacement par le code, 20 images par unité. Poids : 2,6 Mo par thème, 10,6 Mo pour cinq (calcul).
+  - PE-14 : thèmes à télécharger si 25 Mo ne suffit plus. PE-15 : chargement des bandes à la demande.
+  - Question envoyée à S6.2 (nombre d'images, cadre, coiffe, nuit, effets).
+- **Vérifications** : planche de qualité `mesures/animations/planche-q.png` ; écart q90 de 1,1 sur 255 en moyenne.
+- **Non vérifié** : la teinte de nuit sur des unités Voxel, que S6.2 jugera sur son aperçu ; le temps de chargement sur le téléphone.
+- **Prochaine étape** : réponse de S6.2, puis rapport à S1 et à la session maître.
+
 ## 2026-11-30 · Mission 2 : alléger l'APK sans rien changer à l'écran
 
 - **Auteur** : Claude, session S7

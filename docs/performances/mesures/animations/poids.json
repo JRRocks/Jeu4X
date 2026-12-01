@@ -1,0 +1,94 @@
+{
+ "par_image": {
+  "png": 33039,
+  "sans_perte": 12905,
+  "q90": 6772,
+  "q80": 5907,
+  "recadre_sans_perte": 12905
+ },
+ "bandes": {
+  "archer_attaque": {
+   "images": 8,
+   "bande_sans_perte": 57794,
+   "somme_images_sans_perte": 109100
+  },
+  "archer_coup": {
+   "images": 6,
+   "bande_sans_perte": 66280,
+   "somme_images_sans_perte": 79844
+  },
+  "archer_depl": {
+   "images": 6,
+   "bande_sans_perte": 43422,
+   "somme_images_sans_perte": 79760
+  },
+  "archer_mort": {
+   "images": 8,
+   "bande_sans_perte": 88346,
+   "somme_images_sans_perte": 91068
+  },
+  "catapulte_attaque": {
+   "images": 8,
+   "bande_sans_perte": 64418,
+   "somme_images_sans_perte": 116242
+  },
+  "catapulte_coup": {
+   "images": 6,
+   "bande_sans_perte": 70370,
+   "somme_images_sans_perte": 85374
+  },
+  "catapulte_depl": {
+   "images": 6,
+   "bande_sans_perte": 47524,
+   "somme_images_sans_perte": 87856
+  },
+  "catapulte_mort": {
+   "images": 8,
+   "bande_sans_perte": 82970,
+   "somme_images_sans_perte": 85364
+  },
+  "lancier_attaque": {
+   "images": 8,
+   "bande_sans_perte": 58546,
+   "somme_images_sans_perte": 107920
+  },
+  "lancier_coup": {
+   "images": 6,
+   "bande_sans_perte": 65978,
+   "somme_images_sans_perte": 79264
+  },
+  "lancier_depl": {
+   "images": 6,
+   "bande_sans_perte": 43136,
+   "somme_images_sans_perte": 79216
+  },
+  "lancier_mort": {
+   "images": 8,
+   "bande_sans_perte": 80498,
+   "somme_images_sans_perte": 83016
+  }
+ },
+ "images_par_animation": {
+  "attaque": 8,
+  "coup": 6,
+  "depl": 6,
+  "mort": 8
+ },
+ "couleur_a_l_affichage": {
+  "ecart_moyen_sur_255_pixels_du_clan": {
+   "crocs": 16.3,
+   "mur": 22.6,
+   "veil": 32.9,
+   "vents": 27.7
+  },
+  "neutre_sans_perte": 11027,
+  "masque_sans_perte": 3130
+ },
+ "peint_sans_perte": 13920,
+ "temps": {
+  "mesure": "PC de la session cloud, Cycles CPU, 32 échantillons, 192 px",
+  "processeurs": 4,
+  "secondes_par_image": 0.6518326040833345,
+  "images": 84
+ }
+}
