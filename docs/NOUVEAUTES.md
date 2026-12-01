@@ -4,6 +4,8 @@ Ce fichier dit, en quelques lignes et en français courant, ce qui change à cha
 
 ## Prochaine version
 
+## Essai 0.1.80
+
 - Dans la ville, les unités trop chères pour ce tour sont grisées, avec leur prix. Un appui long ouvre leur fiche.
 
 ## Essai 0.1.79

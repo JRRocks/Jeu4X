@@ -2,6 +2,13 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-12-01 · Essai 0.1.80 livré (D-55)
+
+Claude, session S1.
+
+- CI bcd4a9a (n° 80) : tests verts ; émulateur tout vert ; pré-version `essai-0.1.80`, 19,4 Mo, texte réduit à la ligne D-55. NOUVEAUTES : section close en « Essai 0.1.80 », « Prochaine version » vide (la CI écrira « Corrections. » si elle le reste).
+- Le message de livraison à la session maître a été refusé par le serveur (appareil de confiance exigé) : transmis à l'utilisateur pour qu'il le relaie.
+
 ## 2026-12-01 · D-55 : unités trop chères en grisé ; « Ce qui change » par version
 
 Claude, session S1.
