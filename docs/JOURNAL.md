@@ -22,6 +22,20 @@ Gabarit :
 
 ---
 
+## 2026-12-01 · Réponses de l'utilisateur : Play Protect, nouveautés, unités trop chères
+
+- **Auteur** : Claude, session maître
+- **Branche et commit** : `main`
+- **Objectif** : noter les réponses aux trois questions venues du rapport de « Jeu4X local ».
+- **Réalisé** : D-55 transmise à S1. Pas de ligne sur Play Protect. Les nouveautés de la dernière version seulement, à écrire pour chaque essai, sans publier d'essai pour un simple commit de journal. Les unités trop chères en grisé, avec leur fiche.
+- **Décisions** : D-55.
+- **Vérifications** : sans objet.
+- **Non vérifié sur téléphone** : rien de nouveau.
+- **Problèmes et dette** : rien de nouveau.
+- **Prochaine étape** : l'essai de S1 ; l'accord de l'utilisateur pour écrire à « Jeu4X local ».
+
+---
+
 ## 2026-12-01 · Essai 0.1.79 : les huit défauts de 360 dp corrigés
 
 - **Auteur** : Claude, session maître
