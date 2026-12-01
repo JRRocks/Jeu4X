@@ -87,3 +87,9 @@ L'utilisateur veut un logo par type d'unité selon sa spécialité, et une fiche
 - dans la matière du thème.
 
 L'APK est presque au plafond de 25 Mo : garde les fichiers légers. Livre-les à S1 avec le commit et une planche sur fond clair et sur fond sombre, puis fais ton rapport.
+
+## Mission : animations des unités rendues dans Blender (2026-12-01, D-56)
+
+L'utilisateur veut, pour chaque type d'unité, des animations typiques (attaque, coup reçu, mort, déplacement), rendues dans Blender avec la 3D et les ombrages. S6.2 définit le jeu d'animations et fait l'aperçu en Voxel ; le format est fixé avec S7.
+
+Après le « oui » de l'utilisateur sur l'aperçu de S6.2, produis le même jeu d'animations pour Jouet de bois et Miniature dorée, au même format. D'ici là, rien à faire, sauf si S6.2 te consulte sur la façon de faire passer ses animations à tes thèmes.
