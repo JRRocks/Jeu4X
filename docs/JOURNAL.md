@@ -22,6 +22,24 @@ Gabarit :
 
 ---
 
+## 2026-12-02 · Point de situation : toucher corrigé, attaques rendues validées, messages des sessions bloqués
+
+- **Auteur** : Claude, session maître
+- **Branche et commit** : `s1-environnement` 71543dc et 8a75dd3 (essais 0.1.81 et 0.1.82) ; `s6-2-styles` 296c6f1 (`RAPPORT-D56.md`, GIF des attaques) ; `s7-performances` 1b0fd65
+- **Objectif** : faire le point demandé par l'utilisateur et recueillir ses choix.
+- **Réalisé** :
+  - depuis l'autorisation donnée par l'utilisateur le 2026-12-01 (session maître limitée à ses appareils de confiance), le serveur refuse les messages des sessions de travail vers la session maître. Leurs rapports d'essais 0.1.81 et 0.1.82, d'aperçus et de format ne sont pas arrivés. Ils sont lus désormais par `list_events`, avec une relève programmée toutes les deux heures ;
+  - essais 0.1.81 (toucher T1 à T5) et 0.1.82 (défauts du rapport de « Jeu4X local ») vérifiés et présentés ;
+  - « Jeu4X local » est arrêtée sur le PC de l'utilisateur et n'a pas pu être prévenue ; son dernier rapport porte sur la 0.1.80 ;
+  - choix de l'utilisateur (D-57) : case rouge pleine, attaques rendues gardées et raccourcies, combats A, B, C abandonnés ; consignes transmises à S1, S6.2 et S6.
+- **Décisions** : D-57.
+- **Vérifications** : 0.1.82, APK de 19,4 Mo, SHA-256 identique à la pré-version, même certificat, émulateur tout vert (17 contrôles) ; GIF des quatre attaques regardés (images de l'Archer : arc tendu, flèche, coup reçu) ; planche de la case rouge regardée.
+- **Non vérifié sur téléphone** : le toucher corrigé.
+- **Problèmes et dette** : la mort d'une unité pendant le tour adverse de nuit n'a toujours pas d'animation.
+- **Prochaine étape** : les attaques raccourcies et les neuf types ; la case rouge dans un essai.
+
+---
+
 ## 2026-12-01 · Rapport de « Jeu4X local » sur la 0.1.80 : le toucher en priorité
 
 - **Auteur** : Claude, session maître
