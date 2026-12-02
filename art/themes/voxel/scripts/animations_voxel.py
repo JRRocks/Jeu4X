@@ -1,10 +1,11 @@
-# Animations des unités du thème Voxel (D-56) : chaque type a une attaque qui lui ressemble.
+# Animations des unités du thème Voxel (D-56, D-57) : chaque type a son geste d'attaque.
 # Les unités sont reconstruites en pièces articulées (corps, bras, arme, pattes, bras de la catapulte),
 # mêmes voxels que voxel.unite ; chaque image pose les pièces, puis Cycles la rend avec la caméra,
 # le soleil et l'ombre du contrat (art/blender/lib.py).
-#   python animations_voxel.py --apercu lancier,archer,catapulte,cavalier [--tuile 384] [--sortie DOSSIER]
-# L'aperçu montre l'attaquant (Crocs-Rouges) et sa cible (Veilleurs d'Astres) sur une rangée de cases,
-# à la distance de leur portée ; l'effet d'impact du jeu (art/effets/192/effet_impact.png) est posé dessus.
+#   python animations_voxel.py [--taille 192] [--seul lancier,archer] [--sortie DOSSIER]
+# Sortie (format arrêté avec S7) : une bande par type et par clan, 12 images au plus à 16 images/s,
+# WebP qualité 90 ; animations.json donne l'élan image par image, l'image du coup, celle du tir et les projectiles.
+# L'aperçu du 2026-12-01 (docs/direction-artistique-2/animations/) venait de la version 0b de ce script (commit 65d8a67).
 import argparse
 import math
 import os
@@ -78,39 +79,47 @@ def bras(nom, cote, clan, p, parent, k0=0):
 
 
 # ---------- modèles en pièces ----------
-def lancier(p, clan, origine):
+def personnage(p, clan, origine, extra=None):
+    """Racine (aux pieds), corps et tête, deux bras ; `extra(corps)` ajoute ce qui ne bouge pas avec les bras."""
     u = {}
     u['racine'] = Piece('racine', (0, 0, T), None, origine).fin()
     c = Piece('corps', (0, 0, T), u['racine'])
     h = corps_sans_bras(c.gr, clan, p)
     V.coiffe(c.gr, 0, 0, h, clan, p)
+    if extra:
+        extra(c)
     u['corps'] = c.fin()
     u['bras_g'] = bras('bras_g', -3, clan, p, c)
     u['bras_d'] = bras('bras_d', 2, clan, p, c)
-    lance = Piece('lance', gp(1, 3, 4), c)
+    return u
+
+
+def lancier(p, clan, origine):
+    u = personnage(p, clan, origine)
+    lance = Piece('lance', gp(1, 3, 4), u['corps'])
     lance.gr.colonne(1, 3, 0, 14, p['bois'])
     lance.gr.bloc(1, 3, 14, 1, 1, 3, p['metal'])
     u['arme'] = lance.fin()
     return u
 
 
+def eclaireur(p, clan, origine):
+    u = personnage(p, clan, origine)
+    hampe = Piece('hampe', gp(1, 3, 4), u['corps'])
+    hampe.gr.colonne(1, 3, 0, 13, p['bois'])
+    hampe.gr.bloc(1, 4, 9, 1, 3, 4, V.cc(p, clan))
+    u['arme'] = hampe.fin()
+    return u
+
+
 def archer(p, clan, origine):
-    u = {}
-    u['racine'] = Piece('racine', (0, 0, T), None, origine).fin()
-    c = Piece('corps', (0, 0, T), u['racine'])
-    h = corps_sans_bras(c.gr, clan, p)
-    V.coiffe(c.gr, 0, 0, h, clan, p)
-    c.gr.bloc(-3, -1, 3, 1, 2, 4, p['bois2'])   # carquois
-    u['corps'] = c.fin()
-    u['bras_g'] = bras('bras_g', -3, clan, p, c)
-    u['bras_d'] = bras('bras_d', 2, clan, p, c)
+    u = personnage(p, clan, origine, lambda c: c.gr.bloc(-3, -1, 3, 1, 2, 4, p['bois2']))   # carquois
     # arc tenu par la poignée ; au repos il est de profil (ventre vers +y), en visée il se tourne vers la cible
-    arc = Piece('arc', gp(1, 4, 6), c)
+    arc = Piece('arc', gp(1, 4, 6), u['corps'])
     for z, o in enumerate([0, 1, 1, 2, 2, 2, 2, 1, 1, 0]):
         arc.gr.pose(1, 3 + o, 2 + z, p['bois'])
     u['arme'] = arc.fin()
-    u['corde'] = Piece('corde', gp(1, 4, 6), c)   # reconstruite à chaque image (corde tendue ou non)
-    u['corde'].p_arc = arc
+    u['corde'] = Piece('corde', gp(1, 4, 6), u['corps'])   # reconstruite à chaque image (corde tendue ou non)
     return u
 
 
@@ -126,15 +135,56 @@ def corde(u, p, tirage):
     k.fin()
 
 
-def fleche(p, nom='fleche'):
-    f = Piece(nom, (0, 0.5 * G, T + 0.5 * G))
-    f.e.rotation_mode = 'XYZ'   # en vol : d'abord le tangage, puis le cap
-    f.gr.bloc(-4, 0, 0, 8, 1, 1, p['bois'])
-    f.gr.bloc(4, 0, 0, 1, 1, 1, p['metal'])
-    f.gr.bloc(-5, 0, 0, 2, 1, 1, '#F4F6FA')
-    f.gr.pose(-5, 0, 1, '#F4F6FA')
-    f.gr.pose(-5, 0, -1, '#F4F6FA')
-    return f.fin()
+def coureur(p, clan, origine):
+    d = V.cc(p, clan, True)
+
+    def foulard(c):
+        c.gr.bloc(-3, -1, 5, 1, 1, 1, d); c.gr.bloc(-4, -1, 4, 1, 1, 1, d); c.gr.bloc(-5, -1, 4, 1, 1, 1, V.cc(p, clan))
+    u = personnage(p, clan, origine, foulard)
+    for nom, j, b in (('lame_d', 3, u['bras_d']), ('lame_g', -4, u['bras_g'])):
+        lame = Piece(nom, gp(1, j, 3), b)
+        lame.gr.bloc(1, j, 3, 1, 1, 4, p['metal'])
+        u[nom] = lame.fin()
+    return u
+
+
+def pavois(p, clan, origine):
+    u = personnage(p, clan, origine)
+    bouclier = Piece('bouclier', gp(2, 0, 1), u['corps'])   # pivot au bas du bouclier
+    bouclier.gr.bloc(2, -3, 1, 1, 6, 8, V.cc(p, clan, True))
+    bouclier.gr.bloc(3, -1, 4, 1, 2, 2, p['metal'])
+    u['arme'] = bouclier.fin()
+    return u
+
+
+ETOILE = '#FFD240'   # l'étoile du bâton de l'Astronome, qui s'allume pour la lunette
+
+
+def astronome(p, clan, origine):
+    u = personnage(p, clan, origine)
+    baton = Piece('baton', gp(1, 3, 4), u['corps'])
+    baton.gr.colonne(1, 3, 0, 13, p['bois'])
+    for (a, b, z) in [(0, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)]:
+        baton.gr.pose(1 + a, 3 + b, 14 + z, ETOILE)
+    u['arme'] = baton.fin()
+    vue = Piece('lunette', gp(0, -4, 1), u['corps'])   # longue-vue tenue dans la main gauche (pivot à la main)
+    vue.gr.bloc(0, -4, 1, 1, 1, 4, p['metal'])
+    vue.gr.bloc(0, -4, 0, 1, 1, 1, p['or'])
+    vue.gr.bloc(0, -4, 5, 1, 1, 1, p['or'])
+    u['lunette'] = vue.fin()
+    return u
+
+
+def planeur(p, clan, origine):
+    u = personnage(p, clan, origine)
+    c, d = V.cc(p, clan), V.cc(p, clan, True)
+    aile = Piece('ailes', gp(0, 0, 8), u['corps'])
+    aile.gr.colonne(0, 0, 8, 5, p['bois'])
+    for b in range(-7, 7):
+        o = abs(b + 0.5) // 3
+        aile.gr.bloc(-2 + int(o), b, 13 - int(o), 3, 1, 1, c if abs(b + 0.5) < 5 else d)
+    u['ailes'] = aile.fin()
+    return u
 
 
 def catapulte(p, clan, origine):
@@ -158,13 +208,6 @@ def catapulte(p, clan, origine):
     pierre.gr.bloc(-6, -1, 11, 2, 2, 2, p['pierre2'])
     u['pierre'] = pierre.fin()
     return u
-
-
-def caillou(p):
-    f = Piece('caillou', (0, 0, T))
-    f.gr.bloc(-1, -1, -1, 2, 2, 2, p['pierre2'])
-    f.gr.pose(0, -1, 0, p['pierre'])
-    return f.fin()
 
 
 def cavalier(p, clan, origine):
@@ -195,8 +238,22 @@ def cavalier(p, clan, origine):
     return u
 
 
-MODELES = {'lancier': lancier, 'archer': archer, 'catapulte': catapulte, 'cavalier': cavalier}
-PORTEE = {'lancier': 1, 'archer': 2, 'catapulte': 3, 'cavalier': 1}
+def fleche(p):
+    f = Piece('fleche', (0, 0.5 * G, T + 0.5 * G))
+    f.e.rotation_mode = 'XYZ'   # en vol : d'abord le tangage, puis le cap
+    f.gr.bloc(-4, 0, 0, 8, 1, 1, p['bois'])
+    f.gr.bloc(4, 0, 0, 1, 1, 1, p['metal'])
+    f.gr.bloc(-5, 0, 0, 2, 1, 1, '#F4F6FA')
+    f.gr.pose(-5, 0, 1, '#F4F6FA')
+    f.gr.pose(-5, 0, -1, '#F4F6FA')
+    return f.fin()
+
+
+def caillou(p):
+    f = Piece('caillou', (0, 0, T))
+    f.gr.bloc(-1, -1, -1, 2, 2, 2, p['pierre2'])
+    f.gr.pose(0, -1, 0, p['pierre'])
+    return f.fin()
 
 
 # ---------- courbes ----------
@@ -216,270 +273,289 @@ def bosse(f, a, b):
     return math.sin(math.pi * t) if 0 <= t <= 1 else 0.0
 
 
-# ---------- attaques : chaque fonction pose les pièces pour l'image f ; rend l'image où le coup porte ----------
-def anim_lancier(u, f, ctx):
-    """Le Lancier abaisse sa lance, se fend d'un pas et pique droit devant, puis se redresse."""
-    arme = seg(f, 0, 3) * (1 - seg(f, 8, 12))
-    fente = seg(f, 3, 5) * (1 - seg(f, 7, 11))
-    recul = bosse(f, 0, 4) * 0.6
+# ---------- gestes : 12 images au plus, à 16 images par seconde (0,75 s) ----------
+# Chaque fonction pose les pièces pour l'image f. L'élan (racine) est relevé image par image dans
+# animations.json, puis retiré de la bande : l'application le rejoue vers la vraie cible.
+def g_lancier(u, f, ctx):
+    """Abaisse la lance en la ramenant, se fend d'un pas et pique, puis se redresse."""
+    arme = seg(f, 0, 2) * (1 - seg(f, 7, 11))
+    fente = seg(f, 2, 4) * (1 - seg(f, 6, 10))
+    recul = bosse(f, 0, 3) * 0.6
     u['racine'].pose(dx=0.15 * fente - 0.04 * recul)
     u['corps'].pose(ry=14 * fente - 6 * recul)
     u['bras_d'].pose(ry=-80 * arme)
     u['bras_g'].pose(ry=-25 * fente)
     u['arme'].pose(ry=90 * arme, dx=-0.2 * arme + 0.18 * fente, dz=0.02 * arme)
-    return 5, 12
 
 
-def anim_archer(u, f, ctx):
-    """L'Archer tourne son arc vers la cible, tend la corde, lâche : la flèche vole jusqu'à la cible."""
-    p, d = ctx['p'], ctx['d']
-    vise = seg(f, 0, 3) * (1 - seg(f, 12, 15))
-    tire = seg(f, 2, 6) if f < 7 else 0.0
-    u['corps'].pose(ry=-6 * tire, rz=0)
+def g_eclaireur(u, f, ctx):
+    """Coup vif du bout de la hampe, en sautillant."""
+    coup = seg(f, 1, 3) * (1 - seg(f, 5, 9))
+    saut = bosse(f, 0, 4)
+    u['racine'].pose(dx=0.10 * coup, dz=0.05 * saut)
+    u['corps'].pose(ry=10 * coup)
+    u['bras_d'].pose(ry=-55 * coup)
+    u['arme'].pose(ry=65 * coup, dx=0.05 * coup)
+
+
+def g_archer(u, f, ctx):
+    """Tourne l'arc vers la cible, tend la corde, lâche (image 6) ; l'arc tressaute, puis revient de profil."""
+    p = ctx['p']
+    vise = seg(f, 0, 2) * (1 - seg(f, 8, 11))
+    tire = seg(f, 2, 5) if f < 6 else 0.0
+    u['corps'].pose(ry=-6 * tire)
     u['bras_d'].pose(ry=-80 * vise)
     u['bras_g'].pose(ry=-70 * tire)
     for k in ('arme', 'corde'):
-        u[k].pose(rz=-90 * vise, ry=-12 * vise + (6 * bosse(f, 7, 9)))
+        u[k].pose(rz=-90 * vise, ry=-12 * vise + 8 * bosse(f, 6, 8))
     corde(u, p, 3 * tire)
-    u['corde'].pose(rz=-90 * vise, ry=-12 * vise)
-    # la flèche : encochée pendant la tension, puis en vol (images 7 à 12)
-    fl = ctx['fleche']
-    bpy.context.view_layer.update()
-    depart = u['arme'].e.matrix_world @ Vector((0, -(1 + 3 * tire) * G, 0))
-    arrivee = Vector((d - 0.06, 0.0, T + 7 * G))
-    if f < 7:
-        fl.cacher(f < 2)
-        fl.e.location = depart
+    u['corde'].pose(rz=-90 * vise, ry=-12 * vise + 8 * bosse(f, 6, 8))
+    fl = ctx.get('fleche')
+    if fl and f < 6:   # la flèche encochée recule avec la corde ; en vol, c'est l'application qui la dessine
+        bpy.context.view_layer.update()
+        fl.cacher(f < 1)
+        fl.e.location = u['arme'].e.matrix_world @ Vector((0, -(1 + 3 * tire) * G, 0))
         fl.e.rotation_euler = (0, math.radians(-12 * vise), 0)
-    else:
-        t = (f - 7) / 5
-        fl.cacher(t > 1)
-        t = min(t, 1)
-        a, b = ctx.setdefault('depart', depart.copy()), arrivee
-        haut = 0.12 * d
-        pos = a.lerp(b, t) + Vector((0, 0, haut * 4 * t * (1 - t)))
-        vz = (b.z - a.z) + haut * 4 * (1 - 2 * t)
-        vx = (b - a).length
-        fl.e.location = pos
-        fl.e.rotation_euler = (0, -math.atan2(vz, vx), math.atan2(b.y - a.y, b.x - a.x))
-    return 12, 16
+        ctx['depart'] = fl.e.location.copy()
 
 
-def anim_catapulte(u, f, ctx):
-    """La Catapulte arme son bras, le lâche d'un coup : la pierre part en cloche et retombe sur la cible."""
-    d = ctx['d']
-    arme = seg(f, 0, 4)
-    lache = seg(f, 5, 7)
-    retour = seg(f, 10, 18)
-    ang = -22 * arme + 112 * lache - 90 * retour
-    u['bras'].pose(ry=ang)
-    secousse = bosse(f, 6, 10)
+def g_catapulte(u, f, ctx):
+    """Arme le bras, le lâche d'un coup (la pierre part à l'image 5) ; le chevalet saute et se pose."""
+    arme = seg(f, 0, 3)
+    lache = seg(f, 3, 5)
+    retour = seg(f, 6, 11)
+    u['bras'].pose(ry=-22 * arme + 112 * lache - 90 * retour)
+    secousse = bosse(f, 4, 8)
     u['racine'].pose(dz=0.03 * secousse, dx=-0.03 * secousse)
     u['corps'].pose(ry=-5 * secousse)
-    u['pierre'].cacher(f >= 7)
-    pi = ctx['caillou']
-    if f < 7:
-        pi.cacher(True)
+    u['pierre'].cacher(f >= 5)
+    if f < 5:
         bpy.context.view_layer.update()
         ctx['depart'] = u['pierre'].e.matrix_world.translation.copy()
-    else:
-        t = (f - 7) / 9
-        pi.cacher(t > 1)
-        t = min(t, 1)
-        a, b = ctx['depart'], Vector((d, 0.0, T + 5 * G))
-        pos = a.lerp(b, t) + Vector((0, 0, 0.55 * d * 4 * t * (1 - t) * 0.6))
-        pi.e.location = pos
-        pi.e.rotation_euler = (0, math.radians(40 * f), math.radians(25 * f))
-    return 16, 20
 
 
-def anim_cavalier(u, f, ctx):
-    """Le Cavalier se cabre, couche sa lance et charge au galop jusqu'à la cible, puis revient au trot."""
-    cabre = bosse(f, 0, 4)
-    aller = seg(f, 3, 8)
-    retour = seg(f, 10, 17)
-    x = 0.28 * aller * (1 - retour)
-    course = (f >= 3) and (f <= 17)
-    ph = f * math.pi / 2.2
-    u['racine'].pose(dx=x, dz=(abs(math.sin(ph)) * 1.5 * G if course else 0.0))
-    u['cheval'].pose(ry=-16 * cabre + (5 * math.sin(ph) if course else 0) + 6 * bosse(f, 7, 10))
-    lance = seg(f, 2, 6) * (1 - seg(f, 11, 15))
+def g_cavalier(u, f, ctx):
+    """Se cabre, couche la lance, charge au galop jusqu'à la cible (coup à l'image 5), revient au trot."""
+    cabre = bosse(f, 0, 3)
+    aller = seg(f, 1, 5)
+    retour = seg(f, 6, 11)
+    course = 1 <= f <= 11
+    ph = f * math.pi / 1.6
+    u['racine'].pose(dx=0.28 * aller * (1 - retour), dz=(abs(math.sin(ph)) * 1.5 * G if course else 0.0))
+    u['cheval'].pose(ry=-16 * cabre + (5 * math.sin(ph) if course else 0) + 6 * bosse(f, 4, 7))
+    lance = seg(f, 1, 4) * (1 - seg(f, 7, 10))
     u['arme'].pose(ry=78 * lance, dz=-0.04 * lance)
     u['bras_d'].pose(ry=-60 * lance)
     u['corps'].pose(ry=10 * lance - 8 * cabre)
-    amp = 38 if course else 0
+    amp = 38 * (1 - seg(f, 9, 11)) if course else 0
     for n in range(4):
         devant = n >= 2
         s = math.sin(ph + (0 if devant else math.pi) + (0.6 if n % 2 else 0))
-        extra = (-40 * cabre) if devant else 0
-        u[f'jambe{n}'].pose(ry=amp * s + extra)
-    return 8, 18
+        u[f'jambe{n}'].pose(ry=amp * s + ((-40 * cabre) if devant else 0))
 
 
-ANIMS = {'lancier': anim_lancier, 'archer': anim_archer, 'catapulte': anim_catapulte, 'cavalier': anim_cavalier}
+def g_coureur(u, f, ctx):
+    """Bondit, frappe des deux lames en croix (image 4), et repart d'un saut en arrière : frappe et repli."""
+    aller = seg(f, 0, 4)
+    retour = seg(f, 5, 10)
+    x = 0.32 * aller * (1 - retour) - 0.06 * bosse(f, 6, 11)
+    u['racine'].pose(dx=x, dz=0.10 * bosse(f, 0, 4) + 0.08 * bosse(f, 5, 10))
+    leve = seg(f, 0, 3) * (1 - seg(f, 4, 5))
+    taille = seg(f, 3, 5) * (1 - seg(f, 7, 10))
+    u['corps'].pose(ry=12 * aller * (1 - retour) - 8 * bosse(f, 5, 9))
+    u['bras_d'].pose(ry=-120 * leve - 40 * taille, rx=25 * taille)
+    u['bras_g'].pose(ry=-120 * leve - 40 * taille, rx=-25 * taille)
+
+
+def g_pavois(u, f, ctx):
+    """Lève le grand bouclier, avance d'un pas et frappe du bouclier (image 5), puis le replante."""
+    leve = seg(f, 0, 3) * (1 - seg(f, 4, 5))
+    frappe = seg(f, 3, 5) * (1 - seg(f, 7, 11))
+    u['racine'].pose(dx=0.16 * frappe, dz=0.02 * bosse(f, 2, 5))
+    u['corps'].pose(ry=-6 * leve + 12 * frappe)
+    u['arme'].pose(ry=-14 * leve + 22 * frappe, dz=0.06 * leve + 0.03 * frappe, dx=0.03 * frappe)
+    u['bras_d'].pose(ry=-50 * max(leve, frappe))
+    u['bras_g'].pose(ry=-50 * max(leve, frappe))
+
+
+def g_astronome(u, f, ctx):
+    """Lunette : il porte la longue-vue à l'œil, l'étoile de son bâton s'allume, puis il la baisse."""
+    vise = seg(f, 0, 3) * (1 - seg(f, 8, 11))
+    u['bras_g'].pose(ry=-100 * vise)
+    u['lunette'].pose(ry=90 * vise, dx=0.08 * vise, dz=0.38 * vise)
+    u['corps'].pose(ry=-5 * vise)
+    u['arme'].pose(ry=-6 * bosse(f, 2, 10))
+    m = V._MATS.get(ETOILE)
+    if m:
+        m.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = 0.2 + 12.0 * bosse(f, 2, 11)
+
+
+def g_planeur(u, f, ctx):
+    """S'élève sur ses ailes, pique sur la cible (image 6) et remonte en arrière."""
+    monte = bosse(f, 0, 4)
+    pique = seg(f, 3, 6) * (1 - seg(f, 7, 11))
+    u['racine'].pose(dx=0.30 * pique, dz=0.14 * monte + 0.04 * bosse(f, 7, 11))
+    u['corps'].pose(ry=-8 * monte + 22 * pique)
+    u['ailes'].pose(ry=-6 * monte + 6 * pique, dz=0.02 * monte)
+    u['bras_d'].pose(ry=-150 * max(monte, pique * 0.7))
+    u['bras_g'].pose(ry=-150 * max(monte, pique * 0.7))
+
+
+# type → (modèle, geste, nombre d'images, image du coup, image du tir, projectile, portée)
+GESTES = {
+    'eclaireur': (eclaireur, g_eclaireur, 10, 3, None, None, 1),
+    'lancier': (lancier, g_lancier, 12, 4, None, None, 1),
+    'archer': (archer, g_archer, 12, None, 6, 'fleche', 2),
+    'cavalier': (cavalier, g_cavalier, 12, 5, None, None, 1),
+    'catapulte': (catapulte, g_catapulte, 12, None, 5, 'pierre', 3),
+    'coureur': (coureur, g_coureur, 12, 4, None, None, 1),
+    'pavois': (pavois, g_pavois, 12, 5, None, None, 1),
+    'astronome': (astronome, g_astronome, 12, None, None, None, 0),
+    'planeur': (planeur, g_planeur, 12, 6, None, None, 1),
+}
+PROJECTILE = {'fleche': {'images_de_vol': 5, 'cloche': 0.12, 'hauteur_depart': 0.45, 'hauteur_arrivee': 0.40},
+              'pierre': {'images_de_vol': 6, 'cloche': 0.33, 'hauteur_depart': 0.90, 'hauteur_arrivee': 0.30}}
+UNITES = ['eclaireur', 'lancier', 'archer', 'cavalier', 'catapulte']
+PROPRES = {'crocs': 'coureur', 'mur': 'pavois', 'veil': 'astronome', 'vents': 'planeur'}
 
 
 def cible_recoit(u, f, coup):
-    """Coup reçu : la cible est repoussée, vacille et revient."""
+    """Coup reçu (aperçu seulement : dans le jeu, l'application le fait avec le sprite fixe)."""
     t = f - coup
     if t < 0:
         u['racine'].pose(); u['corps'].pose()
         return
-    k = math.exp(-t / 2.5)
+    k = math.exp(-t / 2.0)
     u['racine'].pose(dx=0.07 * k)
-    u['corps'].pose(ry=16 * k * math.cos(t * 1.4))
+    u['corps'].pose(ry=16 * k * math.cos(t * 1.6))
 
 
-# ---------- scène de l'aperçu ----------
-def scene_apercu(typ, tuile, echant, p):
-    d = PORTEE[typ]
+# ---------- rendu ----------
+def preparer(taille, echant, p):
     sc = lib.nouvelle_scene()
     V._MATS.clear()
     V.EMET.clear()
-    V.EMET.update({p['oeil']: 2.5, '#FFE58A': 3.0})
-    W = round(tuile + d * tuile / 2)
-    marge = round(0.3 * tuile) if typ == 'catapulte' else 0   # place pour la cloche de la pierre
-    H = round(1.25 * tuile + d * tuile / 4) + marge
-    cam = lib.regler(sc, W, 'facettes', echant)
-    sc.render.resolution_x, sc.render.resolution_y = W, H
-    cam.data.ortho_scale = math.sqrt(2) * W / tuile
-    lib.viser(cam, (d / 2, 0, T))
-    cam.location += Vector(cam['haut']) * (marge / 2 * math.sqrt(2) / tuile)
-    rnd = random.Random(5)
-    for x in range(d + 1):
-        avant = set(bpy.data.objects)
-        V.terrain(p, 'P', rnd)
-        for ob in set(bpy.data.objects) - avant:
-            ob.location.x += x
-    att = MODELES[typ](p, 'crocs', (0, 0, 0))
-    cib = lancier(p, 'veil', (d, 0, 0))
-    ctx = {'p': p, 'd': d}
-    if typ == 'archer':
-        ctx['fleche'] = fleche(p)
-    if typ == 'catapulte':
-        ctx['caillou'] = caillou(p)
-    return sc, att, cib, ctx, (W, H)
+    V.EMET.update({p['oeil']: 2.5, '#FFE58A': 3.0, ETOILE: 0.2})
+    cam = lib.regler(sc, taille, 'facettes', echant)
+    return sc, cam
 
 
-def ciel(W, H, p):
-    from PIL import Image
-    haut, bas = (0x8F, 0xD0, 0xFF), (0xD8, 0xF0, 0xFF)
-    im = Image.new('RGBA', (W, H))
+def nettoyer(im):
     px = im.load()
-    for y in range(H):
-        t = y / max(1, H - 1)
-        c = tuple(round(haut[i] + (bas[i] - haut[i]) * t) for i in range(3)) + (255,)
-        for x in range(W):
-            px[x, y] = c
+    for y in range(im.height):
+        for x in range(im.width):
+            if px[x, y][3] < 10:
+                px[x, y] = (0, 0, 0, 0)
     return im
 
 
-def apercu(typ, tuile, echant, sortie):
-    from PIL import Image
-    p = V.JOUR
-    sc, att, cib, ctx, (W, H) = scene_apercu(typ, tuile, echant, p)
-    coup, n = ANIMS[typ](att, 0, ctx)
-    tmp = tempfile.mkdtemp()
-    images = []
-    for f in range(n):
-        ANIMS[typ](att, f, ctx)
-        cible_recoit(cib, f, coup)
-        png = os.path.join(tmp, f'{f:02d}.png')
-        lib.rendre(png)
-        images.append(Image.open(png).convert('RGBA'))
-        print('image', typ, f, flush=True)
-    # effet d'impact du jeu sur la case de la cible (même ancre que les sprites)
-    fx = Image.open(os.path.join(RACINE, 'art', 'effets', '192', 'effet_impact.png')).convert('RGBA')
-    ech = tuile / 192
-    d = ctx['d']
-    ox, oy = round(d * tuile / 2), round(d * tuile / 4) + (round(0.3 * tuile) if typ == 'catapulte' else 0)
-    for k in range(8):
-        f = coup + k
-        if f >= n:
-            break
-        cadre = fx.crop((k * 192, 0, (k + 1) * 192, 240)).resize((tuile, round(tuile * 1.25)), Image.LANCZOS)
-        images[f].alpha_composite(cadre, (ox, oy))
-    os.makedirs(sortie, exist_ok=True)
-    base = ciel(W, H, p)
-    cadres = []
-    for im in images:
-        b = base.copy()
-        b.alpha_composite(im)
-        cadres.append(b.convert('RGB'))
-    durees = [round(1000 / FPS)] * len(cadres)
-    durees[-1] = 600
-    chemin = os.path.join(sortie, f'attaque_{typ}_{tuile}.gif')
-    cadres[0].save(chemin, save_all=True, append_images=cadres[1:], duration=durees, loop=0, optimize=True, disposal=1)
-    # bande d'images transparentes, pour mesurer le poids (WebP sans perte ; 16 383 px de large au plus)
-    if W * len(images) > 16383:
-        print('ok', chemin, flush=True)
-        return
-    bande = Image.new('RGBA', (W * len(images), H))
-    for i, im in enumerate(images):
-        bande.paste(im, (i * W, 0))
-    bande.save(os.path.join(sortie, f'bande_{typ}_{tuile}.webp'), 'WEBP', lossless=True, quality=100, method=6, exif=b'')
-    print('ok', chemin, flush=True)
+def enregistrer(im, chemin):
+    """Format arrêté avec S7 (D-56) : WebP avec perte, qualité 90, transparence sans perte."""
+    im.save(chemin, 'WEBP', quality=90, alpha_quality=100, method=6, exif=b'')
 
 
-def bande(typ, clan, taille, echant, sortie):
-    """Bande du jeu : l'unité seule sur sa case (192 × 240, ancre du contrat), une image par pose, ombre comprise.
-    L'élan vers la cible et les projectiles sont laissés à l'application (format.md)."""
+def bande(typ, clan, taille, echant, dossier):
+    """Bande du jeu : l'unité seule sur sa case (taille × 1,25 taille, ancre du contrat), ombre comprise, élan retiré."""
     from PIL import Image
     p = V.JOUR
-    sc = lib.nouvelle_scene()
-    V._MATS.clear()
-    V.EMET.clear()
-    cam = lib.regler(sc, taille, 'facettes', echant)
+    sc, cam = preparer(taille, echant, p)
     lib.viser(cam, (0, 0, T))
     lib.capteur_ombre(T)
-    u = MODELES[typ](p, clan, (0, 0, 0))
-    ctx = {'p': p, 'd': PORTEE[typ]}
-    if typ == 'archer':
+    modele, geste, n, coup, tir, proj, portee = GESTES[typ]
+    u = modele(p, clan, (0, 0, 0))
+    ctx = {'p': p}
+    if proj == 'fleche':
         ctx['fleche'] = fleche(p)
-    if typ == 'catapulte':
-        ctx['caillou'] = caillou(p)
-    coup, n = ANIMS[typ](u, 0, ctx)
-    tmp = tempfile.mkdtemp()
     H = round(taille * lib.RATIO)
     im_b = Image.new('RGBA', (taille * n, H))
+    elan = []
+    tmp = tempfile.mkdtemp()
     for f in range(n):
-        ANIMS[typ](u, f, ctx)
-        u['racine'].pose()   # pas d'élan dans la bande
-        for k in ('fleche', 'caillou'):
-            if k in ctx:
-                ctx[k].cacher(True)
+        geste(u, f, ctx)
+        r = u['racine'].e.location - u['racine'].base
+        elan.append([round(r.x, 3), round(r.z, 3)])
+        u['racine'].e.location = u['racine'].base
         png = os.path.join(tmp, f'{f:02d}.png')
         lib.rendre(png)
-        im = Image.open(png).convert('RGBA')
-        px = im.load()
-        for y in range(im.height):
-            for x in range(im.width):
-                if px[x, y][3] < 10:
-                    px[x, y] = (0, 0, 0, 0)
-        im_b.paste(im, (f * taille, 0))
-    os.makedirs(sortie, exist_ok=True)
-    c = os.path.join(sortie, f'bande_{clan}_{typ}_{taille}.webp')
-    im_b.save(c, 'WEBP', lossless=True, quality=100, method=6, exif=b'')
-    im_b.save(c.replace('.webp', '_q90.webp'), 'WEBP', quality=90, alpha_quality=100, method=6, exif=b'')
-    print('bande', typ, n, os.path.getsize(c), os.path.getsize(c.replace('.webp', '_q90.webp')), flush=True)
+        im_b.paste(nettoyer(Image.open(png).convert('RGBA')), (f * taille, 0))
+    nom = ('lunette' if typ == 'astronome' else 'attaque') + f'_{clan}_{typ}'
+    enregistrer(im_b, os.path.join(dossier, nom + '.webp'))
+    print('bande', nom, n, os.path.getsize(os.path.join(dossier, nom + '.webp')), flush=True)
+    return nom, elan
+
+
+def projectiles(taille, echant, dossier):
+    """Flèche (pointe vers la droite de l'écran, l'application la tourne) et pierre, cadrées serré autour de leur centre."""
+    from PIL import Image
+    p = V.JOUR
+    faits = {}
+    for nom in ('fleche', 'pierre'):
+        sc, cam = preparer(taille, echant, p)
+        lib.viser(cam, (0, 0, T))
+        ob = fleche(p) if nom == 'fleche' else caillou(p)
+        if nom == 'fleche':
+            ob.e.rotation_euler = (0, 0, math.radians(45))   # (+x, +y) se voit vers la droite de l'écran
+        png = os.path.join(tempfile.mkdtemp(), nom + '.png')
+        lib.rendre(png)
+        im = nettoyer(Image.open(png).convert('RGBA'))
+        c = round(taille * 0.25)   # cadre carré de ¼ de case, centré sur le point d'ancrage
+        ax, ay = taille / 2, round(taille * lib.RATIO) * lib.ANCRE_Y
+        im = im.crop((round(ax - c / 2), round(ay - c / 2), round(ax + c / 2), round(ay + c / 2)))
+        enregistrer(im, os.path.join(dossier, f'projectile_{nom}.webp'))
+        faits[nom] = {'fichier': f'projectile_{nom}.webp', 'taille': [c, c], 'centre_px': [c / 2, c / 2]}
+    return faits
+
+
+def tout(taille, echant, dossier, seul=''):
+    import json
+    os.makedirs(dossier, exist_ok=True)
+    js = {'theme': 'voxel', 'source': 'scripts/animations_voxel.py (D-56, format arrêté avec S7)', 'format': 'webp avec perte, qualité 90, alpha sans perte',
+          'taille_image': [taille, round(taille * lib.RATIO)], 'ancre_px': [taille / 2, round(taille * lib.RATIO) * lib.ANCRE_Y],
+          'images_par_seconde': FPS, 'regarde': 'droite et bas de l\'écran (+x) ; retourner l\'image pour une cible à gauche',
+          'nuit': 'pas de bande de nuit : poser la teinte du voile de nuit',
+          'elan': 'elan_cases[i] = [avance vers la cible, hauteur], en cases ; à l\'écran, l\'avance suit la direction de la cible '
+                  '(un pas d'une case vers la droite et le bas = taille / 2 px en x et taille / 4 px en y), la hauteur monte de h × taille × 0,612 px',
+          'coup': 'image_du_coup : lancer effet_impact et le coup reçu de la cible ; image_du_tir : le projectile part '
+                  '(sprite projectile_*, pointe de la flèche vers la droite de l\'écran, à tourner selon sa course), '
+                  'il vole images_de_vol images en cloche (sommet = cloche × distance, en cases)',
+          'animations': {}}
+    chemin = os.path.join(dossier, 'animations.json')
+    if seul and os.path.exists(chemin):
+        js['animations'] = json.load(open(chemin, encoding='utf-8')).get('animations', {})
+    for k in V.CLANS:
+        for typ in UNITES + [PROPRES[k]]:
+            if seul and typ not in seul.split(','):
+                continue
+            nom, elan = bande(typ, k, taille, echant, dossier)
+            _, _, n, coup, tir, proj, portee = GESTES[typ]
+            a = {'fichier': nom + '.webp', 'images': n, 'portee': portee,
+                 'elan_cases': elan}
+            if coup is not None:
+                a['image_du_coup'] = coup
+            if tir is not None:
+                a['image_du_tir'] = tir
+                a['projectile'] = proj
+                a['image_du_coup'] = tir + PROJECTILE[proj]['images_de_vol']
+            js['animations'][nom] = a
+    if not seul:
+        js['projectiles'] = projectiles(taille, echant, dossier)
+        for k, v in PROJECTILE.items():
+            js['projectiles'][k].update(v)
+    elif os.path.exists(chemin):
+        js['projectiles'] = json.load(open(chemin, encoding='utf-8')).get('projectiles', {})
+    with open(chemin, 'w', encoding='utf-8') as f:
+        json.dump(js, f, ensure_ascii=False, indent=1)
 
 
 def main():
     argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
     ap = argparse.ArgumentParser()
-    ap.add_argument('--apercu', default='lancier,archer,catapulte,cavalier')
-    ap.add_argument('--tuile', type=int, default=192)
-    ap.add_argument('--echantillons', type=int, default=24)
+    ap.add_argument('--taille', type=int, default=192)
+    ap.add_argument('--echantillons', type=int, default=32)
+    ap.add_argument('--seul', default='', help='types à refaire (les autres restent)')
     ap.add_argument('--sortie', default='')
-    ap.add_argument('--bande', default='', help='types à rendre en bande du jeu, au lieu de l\'aperçu')
     o = ap.parse_args(argv)
-    if o.bande:
-        for typ in o.bande.split(','):
-            bande(typ, 'crocs', o.tuile, o.echantillons, o.sortie or os.path.join(ICI, '..', 'animations', str(o.tuile)))
-        return
-    sortie = o.sortie or os.path.join(RACINE, 'docs', 'direction-artistique-2', 'animations')
-    for typ in o.apercu.split(','):
-        apercu(typ, o.tuile, o.echantillons, sortie)
+    tout(o.taille, o.echantillons, o.sortie or os.path.join(ICI, '..', 'animations', str(o.taille)), o.seul)
 
 
 main()

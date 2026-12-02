@@ -2,6 +2,19 @@
 
 > Entrée la plus récente en haut. Gabarit de `docs/JOURNAL.md`.
 
+## 2026-12-02 · Animations Voxel produites (D-57)
+
+- **Agent** : Claude, session S6.2.
+- **Demande** : de la session maître (D-57). L'allure est gardée, le rythme est jugé trop lent. Il faut les neuf types en Voxel au format arrêté avec S7, puis Art déco et Faïence.
+- **Réalisé** :
+  - `animations_voxel.py` est réécrit. Il couvre les neuf types en pièces articulées, avec 12 images au plus (0,75 s). Il sort une bande par type et par clan, en WebP qualité 90.
+  - `animations.json` donne l'élan, l'image du coup, celle du tir et les projectiles.
+  - `art/themes/voxel/animations/192/` : 24 bandes, 2 projectiles et le json. Le tout pèse 1,36 Mo, soit le plafond de S7 à 5 % près.
+  - `theme.json` gagne une rubrique « animations ».
+- **Vérifié** : planche de toutes les bandes regardée sur le PC. La lunette de l'Astronome a été reprise deux fois : elle pendait, puis visait vers l'arrière.
+- **Non vérifié** : l'affichage dans le jeu et le retournement.
+- **Suite** : Art déco, puis Faïence.
+
 ## 2026-12-01 · Format des animations arrêté avec S7 (D-56)
 
 - **Agent** : Claude, session S6.2.

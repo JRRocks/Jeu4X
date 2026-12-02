@@ -85,3 +85,23 @@ Choix à faire avec S7 :
 - **Thème téléchargé** : seul le thème choisi serait complet dans l'APK, les autres seraient téléchargés (PE-14). C'est la solution durable, à trancher par la session maître.
 - **Unités propres** : la piste 3 est écartée. Chaque type garde son attaque.
 - **Ce qui reste à faire** : l'aperçu (§ 2) garde ses 12 à 20 images. Les bandes du jeu seront ramenées à 12 images après le « oui » de l'utilisateur.
+
+## 6. Production Voxel (D-57, 2026-12-02)
+
+L'utilisateur garde l'allure de l'aperçu, mais trouve le rythme trop lent. Les gestes sont donc resserrés : 12 images au plus, soit 0,75 s à 16 images par seconde, avec un élan court et un coup franc.
+
+| Type | Images | Coup | Tir | Projectile |
+|---|---|---|---|---|
+| Éclaireur | 10 | 3 | — | — |
+| Lancier | 12 | 4 | — | — |
+| Archer | 12 | 11 | 6 | flèche, 5 images de vol |
+| Cavalier | 12 | 5 | — | — |
+| Catapulte | 12 | 11 | 5 | pierre, 6 images de vol |
+| Coureur de crête | 12 | 4 | — | — |
+| Porte-pavois | 12 | 5 | — | — |
+| Astronome (lunette) | 12 | — | — | — |
+| Guetteur-planeur | 12 | 6 | — | — |
+
+- **Ce qui est livré** : 24 bandes dans `art/themes/voxel/animations/192/`, avec `animations.json` et les sprites `projectile_fleche` et `projectile_pierre`. Le tout pèse 1,36 Mo.
+- **Ce que donne `animations.json`** : l'élan image par image (avance et hauteur, en cases), l'image du coup, celle du tir, et le vol des projectiles.
+- **L'Astronome n'attaque pas** : sa bande s'appelle `lunette_veil_astronome`. Il porte la longue-vue à l'œil, et l'étoile de son bâton s'allume.
