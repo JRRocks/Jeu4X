@@ -2,6 +2,15 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-12-02 · D-57 : la case rouge (A) ; combats A/B/C abandonnés
+
+Claude, session S1.
+
+- Réponses de l'utilisateur (session maître, D-57) : case rouge A ; combats A/B/C abandonnés au profit des attaques rendues dans Blender par type (S6.2 les raccourcit et fait les neuf types) ; variantes de mort et de cases gardées ; lecture des bandes à préparer (fait, 96f029e) ; mort de nuit à corriger (fait, 96f029e, essai en cours).
+- Case rouge : la case de chaque cible est remplie de rouge (50 %, 70 % pour la cible annoncée), liseré blanc ; les anneaux rouges sont retirés. `ApercuCible` et `ApercuCibleTest` supprimés (les planches restent dans `apercus/d56`). Capture `combat` vérifiée. 98 tests, aucun échec.
+- Les variantes de combat restent dans « Essais d'animation » jusqu'au branchement des bandes de S6.2 ; je les retirerai alors.
+- NOUVEAUTES : la mort de nuit compte pour l'essai en cours (0.1.83, si le numéro suit) ; la section suivante n'a que la case rouge.
+
 ## 2026-12-02 · Mort de nuit animée ; lecture des bandes Blender (D-56)
 
 Claude, session S1.

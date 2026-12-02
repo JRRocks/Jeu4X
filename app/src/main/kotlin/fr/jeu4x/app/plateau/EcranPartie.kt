@@ -288,12 +288,6 @@ fun EcranPartie(affichage: Affichage, vm: PartieViewModel) {
     }
 }
 
-/** Aperçus de D-56 seulement : -1 (l'anneau, le jeu tel qu'il est), 0 case pleine, 1 bord épais, 2 pulsation (phase 0..1). */
-internal object ApercuCible {
-    @Volatile var variante = -1
-    @Volatile var phase = 0.5f
-}
-
 /** Le dernier cadrage dessiné, pour les tests et les aperçus seulement : où tombe une case à l'écran. */
 internal object CadrageVu {
     private var p: Perspective? = null
@@ -1694,19 +1688,12 @@ private fun DrawScope.dessinerPlateau(
                 drawPath(losange(sx, sy, dl, dh, retrait = 1f), Color.White.copy(alpha = 0.55f), style = Stroke(1.5f))
             }
         }
-        // Aperçus de D-56 seulement (tests) : la case de la cible en rouge, à la place de l'anneau.
-        if (ApercuCible.variante >= 0 && case in a.cibles) {
+        // D-57 (choix A) : la case de chaque cible devient rouge, plus soutenue pour la cible annoncée.
+        if (case in a.cibles) {
             val annoncee = a.attaque?.first == case
             val l = losange(sx, sy, dl, dh, retrait = 2f)
-            when (ApercuCible.variante) {
-                0 -> { drawPath(l, Teintes.cible.copy(alpha = if (annoncee) 0.7f else 0.5f)); drawPath(l, Color.White.copy(alpha = 0.8f), style = Stroke(1.5f)) }
-                1 -> { drawPath(l, Teintes.cible.copy(alpha = 0.18f)); drawPath(l, Teintes.cible, style = Stroke(if (annoncee) 5f else 3.5f)) }
-                else -> {
-                    val pulsation = ApercuCible.phase
-                    drawPath(l, Teintes.cible.copy(alpha = 0.25f + 0.35f * pulsation))
-                    drawPath(l, Teintes.cible.copy(alpha = 0.9f), style = Stroke(2f + 2f * pulsation))
-                }
-            }
+            drawPath(l, Teintes.cible.copy(alpha = if (annoncee) 0.7f else 0.5f))
+            drawPath(l, Color.White.copy(alpha = 0.8f), style = Stroke(1.5f))
         }
         etat.monstreSur(case)?.let { m ->
             // Monstre de nuit (ordre 8, sans anneau, contour clair compris).
@@ -1714,8 +1701,6 @@ private fun DrawScope.dessinerPlateau(
             val gm = if (t < 1f) gesteCombat(p, etat, ev, case, t, style.combat) else Geste()
             sprite(s, "monstre_" + CODE_MONSTRE[m.id], cx + gm.dx, cy + gm.dy, dl)
             barreVie(cx + gm.dx, cy + dh * 0.45f + gm.dy, m.pv, m.pvMax)
-            if (ApercuCible.variante < 0 && case in a.cibles) drawCircle(Teintes.cible, radius = SILHOUETTE_R, center = Offset(cx, cy - SILHOUETTE_Y), style = Stroke(3.5f))
-            if (ApercuCible.variante < 0 && a.attaque?.first == case) drawCircle(Teintes.cible, radius = SILHOUETTE_R + 4f, center = Offset(cx, cy - SILHOUETTE_Y), style = Stroke(5f))
         }
         val u = etat.uniteSur(case) ?: continue
         // Déplacement animé : l'unité glisse de sa case de départ vers celle-ci.
@@ -1751,8 +1736,6 @@ private fun DrawScope.dessinerPlateau(
         } else sprite(s, "unite_${CODE_CLAN[clanU.ordinal]}_${CODE_UNITE[u.type.ordinal]}", ux, uy, dl, alpha = if (epuisee) 0.6f else 1f)
         barreVie(ux, uy + dh * 0.45f, u.pv, u.pvMax)
         // Cibles : un anneau rouge autour de la silhouette.
-        if (ApercuCible.variante < 0 && case in a.cibles) drawCircle(Teintes.cible, radius = SILHOUETTE_R, center = Offset(ux, uy - SILHOUETTE_Y), style = Stroke(3.5f))
-        if (ApercuCible.variante < 0 && a.attaque?.first == case) drawCircle(Teintes.cible, radius = SILHOUETTE_R + 4f, center = Offset(ux, uy - SILHOUETTE_Y), style = Stroke(5f))
     }
     if (t < 1f) {
         // D-49 : le chemin tracé, avec le coût de chaque case (traces de pas, terrain qui ralentit).

@@ -29,7 +29,7 @@ private const val COEUR = 0.6f
  * 3. sinon, la case visée.
  */
 internal fun caseTouchee(p: Perspective, etat: Etat, px: Float, py: Float, cibles: Set<Int> = emptySet()): Int? {
-    // T3 : le cercle rouge d'une cible (unité, monstre ou ville) répond partout où il est dessiné.
+    // T3 : une cible (unité, monstre ou ville) répond dans tout son contour, même au-dessus de sa case rouge.
     cibles.sortedByDescending { etat.colonne(it) + (etat.taille - 1 - etat.rangee(it)) }.firstOrNull { k ->
         val (cx, cy) = p.centre(etat.colonne(k), etat.rangee(k))
         val dx = px - cx

@@ -4,6 +4,10 @@ Ce fichier dit, en quelques lignes et en français courant, ce qui change à cha
 
 ## Prochaine version
 
+- Les cibles d'une attaque sont marquées par leur case en rouge, plus vive pour la cible annoncée.
+
+## Essai 0.1.83
+
 - Une unité tuée la nuit pendant le tour d'un adversaire a maintenant son animation, et le monstre qui frappe fait son geste.
 
 ## Essai 0.1.82
