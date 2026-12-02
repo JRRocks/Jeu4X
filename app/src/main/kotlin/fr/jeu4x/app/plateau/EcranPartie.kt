@@ -1406,6 +1406,16 @@ private fun Plateau(
     // Mode sombre du téléphone : jeu de sprites de Nuit (D-33).
     val nuit = isSystemInDarkTheme()
     val sprites = rememberSprites(nuit)
+    val contexteBandes = androidx.compose.ui.platform.LocalContext.current
+    val themeBandes = LocalTheme.current
+    val bandes = remember(themeBandes) { Bandes(themeBandes, { runCatching { contexteBandes.assets.open(it) }.getOrNull() }) }
+    // L'attaque choisie par le joueur : sa bande se décode avant qu'il ne confirme.
+    LaunchedEffect(affichage.attaque, affichage.choisie) {
+        val u = affichage.choisie?.let { etat.uniteSur(it) } ?: return@LaunchedEffect
+        if (affichage.attaque == null) return@LaunchedEffect
+        val clanU = etat.joueurs.getOrNull(u.joueur)?.clan ?: Clan.CROCS_ROUGES
+        bandes.precharger(CODE_CLAN[clanU.ordinal], CODE_UNITE[u.type.ordinal])
+    }
     val signalees = affichage.signalees
     val accent = couleursTheme().accent
     val perspective = remember(etat.taille) { Perspective(etat.taille, demiLargeur = 44f) }
@@ -1519,6 +1529,11 @@ private fun Plateau(
             ev.mouvements.isNotEmpty() -> sons.jouer("unite_deplacement")
         }
         evenementsVus = ev
+        // D-56 : les bandes Blender des attaquants, décodées hors du fil d'affichage (sans effet si absentes).
+        for ((att, _) in ev.attaques) etat.uniteSur(att)?.let { u ->
+            val clanU = etat.joueurs.getOrNull(u.joueur)?.clan ?: Clan.CROCS_ROUGES
+            scope.launch { bandes.precharger(CODE_CLAN[clanU.ordinal], CODE_UNITE[u.type.ordinal]) }
+        }
         cheminVu = chemin
         progres.snapTo(0f)
         progres.animateTo(1f, tween(durationMillis = duree, easing = androidx.compose.animation.core.LinearEasing))
@@ -1556,7 +1571,7 @@ private fun Plateau(
             translate(decalage.x, decalage.y)
             scale(echelle, echelle, Offset.Zero)
         }) {
-            dessinerPlateau(perspective, affichage, sprites, evenementsVus, progres.value, flouA, style, cheminVu)
+            dessinerPlateau(perspective, affichage, sprites, evenementsVus, progres.value, flouA, style, cheminVu, bandes::bande)
             // D-54 : un anneau et un « ! » sur chaque unité qui peut encore agir.
             for (case in signalees) signaler(perspective.centre(etat.colonne(case), etat.rangee(case)), accent)
         }
@@ -1614,6 +1629,8 @@ private fun DrawScope.signaler(centre: Pair<Float, Float>, accent: Color) {
 private fun DrawScope.dessinerPlateau(
     p: Perspective, a: Affichage, s: Sprites, ev: Evenements = Evenements(), t: Float = 1f,
     flouA: (Float) -> Float = { 0f }, style: StyleAnim = StyleAnim(), chemin: Pair<Int, List<Pair<Int, Int>>>? = null,
+    /** D-56 : la bande Blender d'une attaque (clan, unité), si elle est livrée et déjà décodée. */
+    bandeDe: (String, String) -> androidx.compose.ui.graphics.ImageBitmap? = { _, _ -> null },
 ) {
     val etat = a.etat
     val dl = p.demiLargeur
@@ -1693,8 +1710,10 @@ private fun DrawScope.dessinerPlateau(
         }
         etat.monstreSur(case)?.let { m ->
             // Monstre de nuit (ordre 8, sans anneau, contour clair compris).
-            sprite(s, "monstre_" + CODE_MONSTRE[m.id], cx, cy, dl)
-            barreVie(cx, cy + dh * 0.45f, m.pv, m.pvMax)
+            // Le monstre qui frappe, ou qui est frappé, fait le même geste qu'une unité.
+            val gm = if (t < 1f) gesteCombat(p, etat, ev, case, t, style.combat) else Geste()
+            sprite(s, "monstre_" + CODE_MONSTRE[m.id], cx + gm.dx, cy + gm.dy, dl)
+            barreVie(cx + gm.dx, cy + dh * 0.45f + gm.dy, m.pv, m.pvMax)
             if (ApercuCible.variante < 0 && case in a.cibles) drawCircle(Teintes.cible, radius = SILHOUETTE_R, center = Offset(cx, cy - SILHOUETTE_Y), style = Stroke(3.5f))
             if (ApercuCible.variante < 0 && a.attaque?.first == case) drawCircle(Teintes.cible, radius = SILHOUETTE_R + 4f, center = Offset(cx, cy - SILHOUETTE_Y), style = Stroke(5f))
         }
@@ -1719,7 +1738,15 @@ private fun DrawScope.dessinerPlateau(
         val clanU = etat.joueurs.getOrNull(u.joueur)?.clan ?: Clan.CROCS_ROUGES
         // Anneau 3D à la couleur du clan, sous les pieds, juste avant l'unité.
         sprite(s, "anneau_${CODE_CLAN[clanU.ordinal]}", ux, uy, dl)
-        if (geste.sx != 1f || geste.sy != 1f) withTransform({ scale(geste.sx, geste.sy, Offset(ux, uy)) }) {
+        // D-56 : l'attaquant joue sa bande Blender si elle est livrée (miroir pour une cible à gauche).
+        val attaqueDe = if (t < 1f) ev.attaques.firstOrNull { it.first == case } else null
+        val bande = attaqueDe?.let { bandeDe(CODE_CLAN[clanU.ordinal], CODE_UNITE[u.type.ordinal]) }
+        if (bande != null && attaqueDe != null) {
+            val n = bande.nbImages()
+            val i = (seg(t, 0.1f, 0.8f) * n).toInt().coerceIn(0, n - 1)
+            val versGauche = p.centre(etat.colonne(attaqueDe.second), etat.rangee(attaqueDe.second)).first < cx
+            imageDeBande(bande, i, ux, uy, dl, versGauche)
+        } else if (geste.sx != 1f || geste.sy != 1f) withTransform({ scale(geste.sx, geste.sy, Offset(ux, uy)) }) {
             sprite(s, "unite_${CODE_CLAN[clanU.ordinal]}_${CODE_UNITE[u.type.ordinal]}", ux, uy, dl, alpha = if (epuisee) 0.6f else 1f)
         } else sprite(s, "unite_${CODE_CLAN[clanU.ordinal]}_${CODE_UNITE[u.type.ordinal]}", ux, uy, dl, alpha = if (epuisee) 0.6f else 1f)
         barreVie(ux, uy + dh * 0.45f, u.pv, u.pvMax)

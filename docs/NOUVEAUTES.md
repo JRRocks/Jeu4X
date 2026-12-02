@@ -4,6 +4,8 @@ Ce fichier dit, en quelques lignes et en français courant, ce qui change à cha
 
 ## Prochaine version
 
+- Une unité tuée la nuit pendant le tour d'un adversaire a maintenant son animation, et le monstre qui frappe fait son geste.
+
 ## Essai 0.1.82
 
 - Pendant son attaque, l'unité n'est plus pâlie.

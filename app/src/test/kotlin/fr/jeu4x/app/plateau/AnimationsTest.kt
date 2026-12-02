@@ -35,4 +35,20 @@ class AnimationsTest {
         assertTrue(genres.toString(), GenreEffet.DEGATS in genres || GenreEffet.DETRUITE in genres)
         assertTrue(genres.toString(), GenreEffet.CAPTURE in genres || GenreEffet.CROISSANCE in genres)
     }
+
+    @Test
+    fun `une unite tuee par un monstre de nuit meurt a l'ecran, meme si sa vision disparait avec elle`() {
+        val vm = PartieViewModel({ 7L }, immediat = true).apply { commencer() }
+        val e = vm.affichage.etat
+        val u = e.unites.first { it.joueur == vm.affichage.humain }
+        val voisine = (0 until e.taille * e.taille).first { k -> e.distance(k, u.case) == 1 && e.uniteSur(k) == null && e.villeSur(k) == null }
+        val monstre = fr.jeu4x.app.moteur.Monstre(voisine, 0, 4, 4)
+        val avant = e.copy(monstres = listOf(monstre))
+        // Après : l'unité a disparu, et sa case n'est plus vue (c'est elle qui la voyait).
+        val vis = e.visibilite.toMutableList().also { it[u.case] = fr.jeu4x.app.moteur.Visibilite.VUE_AUTREFOIS }
+        val apres = e.copy(unites = e.unites - u, monstres = listOf(monstre), visibilite = vis)
+        val ev = evenements(avant, apres)
+        assertTrue(ev.effets.toString(), ev.effets.any { it.case == u.case && it.genre == GenreEffet.DETRUITE })
+        assertTrue("le monstre frappe : ${ev.attaques}", ev.attaques.contains(voisine to u.case))
+    }
 }

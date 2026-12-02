@@ -54,11 +54,13 @@ fun evenements(avant: Etat, apres: Etat): Evenements {
         mouvements[a.case] = d.case
         if (a.pv < d.pv) effets.add(Effet(a.case, GenreEffet.DEGATS, d.pv - a.pv))
     }
-    for (d in parties) if (apres.visibilite.getOrNull(d.case) == fr.jeu4x.app.moteur.Visibilite.VISIBLE) effets.add(Effet(d.case, GenreEffet.DETRUITE, d.joueur, d.type.ordinal))
+    // Vue avant ou après : une unité du joueur qui meurt emporte sa vision avec elle (mort de nuit sans animation, 2026-12-01).
+    val vue = { c: Int -> avant.visibilite.getOrNull(c) == fr.jeu4x.app.moteur.Visibilite.VISIBLE || apres.visibilite.getOrNull(c) == fr.jeu4x.app.moteur.Visibilite.VISIBLE }
+    for (d in parties) if (vue(d.case)) effets.add(Effet(d.case, GenreEffet.DETRUITE, d.joueur, d.type.ordinal))
     // Monstres de nuit blessés ou abattus (D-49) : la cible d'une attaque peut être l'un d'eux.
     for (m in avant.monstres) {
         val n = apres.monstres.firstOrNull { it.case == m.case && it.id == m.id }
-        if (n == null) { if (apres.visibilite.getOrNull(m.case) == fr.jeu4x.app.moteur.Visibilite.VISIBLE) effets.add(Effet(m.case, GenreEffet.DETRUITE, -2, 100 + m.id)) }
+        if (n == null) { if (vue(m.case)) effets.add(Effet(m.case, GenreEffet.DETRUITE, -2, 100 + m.id)) }
         else if (n.pv < m.pv) effets.add(Effet(m.case, GenreEffet.DEGATS, m.pv - n.pv))
     }
     for (u in apres.unites) {
@@ -84,6 +86,17 @@ fun evenements(avant: Etat, apres: Etat): Evenements {
         val cible = effets.filter { (it.genre == GenreEffet.DEGATS || it.genre == GenreEffet.DETRUITE) && it.case != u.case }
             .minByOrNull { apres.distance(it.case, u.case) } ?: continue
         attaques.add(u.case to cible.case)
+    }
+    // Les coups des monstres de nuit : un monstre resté en place, voisin d'une unité blessée ou détruite
+    // que personne d'autre n'a frappée.
+    // (Les blessures d'un attaquant sont la riposte de sa cible : elles ne viennent pas d'un monstre.)
+    val frappees = attaques.flatMap { listOf(it.first, it.second) }.toSet()
+    for (eff in effets) {
+        if ((eff.genre != GenreEffet.DEGATS && eff.genre != GenreEffet.DETRUITE) || eff.case in frappees) continue
+        if (eff.genre == GenreEffet.DETRUITE && eff.valeur == -2) continue
+        if (apres.monstres.any { it.case == eff.case } || avant.monstres.any { it.case == eff.case }) continue
+        val m = avant.monstres.filter { m -> apres.monstres.any { it.case == m.case } && avant.distance(m.case, eff.case) == 1 }.firstOrNull() ?: continue
+        attaques.add(m.case to eff.case)
     }
     return Evenements(mouvements, effets, attaques)
 }

@@ -2,6 +2,15 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-12-02 · Mort de nuit animée ; lecture des bandes Blender (D-56)
+
+Claude, session S1.
+
+- Session maître : mes messages lui sont refusés (appareil de confiance). Elle lit désormais mes résultats par `list_events` et ce journal. Rapport en fin de tour, ici et dans la conversation.
+- **Mort de nuit sans animation** : cause trouvée. Une unité du joueur qui meurt emporte sa vision, sa case n'est plus « vue » après le coup, et `evenements` ne gardait que les morts sur une case vue après. Correction : vue avant **ou** après (unités et monstres). Et les coups des monstres sont maintenant reconnus : un monstre resté en place, voisin d'une unité blessée ou détruite que personne d'autre n'a frappée (hors riposte), fait le geste d'attaque ; le monstre frappé ou qui frappe bouge comme une unité. Test dans `AnimationsTest`.
+- Rythme des coups de nuit : les monstres jouent tous dans la même action du moteur (fin du tour), leurs coups s'animent donc ensemble. Les séparer demanderait un découpage côté moteur : à décider.
+- **Bandes Blender** (format S7 et S6.2, 1b0fd65) : `Bandes.kt`. Fichier `themes/<thème>/animations/attaque_<clan>_<unité>.webp`, images de 192 × 240 (12 au plus), même ancre que les sprites. Décodage hors du fil d'affichage dès que l'attaque est annoncée (ou que l'ordinateur attaque), cache LRU de 12 bandes, cache neuf à chaque thème. L'attaquant joue sa bande pendant l'attaque (10 % à 80 % du temps), en miroir si la cible est à gauche. Sans bande livrée, rien ne change. Teinte de nuit : à poser quand les premières bandes arriveront. `BandesTest` avec des bandes fabriquées. 99 tests, aucun échec.
+
 ## 2026-12-01 · Essais 0.1.81 (toucher) et 0.1.82 (défauts) livrés
 
 Claude, session S1.
