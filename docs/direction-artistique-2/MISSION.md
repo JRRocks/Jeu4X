@@ -62,3 +62,18 @@ L'utilisateur veut un logo par type d'unité selon sa spécialité, et une fiche
 - dans la matière du thème.
 
 L'APK est presque au plafond de 25 Mo : garde les fichiers légers. Livre-les à S1 avec le commit et une planche sur fond clair et sur fond sombre, puis fais ton rapport.
+
+## Mission : animations des unités rendues dans Blender (2026-12-01, D-56)
+
+L'utilisateur trouve les animations de combat pauvres et toutes pareilles : « aucune différence entre l'attaque de mêlée et celle d'un archer. Fais une animation plus typique des unités. Utilise un vrai moteur de rendu, tel que Blender, pour les animations, la 3D, les ombrages, etc. »
+
+1. **Le jeu d'animations** : pour chacun des neuf types d'unité, une attaque qui lui ressemble. Par exemple :
+   - le Lancier pique ;
+   - l'Archer tire une flèche qui vole jusqu'à la cible ;
+   - la Catapulte lance une pierre en cloche ;
+   - le Cavalier charge ;
+   - le Porte-pavois frappe du bouclier.
+   Ajoute le coup reçu, la mort et le déplacement. Appuie-toi sur les spécialités de S2 (`docs/game-design/specialites.md`). Écris-le dans un court document.
+2. **Aperçu d'abord, en Voxel** : le Lancier, l'Archer, la Catapulte et le Cavalier, rendus dans Blender avec la caméra, la lumière et l'ombre du jeu (contrat de `art/README.md`), en GIF à la taille du jeu et en plus grand. Envoie-les à la session maître et attends le « oui » de l'utilisateur.
+3. **Le format**, avec S7 : nombre d'images, taille, couleur du clan peinte à l'avance ou posée à l'affichage, poids par thème. L'APK fait 19,4 Mo pour un plafond de 25 Mo : vise le moins lourd qui reste beau. Donne le format à S1, qui prépare la lecture dans le jeu.
+4. **Après le « oui »** : tous les types en Voxel, puis Art déco et Faïence. S6 fera Jouet de bois et Miniature dorée sur le même jeu d'animations.
