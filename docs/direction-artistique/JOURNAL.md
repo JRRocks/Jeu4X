@@ -2,6 +2,14 @@
 
 > Entrée la plus récente en haut. Gabarit de `docs/JOURNAL.md`.
 
+## 2026-12-02 · D-56 et D-57 : animations d'attaque de Jouet de bois et Miniature dorée
+
+- **Auteur** : Claude, session S6
+- **Réalisé** : au format arrêté par S6.2 et S7 (`docs/performances/animations.md`, s7-performances 1b0fd65) et avec les gestes de S6.2 (`docs/direction-artistique-2/animations.md`) : 24 bandes par thème dans `art/themes/<thème>/animations/192/`, cinq types communs par clan et les quatre unités propres (l'Astronome lève sa longue-vue, `lunette_veil_astronome`). 12 images de 192 × 240, 14 images par seconde, soit 0,86 s (D-57 : 0,8 à 1 seconde), jour seulement, vers la droite et le bas de l'écran ; `animations.json` (coup, tir, projectile, élan) ; `projectile_fleche` (8 caps) et `projectile_pierre`. Les unités de D-37 reçoivent des pivots (corps, arme) posés image par image dans Blender, dans la matière du thème. Outils : `animations_theme.py`, `planche_animations.py`. Planche `planche-animations.png` ; GIF d'aperçu dans `docs/direction-artistique/animations/` (hors de l'APK).
+- **Poids** : Jouet de bois 1,31 Mo (qualité 80, la veine du bois pesait 1,51 Mo en qualité 90), Miniature dorée 1,12 Mo (qualité 90). Budget de S7 : 1,3 Mo par thème.
+- **Choix faits seul** : 14 images par seconde ; images du coup et du tir (dans `animations.json`) ; qualité 80 pour Jouet de bois.
+- **Non vérifié** : dans le jeu et sur un téléphone ; l'application ne lit pas encore les bandes.
+
 ## 2026-11-30 · D-50 : icône de mise à jour pour Jouet de bois et Miniature dorée
 
 - **Auteur** : Claude, session S6
