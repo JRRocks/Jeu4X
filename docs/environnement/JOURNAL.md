@@ -2,6 +2,14 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-12-02 · Essai 0.1.86 livré (attaques rendues, case rouge)
+
+Claude, session S1.
+
+- Runs 84 (case rouge) et 85 (attaques Voxel) annulés sur GitHub avant publication (par le compte du dépôt, sans doute pour aller au plus récent). Run 86 (fce6b99) : tests verts, émulateur tout vert (17 lignes OK). `essai-0.1.86`, 24 991 458 octets (25,0 Mo).
+- Son texte de pré-version ne dit que la dernière ligne (les cinq thèmes) : la case rouge et le retrait des combats A/B/C n'y sont pas, faute des essais 84 et 85. Corriger le texte d'une pré-version est refusé à cette session (HTTP 403) : à faire à la main sur GitHub si besoin. NOUVEAUTES : les sections 0.1.84 à 0.1.86 sont réunies en « Essai 0.1.86 ».
+- Poids : 25,0 Mo, le seuil de S7 ; la décision PE-14 (télécharger les thèmes autres que Voxel depuis le jeu) revient à la session maître.
+
 ## 2026-12-02 · Attaques rendues dans les cinq thèmes
 
 Claude, session S1.
