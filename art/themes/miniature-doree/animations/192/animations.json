@@ -1,0 +1,252 @@
+{
+ "theme": "miniature-doree",
+ "format": "WebP avec perte, qualité 90, alpha 100",
+ "taille": [
+  192,
+  240
+ ],
+ "ancre_px": [
+  96,
+  163.2
+ ],
+ "images_par_seconde": 14,
+ "sens": "tournée vers la droite et le bas de l’écran ; retourner l’image pour une cible à gauche",
+ "jour_seulement": "la nuit, poser la teinte du voile de nuit",
+ "bandes": {
+  "attaque_crocs_archer": {
+   "fichier": "attaque_crocs_archer.webp",
+   "images": 12,
+   "coup": null,
+   "tir": 6,
+   "projectile": "projectile_fleche",
+   "action": "attaque",
+   "elan_cases": 0.0
+  },
+  "attaque_crocs_catapulte": {
+   "fichier": "attaque_crocs_catapulte.webp",
+   "images": 12,
+   "coup": null,
+   "tir": 7,
+   "projectile": "projectile_pierre",
+   "action": "attaque",
+   "elan_cases": 0.0
+  },
+  "attaque_crocs_cavalier": {
+   "fichier": "attaque_crocs_cavalier.webp",
+   "images": 12,
+   "coup": 7,
+   "tir": null,
+   "projectile": null,
+   "action": "attaque",
+   "elan_cases": 0.5
+  },
+  "attaque_crocs_coureur": {
+   "fichier": "attaque_crocs_coureur.webp",
+   "images": 12,
+   "coup": 5,
+   "tir": null,
+   "projectile": null,
+   "action": "attaque",
+   "elan_cases": 0.5
+  },
+  "attaque_crocs_eclaireur": {
+   "fichier": "attaque_crocs_eclaireur.webp",
+   "images": 12,
+   "coup": 4,
+   "tir": null,
+   "projectile": null,
+   "action": "attaque",
+   "elan_cases": 0.15
+  },
+  "attaque_crocs_lancier": {
+   "fichier": "attaque_crocs_lancier.webp",
+   "images": 12,
+   "coup": 5,
+   "tir": null,
+   "projectile": null,
+   "action": "attaque",
+   "elan_cases": 0.25
+  },
+  "attaque_mur_archer": {
+   "fichier": "attaque_mur_archer.webp",
+   "images": 12,
+   "coup": null,
+   "tir": 6,
+   "projectile": "projectile_fleche",
+   "action": "attaque",
+   "elan_cases": 0.0
+  },
+  "attaque_mur_catapulte": {
+   "fichier": "attaque_mur_catapulte.webp",
+   "images": 12,
+   "coup": null,
+   "tir": 7,
+   "projectile": "projectile_pierre",
+   "action": "attaque",
+   "elan_cases": 0.0
+  },
+  "attaque_mur_cavalier": {
+   "fichier": "attaque_mur_cavalier.webp",
+   "images": 12,
+   "coup": 7,
+   "tir": null,
+   "projectile": null,
+   "action": "attaque",
+   "elan_cases": 0.5
+  },
+  "attaque_mur_eclaireur": {
+   "fichier": "attaque_mur_eclaireur.webp",
+   "images": 12,
+   "coup": 4,
+   "tir": null,
+   "projectile": null,
+   "action": "attaque",
+   "elan_cases": 0.15
+  },
+  "attaque_mur_lancier": {
+   "fichier": "attaque_mur_lancier.webp",
+   "images": 12,
+   "coup": 5,
+   "tir": null,
+   "projectile": null,
+   "action": "attaque",
+   "elan_cases": 0.25
+  },
+  "attaque_mur_pavois": {
+   "fichier": "attaque_mur_pavois.webp",
+   "images": 12,
+   "coup": 5,
+   "tir": null,
+   "projectile": null,
+   "action": "attaque",
+   "elan_cases": 0.25
+  },
+  "attaque_veil_archer": {
+   "fichier": "attaque_veil_archer.webp",
+   "images": 12,
+   "coup": null,
+   "tir": 6,
+   "projectile": "projectile_fleche",
+   "action": "attaque",
+   "elan_cases": 0.0
+  },
+  "attaque_veil_catapulte": {
+   "fichier": "attaque_veil_catapulte.webp",
+   "images": 12,
+   "coup": null,
+   "tir": 7,
+   "projectile": "projectile_pierre",
+   "action": "attaque",
+   "elan_cases": 0.0
+  },
+  "attaque_veil_cavalier": {
+   "fichier": "attaque_veil_cavalier.webp",
+   "images": 12,
+   "coup": 7,
+   "tir": null,
+   "projectile": null,
+   "action": "attaque",
+   "elan_cases": 0.5
+  },
+  "attaque_veil_eclaireur": {
+   "fichier": "attaque_veil_eclaireur.webp",
+   "images": 12,
+   "coup": 4,
+   "tir": null,
+   "projectile": null,
+   "action": "attaque",
+   "elan_cases": 0.15
+  },
+  "attaque_veil_lancier": {
+   "fichier": "attaque_veil_lancier.webp",
+   "images": 12,
+   "coup": 5,
+   "tir": null,
+   "projectile": null,
+   "action": "attaque",
+   "elan_cases": 0.25
+  },
+  "attaque_vents_archer": {
+   "fichier": "attaque_vents_archer.webp",
+   "images": 12,
+   "coup": null,
+   "tir": 6,
+   "projectile": "projectile_fleche",
+   "action": "attaque",
+   "elan_cases": 0.0
+  },
+  "attaque_vents_catapulte": {
+   "fichier": "attaque_vents_catapulte.webp",
+   "images": 12,
+   "coup": null,
+   "tir": 7,
+   "projectile": "projectile_pierre",
+   "action": "attaque",
+   "elan_cases": 0.0
+  },
+  "attaque_vents_cavalier": {
+   "fichier": "attaque_vents_cavalier.webp",
+   "images": 12,
+   "coup": 7,
+   "tir": null,
+   "projectile": null,
+   "action": "attaque",
+   "elan_cases": 0.5
+  },
+  "attaque_vents_eclaireur": {
+   "fichier": "attaque_vents_eclaireur.webp",
+   "images": 12,
+   "coup": 4,
+   "tir": null,
+   "projectile": null,
+   "action": "attaque",
+   "elan_cases": 0.15
+  },
+  "attaque_vents_lancier": {
+   "fichier": "attaque_vents_lancier.webp",
+   "images": 12,
+   "coup": 5,
+   "tir": null,
+   "projectile": null,
+   "action": "attaque",
+   "elan_cases": 0.25
+  },
+  "attaque_vents_planeur": {
+   "fichier": "attaque_vents_planeur.webp",
+   "images": 12,
+   "coup": 7,
+   "tir": null,
+   "projectile": null,
+   "action": "attaque",
+   "elan_cases": 0.5
+  },
+  "lunette_veil_astronome": {
+   "fichier": "lunette_veil_astronome.webp",
+   "images": 12,
+   "coup": null,
+   "tir": null,
+   "projectile": null,
+   "action": "lunette",
+   "elan_cases": 0.0
+  }
+ },
+ "projectiles": {
+  "projectile_fleche": {
+   "fichier": "projectile_fleche.webp",
+   "taille": [
+    64,
+    64
+   ],
+   "caps": 8,
+   "note": "bande de 8 images : cap 0 vers la droite de l’écran, puis tous les 45° dans le sens des aiguilles d’une montre"
+  },
+  "projectile_pierre": {
+   "fichier": "projectile_pierre.webp",
+   "taille": [
+    64,
+    64
+   ]
+  }
+ },
+ "note": "coup : image où le coup porte (effet d’impact et coup reçu) ; tir : image où part le projectile, que l’application fait voler jusqu’à la cible ; elan_cases : décalage vers la cible fait par l’application."
+}

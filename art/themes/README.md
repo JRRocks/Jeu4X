@@ -41,3 +41,14 @@ python planche.py --theme jouet-bois                     # la planche
 ```
 
 `habillage.py` applique la forme, la matière et la lumière du thème aux modèles de `art/blender` (sans les modifier) ; `finition.py` nettoie, teinte, ajoute le contour des monstres, enregistre en WebP et fabrique les calques et les copies floues.
+
+## Animations d'attaque (D-56, D-57)
+
+Format arrêté par S6.2 et S7 (`docs/performances/animations.md`, § Accord avec S6.2) : dans `animations/192/`, une bande par attaque, `attaque_<clan>_<type>.webp` (et `lunette_veil_astronome.webp` : l'Astronome n'attaque pas, il lève sa longue-vue), 12 images de 192 × 240 côte à côte, même ancre que les sprites, WebP avec perte (qualité 90, 80 pour Jouet de bois à cause de la veine du bois), alpha 100, jour seulement, l'unité tournée vers la droite et le bas de l'écran. `animations.json` donne pour chaque bande l'image du coup, celle du tir, le projectile et l'élan vers la cible ; 14 images par seconde, soit 0,86 s (D-57 : vers 0,8 à 1 seconde). `projectile_fleche.webp` (8 caps) et `projectile_pierre.webp` volent, poussés par l'application. Le coup reçu, la mort et le déplacement sont faits par l'application avec le sprite fixe.
+
+```
+python animations_theme.py --theme jouet-bois             # les 24 bandes (--seul lancier, --clans crocs)
+python animations_theme.py --theme jouet-bois --projectiles
+python animations_theme.py --manifeste jouet-bois         # animations.json
+python planche_animations.py --theme jouet-bois           # planche-animations.png, et des GIF dans docs/direction-artistique/animations/
+```

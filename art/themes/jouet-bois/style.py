@@ -10,6 +10,7 @@ STYLE = {
     # nuit plus claire que DA-039 : lune plus forte, ciel plus présent
     'lumiere_nuit': {'dir': (0.5, -0.9, 1.3), 'force': 2.3, 'couleur': '#B8C4FF', 'flou': 14, 'ciel': '#4A4C78', 'ciel_force': 0.85},
     'echelle_unites': 1.2,
+    'qualite_animations': 80,   # la veine du bois pèse : qualité 80 pour tenir le budget de 1,3 Mo (S7)
     'echelle_lieux': 1.1,
     'teinte': {'jour': {'mul': (1.03, 1.0, 0.95), 'contraste': 1.04}, 'nuit': {'mul': (1.0, 1.0, 1.04), 'add': 0.02}},
     'calques': {
