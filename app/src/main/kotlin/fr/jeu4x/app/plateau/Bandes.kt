@@ -36,6 +36,53 @@ internal class Bandes(
         const val IMAGES_MAX = 12
     }
 
+    /** Ce que `animations.json` du thème dit d'une bande (S6.2, D-57). */
+    data class Info(
+        val images: Int,
+        /** L'élan de chaque image : avance vers la cible et hauteur, en cases (retiré de la bande, rejoué par le code). */
+        val elan: List<Pair<Float, Float>>,
+        val imageDuCoup: Int,
+        val imageDuTir: Int = -1,
+        val projectile: Projectile? = null,
+    )
+
+    data class Projectile(val nom: String, val imagesDeVol: Int, val cloche: Float, val hauteurDepart: Float, val hauteurArrivee: Float)
+
+    /** Images par seconde des bandes (16). */
+    var imagesParSeconde = 16
+        private set
+
+    private val infos: Map<String, Info> by lazy {
+        runCatching {
+            val o = org.json.JSONObject(ouvrir("themes/$theme/animations/animations.json")!!.bufferedReader().use { it.readText() })
+            imagesParSeconde = o.optInt("images_par_seconde", 16)
+            val pj = o.optJSONObject("projectiles")
+            val projectiles = pj?.keys()?.asSequence()?.associate { k ->
+                val p = pj.getJSONObject(k)
+                k to Projectile(p.getString("fichier").removeSuffix(".webp"), p.optInt("images_de_vol", 5), p.optDouble("cloche", 0.1).toFloat(),
+                    p.optDouble("hauteur_depart", 0.4).toFloat(), p.optDouble("hauteur_arrivee", 0.4).toFloat())
+            }.orEmpty()
+            val a = o.getJSONObject("animations")
+            a.keys().asSequence().associateWith { k ->
+                val b = a.getJSONObject(k)
+                val e = b.optJSONArray("elan_cases")
+                Info(
+                    b.optInt("images", 1),
+                    (0 until (e?.length() ?: 0)).map { i -> e!!.getJSONArray(i).let { it.getDouble(0).toFloat() to it.getDouble(1).toFloat() } },
+                    b.optInt("image_du_coup", b.optInt("images", 1) / 2),
+                    b.optInt("image_du_tir", -1),
+                    b.optString("projectile").takeIf { it.isNotEmpty() }?.let { projectiles[it] },
+                )
+            }
+        }.getOrElse { emptyMap() }
+    }
+
+    /** Ce que le thème dit de la bande d'attaque de ce clan et ce type, ou null. */
+    fun info(clan: String, unite: String): Info? = infos["attaque_${clan}_$unite"]
+
+    /** Un projectile (48 × 48, centré), décodé avec les bandes. */
+    fun imageProjectile(nom: String): ImageBitmap? = synchronized(cache) { cache["themes/$theme/animations/$nom.webp"] }
+
     private val absentes = HashSet<String>()
     private val cache = object : LinkedHashMap<String, ImageBitmap>(16, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, ImageBitmap>?) = size > capacite
@@ -48,7 +95,11 @@ internal class Bandes(
 
     /** Décode la bande hors du fil d'affichage ; ne fait rien si elle est déjà là ou n'existe pas. */
     suspend fun precharger(clan: String, unite: String) {
-        val c = chemin(clan, unite)
+        info(clan, unite)?.projectile?.let { charger("themes/$theme/animations/${it.nom}.webp") }
+        charger(chemin(clan, unite))
+    }
+
+    private suspend fun charger(c: String) {
         synchronized(cache) { if (c in cache || c in absentes) return }
         val image = withContext(Dispatchers.IO) {
             runCatching { ouvrir(c)?.use { BitmapFactory.decodeStream(it)?.asImageBitmap() } }.getOrNull()
@@ -59,19 +110,30 @@ internal class Bandes(
     fun taille(): Int = synchronized(cache) { cache.size }
 }
 
+/** Pour les tests : la dernière image de bande dessinée (bande, image). */
+internal object SuiviBandes {
+    @Volatile var dernier: Pair<Int, Int>? = null
+}
+
+/** Teinte des bandes la nuit du jeu : bleu froid, comme le voile de nuit. */
+internal val TEINTE_NUIT = androidx.compose.ui.graphics.Color(0xFF8C97C8)
+
 /** Nombre d'images d'une bande (192 px chacune, 12 au plus). */
 internal fun ImageBitmap.nbImages(): Int = (width / Bandes.LARGEUR).coerceIn(1, Bandes.IMAGES_MAX)
 
 /** Dessine l'image `i` d'une bande à la place du sprite, même ancre ; `miroir` pour une cible à gauche. */
-internal fun DrawScope.imageDeBande(b: ImageBitmap, i: Int, cx: Float, cy: Float, dl: Float, miroir: Boolean, alpha: Float = 1f) {
+internal fun DrawScope.imageDeBande(b: ImageBitmap, i: Int, cx: Float, cy: Float, dl: Float, miroir: Boolean, alpha: Float = 1f, nuit: Boolean = false) {
     val k = 2 * dl / Sprites.LARGEUR
     val n = b.nbImages()
+    SuiviBandes.dernier = b.width to i
     val src = IntOffset(i.coerceIn(0, n - 1) * Bandes.LARGEUR, 0)
     withTransform({
         translate(cx, cy)
         scale(if (miroir) -k else k, k, Offset.Zero)
         translate(-Sprites.ANCRE_X, -Sprites.ANCRE_Y)
     }) {
-        drawImage(b, srcOffset = src, srcSize = IntSize(Bandes.LARGEUR, minOf(Bandes.HAUTEUR, b.height)), dstSize = IntSize(Bandes.LARGEUR, minOf(Bandes.HAUTEUR, b.height)), alpha = alpha, filterQuality = FilterQuality.Medium)
+        drawImage(b, srcOffset = src, srcSize = IntSize(Bandes.LARGEUR, minOf(Bandes.HAUTEUR, b.height)), dstSize = IntSize(Bandes.LARGEUR, minOf(Bandes.HAUTEUR, b.height)), alpha = alpha, filterQuality = FilterQuality.Medium,
+            // Pas de bande de nuit (S6.2) : la teinte du voile de nuit.
+            colorFilter = if (nuit) androidx.compose.ui.graphics.ColorFilter.tint(TEINTE_NUIT, androidx.compose.ui.graphics.BlendMode.Modulate) else null)
     }
 }

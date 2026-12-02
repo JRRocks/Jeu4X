@@ -86,7 +86,7 @@ fun EcranReglages(
             Text(stringResource(R.string.reglages_essais_animation), fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = cs.onBackground)
             Column(Modifier.fillMaxWidth().background(cs.surface, RoundedCornerShape(16.dp)).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 for ((titre, valeur, changer) in listOf(
-                    Triple(R.string.essai_combat, p.anCombat) { v: Int -> p.copy(anCombat = v) },
+                    // D-57 : les combats A, B et C sont abandonnés pour les attaques rendues de chaque unité.
                     Triple(R.string.essai_mort, p.anMort) { v: Int -> p.copy(anMort = v) },
                     Triple(R.string.essai_cases, p.anCases) { v: Int -> p.copy(anCases = v) },
                 )) {

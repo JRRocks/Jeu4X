@@ -2,6 +2,18 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-12-02 · Attaques rendues de S6.2 branchées (Voxel, D-57)
+
+Claude, session S1.
+
+- `s6-2-styles` f8b07ab fusionnée : 24 bandes `attaque_<clan>_<type>.webp`, `lunette_veil_astronome.webp`, deux projectiles et `animations.json`, copiés dans `assets/themes/voxel/animations/` (1,4 Mo).
+- `Bandes` lit `animations.json` : nombre d'images, élan par image (avance vers la cible, hauteur, en cases), image du coup, image du tir, projectile (images de vol, cloche, hauteurs). Projectiles décodés avec la bande.
+- Dessin : l'attaquant joue sa bande à 16 images par seconde (62,5 ms par image sur 900 ms) ; l'élan est rejoué vers la vraie cible (une case = vecteur vers la case voisine, une hauteur = 1,224 demi-largeur) ; miroir pour une cible à gauche ; teinte de nuit (bleu froid, modulée) ; pas de geste du code pour lui. La cible réagit à l'image du coup (geste et éclat décalés). Flèche et pierre volent en cloche, tournées selon leur course, dessinées par-dessus le plateau.
+- « Essais d'animation » : la ligne Combat est retirée ; sans bande (autres thèmes), le geste A du code. Mort et cases gardent leurs variantes.
+- `AnimationsJeuTest` : une attaque Voxel joue sa bande jusqu'à ses dernières images (`SuiviBandes`, tests). 98 tests, aucun échec.
+- Pas encore branchés : la lunette de l'Astronome (bande livrée, l'action Lunette n'a pas d'animation pour l'instant) ; Art déco et Faïence suivront au même format.
+- Rythme des coups de nuit : non traité (voir l'entrée précédente).
+
 ## 2026-12-02 · D-57 : la case rouge (A) ; combats A/B/C abandonnés
 
 Claude, session S1.

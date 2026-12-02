@@ -4,6 +4,11 @@ Ce fichier dit, en quelques lignes et en français courant, ce qui change à cha
 
 ## Prochaine version
 
+- En Voxel, chaque unité attaque à sa façon, avec les animations rendues : le lancier pique, le cavalier charge, l'archer tire sa flèche, la catapulte lance sa pierre.
+- Les combats A, B et C disparaissent des réglages d'essai.
+
+## Essai 0.1.84
+
 - Les cibles d'une attaque sont marquées par leur case en rouge, plus vive pour la cible annoncée.
 
 ## Essai 0.1.83

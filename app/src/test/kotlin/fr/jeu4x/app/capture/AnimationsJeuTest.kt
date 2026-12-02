@@ -58,15 +58,19 @@ class AnimationsJeuTest {
         var courant by androidx.compose.runtime.mutableStateOf(vm)
         compose.setContent { androidx.compose.runtime.key(courant) { fr.jeu4x.app.Jeu(courant) } }
         val racine = File("build/animations-jeu")
-        for (variante in 0..2) {
+        // D-57 : les combats A, B et C n'existent plus ; l'attaque Voxel joue sa bande rendue (S6.2).
+        for (variante in 0..0) {
             vm = PartieViewModel({ 7L }, immediat = true)
-            vm.changerPreferences(vm.preferences.copy(theme = "voxel", anCombat = variante, anMort = variante))
+            vm.changerPreferences(vm.preferences.copy(theme = "voxel", anMort = variante))
             courant = vm
             vm.choisirReglage(Reglage(2, Clan.MURAILLIERS))
             vm.commencer()
             compose.waitForIdle()
             val att = jusquAUneAttaque(vm) ?: error("aucune attaque possible")
             vm.toucherCase(att.a); vm.toucherCase(att.b)
+            compose.waitForIdle()
+            // La bande se décode hors du fil d'affichage pendant l'annonce.
+            Thread.sleep(600)
             compose.waitForIdle()
             val avant = vm.affichage.etat
             compose.mainClock.autoAdvance = false
@@ -76,9 +80,13 @@ class AnimationsJeuTest {
             assertTrue(ev.effets.any { it.genre == GenreEffet.DEGATS || it.genre == GenreEffet.DETRUITE })
             val duree = dureeAnimation(ev, 0, vm.preferences.vitesse)
             assertEquals(900L, duree)
-            val d = File(racine, "combat-${"ABC"[variante]}")
+            val d = File(racine, "combat-bande")
+            fr.jeu4x.app.plateau.SuiviBandes.dernier = null
             for (i in 0 until 19) { compose.mainClock.advanceTimeBy(50); capturer(d, "%02d".format(i)) }
             compose.mainClock.autoAdvance = true
+            // L'attaquant a joué sa bande rendue, jusqu'à ses dernières images.
+            val vu = fr.jeu4x.app.plateau.SuiviBandes.dernier
+            assertTrue("bande jouée : $vu", vu != null && vu.second >= 8)
         }
         // Un déplacement de plusieurs cases : le chemin vient du moteur, avec le coût de chaque case.
         vm = PartieViewModel({ 11L }, immediat = true)

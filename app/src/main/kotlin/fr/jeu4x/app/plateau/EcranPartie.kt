@@ -1492,7 +1492,8 @@ private fun Plateau(
         runCatching { android.provider.Settings.Global.getFloat(contexteAnim.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) }.getOrDefault(1f) > 0f
     }
     val h = LocalHabillage.current
-    val style = StyleAnim(preferences.anCombat, preferences.anMort, preferences.anCases, h.couleurs(nuit).accent, h.id == "voxel")
+    // D-57 : sans bande rendue (autres thèmes), le geste A du code ; le réglage de combat n'existe plus.
+    val style = StyleAnim(0, preferences.anMort, preferences.anCases, h.couleurs(nuit).accent, h.id == "voxel")
     var cheminVu by remember { mutableStateOf<Pair<Int, List<Pair<Int, Int>>>?>(null) }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     LaunchedEffect(etat) {
@@ -1565,7 +1566,7 @@ private fun Plateau(
             translate(decalage.x, decalage.y)
             scale(echelle, echelle, Offset.Zero)
         }) {
-            dessinerPlateau(perspective, affichage, sprites, evenementsVus, progres.value, flouA, style, cheminVu, bandes::bande)
+            dessinerPlateau(perspective, affichage, sprites, evenementsVus, progres.value, flouA, style, cheminVu, bandes)
             // D-54 : un anneau et un « ! » sur chaque unité qui peut encore agir.
             for (case in signalees) signaler(perspective.centre(etat.colonne(case), etat.rangee(case)), accent)
         }
@@ -1623,9 +1624,17 @@ private fun DrawScope.signaler(centre: Pair<Float, Float>, accent: Color) {
 private fun DrawScope.dessinerPlateau(
     p: Perspective, a: Affichage, s: Sprites, ev: Evenements = Evenements(), t: Float = 1f,
     flouA: (Float) -> Float = { 0f }, style: StyleAnim = StyleAnim(), chemin: Pair<Int, List<Pair<Int, Int>>>? = null,
-    /** D-56 : la bande Blender d'une attaque (clan, unité), si elle est livrée et déjà décodée. */
-    bandeDe: (String, String) -> androidx.compose.ui.graphics.ImageBitmap? = { _, _ -> null },
+    /** D-56 : les bandes Blender du thème (attaques, projectiles), décodées à l'avance. */
+    bandes: Bandes? = null,
 ) {
+    // Le moment du coup de chaque attaque jouée par une bande, en part de l'animation (sinon 0,36, D-49).
+    val coupDe = HashMap<Int, Float>()
+    if (t < 1f && bandes != null) for ((att, _) in ev.attaques) a.etat.uniteSur(att)?.let { u ->
+        val clanU = a.etat.joueurs.getOrNull(u.joueur)?.clan ?: Clan.CROCS_ROUGES
+        val info = bandes.info(CODE_CLAN[clanU.ordinal], CODE_UNITE[u.type.ordinal])
+        if (info != null && bandes.bande(CODE_CLAN[clanU.ordinal], CODE_UNITE[u.type.ordinal]) != null)
+            coupDe[att] = info.imageDuCoup * MS_IMAGE / DUREE_COMBAT
+    }
     val etat = a.etat
     val dl = p.demiLargeur
     val dh = p.demiHauteur
@@ -1698,7 +1707,7 @@ private fun DrawScope.dessinerPlateau(
         etat.monstreSur(case)?.let { m ->
             // Monstre de nuit (ordre 8, sans anneau, contour clair compris).
             // Le monstre qui frappe, ou qui est frappé, fait le même geste qu'une unité.
-            val gm = if (t < 1f) gesteCombat(p, etat, ev, case, t, style.combat) else Geste()
+            val gm = if (t < 1f) gesteCombat(p, etat, ev, case, t, style.combat, coupDe) else Geste()
             sprite(s, "monstre_" + CODE_MONSTRE[m.id], cx + gm.dx, cy + gm.dy, dl)
             barreVie(cx + gm.dx, cy + dh * 0.45f + gm.dy, m.pv, m.pvMax)
         }
@@ -1714,7 +1723,8 @@ private fun DrawScope.dessinerPlateau(
                 (x0 + (cx - x0) * k) to (y0 + (cy - y0) * k) - (kotlin.math.sin(k * Math.PI).toFloat() * 8f)
             } ?: (cx to cy)
         }
-        val geste = if (t < 1f) gesteCombat(p, etat, ev, case, t, style.combat) else Geste()
+        // Avec sa bande, l'attaquant ne fait pas le geste du code : l'élan de la bande le remplace.
+        val geste = if (t < 1f && case !in coupDe) gesteCombat(p, etat, ev, case, t, style.combat, coupDe) else Geste()
         val ux = ux0 + geste.dx
         val uy = uy0 + geste.dy
         // Pâlie quand elle a fini son tour, mais pas pendant sa propre attaque (rapport du 2026-12-01).
@@ -1725,12 +1735,18 @@ private fun DrawScope.dessinerPlateau(
         sprite(s, "anneau_${CODE_CLAN[clanU.ordinal]}", ux, uy, dl)
         // D-56 : l'attaquant joue sa bande Blender si elle est livrée (miroir pour une cible à gauche).
         val attaqueDe = if (t < 1f) ev.attaques.firstOrNull { it.first == case } else null
-        val bande = attaqueDe?.let { bandeDe(CODE_CLAN[clanU.ordinal], CODE_UNITE[u.type.ordinal]) }
+        val bande = attaqueDe?.takeIf { it.first in coupDe }?.let { bandes?.bande(CODE_CLAN[clanU.ordinal], CODE_UNITE[u.type.ordinal]) }
         if (bande != null && attaqueDe != null) {
-            val n = bande.nbImages()
-            val i = (seg(t, 0.1f, 0.8f) * n).toInt().coerceIn(0, n - 1)
-            val versGauche = p.centre(etat.colonne(attaqueDe.second), etat.rangee(attaqueDe.second)).first < cx
-            imageDeBande(bande, i, ux, uy, dl, versGauche)
+            // D-57 : une image toutes les 62,5 ms (16 par seconde), l'élan rejoué vers la vraie cible.
+            val info = bandes!!.info(CODE_CLAN[clanU.ordinal], CODE_UNITE[u.type.ordinal])!!
+            val n = minOf(bande.nbImages(), info.images)
+            val i = (t * DUREE_COMBAT / MS_IMAGE).toInt().coerceIn(0, n - 1)
+            val (tx, ty) = p.centre(etat.colonne(attaqueDe.second), etat.rangee(attaqueDe.second))
+            val pasCases = etat.distance(case, attaqueDe.second).coerceAtLeast(1)
+            val (avance, hauteur) = info.elan.getOrElse(i) { 0f to 0f }
+            val ex = (tx - cx) / pasCases * avance
+            val ey = (ty - cy) / pasCases * avance - hauteur * HAUTEUR_CASE * dl
+            imageDeBande(bande, i, ux + ex, uy + ey, dl, miroir = tx < cx, nuit = etat.nuit)
         } else if (geste.sx != 1f || geste.sy != 1f) withTransform({ scale(geste.sx, geste.sy, Offset(ux, uy)) }) {
             sprite(s, "unite_${CODE_CLAN[clanU.ordinal]}_${CODE_UNITE[u.type.ordinal]}", ux, uy, dl, alpha = if (epuisee) 0.6f else 1f)
         } else sprite(s, "unite_${CODE_CLAN[clanU.ordinal]}_${CODE_UNITE[u.type.ordinal]}", ux, uy, dl, alpha = if (epuisee) 0.6f else 1f)
@@ -1741,7 +1757,19 @@ private fun DrawScope.dessinerPlateau(
         // D-49 : le chemin tracé, avec le coût de chaque case (traces de pas, terrain qui ralentit).
         chemin?.takeIf { ev.mouvements[it.first] != null }?.let { (arrivee, pas) -> traceChemin(p, etat, s, ev.mouvements[arrivee]!!, pas, t) }
         // Le trait d'arme (combat B) et les étincelles (A et C).
-        for ((att, cib) in ev.attaques) effetsCombat(p, etat, att, cib, t, style)
+        for ((att, cib) in ev.attaques) effetsCombat(p, etat, att, cib, t, style, coupDe[att])
+        // D-57 : la flèche ou la pierre de l'archer et de la catapulte, en cloche, tournée selon sa course.
+        if (bandes != null) for ((att, cib) in ev.attaques) {
+            if (att !in coupDe) continue
+            val u = etat.uniteSur(att) ?: continue
+            val clanU = etat.joueurs.getOrNull(u.joueur)?.clan ?: Clan.CROCS_ROUGES
+            val info = bandes.info(CODE_CLAN[clanU.ordinal], CODE_UNITE[u.type.ordinal]) ?: continue
+            val pj = info.projectile ?: continue
+            val img = bandes.imageProjectile(pj.nom) ?: continue
+            val q = (t * DUREE_COMBAT / MS_IMAGE - info.imageDuTir) / pj.imagesDeVol
+            if (q < 0f || q > 1f) continue
+            projectile(p, etat, att, cib, q, pj, img)
+        }
     }
     if (t < 1f) for (f0 in ev.effets) {
         // Dans un combat, dégâts et mort partent du choc (D-49) ; la riposte touche l'attaquant plus tard.
@@ -1806,8 +1834,10 @@ private fun adoucir(t: Float) = 1f - (1f - t) * (1f - t)
  * riposte (0,6–0,85). A : bond et tremblement ; B : même geste, trait d'arme en plus ;
  * C : saut sur la cible, qui s'écrase un instant.
  */
-private fun gesteCombat(p: Perspective, e: Etat, ev: Evenements, case: Int, t: Float, variante: Int): Geste {
+private fun gesteCombat(p: Perspective, e: Etat, ev: Evenements, case: Int, t0: Float, variante: Int, coupDe: Map<Int, Float> = emptyMap()): Geste {
     for ((att, cib) in ev.attaques) {
+        // Une attaque jouée par une bande : la cible réagit au moment du coup de la bande.
+        val t = if (case == cib) coupDe[att]?.let { (t0 - (it - 0.36f)).coerceIn(0f, 1f) } ?: t0 else t0
         val (ax, ay) = p.centre(e.colonne(att), e.rangee(att))
         val (cx, cy) = p.centre(e.colonne(cib), e.rangee(cib))
         val vx = cx - ax; val vy = cy - ay
@@ -1839,8 +1869,37 @@ private fun gesteCombat(p: Perspective, e: Etat, ev: Evenements, case: Int, t: F
     return Geste()
 }
 
+/** D-57 : durée d'une attaque à vitesse normale, et d'une image de bande (16 par seconde). */
+private const val DUREE_COMBAT = 900f
+private const val MS_IMAGE = 62.5f
+/** Une hauteur d'une case (bandes de S6.2) : taille × 0,612, soit 1,224 demi-largeur. */
+private const val HAUTEUR_CASE = 1.224f
+
+/** Le projectile d'une bande, à la part `q` de son vol, de l'attaquant `att` vers la cible `cib`. */
+private fun DrawScope.projectile(p: Perspective, e: Etat, att: Int, cib: Int, q: Float, pj: Bandes.Projectile, img: androidx.compose.ui.graphics.ImageBitmap) {
+    val dl = p.demiLargeur
+    val (ax, ay) = p.centre(e.colonne(att), e.rangee(att))
+    val (bx, by) = p.centre(e.colonne(cib), e.rangee(cib))
+    val distance = e.distance(att, cib).toFloat()
+    fun point(k: Float): Offset {
+        val h = (pj.hauteurDepart + (pj.hauteurArrivee - pj.hauteurDepart) * k) + pj.cloche * distance * 4f * k * (1f - k)
+        return Offset(ax + (bx - ax) * k, ay + (by - ay) * k - h * HAUTEUR_CASE * dl)
+    }
+    val ici = point(q)
+    val apres = point((q + 0.02f).coerceAtMost(1f))
+    val angle = Math.toDegrees(kotlin.math.atan2((apres.y - ici.y).toDouble(), (apres.x - ici.x).toDouble())).toFloat()
+    val k = 2 * dl / Sprites.LARGEUR
+    withTransform({
+        translate(ici.x, ici.y)
+        rotate(angle, Offset.Zero)
+        scale(k, k, Offset.Zero)
+        translate(-img.width / 2f, -img.height / 2f)
+    }) { drawImage(img) }
+}
+
 /** Trait d'arme (B) ou étincelles (A, C) au choc, et l'éclat rouge sur la cible. */
-private fun DrawScope.effetsCombat(p: Perspective, e: Etat, att: Int, cib: Int, t: Float, style: StyleAnim) {
+private fun DrawScope.effetsCombat(p: Perspective, e: Etat, att: Int, cib: Int, t0: Float, style: StyleAnim, coup: Float? = null) {
+    val t = coup?.let { (t0 - (it - 0.36f)).coerceIn(0f, 1f) } ?: t0
     val (ax, ay) = p.centre(e.colonne(att), e.rangee(att))
     val (dx, dy) = p.centre(e.colonne(cib), e.rangee(cib))
     val vx = dx - ax; val vy = dy - ay
