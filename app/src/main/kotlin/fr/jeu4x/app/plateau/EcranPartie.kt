@@ -1633,7 +1633,7 @@ private fun DrawScope.dessinerPlateau(
         val clanU = a.etat.joueurs.getOrNull(u.joueur)?.clan ?: Clan.CROCS_ROUGES
         val info = bandes.info(CODE_CLAN[clanU.ordinal], CODE_UNITE[u.type.ordinal])
         if (info != null && bandes.bande(CODE_CLAN[clanU.ordinal], CODE_UNITE[u.type.ordinal]) != null)
-            coupDe[att] = info.imageDuCoup * MS_IMAGE / DUREE_COMBAT
+            coupDe[att] = info.imageDuCoup * (1000f / bandes.imagesParSeconde) / DUREE_COMBAT
     }
     val etat = a.etat
     val dl = p.demiLargeur
@@ -1740,7 +1740,7 @@ private fun DrawScope.dessinerPlateau(
             // D-57 : une image toutes les 62,5 ms (16 par seconde), l'élan rejoué vers la vraie cible.
             val info = bandes!!.info(CODE_CLAN[clanU.ordinal], CODE_UNITE[u.type.ordinal])!!
             val n = minOf(bande.nbImages(), info.images)
-            val i = (t * DUREE_COMBAT / MS_IMAGE).toInt().coerceIn(0, n - 1)
+            val i = (t * DUREE_COMBAT * bandes.imagesParSeconde / 1000f).toInt().coerceIn(0, n - 1)
             val (tx, ty) = p.centre(etat.colonne(attaqueDe.second), etat.rangee(attaqueDe.second))
             val pasCases = etat.distance(case, attaqueDe.second).coerceAtLeast(1)
             val (avance, hauteur) = info.elan.getOrElse(i) { 0f to 0f }
@@ -1766,7 +1766,7 @@ private fun DrawScope.dessinerPlateau(
             val info = bandes.info(CODE_CLAN[clanU.ordinal], CODE_UNITE[u.type.ordinal]) ?: continue
             val pj = info.projectile ?: continue
             val img = bandes.imageProjectile(pj.nom) ?: continue
-            val q = (t * DUREE_COMBAT / MS_IMAGE - info.imageDuTir) / pj.imagesDeVol
+            val q = (t * DUREE_COMBAT * bandes.imagesParSeconde / 1000f - info.imageDuTir) / pj.imagesDeVol
             if (q < 0f || q > 1f) continue
             projectile(p, etat, att, cib, q, pj, img)
         }
@@ -1871,7 +1871,6 @@ private fun gesteCombat(p: Perspective, e: Etat, ev: Evenements, case: Int, t0: 
 
 /** D-57 : durée d'une attaque à vitesse normale, et d'une image de bande (16 par seconde). */
 private const val DUREE_COMBAT = 900f
-private const val MS_IMAGE = 62.5f
 /** Une hauteur d'une case (bandes de S6.2) : taille × 0,612, soit 1,224 demi-largeur. */
 private const val HAUTEUR_CASE = 1.224f
 
@@ -1889,6 +1888,15 @@ private fun DrawScope.projectile(p: Perspective, e: Etat, att: Int, cib: Int, q:
     val apres = point((q + 0.02f).coerceAtMost(1f))
     val angle = Math.toDegrees(kotlin.math.atan2((apres.y - ici.y).toDouble(), (apres.x - ici.x).toDouble())).toFloat()
     val k = 2 * dl / Sprites.LARGEUR
+    if (pj.caps > 1) {
+        // Une flèche dessinée sous 8 caps (S6) : le cap le plus proche de la course, sans la tourner.
+        val cote = img.height
+        val cap = kotlin.math.round(((angle % 360f) + 360f) % 360f / (360f / pj.caps)).toInt() % pj.caps
+        withTransform({ translate(ici.x, ici.y); scale(k, k, Offset.Zero); translate(-cote / 2f, -cote / 2f) }) {
+            drawImage(img, srcOffset = androidx.compose.ui.unit.IntOffset(cap * cote, 0), srcSize = IntSize(cote, cote), dstSize = IntSize(cote, cote))
+        }
+        return
+    }
     withTransform({
         translate(ici.x, ici.y)
         rotate(angle, Offset.Zero)

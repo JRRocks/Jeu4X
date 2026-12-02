@@ -4,6 +4,10 @@ Ce fichier dit, en quelques lignes et en français courant, ce qui change à cha
 
 ## Prochaine version
 
+- Les attaques rendues arrivent aussi en Art déco, Faïence, Jouet de bois et Miniature dorée : chaque unité attaque à sa façon dans les cinq thèmes.
+
+## Essai 0.1.85
+
 - En Voxel, chaque unité attaque à sa façon, avec les animations rendues : le lancier pique, le cavalier charge, l'archer tire sa flèche, la catapulte lance sa pierre.
 - Les combats A, B et C disparaissent des réglages d'essai.
 

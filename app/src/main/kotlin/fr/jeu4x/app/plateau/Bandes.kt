@@ -46,7 +46,9 @@ internal class Bandes(
         val projectile: Projectile? = null,
     )
 
-    data class Projectile(val nom: String, val imagesDeVol: Int, val cloche: Float, val hauteurDepart: Float, val hauteurArrivee: Float)
+    data class Projectile(val nom: String, val imagesDeVol: Int, val cloche: Float, val hauteurDepart: Float, val hauteurArrivee: Float,
+        /** Nombre de caps dessinés (S6 : 8, tous les 45° dans le sens des aiguilles d'une montre) ; 1 : à tourner. */
+        val caps: Int = 1)
 
     /** Images par seconde des bandes (16). */
     var imagesParSeconde = 16
@@ -56,26 +58,43 @@ internal class Bandes(
         runCatching {
             val o = org.json.JSONObject(ouvrir("themes/$theme/animations/animations.json")!!.bufferedReader().use { it.readText() })
             imagesParSeconde = o.optInt("images_par_seconde", 16)
+            // Deux écritures du même format : S6.2 (« animations », « image_du_coup ») et S6 (« bandes », « coup »).
             val pj = o.optJSONObject("projectiles")
             val projectiles = pj?.keys()?.asSequence()?.associate { k ->
                 val p = pj.getJSONObject(k)
-                k to Projectile(p.getString("fichier").removeSuffix(".webp"), p.optInt("images_de_vol", 5), p.optDouble("cloche", 0.1).toFloat(),
-                    p.optDouble("hauteur_depart", 0.4).toFloat(), p.optDouble("hauteur_arrivee", 0.4).toFloat())
+                val fleche = "fleche" in k
+                k to Projectile(
+                    p.getString("fichier").removeSuffix(".webp"),
+                    p.optInt("images_de_vol", if (fleche) 5 else 6),
+                    p.optDouble("cloche", if (fleche) 0.12 else 0.33).toFloat(),
+                    p.optDouble("hauteur_depart", if (fleche) 0.45 else 0.9).toFloat(),
+                    p.optDouble("hauteur_arrivee", if (fleche) 0.4 else 0.3).toFloat(),
+                    p.optInt("caps", 1),
+                )
             }.orEmpty()
-            val a = o.getJSONObject("animations")
+            val a = o.optJSONObject("animations") ?: o.getJSONObject("bandes")
             a.keys().asSequence().associateWith { k ->
                 val b = a.getJSONObject(k)
+                val n = b.optInt("images", 1)
+                val tir = entier(b, "image_du_tir", "tir")
+                val projectile = b.optString("projectile").takeIf { it.isNotEmpty() && it != "null" }?.let { projectiles[it] }
+                // Sans image du coup (tir), le coup porte à l'arrivée du projectile.
+                val coup = entier(b, "image_du_coup", "coup").takeIf { it >= 0 }
+                    ?: if (tir >= 0) tir + (projectile?.imagesDeVol ?: 5) else n / 2
                 val e = b.optJSONArray("elan_cases")
-                Info(
-                    b.optInt("images", 1),
-                    (0 until (e?.length() ?: 0)).map { i -> e!!.getJSONArray(i).let { it.getDouble(0).toFloat() to it.getDouble(1).toFloat() } },
-                    b.optInt("image_du_coup", b.optInt("images", 1) / 2),
-                    b.optInt("image_du_tir", -1),
-                    b.optString("projectile").takeIf { it.isNotEmpty() }?.let { projectiles[it] },
-                )
+                val elan = if (e != null) (0 until e.length()).map { i -> e.getJSONArray(i).let { it.getDouble(0).toFloat() to it.getDouble(1).toFloat() } }
+                else {
+                    // S6 : une seule avance, au plus fort au moment du coup, sans hauteur.
+                    val max = b.optDouble("elan_cases", 0.0).toFloat()
+                    (0 until n).map { i -> max * (if (i <= coup) i.toFloat() / coup.coerceAtLeast(1) else ((n - 1 - i).toFloat() / (n - 1 - coup).coerceAtLeast(1))).coerceIn(0f, 1f) to 0f }
+                }
+                Info(n, elan, coup, tir, projectile)
             }
         }.getOrElse { emptyMap() }
     }
+
+    private fun entier(b: org.json.JSONObject, vararg noms: String): Int =
+        noms.firstNotNullOfOrNull { k -> if (b.has(k) && !b.isNull(k)) b.optInt(k, -1) else null } ?: -1
 
     /** Ce que le thème dit de la bande d'attaque de ce clan et ce type, ou null. */
     fun info(clan: String, unite: String): Info? = infos["attaque_${clan}_$unite"]

@@ -2,6 +2,15 @@
 
 > Entrée la plus récente en haut. On ne modifie ni ne supprime une entrée passée.
 
+## 2026-12-02 · Attaques rendues dans les cinq thèmes
+
+Claude, session S1.
+
+- Fusionnés : `s6-2-styles` b8a768c (Art déco, Faïence, même écriture que le Voxel) et `s6-direction-artistique` aafc421 (Jouet de bois, Miniature dorée). Bandes copiées dans `assets/themes/<thème>/animations/` : Art déco 0,9 Mo, Faïence 0,9 Mo, Jouet de bois 1,4 Mo, Miniature dorée 1,2 Mo, Voxel 1,4 Mo (5,8 Mo en tout).
+- S6 écrit `animations.json` autrement : `bandes` au lieu de `animations`, `coup` et `tir` (nuls pour les tirs), `elan_cases` en un seul nombre, 14 images par seconde, flèche en 8 caps de 64 × 64, sans paramètres de vol. `Bandes` lit les deux écritures : sans image du coup, le coup porte à l'arrivée du projectile ; une avance unique devient un aller-retour culminant au coup ; vol par défaut (flèche 5 images, cloche 0,12 ; pierre 6 images, cloche 0,33) ; une flèche à caps prend le cap le plus proche de sa course au lieu d'être tournée. Les images par seconde viennent du thème.
+- `BandesTest` : dans les cinq thèmes, les 23 attaques se lisent (élan, coup, projectile pour l'archer et la catapulte) et se décodent en 240 px de haut. 99 tests, aucun échec.
+- Poids attendu de l'APK : environ 25 Mo (19,4 + 5,8). C'est le seuil de S7 (PE-14 : télécharger les thèmes autres que Voxel depuis le jeu) : à trancher par la session maître.
+
 ## 2026-12-02 · Attaques rendues de S6.2 branchées (Voxel, D-57)
 
 Claude, session S1.
