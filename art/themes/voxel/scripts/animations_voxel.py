@@ -514,7 +514,7 @@ def tout(taille, echant, dossier, seul=''):
           'images_par_seconde': FPS, 'regarde': 'droite et bas de l\'écran (+x) ; retourner l\'image pour une cible à gauche',
           'nuit': 'pas de bande de nuit : poser la teinte du voile de nuit',
           'elan': 'elan_cases[i] = [avance vers la cible, hauteur], en cases ; à l\'écran, l\'avance suit la direction de la cible '
-                  '(un pas d'une case vers la droite et le bas = taille / 2 px en x et taille / 4 px en y), la hauteur monte de h × taille × 0,612 px',
+                  '(un pas d\'une case vers la droite et le bas = taille / 2 px en x et taille / 4 px en y), la hauteur monte de h × taille × 0,612 px',
           'coup': 'image_du_coup : lancer effet_impact et le coup reçu de la cible ; image_du_tir : le projectile part '
                   '(sprite projectile_*, pointe de la flèche vers la droite de l\'écran, à tourner selon sa course), '
                   'il vole images_de_vol images en cloche (sommet = cloche × distance, en cases)',
@@ -558,4 +558,5 @@ def main():
     tout(o.taille, o.echantillons, o.sortie or os.path.join(ICI, '..', 'animations', str(o.taille)), o.seul)
 
 
-main()
+if __name__ == '__main__':
+    main()
