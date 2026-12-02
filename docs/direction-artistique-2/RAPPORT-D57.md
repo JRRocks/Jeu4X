@@ -16,3 +16,11 @@
   - faire le coup reçu, la mort et le déplacement avec le sprite fixe (`animations.md` § 3).
 - **Non vérifié** : le rendu dans le jeu, sur le téléphone.
 - **Suite** : Art déco, puis Faïence.
+
+## Art déco et Faïence : livrés à S1 (2026-12-02)
+
+- **Ce qui est livré** : les mêmes gestes et le même format que le Voxel, dans `art/themes/art-deco/animations/192/` (0,88 Mo) et `art/themes/faience/animations/192/` (0,87 Mo).
+- **Poids des trois thèmes de S6.2** : 3,1 Mo.
+- **Ce qui reste à faire par S6** : Jouet de bois et Miniature dorée. Ils peuvent reprendre `animations_voxel.py` (les gestes, `GESTES`) et le format d'`animations.json`.
+- **Non vérifié** : le rendu dans le jeu, sur le téléphone.
+- **Mission D-57** : terminée pour S6.2.

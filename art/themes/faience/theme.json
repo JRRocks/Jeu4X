@@ -261,5 +261,12 @@
   "plateau": {
     "sprites": "sprites/jour/192 et sprites/nuit/192 (WebP sans perte, 192 × 240, ancre (96 ; 163,2))",
     "note": "Socle blanc à bande de cobalt, dessus en émail coloré ; reflets brillants (vernis)."
+  },
+  "animations": {
+    "dossier": "animations/192",
+    "format": "bandes d'attaque WebP qualité 90 (alpha sans perte), 192 × 240 par image, 12 images au plus à 16 images/s, une par type et par clan (24) ; la lunette de l'Astronome à la place de son attaque ; deux projectiles ; animations.json décrit élan, coup, tir et projectiles (mêmes champs que le Voxel)",
+    "script": "../art-deco/scripts/animations_lisses.py --theme faience",
+    "autres": "coup reçu, mort et déplacement : faits par l'application avec le sprite fixe (docs/direction-artistique-2/animations.md § 3)",
+    "poids_octets": 866412
   }
 }

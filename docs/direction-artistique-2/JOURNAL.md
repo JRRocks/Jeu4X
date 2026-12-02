@@ -2,6 +2,20 @@
 
 > Entrée la plus récente en haut. Gabarit de `docs/JOURNAL.md`.
 
+## 2026-12-02 · Animations Art déco et Faïence produites (D-57)
+
+- **Agent** : Claude, session S6.2.
+- **Réalisé** :
+  - `art/themes/art-deco/scripts/animations_lisses.py`, commun aux deux thèmes lisses. Il découpe les modèles de `formes.py` en pièces articulées et reprend les gestes, les courbes et le format du Voxel.
+    - Les personnages lisses n'ont pas de bras : les gestes passent par l'arme et le corps.
+    - Les lames du Coureur tiennent lieu de bras.
+  - 24 bandes, 2 projectiles et `animations.json` par thème, dans `art/themes/art-deco/animations/192/` (0,88 Mo) et `art/themes/faience/animations/192/` (0,87 Mo). Chaque `theme.json` gagne une rubrique « animations ».
+  - Correctif : une chaîne mal fermée dans `animations_voxel.py` (commit f8b07ab), le texte de l'élan. Les fichiers livrés n'étaient pas touchés, seul le script ne se lançait plus.
+  - Le script peut maintenant être importé (`if __name__`).
+- **Poids des trois thèmes** : 1,36 + 0,88 + 0,87 = 3,1 Mo.
+- **Vérifié** : les planches des deux thèmes, regardées sur le PC.
+- **Non vérifié** : l'affichage dans le jeu. La flèche encochée est peu visible dans les thèmes lisses, car elle est fine.
+
 ## 2026-12-02 · Animations Voxel produites (D-57)
 
 - **Agent** : Claude, session S6.2.
