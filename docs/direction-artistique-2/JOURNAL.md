@@ -2,6 +2,49 @@
 
 > Entrée la plus récente en haut. Gabarit de `docs/JOURNAL.md`.
 
+## 2026-12-02 · Animations Voxel produites (D-57)
+
+- **Agent** : Claude, session S6.2.
+- **Demande** : de la session maître (D-57). L'allure est gardée, le rythme est jugé trop lent. Il faut les neuf types en Voxel au format arrêté avec S7, puis Art déco et Faïence.
+- **Réalisé** :
+  - `animations_voxel.py` est réécrit. Il couvre les neuf types en pièces articulées, avec 12 images au plus (0,75 s). Il sort une bande par type et par clan, en WebP qualité 90.
+  - `animations.json` donne l'élan, l'image du coup, celle du tir et les projectiles.
+  - `art/themes/voxel/animations/192/` : 24 bandes, 2 projectiles et le json. Le tout pèse 1,36 Mo, soit le plafond de S7 à 5 % près.
+  - `theme.json` gagne une rubrique « animations ».
+- **Vérifié** : planche de toutes les bandes regardée sur le PC. La lunette de l'Astronome a été reprise deux fois : elle pendait, puis visait vers l'arrière.
+- **Non vérifié** : l'affichage dans le jeu et le retournement.
+- **Suite** : Art déco, puis Faïence.
+
+## 2026-12-01 · Format des animations arrêté avec S7 (D-56)
+
+- **Agent** : Claude, session S6.2.
+- **Réalisé** : accord avec S7, noté dans `animations.md` § 5.
+  - Bandes d'attaque de 12 images au plus, 192 × 240, WebP qualité 90 (alpha 100).
+  - Jour seulement, couleur du clan peinte d'avance.
+  - Coup reçu, mort, déplacement, élan et projectiles faits par l'application.
+  - 1,3 Mo par thème au plus.
+- **En attente** :
+  - le « oui » de l'utilisateur sur l'aperçu ;
+  - la décision de la session maître sur PE-14 (thème choisi seul complet dans l'APK) ;
+  - l'envoi direct à la session maître a été refusé (appareil de confiance exigé), le rapport est dans `RAPPORT-D56.md`.
+
+## 2026-12-01 · Animations des unités : aperçu Voxel (D-56)
+
+- **Agent** : Claude, session S6.2.
+- **Demande** : de la session maître (D-56). Une attaque propre à chaque type, le coup reçu, la mort et le déplacement. Aperçu en Voxel rendu dans Blender (Lancier, Archer, Catapulte, Cavalier), puis le format à arrêter avec S7.
+- **Réalisé** :
+  - `docs/direction-artistique-2/animations.md` : le jeu d'animations des neuf types, d'après les spécialités de S2, et le format proposé avec ses poids.
+  - `art/themes/voxel/scripts/animations_voxel.py` : les unités en pièces articulées (mêmes voxels que les sprites fixes), une pose par image, rendu Cycles avec la caméra, le soleil et l'ombre du contrat. Deux modes : l'aperçu (attaquant et cible sur une rangée de cases, effet d'impact du jeu posé dessus) et la bande du jeu (`--bande`, l'unité seule sur sa case).
+  - L'aperçu est dans `docs/direction-artistique-2/animations/`. Il compte quatre GIF à la taille du jeu (192 px par case) et quatre en double taille (384 px), à 16 images par seconde.
+  - Les gestes :
+    - le Lancier pique ;
+    - l'Archer tend son arc, et la flèche vole jusqu'à la cible à 2 cases ;
+    - la Catapulte lance une pierre en cloche jusqu'à la cible à 3 cases ;
+    - le Cavalier se cabre, charge et revient.
+- **Mesuré** (PC) : bandes 192 × 240 de 12 à 20 images, de 107 à 284 Ko sans perte et de 47 à 122 Ko en WebP avec perte. Pour cinq thèmes, on dépasse la marge de l'APK. Trois pistes sont envoyées à S7.
+- **Non vérifié** : le rendu sur le téléphone, la fluidité, le retournement pour une cible à gauche.
+- **En attente** : le « oui » de l'utilisateur sur l'aperçu, et l'avis de S7 sur le format.
+
 ## 2026-11-30 · Logos et écarts renommés comme chez S6 (D-48)
 
 - **Agent** : Claude, session S6.2.

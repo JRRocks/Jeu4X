@@ -1,0 +1,1379 @@
+{
+ "theme": "voxel",
+ "source": "scripts/animations_voxel.py (D-56, format arrêté avec S7)",
+ "format": "webp avec perte, qualité 90, alpha sans perte",
+ "taille_image": [
+  192,
+  240
+ ],
+ "ancre_px": [
+  96.0,
+  163.20000000000002
+ ],
+ "images_par_seconde": 16,
+ "regarde": "droite et bas de l'écran (+x) ; retourner l'image pour une cible à gauche",
+ "nuit": "pas de bande de nuit : poser la teinte du voile de nuit",
+ "elan": "elan_cases[i] = [avance vers la cible, hauteur], en cases ; à l'écran, l'avance suit la direction de la cible (un pas d'une case vers la droite et le bas = taille / 2 px en x et taille / 4 px en y), la hauteur monte de h × taille × 0,612 px",
+ "coup": "image_du_coup : lancer effet_impact et le coup reçu de la cible ; image_du_tir : le projectile part (sprite projectile_*, pointe de la flèche vers la droite de l'écran, à tourner selon sa course), il vole images_de_vol images en cloche (sommet = cloche × distance, en cases)",
+ "animations": {
+  "attaque_crocs_eclaireur": {
+   "fichier": "attaque_crocs_eclaireur.webp",
+   "images": 10,
+   "portee": 1,
+   "elan_cases": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.035
+    ],
+    [
+     0.05,
+     0.05
+    ],
+    [
+     0.1,
+     0.035
+    ],
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.084,
+     0.0
+    ],
+    [
+     0.05,
+     0.0
+    ],
+    [
+     0.016,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ]
+   ],
+   "image_du_coup": 3
+  },
+  "attaque_crocs_lancier": {
+   "fichier": "attaque_crocs_lancier.webp",
+   "images": 12,
+   "portee": 1,
+   "elan_cases": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     -0.021,
+     0.0
+    ],
+    [
+     -0.021,
+     0.0
+    ],
+    [
+     0.075,
+     0.0
+    ],
+    [
+     0.15,
+     0.0
+    ],
+    [
+     0.15,
+     0.0
+    ],
+    [
+     0.15,
+     0.0
+    ],
+    [
+     0.127,
+     0.0
+    ],
+    [
+     0.075,
+     0.0
+    ],
+    [
+     0.023,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ]
+   ],
+   "image_du_coup": 4
+  },
+  "attaque_crocs_archer": {
+   "fichier": "attaque_crocs_archer.webp",
+   "images": 12,
+   "portee": 2,
+   "elan_cases": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ]
+   ],
+   "image_du_tir": 6,
+   "projectile": "fleche",
+   "image_du_coup": 11
+  },
+  "attaque_crocs_cavalier": {
+   "fichier": "attaque_crocs_cavalier.webp",
+   "images": 12,
+   "portee": 1,
+   "elan_cases": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.087
+    ],
+    [
+     0.044,
+     0.066
+    ],
+    [
+     0.14,
+     0.036
+    ],
+    [
+     0.236,
+     0.094
+    ],
+    [
+     0.28,
+     0.036
+    ],
+    [
+     0.28,
+     0.066
+    ],
+    [
+     0.251,
+     0.087
+    ],
+    [
+     0.181,
+     0.0
+    ],
+    [
+     0.099,
+     0.087
+    ],
+    [
+     0.029,
+     0.066
+    ],
+    [
+     0.0,
+     0.036
+    ]
+   ],
+   "image_du_coup": 5
+  },
+  "attaque_crocs_catapulte": {
+   "fichier": "attaque_crocs_catapulte.webp",
+   "images": 12,
+   "portee": 3,
+   "elan_cases": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     -0.021,
+     0.021
+    ],
+    [
+     -0.03,
+     0.03
+    ],
+    [
+     -0.021,
+     0.021
+    ],
+    [
+     -0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ]
+   ],
+   "image_du_tir": 5,
+   "projectile": "pierre",
+   "image_du_coup": 11
+  },
+  "attaque_crocs_coureur": {
+   "fichier": "attaque_crocs_coureur.webp",
+   "images": 12,
+   "portee": 1,
+   "elan_cases": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.05,
+     0.071
+    ],
+    [
+     0.16,
+     0.1
+    ],
+    [
+     0.27,
+     0.071
+    ],
+    [
+     0.32,
+     0.0
+    ],
+    [
+     0.32,
+     0.0
+    ],
+    [
+     0.287,
+     0.047
+    ],
+    [
+     0.172,
+     0.076
+    ],
+    [
+     0.056,
+     0.076
+    ],
+    [
+     -0.024,
+     0.047
+    ],
+    [
+     -0.035,
+     0.0
+    ],
+    [
+     -0.0,
+     0.0
+    ]
+   ],
+   "image_du_coup": 4
+  },
+  "attaque_mur_eclaireur": {
+   "fichier": "attaque_mur_eclaireur.webp",
+   "images": 10,
+   "portee": 1,
+   "elan_cases": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.035
+    ],
+    [
+     0.05,
+     0.05
+    ],
+    [
+     0.1,
+     0.035
+    ],
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.084,
+     0.0
+    ],
+    [
+     0.05,
+     0.0
+    ],
+    [
+     0.016,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ]
+   ],
+   "image_du_coup": 3
+  },
+  "attaque_mur_lancier": {
+   "fichier": "attaque_mur_lancier.webp",
+   "images": 12,
+   "portee": 1,
+   "elan_cases": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     -0.021,
+     0.0
+    ],
+    [
+     -0.021,
+     0.0
+    ],
+    [
+     0.075,
+     0.0
+    ],
+    [
+     0.15,
+     0.0
+    ],
+    [
+     0.15,
+     0.0
+    ],
+    [
+     0.15,
+     0.0
+    ],
+    [
+     0.127,
+     0.0
+    ],
+    [
+     0.075,
+     0.0
+    ],
+    [
+     0.023,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ]
+   ],
+   "image_du_coup": 4
+  },
+  "attaque_mur_archer": {
+   "fichier": "attaque_mur_archer.webp",
+   "images": 12,
+   "portee": 2,
+   "elan_cases": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ]
+   ],
+   "image_du_tir": 6,
+   "projectile": "fleche",
+   "image_du_coup": 11
+  },
+  "attaque_mur_cavalier": {
+   "fichier": "attaque_mur_cavalier.webp",
+   "images": 12,
+   "portee": 1,
+   "elan_cases": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.087
+    ],
+    [
+     0.044,
+     0.066
+    ],
+    [
+     0.14,
+     0.036
+    ],
+    [
+     0.236,
+     0.094
+    ],
+    [
+     0.28,
+     0.036
+    ],
+    [
+     0.28,
+     0.066
+    ],
+    [
+     0.251,
+     0.087
+    ],
+    [
+     0.181,
+     0.0
+    ],
+    [
+     0.099,
+     0.087
+    ],
+    [
+     0.029,
+     0.066
+    ],
+    [
+     0.0,
+     0.036
+    ]
+   ],
+   "image_du_coup": 5
+  },
+  "attaque_mur_catapulte": {
+   "fichier": "attaque_mur_catapulte.webp",
+   "images": 12,
+   "portee": 3,
+   "elan_cases": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     -0.021,
+     0.021
+    ],
+    [
+     -0.03,
+     0.03
+    ],
+    [
+     -0.021,
+     0.021
+    ],
+    [
+     -0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ]
+   ],
+   "image_du_tir": 5,
+   "projectile": "pierre",
+   "image_du_coup": 11
+  },
+  "attaque_mur_pavois": {
+   "fichier": "attaque_mur_pavois.webp",
+   "images": 12,
+   "portee": 1,
+   "elan_cases": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.017
+    ],
+    [
+     0.08,
+     0.017
+    ],
+    [
+     0.16,
+     0.0
+    ],
+    [
+     0.16,
+     0.0
+    ],
+    [
+     0.16,
+     0.0
+    ],
+    [
+     0.135,
+     0.0
+    ],
+    [
+     0.08,
+     0.0
+    ],
+    [
+     0.025,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ]
+   ],
+   "image_du_coup": 5
+  },
+  "attaque_veil_eclaireur": {
+   "fichier": "attaque_veil_eclaireur.webp",
+   "images": 10,
+   "portee": 1,
+   "elan_cases": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.035
+    ],
+    [
+     0.05,
+     0.05
+    ],
+    [
+     0.1,
+     0.035
+    ],
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.084,
+     0.0
+    ],
+    [
+     0.05,
+     0.0
+    ],
+    [
+     0.016,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ]
+   ],
+   "image_du_coup": 3
+  },
+  "attaque_veil_lancier": {
+   "fichier": "attaque_veil_lancier.webp",
+   "images": 12,
+   "portee": 1,
+   "elan_cases": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     -0.021,
+     0.0
+    ],
+    [
+     -0.021,
+     0.0
+    ],
+    [
+     0.075,
+     0.0
+    ],
+    [
+     0.15,
+     0.0
+    ],
+    [
+     0.15,
+     0.0
+    ],
+    [
+     0.15,
+     0.0
+    ],
+    [
+     0.127,
+     0.0
+    ],
+    [
+     0.075,
+     0.0
+    ],
+    [
+     0.023,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ]
+   ],
+   "image_du_coup": 4
+  },
+  "attaque_veil_archer": {
+   "fichier": "attaque_veil_archer.webp",
+   "images": 12,
+   "portee": 2,
+   "elan_cases": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ]
+   ],
+   "image_du_tir": 6,
+   "projectile": "fleche",
+   "image_du_coup": 11
+  },
+  "attaque_veil_cavalier": {
+   "fichier": "attaque_veil_cavalier.webp",
+   "images": 12,
+   "portee": 1,
+   "elan_cases": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.087
+    ],
+    [
+     0.044,
+     0.066
+    ],
+    [
+     0.14,
+     0.036
+    ],
+    [
+     0.236,
+     0.094
+    ],
+    [
+     0.28,
+     0.036
+    ],
+    [
+     0.28,
+     0.066
+    ],
+    [
+     0.251,
+     0.087
+    ],
+    [
+     0.181,
+     0.0
+    ],
+    [
+     0.099,
+     0.087
+    ],
+    [
+     0.029,
+     0.066
+    ],
+    [
+     0.0,
+     0.036
+    ]
+   ],
+   "image_du_coup": 5
+  },
+  "attaque_veil_catapulte": {
+   "fichier": "attaque_veil_catapulte.webp",
+   "images": 12,
+   "portee": 3,
+   "elan_cases": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     -0.021,
+     0.021
+    ],
+    [
+     -0.03,
+     0.03
+    ],
+    [
+     -0.021,
+     0.021
+    ],
+    [
+     -0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ]
+   ],
+   "image_du_tir": 5,
+   "projectile": "pierre",
+   "image_du_coup": 11
+  },
+  "lunette_veil_astronome": {
+   "fichier": "lunette_veil_astronome.webp",
+   "images": 12,
+   "portee": 0,
+   "elan_cases": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  "attaque_vents_eclaireur": {
+   "fichier": "attaque_vents_eclaireur.webp",
+   "images": 10,
+   "portee": 1,
+   "elan_cases": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.035
+    ],
+    [
+     0.05,
+     0.05
+    ],
+    [
+     0.1,
+     0.035
+    ],
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.084,
+     0.0
+    ],
+    [
+     0.05,
+     0.0
+    ],
+    [
+     0.016,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ]
+   ],
+   "image_du_coup": 3
+  },
+  "attaque_vents_lancier": {
+   "fichier": "attaque_vents_lancier.webp",
+   "images": 12,
+   "portee": 1,
+   "elan_cases": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     -0.021,
+     0.0
+    ],
+    [
+     -0.021,
+     0.0
+    ],
+    [
+     0.075,
+     0.0
+    ],
+    [
+     0.15,
+     0.0
+    ],
+    [
+     0.15,
+     0.0
+    ],
+    [
+     0.15,
+     0.0
+    ],
+    [
+     0.127,
+     0.0
+    ],
+    [
+     0.075,
+     0.0
+    ],
+    [
+     0.023,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ]
+   ],
+   "image_du_coup": 4
+  },
+  "attaque_vents_archer": {
+   "fichier": "attaque_vents_archer.webp",
+   "images": 12,
+   "portee": 2,
+   "elan_cases": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ]
+   ],
+   "image_du_tir": 6,
+   "projectile": "fleche",
+   "image_du_coup": 11
+  },
+  "attaque_vents_cavalier": {
+   "fichier": "attaque_vents_cavalier.webp",
+   "images": 12,
+   "portee": 1,
+   "elan_cases": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.087
+    ],
+    [
+     0.044,
+     0.066
+    ],
+    [
+     0.14,
+     0.036
+    ],
+    [
+     0.236,
+     0.094
+    ],
+    [
+     0.28,
+     0.036
+    ],
+    [
+     0.28,
+     0.066
+    ],
+    [
+     0.251,
+     0.087
+    ],
+    [
+     0.181,
+     0.0
+    ],
+    [
+     0.099,
+     0.087
+    ],
+    [
+     0.029,
+     0.066
+    ],
+    [
+     0.0,
+     0.036
+    ]
+   ],
+   "image_du_coup": 5
+  },
+  "attaque_vents_catapulte": {
+   "fichier": "attaque_vents_catapulte.webp",
+   "images": 12,
+   "portee": 3,
+   "elan_cases": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     -0.021,
+     0.021
+    ],
+    [
+     -0.03,
+     0.03
+    ],
+    [
+     -0.021,
+     0.021
+    ],
+    [
+     -0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ]
+   ],
+   "image_du_tir": 5,
+   "projectile": "pierre",
+   "image_du_coup": 11
+  },
+  "attaque_vents_planeur": {
+   "fichier": "attaque_vents_planeur.webp",
+   "images": 12,
+   "portee": 1,
+   "elan_cases": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.099
+    ],
+    [
+     0.0,
+     0.14
+    ],
+    [
+     0.0,
+     0.099
+    ],
+    [
+     0.078,
+     0.0
+    ],
+    [
+     0.222,
+     0.0
+    ],
+    [
+     0.3,
+     0.0
+    ],
+    [
+     0.3,
+     0.0
+    ],
+    [
+     0.253,
+     0.028
+    ],
+    [
+     0.15,
+     0.04
+    ],
+    [
+     0.047,
+     0.028
+    ],
+    [
+     0.0,
+     0.0
+    ]
+   ],
+   "image_du_coup": 6
+  }
+ },
+ "projectiles": {
+  "fleche": {
+   "fichier": "projectile_fleche.webp",
+   "taille": [
+    48,
+    48
+   ],
+   "centre_px": [
+    24.0,
+    24.0
+   ],
+   "images_de_vol": 5,
+   "cloche": 0.12,
+   "hauteur_depart": 0.45,
+   "hauteur_arrivee": 0.4
+  },
+  "pierre": {
+   "fichier": "projectile_pierre.webp",
+   "taille": [
+    48,
+    48
+   ],
+   "centre_px": [
+    24.0,
+    24.0
+   ],
+   "images_de_vol": 6,
+   "cloche": 0.33,
+   "hauteur_depart": 0.9,
+   "hauteur_arrivee": 0.3
+  }
+ }
+}

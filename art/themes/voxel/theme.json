@@ -202,5 +202,12 @@
     "sprites": "sprites/jour/192 et sprites/nuit/192 (WebP sans perte, 192 × 240, ancre (96 ; 163,2))",
     "joints_entre_cases": false,
     "note": "Les cases voxel se touchent sans joint : le plateau forme une seule île. Les sprites « nuit » vont avec le mode sombre (D-33) ; la nuit du jeu pose « voile_nuit » par-dessus (D-32)."
+  },
+  "animations": {
+    "dossier": "animations/192",
+    "format": "bandes d'attaque WebP qualité 90 (alpha sans perte), 192 × 240 par image, 12 images au plus à 16 images/s, une par type et par clan (24) ; la lunette de l'Astronome à la place de son attaque ; deux projectiles ; animations.json décrit élan, coup, tir et projectiles",
+    "poids_octets": 1360526,
+    "script": "scripts/animations_voxel.py",
+    "autres": "coup reçu, mort et déplacement : faits par l'application avec le sprite fixe (docs/direction-artistique-2/animations.md § 3)"
   }
 }
